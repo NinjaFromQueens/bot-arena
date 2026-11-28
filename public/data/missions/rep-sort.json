@@ -1,0 +1,108 @@
+{
+  "id": "rep-sort",
+  "title": "Sort the salvage",
+  "game": "repair",
+  "lesson": "robot",
+  "episode": 1,
+  "core": true,
+  "setting": "salvage",
+  "allow": {
+    "b0": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "b1": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "b2": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "b3": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "b4": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "b5": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "b6": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "b7": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "b8": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "b9": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "start": {
+    "b0": 3,
+    "b1": 3,
+    "b2": 3,
+    "b3": 3,
+    "b4": 3,
+    "b5": 3,
+    "b6": 3,
+    "b7": 3,
+    "b8": 3,
+    "b9": 3
+  },
+  "predict": {
+    "kind": "kindOf",
+    "with": {
+      "part": 9
+    }
+  },
+  "goal": {
+    "kind": "allSorted"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Torque tipped the scrap pile onto the bench. Sort every part: does it help a robot sense, think or act? Then we can fix the little robot.",
+      "question": "First, Glitch's battery. What kind of part is it?"
+    },
+    "cadet": {
+      "brief": "Torque found lots of old parts. Put each one in the right box: Sense, Think or Act.",
+      "question": "Glitch's battery: which box does it go in?"
+    },
+    "operative": {
+      "brief": "Salvage from the scrap pile. Classify each part by what it does for a robot: sense, think, act, or none of those.",
+      "question": "Classify Glitch's battery before you sort the rest."
+    }
+  },
+  "reward": null,
+  "art": []
+}

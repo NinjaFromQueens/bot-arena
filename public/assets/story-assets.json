@@ -769,6 +769,86 @@
    "prompt": "A short burst of quiet retro computer terminal typing, soft electronic key clicks with a tiny chirp at the end",
    "made": false,
    "batch": "echo-2"
+  },
+  "part_camera": {
+   "file": "/assets/parts/camera.webp",
+   "kind": "image",
+   "made": false,
+   "batch": "rep-1",
+   "aspect": "1:1",
+   "prompt": "a small old camera module with a round lens; a hairline crack runs right across the lens glass, easy to see up close; one salvaged robot part on its own, three-quarter view, centered, plain light background, from the Circuit Rebels Workshop's scrap pile: patched, scuffed, hand-made"
+  },
+  "part_ultrasonic": {
+   "file": "/assets/parts/ultrasonic.webp",
+   "kind": "image",
+   "made": false,
+   "batch": "rep-1",
+   "aspect": "1:1",
+   "prompt": "an ultrasonic distance sensor: a little circuit board with two round silver speaker eyes and four wire pins; one salvaged robot part on its own, three-quarter view, centered, plain light background, from the Circuit Rebels Workshop's scrap pile: patched, scuffed, hand-made"
+  },
+  "part_touch": {
+   "file": "/assets/parts/touch.webp",
+   "kind": "image",
+   "made": false,
+   "batch": "rep-1",
+   "aspect": "1:1",
+   "prompt": "a touch sensor: a small switch box with a long springy metal whisker; one salvaged robot part on its own, three-quarter view, centered, plain light background, from the Circuit Rebels Workshop's scrap pile: patched, scuffed, hand-made"
+  },
+  "part_lidar": {
+   "file": "/assets/parts/lidar.webp",
+   "kind": "image",
+   "made": false,
+   "batch": "rep-1",
+   "aspect": "1:1",
+   "prompt": "a lidar puck: a short round spinning sensor head with a small dark window, on a base with a cable; one salvaged robot part on its own, three-quarter view, centered, plain light background, from the Circuit Rebels Workshop's scrap pile: patched, scuffed, hand-made"
+  },
+  "part_board_burnt": {
+   "file": "/assets/parts/board_burnt.webp",
+   "kind": "image",
+   "made": false,
+   "batch": "rep-1",
+   "aspect": "1:1",
+   "prompt": "a small green circuit board, a robot brain; its main black chip has a scorch mark and a little burnt patch around it; one salvaged robot part on its own, three-quarter view, centered, plain light background, from the Circuit Rebels Workshop's scrap pile: patched, scuffed, hand-made"
+  },
+  "part_controller": {
+   "file": "/assets/parts/controller.webp",
+   "kind": "image",
+   "made": false,
+   "batch": "rep-1",
+   "aspect": "1:1",
+   "prompt": "a small blue microcontroller board, a robot brain, clean, with a tiny glowing status light; one salvaged robot part on its own, three-quarter view, centered, plain light background, from the Circuit Rebels Workshop's scrap pile: patched, scuffed, hand-made"
+  },
+  "part_wheels": {
+   "file": "/assets/parts/wheels.webp",
+   "kind": "image",
+   "made": false,
+   "batch": "rep-1",
+   "aspect": "1:1",
+   "prompt": "a small motor with a gearbox driving two chunky rubber wheels; one salvaged robot part on its own, three-quarter view, centered, plain light background, from the Circuit Rebels Workshop's scrap pile: patched, scuffed, hand-made"
+  },
+  "part_treads": {
+   "file": "/assets/parts/treads.webp",
+   "kind": "image",
+   "made": false,
+   "batch": "rep-1",
+   "aspect": "1:1",
+   "prompt": "a short pair of rubber tank treads around little cogs, with a motor; one salvaged robot part on its own, three-quarter view, centered, plain light background, from the Circuit Rebels Workshop's scrap pile: patched, scuffed, hand-made"
+  },
+  "part_gripper": {
+   "file": "/assets/parts/gripper.webp",
+   "kind": "image",
+   "made": false,
+   "batch": "rep-1",
+   "aspect": "1:1",
+   "prompt": "a small robot arm with a two-finger claw gripper; one salvaged robot part on its own, three-quarter view, centered, plain light background, from the Circuit Rebels Workshop's scrap pile: patched, scuffed, hand-made"
+  },
+  "part_battery": {
+   "file": "/assets/parts/battery.webp",
+   "kind": "image",
+   "made": false,
+   "batch": "rep-1",
+   "aspect": "1:1",
+   "prompt": "Glitch's spare battery: a chunky battery pack wrapped in tape, a teal stripe, a hand-drawn G sticker and clip leads; one salvaged robot part on its own, three-quarter view, centered, plain light background, from the Circuit Rebels Workshop's scrap pile: patched, scuffed, hand-made"
   }
  }
 }

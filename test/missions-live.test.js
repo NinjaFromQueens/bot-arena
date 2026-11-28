@@ -13,6 +13,8 @@ Missions.register("racer", Race.MISSION); Missions.register("lab", Flight.MISSIO
 const Echoes = require("../public/js/echoes.js");
 Echoes.use(JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../public/data/echoes/index.json"), "utf8")).map((id) => require(`../public/data/echoes/${id}.json`)), require("../public/data/echoes/sets.json"));
 Missions.register("echo", Echoes.MISSION);
+const Repair = require("../public/js/repair.js");
+Missions.register("repair", Repair.MISSION);
 const file = (id) => require(`../public/data/missions/${id}.json`);
 
 const PORT = 3198, BASE = `http://localhost:${PORT}`;
@@ -133,6 +135,20 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   await sleep(150);
   d = host.last("room:missions");
   assert.deepStrictEqual(row(ana.id, "echo-festival").slice(2), [0, 2, 0, 0, 1], "Ana's Echo Lab row: wrong first, 2 tries, goal met");
+
+  // the repair bench: the server works out whether Volt wakes (the cracked camera never does)
+  await sleep(1050);
+  r = await benP.send({ m: "rep-volt", p: "yes", c: { sense: 1, think: 6, act: 7 } });
+  assert(r.ok && !r.correct && !r.goal, "the repair bench: a cracked camera in the Sense socket doesn't wake Volt");
+  await sleep(1050);
+  r = await benP.send({ m: "rep-volt", p: "yes", c: { sense: 2, think: 6, act: 7 } });
+  assert(r.ok && r.correct && r.goal, "the repair bench: a working part in every socket wakes Volt");
+  await sleep(1050);
+  r = await benP.send({ m: "rep-sort", p: 3, c: Object.fromEntries(Repair.PARTS.map((p, i) => ["b" + i, Repair.KINDS.indexOf(p.kind)])) });
+  assert(r.ok && r.correct && r.goal, "the repair bench: the battery is none of the three, and every part sorted right meets the goal");
+  await sleep(150);
+  d = host.last("room:missions");
+  assert.deepStrictEqual(row(ben.id, "rep-volt").slice(2), [0, 2, 1, 0, 1], "Ben's repair: wrong first, 2 tries, one part swapped, Volt awake");
 
   // the class's reading level
   assert(!(await ana.emit("host:settings", { tier: "cadet" })).ok, "students can't set it");

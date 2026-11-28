@@ -7,6 +7,8 @@
   <url><loc>https://circuitrebels.org/practice</loc></url>
   <url><loc>https://circuitrebels.org/race</loc></url>
   <url><loc>https://circuitrebels.org/lab</loc></url>
+  <url><loc>https://circuitrebels.org/echo</loc></url>
+  <url><loc>https://circuitrebels.org/repair</loc></url>
   <!-- blog: written by npm run blog -->
   <url><loc>https://circuitrebels.org/blog/</loc><lastmod>2026-11-22</lastmod></url>
   <url><loc>https://circuitrebels.org/blog/topic/lessons-explained</loc></url>

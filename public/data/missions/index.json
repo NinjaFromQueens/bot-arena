@@ -19,5 +19,7 @@
   "echo-festival",
   "echo-park",
   "echo-play",
-  "echo-archive"
+  "echo-archive",
+  "rep-sort",
+  "rep-volt"
 ]

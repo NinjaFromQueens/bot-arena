@@ -1,0 +1,75 @@
+{
+  "id": "rep-volt",
+  "title": "Wake up Volt",
+  "game": "repair",
+  "lesson": "robot",
+  "episode": 1,
+  "core": true,
+  "setting": "volt",
+  "allow": {
+    "sense": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "think": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "act": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "start": {
+    "sense": 0,
+    "think": 0,
+    "act": 0
+  },
+  "predict": {
+    "kind": "wakes",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "awake"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Volt has three empty sockets: Sense, Think and Act. Glitch's battery is clipped on. Fit a part in each socket, then power it on. Some salvage is damaged, so look closer first.",
+      "question": "Will Volt wake up?"
+    },
+    "cadet": {
+      "brief": "Give Volt one part for each socket: Sense, Think and Act. Look closely: some parts are broken!",
+      "question": "Will Volt wake up?"
+    },
+    "operative": {
+      "brief": "Three sockets, Sense, Think and Act, on Glitch's spare battery. Inspect the salvage, fit one working part per socket, and test.",
+      "question": "Will Volt start with these parts?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

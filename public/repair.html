@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repair bench · Circuit Rebels</title>
+<meta name="description" content="The Workshop's repair bench: sort salvaged parts into Sense, Think and Act, then fit Volt with one of each and power it on.">
+<link rel="icon" href="/img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  /* The repair bench (REP-1, docs/repair-bench-plan.md): the Workshop's bench under string lights. The salvage and Volt
+     are art (labeled placeholders until made); the bins, sockets and stamps are code, in the UI colors. */
+  body { background: #120f0d; }
+  body.painted { background: linear-gradient(rgba(14,11,9,.82), rgba(14,11,9,.92)), #120f0d url("/assets/scenes/workshop.webp") center / cover fixed no-repeat; }
+  .wrap { max-width: 1400px; }
+  .top { margin-bottom: 10px; }
+  .kick { font-family: var(--mono); font-size: 13px; letter-spacing: .16em; color: var(--orange-hi); }
+  .intro { display: grid; gap: 6px; margin: 6px 0 16px; }
+  .intro h2 { margin: 0; font-size: clamp(26px, 4vw, 40px); color: var(--fg); }
+  .intro p { margin: 0; font-size: 18px; color: #d9d5de; max-width: 66ch; }
+  .prints { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px; padding: 6px 4px 20px; }
+  .print { position: relative; display: grid; gap: 10px; align-content: start; padding: 12px 12px 16px; background: #f1e9da; color: #241d14; border-radius: 4px; box-shadow: 0 14px 30px rgba(0,0,0,.5); transform: rotate(-1deg); text-decoration: none; transition: transform .2s ease; }
+  .print:nth-child(even) { transform: rotate(1.2deg); }
+  .print:hover, .print:focus-visible { transform: rotate(0) translateY(-4px); outline: none; }
+  .print:focus-visible { box-shadow: 0 0 0 4px var(--orange-hi); }
+  .print .pic { aspect-ratio: 16 / 9; border-radius: 2px; background: #3a3842 center / cover no-repeat; position: relative; }
+  .print .pic img { position: absolute; left: 50%; bottom: 4%; height: 88%; transform: translateX(-50%); filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+  .print h3 { margin: 0; font-size: 22px; text-transform: none; letter-spacing: 0; color: #241d14; display: block; }
+  .print p { margin: 0; font-size: 16px; color: #4a3f31; } .print .kick { color: #a04a14; font-size: 12px; }
+  .print .st { font-family: var(--mono); font-size: 12px; color: #6b5d4b; } .print .go { justify-self: start; }
+  .solved { position: absolute; right: 18px; top: 26px; padding: 6px 12px; border: 4px solid #1f8a54; color: #1f8a54; font: 700 22px var(--display); transform: rotate(-10deg); background: rgba(241,233,218,.6); border-radius: 6px; }
+
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  @media (max-width: 920px) { .desk { grid-template-columns: minmax(0, 1fr); } }
+  .bench { position: relative; display: grid; gap: 14px; padding: 16px; border-radius: 14px; background: linear-gradient(#3a2b1f, #2a1f17); border: 3px solid #7a6446; box-shadow: 0 0 0 6px #2b231b, 0 18px 50px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,220,170,.12); min-width: 0; }
+  .lights { position: absolute; left: 10px; right: 10px; top: -4px; height: 14px; background: radial-gradient(circle, #ffd36b 0 3px, transparent 4px) 0 0 / 46px 14px repeat-x; filter: drop-shadow(0 0 6px #ffb347); opacity: .85; pointer-events: none; }
+  .tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; min-height: 60px; }
+  .part { position: relative; display: grid; gap: 4px; justify-items: center; padding: 8px 6px 8px; border-radius: 10px; background: #efe6d6; color: #241d14; border: 2px solid transparent; cursor: grab; font: 600 14px var(--body); text-align: center; line-height: 1.15; touch-action: none; box-shadow: 0 4px 10px rgba(0,0,0,.35); }
+  .part:hover, .part:focus-visible { border-color: var(--orange-hi); outline: none; }
+  .part.sel { border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange), 0 4px 10px rgba(0,0,0,.35); }
+  .part.used { opacity: .35; cursor: default; }
+  .part.dragging { opacity: .4; }
+  .part .pic { width: 74px; height: 58px; display: grid; place-items: center; }
+  .part .pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .part .ph { width: 74px; height: 58px; display: grid; place-content: center; gap: 2px; border-radius: 8px; background: #c9bfae; font-size: 26px; }
+  .part .ph small { font: 500 8px var(--mono); color: #5a4f40; }
+  .look { position: absolute; right: 4px; top: 4px; width: 30px; height: 30px; min-width: 0; padding: 0; border-radius: 50%; border: 1.5px solid #8a7a62; background: #fff8ec; font-size: 15px; cursor: zoom-in; }
+  .look:hover, .look:focus-visible { border-color: var(--orange); outline: none; }
+  .part .mark { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; font: 700 13px var(--display); display: grid; place-items: center; }
+  .part .mark.good { background: #3fbf7f; color: #062b18; } .part .mark.bad { background: #ff5d5d; color: #2b0606; }
+  .ghost-part { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%) rotate(-4deg); }
+  .bins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 700px) { .bins { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bin { display: grid; grid-template-rows: auto 1fr; gap: 6px; min-height: 150px; padding: 8px; border-radius: 12px; border: 2px dashed rgba(255,230,190,.45); background: rgba(0,0,0,.22); color: var(--fg); text-align: left; cursor: pointer; font: inherit; }
+  .bin:hover, .bin:focus-visible, .bin.over { border-color: var(--orange-hi); background: rgba(244,101,36,.12); outline: none; }
+  .bin h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--fg); }
+  .bin h3 .ic { font-size: 22px; }
+  .bin .in { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; align-content: start; }
+  .bin .in .part { cursor: grab; font-size: 12px; }
+  .bin .in .part .pic, .bin .in .part .ph { width: 56px; height: 42px; font-size: 20px; }
+  .bin.stamped-good { border-style: solid; border-color: #3fbf7f; } .bin.stamped-bad { border-style: solid; border-color: #ff6b6b; }
+
+  /* Volt and its sockets */
+  .voltbay { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 12px; min-height: 320px; }
+  @media (max-width: 700px) { .voltbay { grid-template-columns: minmax(0, 1fr); } }
+  .voltpic { position: relative; display: grid; place-items: center; min-height: 300px; }
+  .voltpic img { max-height: 330px; max-width: 100%; filter: drop-shadow(0 14px 18px rgba(0,0,0,.6)); transition: filter .4s; }
+  .voltpic.awake img { filter: drop-shadow(0 0 28px rgba(80,190,255,.55)) drop-shadow(0 14px 18px rgba(0,0,0,.6)); }
+  .voltpic .glow { position: absolute; border-radius: 50%; pointer-events: none; }
+  .battery { position: absolute; right: 4%; bottom: 6%; padding: 6px 10px; border-radius: 10px; background: #efe6d6; color: #241d14; font: 700 13px var(--mono); box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+  .battery.hum { animation: hum .25s linear 6; } @keyframes hum { 50% { transform: translateX(1px); box-shadow: 0 0 14px #ffd36b; } }
+  .sockets { display: grid; gap: 12px; }
+  .socket { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 86px; padding: 10px; border-radius: 12px; border: 2px dashed rgba(255,230,190,.5); background: rgba(0,0,0,.25); color: var(--fg); text-align: left; cursor: pointer; font: inherit; }
+  .socket:hover, .socket:focus-visible, .socket.over { border-color: var(--orange-hi); outline: none; background: rgba(244,101,36,.12); }
+  .socket .slot { width: 64px; height: 56px; border-radius: 10px; background: #1b1714; display: grid; place-items: center; font-size: 26px; box-shadow: inset 0 0 0 2px #4d3f31; overflow: hidden; }
+  .socket .slot img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .socket b { display: block; font-family: var(--display); font-size: 18px; }
+  .socket span { color: #d9d5de; font-size: 14px; }
+  .socket.filled { border-style: solid; border-color: #c9a46a; }
+  .socket.ok { border-color: #3fbf7f; box-shadow: 0 0 0 3px rgba(63,191,127,.3); } .socket.fail { border-color: #ff6b6b; box-shadow: 0 0 0 3px rgba(255,107,107,.3); }
+  .socket .res { position: absolute; right: 8px; top: 8px; font: 700 14px var(--display); padding: 2px 8px; border-radius: 6px; border: 2px solid currentColor; transform: rotate(-6deg); animation: stampin .3s cubic-bezier(.2,1.5,.4,1); background: rgba(13,12,16,.7); }
+  .socket .res.good { color: #4fd18b; } .socket .res.bad { color: #ff6b6b; }
+  @keyframes stampin { from { transform: rotate(-6deg) scale(2); opacity: 0; } }
+  .bigstamp { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-10deg); z-index: 8; padding: 10px 24px; border: 8px solid currentColor; border-radius: 14px; font: 700 clamp(28px, 4.6vw, 60px) var(--display); background: rgba(13,12,16,.6); animation: bigin .38s cubic-bezier(.2,1.5,.4,1); white-space: nowrap; pointer-events: none; }
+  .bigstamp.good { color: #4fd18b; } .bigstamp.bad { color: #ff6b6b; }
+  @keyframes bigin { from { transform: translate(-50%, -50%) rotate(-10deg) scale(2.3); opacity: 0; } }
+
+  /* a close look at one part */
+  .closeup { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(8,6,5,.78); padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); animation: fadein .2s ease; }
+  @keyframes fadein { from { opacity: 0; } }
+  .closeup .box { width: min(560px, 100%); display: grid; gap: 12px; padding: 18px; border-radius: 16px; background: #efe6d6; color: #241d14; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  .closeup .lensv { justify-self: center; width: 230px; height: 230px; border-radius: 50%; border: 6px solid #c9a46a; box-shadow: 0 0 0 4px #2b231b, inset 0 0 30px rgba(0,0,0,.3); background: #fff8ec; display: grid; place-items: center; overflow: hidden; font-size: 88px; }
+  .closeup .lensv img { width: 100%; height: 100%; object-fit: contain; }
+  .closeup h3 { margin: 0; font-size: 24px; text-transform: none; letter-spacing: 0; color: #241d14; }
+  .closeup p { margin: 0; font-size: 17px; color: #3e3428; }
+  .closeup .verd { font-weight: 700; }
+  .closeup .verd.bad { color: #b3261e; } .closeup .verd.good { color: #1f7a4a; }
+
+  .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; position: sticky; top: 10px; }
+  @media (max-width: 920px) { .side { position: static; } }
+  .who { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .who img { width: 70px; height: 70px; object-fit: cover; object-position: top; border-radius: 12px; background: #2b231b; }
+  .who h2 { margin: 0; font-size: 22px; line-height: 1.1; color: var(--fg); }
+  .who p { margin: 4px 0 0; font-size: 15px; color: #d9d5de; }
+  .who p b { color: var(--orange-hi); font-family: var(--display); }
+  .side .pcard { padding: 10px; gap: 8px; }
+  .side .pcard .popts { grid-template-columns: 1fr 1fr; }
+  .strip { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--panel-hi, #24232b); border: 1.5px solid var(--line); font-size: 15px; }
+  .strip span { color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+  .count { font: 500 13px var(--mono); color: var(--muted); }
+  .tray .count.all { grid-column: 1 / -1; margin: 0; font-size: 15px; color: #f2e6d2; }
+  .side .btn.big { width: 100%; }
+  .changeline { font-size: 15px; color: #d9d5de; }
+  #result { display: grid; gap: 10px; margin-top: 16px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nudge { animation: nudge .5s ease; } @keyframes nudge { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .headline { font-family: var(--display); font-weight: 700; font-size: 22px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .headline.good { color: var(--good); } .headline.bad { color: var(--bad); }
+  .finding { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+  .finding .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--ink); }
+  .finding.good .ic { background: var(--good); } .finding.bad .ic { background: var(--bad); } .finding.info .ic { background: var(--blue); }
+  .finding h4 { margin: 0 0 2px; font-family: var(--display); font-size: 16px; }
+  .finding p { color: #d9d5de; font-size: 15px; margin: 0; }
+  .tipbox { padding: 12px 14px; border-radius: 12px; border: 1.5px dashed var(--orange); background: var(--orange-soft); font-size: 16px; }
+  .tipbox b { font-family: var(--display); color: var(--orange-hi); display: block; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+  #result > div:not(.verdict):not(.acts) { display: grid; gap: 8px; }
+  @media (prefers-reduced-motion: reduce) { .print, .socket .res, .bigstamp, .battery.hum, .closeup, .nudge { animation: none !important; transition: none !important; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body data-page="repair">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" data-tip="Go to the Circuit Rebels home page.">
+      <img class="logo" src="/img/logo.svg" alt="">
+      <div><small>Circuit Rebels</small><h1 style="font-size:28px">Repair bench</h1></div>
+    </a>
+    <div class="headright">
+      <button class="btn ghost" id="snd" type="button" style="padding:8px 14px" data-tip="Turn the Workshop's music and sounds on or off. They start off.">Sound: off</button>
+      <a class="btn ghost" id="tolist" href="/repair" style="padding:8px 14px" data-tip="Both repair bench missions.">The bench</a>
+      <a class="btn ghost" href="/learn#lesson-robot" style="padding:8px 14px" data-tip="The lesson: What makes a robot?">Lesson</a>
+    </div>
+  </header>
+  <section class="intro" id="intro"><span class="kick">THE WORKSHOP · REPAIR BENCH</span><h2>Loading...</h2></section>
+  <main id="main"></main>
+</div>
+<script src="/js/tips.js"></script>
+<script src="/js/tiers.js"></script>
+<script src="/js/missions.js"></script>
+<script src="/js/repair.js"></script>
+<script src="/js/cards.js"></script>
+<script src="/js/storysound.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script>if (window.io && location.protocol !== "file:") window.baSocket = io(); // shared with presence.js; mission runs reach the teacher's board in a class game</script>
+<script src="/js/presence.js"></script>
+<script src="/js/account.js"></script>
+<script src="/js/runbar.js"></script>
+<script src="/js/bench.js"></script>
+</body>
+</html>

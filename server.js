@@ -33,6 +33,7 @@ Missions.register("racer", Race.MISSION); Missions.register("lab", Flight.MISSIO
 // Echo Lab's cases and sets, read once like the mission files (the model works out every verdict from them)
 Echoes.use(JSON.parse(fs.readFileSync(path.join(pub, "data/echoes/index.json"), "utf8")).map((id) => JSON.parse(fs.readFileSync(path.join(pub, `data/echoes/${id}.json`), "utf8"))), JSON.parse(fs.readFileSync(path.join(pub, "data/echoes/sets.json"), "utf8")));
 Missions.register("echo", Echoes.MISSION);
+Missions.register("repair", require("./public/js/repair.js").MISSION); // the repair bench: its parts live in the model
 // the story's episodes, read once like the mission files: the class Now signal only accepts their missions
 const EPISODES = JSON.parse(fs.readFileSync(path.join(pub, "data/episodes/index.json"), "utf8")).map((id) => JSON.parse(fs.readFileSync(path.join(pub, `data/episodes/${id}.json`), "utf8")));
 const MISSION_FILES = new Map(JSON.parse(fs.readFileSync(path.join(pub, "data/missions/index.json"), "utf8"))
@@ -326,7 +327,7 @@ function settleForfeits(room) {
 // ---------------- presence ----------------
 // Which page each connected device is on. The home page gets anonymous counts; a teacher's board gets
 // a page + number for each of its own students (only when the student's saved game pass checks out).
-const PAGES = ["home", "play", "host", "practice", "lab", "learn", "race", "mission", "map", "echo"];
+const PAGES = ["home", "play", "host", "practice", "lab", "learn", "race", "mission", "map", "echo", "repair"];
 const presence = new Map(); // socket.id -> { page, n, t, code, playerId }
 function presenceCounts() {
   const c = { online: 0, play: 0, practice: 0, lab: 0, learn: 0, race: 0, live: 0 };

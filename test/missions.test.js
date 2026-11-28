@@ -13,6 +13,15 @@ Missions.register("challenge", Challenges.MISSION);
 const Echoes = require("../public/js/echoes.js");
 Echoes.use(JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../public/data/echoes/index.json"), "utf8")).map((id) => require(`../public/data/echoes/${id}.json`)), require("../public/data/echoes/sets.json"));
 Missions.register("echo", Echoes.MISSION);
+const Repair = require("../public/js/repair.js");
+Missions.register("repair", Repair.MISSION);
+// sorting ten parts into four bins has a million answers: the right sort, everything in "None of these", and the right
+// sort with each part moved to each wrong bin
+function sortSamples() {
+  const right = Object.fromEntries(Repair.PARTS.map((p, i) => ["b" + i, Repair.KINDS.indexOf(p.kind)])), out = [right, Object.fromEntries(Repair.PARTS.map((_, i) => ["b" + i, 3]))];
+  Repair.PARTS.forEach((_, i) => [0, 1, 2, 3].forEach((b) => { if (b !== right["b" + i]) out.push({ ...right, ["b" + i]: b }); }));
+  return out;
+}
 // a Lab design has billions of combinations, so Lab missions run on a sample: the default car, a design that earns the
 // mission (test/lab-solutions.json, shared with lab.test.js), and that design with each setting at its lowest and highest
 const SOLUTIONS = require("./lab-solutions.json");
@@ -45,7 +54,7 @@ for (const id of index) {
   for (const t of ["cadet", "recruit", "operative"]) for (const f of ["brief", "question"]) assert(Missions.text(m, f, t).trim(), `mission ${id}: ${t} ${f} is empty`);
   const values = Missions.options(m, "recruit").map((o) => o.value);
   let met = 0;
-  const all = m.game === "lab" ? labSamples(m) : m.game === "challenge" ? challengeSamples(m) : Missions.allChoices(m);
+  const all = m.game === "lab" ? labSamples(m) : m.game === "challenge" ? challengeSamples(m) : m.game === "repair" && m.setting === "salvage" ? sortSamples() : Missions.allChoices(m);
   runs += all.length;
   for (const c of all) {
     const at = `mission ${id} with ${JSON.stringify(c)}`;
@@ -59,7 +68,7 @@ for (const id of index) {
     if (Missions.once(m)) assert.deepStrictEqual(ans, Missions.answer(m, all[0]), `${at}: a question asked once compares every choice, so its answer can't depend on the one picked`);
     if (m.predict.kind === "firstHome" && m.goal.kind === "bestGear") assert.strictEqual(run.goal, c.gear === ans, `${at}: only the gear that finishes first meets the goal`);
     // the explain card: findings and a tip, and a tip's change really is better (it reaches the goal, or gets there faster)
-    const model = { racer: Race.MISSION, lab: Flight.MISSION, challenge: Challenges.MISSION, echo: Echoes.MISSION }[m.game];
+    const model = { racer: Race.MISSION, lab: Flight.MISSION, challenge: Challenges.MISSION, echo: Echoes.MISSION, repair: Repair.MISSION }[m.game];
     if (!model.explain) continue; // the Lab keeps its own flight report (Flight.explain)
     const e = model.explain(m, Missions.choice(m, c));
     assert(e.headline && e.headline.text && e.items.length && e.tip && e.tip.text, `${at}: the explain card needs a headline, findings and a tip`);

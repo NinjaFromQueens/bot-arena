@@ -54,9 +54,17 @@
       "explain": "Seeing the block is sensing. Then the computer thinks, and the servos act."
     }
   ],
-  "missions": [],
+  "missions": [
+    "rep-sort",
+    "rep-volt"
+  ],
   "next": {
-    "label": "Build your first robot",
-    "href": "/practice"
+    "label": {
+      "cadet": "Fix the little robot",
+      "recruit": "Fix a robot at the Workshop",
+      "operative": "Repair a robot at the Workshop"
+    },
+    "mission": "rep-sort",
+    "game": "repair"
   }
 }
