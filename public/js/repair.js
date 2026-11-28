@@ -1,7 +1,7 @@
 /*
  * The repair bench (REP-1, docs/repair-bench-plan.md): Episode 1's first mission, at the Workshop.
  * UMD: the server, the tests and the /repair page share it.
- * - The salvage: ten parts from the scrap pile, each Sense, Think, Act, or neither (Glitch's battery powers all three
+ * - The salvage: ten parts from the scrap pile (a damaged part's `focus` is where its close look zooms: x%, y%, scale), each Sense, Think, Act, or neither (Glitch's battery powers all three
  *   but does none of them). Two are damaged, and only a close look shows it.
  * - sort(bins): which parts are in the right bin, and why each wrong one isn't.
  * - power(sockets): Volt's three sockets (Sense, Think, Act) with Glitch's battery clipped on. Volt wakes only with a
@@ -20,7 +20,7 @@
 
   // the salvage, in the order the bench lays it out (ids never change: progress and the mission files use places)
   const PARTS = [
-    { id: "camera", kind: "sense", works: false, pic: "part_camera", name: "Old camera",
+    { id: "camera", kind: "sense", works: false, pic: "part_camera", focus: [28, 58, 1.9], name: "Old camera",
       does: { cadet: "It sees.", recruit: "It sees the world around the robot.", operative: "An image sensor: it turns light into pictures the brain can read." },
       look: { cadet: "The glass is cracked! It can't see.", recruit: "Look closer: the lens is cracked right across. Light can't get through to the sensor, so it can't see.", operative: "The lens is shattered: no clean image reaches the sensor, so it reports nothing useful." } },
     { id: "ultrasonic", kind: "sense", works: true, pic: "part_ultrasonic", name: "Ultrasonic sensor",
@@ -32,10 +32,10 @@
     { id: "lidar", kind: "sense", works: true, pic: "part_lidar", name: "Lidar puck",
       does: { cadet: "It spins and sees with light.", recruit: "It spins a laser around to map what's near the robot.", operative: "A spinning laser rangefinder that maps distances all around." },
       look: { cadet: "It spins. It looks fine.", recruit: "It spins freely and the little window is clean.", operative: "Spins freely; the optical window is clean." } },
-    { id: "board", kind: "think", works: false, pic: "part_board_burnt", name: "Green circuit board",
+    { id: "board", kind: "think", works: false, pic: "part_board_burnt", focus: [55, 40, 1.9], name: "Green circuit board",
       does: { cadet: "It's a robot brain.", recruit: "A small computer: a robot brain that decides what to do.", operative: "A microcontroller board: it runs the program that decides what to do." },
       look: { cadet: "There's a black burn mark on the chip! It's broken.", recruit: "Look closer: the main chip has a black scorch mark. It's burnt out, so it can't run anything.", operative: "The processor is scorched: the board won't boot." } },
-    { id: "controller", kind: "think", works: true, pic: "part_controller", name: "Blue controller",
+    { id: "controller", kind: "think", works: true, pic: "part_controller", name: "Teal controller",
       does: { cadet: "It's a robot brain.", recruit: "A small computer: a robot brain that decides what to do.", operative: "A microcontroller: it runs the program that decides what to do." },
       look: { cadet: "It looks clean. A tiny light blinks.", recruit: "Clean and shiny, and a tiny status light blinks when you touch the battery to it.", operative: "No damage; the status LED blinks under power." } },
     { id: "wheels", kind: "act", works: true, pic: "part_wheels", name: "Wheel motor",

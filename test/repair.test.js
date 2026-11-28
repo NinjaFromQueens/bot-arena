@@ -46,5 +46,5 @@ const empty = R.power({ sense: at("touch"), think: at("controller"), act: 0 });
 assert(!empty.awake && empty.stopAt === "act" && /empty/.test(empty.steps[2].why), "an empty Act socket");
 const twice = R.power({ sense: at("touch"), think: at("controller"), act: at("touch") });
 assert(!twice.awake, "one part can't sit in two sockets");
-assert(R.power({ sense: at("ultrasonic"), think: at("controller"), act: at("wheels") }).awake, "ultrasonic, the blue controller and the wheel motor wake Volt");
+assert(R.power({ sense: at("ultrasonic"), think: at("controller"), act: at("wheels") }).awake, "ultrasonic, the teal controller and the wheel motor wake Volt");
 console.log(`Repair bench tests passed (${n} socket combinations, ${woke} wake Volt)`);

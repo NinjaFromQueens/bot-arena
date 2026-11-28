@@ -44,6 +44,7 @@
     sound.look();
     const o = el("div", "closeup"), box = el("div", "box"), lens = el("div", "lensv");
     lens.appendChild(pic(p, true));
+    const im = lens.querySelector("img"); if (im && p.focus) { im.style.transformOrigin = `${p.focus[0]}% ${p.focus[1]}%`; im.style.transform = `scale(${p.focus[2]})`; } // the damage, up close
     const close = btn(T({ cadet: "Done", recruit: "Done looking", operative: "Close" }), "Put the part back on the bench.", () => o.remove(), "btn");
     box.append(lens, el("h3", "", T(p.name)), el("p", "", T(p.does)), el("p", "verd " + (p.works ? "good" : "bad"), T(p.look)), close);
     o.appendChild(box); o.onclick = (e) => { if (e.target === o) o.remove(); };
