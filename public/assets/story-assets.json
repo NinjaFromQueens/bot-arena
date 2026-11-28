@@ -719,32 +719,40 @@
    "kind": "music",
    "secs": 60,
    "prompt": "Archive theme: hushed and curious, soft music box over warm synth pads, slow and dusty, a sense of wonder in a forgotten place, kid-friendly, seamless loop, original melody",
-   "made": false,
-   "batch": "echo-2"
+   "made": true,
+   "batch": "echo-2",
+   "job": "88160750-6e0e-4617-9dff-34521d1a0054",
+   "credits": 3.84
   },
   "amb_archive": {
    "file": "/assets/audio/ambient/archive.mp3",
    "kind": "ambience",
    "secs": 60,
    "prompt": "A vast silent underground library: a faint hum of old servers, distant water drips, the odd relay click, still air, seamless loop",
-   "made": false,
-   "batch": "echo-2"
+   "made": true,
+   "batch": "echo-2",
+   "job": "3a05cb3b-c815-413d-8d9f-a4023bbaae44",
+   "credits": 3.84
   },
   "sfx_echo_lens": {
    "file": "/assets/audio/sfx/echo_lens.mp3",
    "kind": "sfx",
    "secs": 1,
    "prompt": "A soft glass lens click and a gentle focusing whir, like a jeweler's loupe being raised, clean and quiet",
-   "made": false,
-   "batch": "echo-2"
+   "made": true,
+   "batch": "echo-2",
+   "job": "cd7cc97f-9ed6-4c8c-b8b0-b4d216a493c6",
+   "credits": 0.75
   },
   "sfx_echo_scan": {
    "file": "/assets/audio/sfx/echo_scan.mp3",
    "kind": "sfx",
    "secs": 1.5,
    "prompt": "A short friendly scanner sweep passing over a photo: a soft rising electronic shimmer, gentle, not harsh",
-   "made": false,
-   "batch": "echo-2"
+   "made": true,
+   "batch": "echo-2",
+   "job": "465273a9-8a7a-4b16-86a0-c534d93c9d78",
+   "credits": 0.75
   },
   "sfx_echo_stamp": {
    "file": "/assets/audio/sfx/echo_stamp.mp3",
@@ -752,23 +760,34 @@
    "secs": 1,
    "prompt": "A rubber stamp pressed firmly onto paper on a wooden desk: one solid thunk",
    "made": false,
-   "batch": "echo-2"
+   "batch": "echo-2",
+   "tries": [
+    {
+     "job": "c223c5e2-ddc3-4508-b175-38ed8e8cf08d",
+     "credits": 0.75,
+     "note": "came out as a flat noise bed at about -60 dB with no thunk: not used; the synthesized thud plays until a redo"
+    }
+   ]
   },
   "sfx_echo_paper": {
    "file": "/assets/audio/sfx/echo_paper.mp3",
    "kind": "sfx",
    "secs": 1.5,
    "prompt": "Old photo prints slid out of a folder and spread across a wooden desk, a soft paper shuffle",
-   "made": false,
-   "batch": "echo-2"
+   "made": true,
+   "batch": "echo-2",
+   "job": "8698aad8-8230-4d55-a035-c72a86433fac",
+   "credits": 0.75
   },
   "sfx_echo_type": {
    "file": "/assets/audio/sfx/echo_type.mp3",
    "kind": "sfx",
    "secs": 2,
    "prompt": "A short burst of quiet retro computer terminal typing, soft electronic key clicks with a tiny chirp at the end",
-   "made": false,
-   "batch": "echo-2"
+   "made": true,
+   "batch": "echo-2",
+   "job": "ea4e7b7d-d29b-4ae0-8583-4e77120d6f99",
+   "credits": 0.75
   },
   "part_camera": {
    "file": "/assets/parts/camera.webp",
