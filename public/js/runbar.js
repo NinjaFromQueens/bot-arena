@@ -12,7 +12,8 @@
   const ls = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(u))));
   const T = (v) => (window.Tier ? Tier.text(v, Tier.current()) : v && typeof v === "object" ? v.recruit : v);
-  const withStory = () => (window.Story ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/js/story.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
+  const stamp = (() => { try { return new URL(document.currentScript.src).search; } catch { return ""; } })(); // this deploy's ?v= (lib/pages.js), so story.js matches
+  const withStory = () => (window.Story ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/js/story.js" + stamp; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
 
   withStory()
     .then(() => get("/data/episodes/index.json"))

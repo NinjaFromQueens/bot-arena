@@ -25,6 +25,8 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: false } });
 
 const pub = path.join(__dirname, "public");
+// pages first, with their scripts and stylesheets stamped with this deploy's version (lib/pages.js), then every file as it is
+require("./lib/pages")({ app, pub, version: process.env.RENDER_GIT_COMMIT || Date.now().toString(36), keep: !!process.env.RENDER });
 app.use(express.static(pub, { extensions: ["html"] }));
 // the mission files, read once (they only change with a deploy); the games' models work out every answer
 Missions.register("racer", Race.MISSION); Missions.register("lab", Flight.MISSION); Missions.register("challenge", Challenges.MISSION);
