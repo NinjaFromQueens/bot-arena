@@ -54,5 +54,9 @@
     "label": "Try the Semi Jump in the Lab",
     "mission": "lab-semi",
     "game": "lab"
+  },
+  "card": {
+    "pic": "/assets/scenes/bridge_blockade.webp",
+    "fit": "cover"
   }
 }

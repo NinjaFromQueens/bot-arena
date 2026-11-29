@@ -66,5 +66,8 @@
     },
     "mission": "rep-sort",
     "game": "repair"
+  },
+  "card": {
+    "pic": "/assets/characters/volt/stage1_power.webp"
   }
 }

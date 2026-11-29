@@ -78,5 +78,11 @@
   "next": {
     "label": "Pick the best sensor for your robot",
     "href": "/practice"
+  },
+  "card": {
+    "pics": [
+      "/assets/parts/ultrasonic.webp",
+      "/assets/parts/lidar.webp"
+    ]
   }
 }

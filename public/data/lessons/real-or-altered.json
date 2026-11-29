@@ -138,5 +138,9 @@
     },
     "mission": "echo-festival",
     "game": "echo"
+  },
+  "card": {
+    "pic": "/assets/echoes/festival_2034.webp",
+    "fit": "cover"
   }
 }

@@ -9,21 +9,53 @@
 <link rel="stylesheet" href="/css/style.css">
 <style>
   /* Layout: lesson list (cards with progress) <-> one lesson at a time, stepped like a book: one card per screen with Back/Next. */
-  .wrap { max-width: 980px; }
-  .lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-  .lcard { text-align: left; background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; display: grid; gap: 6px; position: relative; transition: border-color .15s, transform .1s; }
-  .lcard:hover { border-color: #6a6772; transform: translateY(-2px); }
-  .lcard .num { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .12em; }
-  .lcard h2 { font-size: 21px; }
-  .lcard p { color: var(--muted); font-size: 15px; }
-  .lcard .meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .lcard.done { border-color: #4fd18b77; }
-  .lcard .badge { font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #4fd18b26; color: var(--good); }
-  .progressline { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; }
-  .pbar { flex: 1; height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
-  .pbar i { display: block; height: 100%; background: linear-gradient(90deg, #3cb877, var(--good)); transition: width .4s; }
-  .ptext { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
-
+  .wrap { max-width: 1080px; }
+  /* The list (LV-1): a welcome from Rivet with the reading level and the progress as the Workshop's string of lights,
+     then a chapter per story episode with its painted place, and picture cards (Up next, DONE with stars). */
+  body.painted { background: linear-gradient(rgba(14,11,9,.84), rgba(14,11,9,.93)), var(--bg) url("/assets/scenes/workshop.webp") center / cover fixed no-repeat; }
+  .hero { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; padding: 16px; margin: 4px 0 22px; border-radius: 18px; background: linear-gradient(135deg, rgba(244,101,36,.18), rgba(53,194,176,.12)), rgba(20,18,24,.85); border: 2px solid #5a4632; box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,170,.12); }
+  .hero .host { width: 120px; height: 120px; object-fit: cover; object-position: top; border-radius: 16px; background: #2b231b; border: 2px solid #7a6446; }
+  .hero .hello { display: grid; gap: 6px; min-width: 0; }
+  .hero .kick { font-family: var(--mono); font-size: 12px; letter-spacing: .16em; color: var(--orange-hi); }
+  .hero h2 { margin: 0; font-size: clamp(24px, 3.4vw, 34px); color: var(--fg); }
+  .hero p { margin: 0; font-size: 17px; color: #e3ddd2; max-width: 62ch; } .hero p b { color: var(--orange-hi); font-family: var(--display); }
+  .levels { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+  .lvlab { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+  .lvl { display: grid; gap: 0; min-height: 44px; padding: 5px 12px; border-radius: 12px; border: 2px solid var(--line); background: rgba(13,12,16,.6); color: var(--fg); cursor: pointer; text-align: center; font: inherit; }
+  .lvl b { font-family: var(--display); font-size: 15px; } .lvl small { font-size: 12px; color: var(--muted); }
+  .lvl:hover, .lvl:focus-visible { border-color: var(--orange-hi); outline: none; }
+  .lvl[aria-pressed="true"] { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 2px var(--orange); }
+  .lvl:disabled { cursor: default; opacity: .7; }
+  .lights { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .bulbs { flex: 1; min-width: 200px; display: flex; justify-content: space-between; align-items: flex-start; height: 26px; padding: 0 6px; background: linear-gradient(transparent 5px, #2b231b 5px, #2b231b 7px, transparent 7px); }
+  .bulbs i { width: 12px; height: 16px; margin-top: 6px; border-radius: 50% 50% 45% 45%; background: #4a4038; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+  .bulbs i.on { background: #ffd36b; box-shadow: 0 0 10px #ffb347, 0 0 2px #fff inset; }
+  .ptext { font-family: var(--mono); font-size: 13px; color: #e3ddd2; white-space: nowrap; }
+  .chapter { margin: 0 0 26px; }
+  .chead { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 104px; padding: 14px 18px; margin-bottom: 12px; border-radius: 16px; background: #1c1922 center / cover no-repeat; border: 2px solid #3a3644; border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .chead .kick { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--c); text-shadow: 0 1px 2px #000; }
+  .chead h2 { margin: 2px 0 0; font-size: clamp(22px, 3vw, 30px); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+  .cprog { font: 600 13px var(--mono); padding: 4px 10px; border-radius: 999px; background: rgba(13,12,16,.75); color: #e3ddd2; white-space: nowrap; }
+  .lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+  .lcard { position: relative; display: grid; grid-template-rows: auto 1fr; text-align: left; padding: 0; overflow: hidden; background: #1e1c24; border: 2px solid #3a3644; border-radius: 16px; cursor: pointer; color: var(--fg); font: inherit; box-shadow: 0 8px 22px rgba(0,0,0,.35); transition: transform .15s ease, border-color .15s, box-shadow .15s; }
+  .lcard:hover, .lcard:focus-visible { border-color: var(--c); transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 14px 30px rgba(0,0,0,.5), 0 0 0 2px color-mix(in srgb, var(--c) 40%, transparent); outline: none; }
+  .lcard .art { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; background: #2a2733; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--c) 55%, #fff 0%) 0%, color-mix(in srgb, var(--c) 30%, #15131a) 70%); }
+  .lcard .art img { max-width: 78%; max-height: 86%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); transition: transform .2s ease; }
+  .lcard .art.cover img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; filter: none; }
+  .lcard .art.multi { display: flex; justify-content: center; gap: 4px; } .lcard .art.multi img { max-width: 36%; }
+  .lcard:hover .art img { transform: scale(1.06); }
+  .lcard .art .icon { font-size: 54px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+  .lcard .lbody { display: grid; gap: 6px; align-content: start; padding: 12px 14px 14px; }
+  .lcard h3 { margin: 0; font-family: var(--display); font-size: 19px; line-height: 1.15; color: var(--fg); text-transform: none; letter-spacing: 0; }
+  .lcard p { margin: 0; color: #c9c4d2; font-size: 15px; }
+  .lcard .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .lcard .stars { color: #ffd36b; font-size: 17px; letter-spacing: 1px; }
+  .lcard.done { border-color: #4fd18b88; }
+  .lcard .stamp { position: absolute; right: 10px; top: 12px; padding: 3px 10px; border: 3px solid #4fd18b; color: #4fd18b; font: 700 16px var(--display); transform: rotate(-9deg); background: rgba(10,30,20,.75); border-radius: 6px; }
+  .lcard .ribbon { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 8px; background: var(--orange); color: #1a0d05; font: 700 13px var(--display); letter-spacing: .06em; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+  .lcard.next { border-color: var(--orange); box-shadow: 0 0 0 2px var(--orange), 0 12px 28px rgba(244,101,36,.25); }
+  @media (max-width: 560px) { .hero { grid-template-columns: 76px minmax(0, 1fr); align-items: start; } .hero .host { width: 76px; height: 76px; } }
+  @media (prefers-reduced-motion: reduce) { .lcard, .lcard .art img { transition: none; } .lcard:hover, .lcard:focus-visible { transform: none; } .lcard:hover .art img { transform: none; } }
   .lesson { display: grid; gap: 14px; }
   .lhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .lhead h2 { font-size: 26px; }
@@ -156,9 +188,8 @@
   </header>
 
   <section id="v-list">
-    <p class="intro" style="margin-bottom:10px">Short lessons you can do on your own. Each one takes about 5 minutes and ends with a challenge in the games.</p>
-    <div class="progressline"><div class="pbar"><i id="pbar"></i></div><span class="ptext" id="ptext"></span></div>
-    <div class="lessons" id="lessons"></div>
+    <section class="hero" id="hero"><span class="ptext" id="ptext">Loading the lessons...</span></section>
+    <div id="lessons"></div>
   </section>
 
   <section id="v-lesson" class="lesson" hidden>

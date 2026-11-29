@@ -21,7 +21,7 @@
   const missionHref = (game, id) => { const page = PAGE[game] || "race", off = window.OFFLINE_PAGES; return `${off ? off[page] || "https://circuitrebels.org/" + page : "/" + page}?mission=${encodeURIComponent(id)}`; };
   function fromData(d) {
     return {
-      id: d.id, n: T(d.title), about: T(d.about),
+      id: d.id, n: T(d.title), about: T(d.about), episode: d.episode || 0, card: d.card || null,
       steps: d.steps.filter((s) => !s.only || s.only.includes(tier)).map((s) => {
         if (s.type === "read") { const h = T(s.html); return { type: "read", html: Array.isArray(h) ? h.join("\n") : h }; }
         if (s.type === "quiz") return { type: "quiz", q: T(s.q), options: T(s.options), answer: T(s.answer), explain: T(s.explain) };
@@ -54,19 +54,91 @@
   }
 
   // ---------------- list ----------------
+  // The lessons as story chapters: one per Season 1 episode (season.json names it and its place), each with its place's
+  // painted banner; a card shows the lesson's picture (`card` in its file), "Up next" on the first lesson not done, and a
+  // DONE stamp with stars for the quiz. A welcome from Commander Rivet holds the reading level switch and the progress,
+  // drawn as the Workshop's string of lights (a lit bulb per lesson done, with the count in words).
+  let SEASON = null;
+  async function loadSeason() {
+    if (window.SEASON_DATA) return window.SEASON_DATA;
+    const r = await fetch("/data/season.json"); if (!r.ok) throw new Error("season " + r.status);
+    return r.json();
+  }
+  const CHAPTER = { // a chapter's banner (a painted place) and color; the words come from season.json
+    1: { bg: "/assets/scenes/archive.webp", c: "#35c2b0" }, 2: { bg: "/assets/scenes/workshop.webp", c: "#f7b733" },
+    3: { bg: "/assets/scenes/scrap_pile.webp", c: "#f46524" }, 4: { bg: "/assets/scenes/omni_core.webp", c: "#4cc9f0" },
+    5: { bg: "/assets/scenes/bridge_blockade.webp", c: "#ffb347" }, 6: { bg: "/assets/scenes/city_restored.webp", c: "#9ad16b" },
+    7: { bg: "/assets/scenes/supply_depot.webp", c: "#c9a7ff" }, 8: { bg: "/assets/scenes/city_2046.webp", c: "#ff7a7a" },
+  };
+  const LEVEL_NAME = { cadet: ["Cadet", "grades 1–3"], recruit: ["Recruit", "grades 4–8"], operative: ["Operative", "grades 9–12"] };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function renderHero(done) {
+    const box = $("hero"); if (!box) return;
+    box.innerHTML = "";
+    const host = el("img", "host"); host.src = "/img/home/crew-rivet.webp"; host.alt = "Commander Rivet";
+    const hello = el("div", "hello");
+    hello.append(el("span", "kick", "THE WORKSHOP · TRAINING"), el("h2", "", T({ cadet: "Hi, Recruit! Ready to learn?", recruit: "Welcome to training, Recruit!", operative: "Welcome to training, Operative." })));
+    const say = el("p"); say.append(el("b", "", "Rivet: "), document.createTextNode(T({ cadet: "Each lesson is short and fun. Finish one, and you can play its mission!", recruit: "Each lesson takes about 5 minutes and opens a mission in the story. Every lesson you finish is one more thing OMNI can't fool you with.", operative: "Five-minute lessons, each feeding a story mission. Every lesson you finish is one more thing OMNI can't fool you with." })));
+    hello.appendChild(say);
+    const lv = el("div", "levels"), locked = Tier.classTier();
+    lv.appendChild(el("span", "lvlab", "Reading level"));
+    for (const t of Tier.LEVELS) {
+      const b = el("button", "lvl"); b.type = "button"; b.setAttribute("aria-pressed", String(t === tier));
+      b.append(el("b", "", LEVEL_NAME[t][0]), el("small", "", LEVEL_NAME[t][1]));
+      b.setAttribute("data-tip", locked ? "Your teacher set the reading level for your class." : `Show every lesson for ${LEVEL_NAME[t][1]}.`);
+      b.disabled = !!locked;
+      b.onclick = () => { if (t !== tier) { Tier.set(t); location.reload(); } };
+      lv.appendChild(b);
+    }
+    hello.appendChild(lv);
+    const lights = el("div", "lights"), bulbs = el("div", "bulbs");
+    bulbs.setAttribute("aria-hidden", "true");
+    LESSONS.forEach((L, i) => bulbs.appendChild(el("i", i < done ? "on" : "")));
+    const pt = el("span", "ptext", `${done} of ${LESSONS.length} lessons done`); pt.id = "ptext";
+    lights.append(bulbs, pt);
+    box.append(host, hello, lights);
+  }
+  function stars(p) { const n = p.total ? Math.max(1, Math.round((3 * p.score) / p.total)) : 3; return "★".repeat(n) + "☆".repeat(3 - n); }
+  // the lessons in story order: chapters by episode, the index's order inside each ("Next lesson" follows it too)
+  const storyOrder = () => [...new Set(LESSONS.map((L) => L.episode))].sort((a, b) => a - b).flatMap((ep) => LESSONS.map((L, i) => ({ L, i })).filter((x) => x.L.episode === ep));
+  const nextInStory = (i) => { const o = storyOrder(), k = o.findIndex((x) => x.i === i); return k >= 0 && k < o.length - 1 ? o[k + 1].i : -1; };
   function renderList() {
-    const el = $("lessons"); el.innerHTML = "";
-    let done = 0;
-    LESSONS.forEach((L, i) => {
-      const p = progress[L.id]; if (p && p.done) done++;
-      const b = document.createElement("button"); b.type = "button"; b.className = "lcard" + (p && p.done ? " done" : "");
-      b.innerHTML = `<span class="num">LESSON ${i + 1}</span><h2></h2><p></p><span class="meta"><span>About 5 min</span>${p && p.done ? `<span class="badge">Done ✓ ${p.score}/${p.total}</span>` : ""}</span>`;
-      b.querySelector("h2").textContent = L.n; b.querySelector("p").textContent = L.about;
-      b.onclick = () => openLesson(i);
-      el.appendChild(b);
-    });
-    $("pbar").style.width = (done / LESSONS.length) * 100 + "%";
-    $("ptext").textContent = `${done} of ${LESSONS.length} lessons done`;
+    const box = $("lessons"); box.innerHTML = "";
+    const done = LESSONS.filter((L) => progress[L.id] && progress[L.id].done).length;
+    renderHero(done);
+    const order = storyOrder(), eps = [...new Set(order.map((x) => x.L.episode))];
+    const next = order.find((x) => !(progress[x.L.id] && progress[x.L.id].done));
+    for (const ep of eps) {
+      const info = (SEASON && SEASON.episodes.find((e) => e.num === ep)) || null, look = CHAPTER[ep] || { bg: "", c: "#f46524" };
+      const items = order.filter((x) => x.L.episode === ep), n = items.filter((x) => progress[x.L.id] && progress[x.L.id].done).length;
+      const sec = el("section", "chapter"); sec.style.setProperty("--c", look.c);
+      const head = el("header", "chead"); if (look.bg) head.style.backgroundImage = `linear-gradient(90deg, rgba(12,10,16,.92) 0%, rgba(12,10,16,.55) 55%, rgba(12,10,16,.15) 100%), url("${look.bg}")`;
+      const ht = el("div"); ht.append(el("span", "kick", info ? `EPISODE ${ep} · ${info.place.toUpperCase()}` : `EPISODE ${ep}`), el("h2", "", info ? info.title : `Episode ${ep}`));
+      head.append(ht, el("span", "cprog", `${n} of ${items.length} done`));
+      const grid = el("div", "lessons");
+      for (const { L, i } of items) {
+        const p = progress[L.id], isDone = !!(p && p.done), isNext = next && next.L === L;
+        const b = el("button", "lcard" + (isDone ? " done" : "") + (isNext ? " next" : "")); b.type = "button";
+        const art = el("div", "art" + (L.card && L.card.fit === "cover" ? " cover" : ""));
+        const pics = L.card ? L.card.pics || (L.card.pic ? [L.card.pic] : []) : [];
+        if (pics.length > 1) art.classList.add("multi");
+        const icon = () => el("span", "icon", (L.card && L.card.icon) || "⚙");
+        for (const src of pics) { const im = el("img"); im.src = src; im.alt = ""; im.loading = "lazy"; if (L.card.pos) im.style.objectPosition = L.card.pos; im.onerror = () => { im.remove(); if (!art.querySelector("img, .icon")) { art.classList.remove("multi", "cover"); art.appendChild(icon()); } }; art.appendChild(im); }
+        if (!pics.length) art.appendChild(icon());
+        b.append(art);
+        if (isNext) b.appendChild(el("span", "ribbon", T({ cadet: "START HERE", recruit: "UP NEXT", operative: "UP NEXT" })));
+        const body = el("div", "lbody");
+        body.append(el("h3", "", L.n), el("p", "", L.about));
+        const meta = el("span", "meta"); meta.appendChild(el("span", "", "⏱ About 5 min"));
+        if (isDone) { const s = el("span", "stars", stars(p)); s.setAttribute("aria-label", `${p.score} of ${p.total} questions right the first time`); s.setAttribute("data-tip", `${p.score} of ${p.total} questions right the first time.`); meta.appendChild(s); }
+        body.appendChild(meta); b.appendChild(body);
+        if (isDone) b.appendChild(el("span", "stamp", "DONE"));
+        b.setAttribute("data-tip", isDone ? `Do "${L.n}" again.` : `Start "${L.n}": about 5 minutes.`);
+        b.onclick = () => openLesson(i);
+        grid.appendChild(b);
+      }
+      sec.append(head, grid); box.appendChild(sec);
+    }
   }
 
   // ---------------- lesson view ----------------
@@ -91,7 +163,7 @@
     if (!cur) return;
     const L = LESSONS[cur.i];
     if (cur.step < L.steps.length) { cur.step++; renderStep(); }
-    else if (cur.i < LESSONS.length - 1) openLesson(cur.i + 1);
+    else if (nextInStory(cur.i) >= 0) openLesson(nextInStory(cur.i));
     else closeLesson();
   };
   function setNext(enabled) { $("next").disabled = !enabled && !present.on; } // presenting: the teacher sets the pace
@@ -144,7 +216,7 @@
       <p>You got <b>${cur.score} of ${cur.total}</b> questions right on the first try.${pct === 1 ? " Perfect!" : ""}</p>
       <a class="btn big" href="${L.next.href}"></a>`;
     card.querySelector("a").textContent = L.next.label;
-    $("next").textContent = cur.i < LESSONS.length - 1 ? "Next lesson" : "All lessons";
+    $("next").textContent = nextInStory(cur.i) >= 0 ? "Next lesson" : "All lessons";
     setNext(true);
     E.Sound.play("fanfare");
   }
@@ -1264,14 +1336,16 @@
   })();
 
   // ---------------- boot ----------------
-  Promise.all([loadLessons(), loadGlossary().catch(() => [])]).then(([data, glossary]) => {
+  Promise.all([loadLessons(), loadGlossary().catch(() => []), loadSeason().catch(() => null)]).then(([data, glossary, season]) => {
     for (const g of glossary) for (const f of [g.term, ...g.forms]) GLOSS.set(glossKey(f), T(g.def));
+    SEASON = season;
+    try { const v = localStorage.getItem("cr-simple"); if (!(v === "1" || (v == null && navigator.connection && navigator.connection.saveData))) { const im = new Image(); im.onload = () => document.body.classList.add("painted"); im.src = "/assets/scenes/workshop.webp"; } } catch {}
     LESSONS = data.map(fromData);
     renderList();
     // #lesson-dcmotor opens a lesson by id; old #lesson-7 links still open by number
     const m = (location.hash || "").match(/^#lesson-([\w-]+)$/);
     const i = !m ? -1 : /^\d+$/.test(m[1]) ? +m[1] - 1 : LESSONS.findIndex((L) => L.id === m[1]);
     if (LESSONS[i]) openLesson(i);
-    window.__learn = { LESSONS };
+    window.__learn = { LESSONS, storyOrder: () => storyOrder().map((x) => x.L.id) };
   }, () => { $("ptext").textContent = "The lessons didn't load. Check your connection, then refresh the page."; });
 })();

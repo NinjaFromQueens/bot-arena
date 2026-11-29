@@ -93,5 +93,8 @@
     "label": "Help Torque test the gears",
     "mission": "gear-hill",
     "game": "racer"
+  },
+  "card": {
+    "pic": "/assets/parts/wheels.webp"
   }
 }

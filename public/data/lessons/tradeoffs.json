@@ -49,5 +49,8 @@
   "next": {
     "label": "Build a robot under 75 kg",
     "href": "/practice"
+  },
+  "card": {
+    "pic": "/assets/parts/battery.webp"
   }
 }

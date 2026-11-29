@@ -7,6 +7,7 @@ const read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
 
 const index = read("index.json");
 const missions = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/data/missions/index.json"), "utf8"));
+const SEASON = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/data/season.json"), "utf8"));
 const files = fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "index.json").map((f) => f.slice(0, -5));
 assert.deepStrictEqual([...files].sort(), [...index].sort(), "index.json must list every lesson file exactly once");
 assert.strictEqual(new Set(index).size, index.length, "lesson ids must be unique");
@@ -27,6 +28,14 @@ for (const id of index) {
   assert(L.minutes > 0 && Array.isArray(L.standards) && Array.isArray(L.missions), `${at}: minutes, standards and missions are required`);
   assert(Array.isArray(L.steps) && L.steps.length, `${at}: needs steps`);
   assert(L.next && (L.next.href || L.next.mission), `${at}: the last card needs a link (href, or a mission once missions exist)`);
+  // the lessons page's card (LV-1): a picture that exists (story art, never the ruled-out old art) or an icon
+  assert(L.card && (L.card.pic || (Array.isArray(L.card.pics) && L.card.pics.length) || L.card.icon), `${at}: a card needs a pic, pics or an icon`);
+  for (const p of L.card.pics || (L.card.pic ? [L.card.pic] : [])) {
+    assert(fs.existsSync(path.join(__dirname, "../public", p)), `${at}: the card picture ${p} doesn't exist`);
+    assert(!/^\/(v2-art|img\/v2)\//.test(p) && !/game-flying-car-lab|game-robot-racer|game-bot-arena/.test(p), `${at}: ${p} is older game art (the game standard's A9 rules it out)`);
+  }
+  assert(!L.card.fit || ["cover", "contain"].includes(L.card.fit), `${at}: card.fit is cover or contain`);
+  assert(SEASON.episodes.some((e) => e.num === L.episode), `${at}: season.json has no episode ${L.episode}, so the lessons page can't name its chapter`);
   assert(!L.next.href || L.next.href.startsWith("/"), `${at}: next.href must be a site path`);
   for (const mid of L.missions.concat(L.next.mission ? [L.next.mission] : [])) {
     assert(missions.includes(mid), `${at}: there's no mission called ${mid}`);

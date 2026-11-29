@@ -89,5 +89,8 @@
     },
     "mission": "arc-bench-glass",
     "game": "archive"
+  },
+  "card": {
+    "pic": "/assets/parts/lidar.webp"
   }
 }

@@ -95,5 +95,8 @@
     },
     "mission": "arc-bench-soft",
     "game": "archive"
+  },
+  "card": {
+    "pic": "/assets/parts/ultrasonic.webp"
   }
 }

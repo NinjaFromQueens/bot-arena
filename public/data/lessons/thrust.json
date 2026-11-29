@@ -61,5 +61,8 @@
     "label": "Try Mission 1 in the Flying Car Lab",
     "mission": "lab-hop",
     "game": "lab"
+  },
+  "card": {
+    "icon": "🚀"
   }
 }

@@ -79,5 +79,8 @@
   "next": {
     "label": "Build a robot in practice mode",
     "href": "/practice"
+  },
+  "card": {
+    "icon": "⚙️"
   }
 }

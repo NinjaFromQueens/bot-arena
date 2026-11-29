@@ -87,5 +87,8 @@
   "next": {
     "label": "Build a robot in practice mode",
     "href": "/practice"
+  },
+  "card": {
+    "pic": "/assets/parts/gripper.webp"
   }
 }

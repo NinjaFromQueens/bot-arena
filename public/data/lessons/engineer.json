@@ -68,5 +68,10 @@
     "label": "Use the cycle in the Flying Car Lab",
     "mission": "lab-flip",
     "game": "lab"
+  },
+  "card": {
+    "pic": "/img/home/crew-torque.webp",
+    "fit": "cover",
+    "pos": "center 20%"
   }
 }

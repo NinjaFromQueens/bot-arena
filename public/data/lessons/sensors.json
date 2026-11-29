@@ -67,5 +67,12 @@
     },
     "mission": "arc-bench-dark",
     "game": "archive"
+  },
+  "card": {
+    "pics": [
+      "/assets/parts/camera.webp",
+      "/assets/parts/ultrasonic.webp",
+      "/assets/parts/touch.webp"
+    ]
   }
 }

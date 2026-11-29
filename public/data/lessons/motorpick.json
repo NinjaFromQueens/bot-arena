@@ -75,5 +75,12 @@
   "next": {
     "label": "Build a robot in practice mode",
     "href": "/practice"
+  },
+  "card": {
+    "pics": [
+      "/assets/parts/wheels.webp",
+      "/assets/parts/gripper.webp",
+      "/assets/parts/treads.webp"
+    ]
   }
 }

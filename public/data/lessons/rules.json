@@ -99,5 +99,8 @@
   "next": {
     "label": "Try the Brain Challenges",
     "href": "/practice#challenges"
+  },
+  "card": {
+    "pic": "/assets/parts/controller.webp"
   }
 }
