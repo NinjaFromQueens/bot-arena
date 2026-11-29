@@ -181,8 +181,14 @@
     stage.play(sim.events);
   };
   $("skip").onclick = () => stage.skip();
+  // the painted Workshop behind the page (UI-1), only once it has loaded and never with Simple graphics
+  function backdrop() {
+    if (E.simpleGfx()) { document.body.classList.remove("painted"); return; }
+    const im = new Image(); im.onload = () => { if (!E.simpleGfx()) document.body.classList.add("painted"); }; im.src = "/assets/scenes/workshop.webp";
+  }
   $("simplegfx").checked = E.simpleGfx();
-  $("simplegfx").onchange = () => E.setSimpleGfx($("simplegfx").checked);
+  $("simplegfx").onchange = () => { E.setSimpleGfx($("simplegfx").checked); backdrop(); };
+  backdrop();
   [["sp1", 1], ["sp2", 2]].forEach(([id, v]) => ($(id).onclick = () => { stage.speed = v; $("sp1").setAttribute("aria-pressed", v === 1); $("sp2").setAttribute("aria-pressed", v === 2); }));
 
   // ---------------- BRAIN CHALLENGES ----------------

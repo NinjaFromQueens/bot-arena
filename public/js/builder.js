@@ -13,6 +13,27 @@
     aim: "Your chance to hit. Comes from your sensor.",
   };
 
+  // UI-1: each part's tile shows your robot wearing that part (drawn by the game, so it matches the preview), or an icon
+  // for a brain, which doesn't change the look. Sensor and tool pictures are closer, because a head and a tool are small.
+  const SLOT_COLOR = { body: "#aaa6b0", sensor: "#38a7f0", brain: "#c58cff", tool: "#f46524" };
+  const BRAIN_ICON = { Aggressive: "🔥", Defensive: "🛡️", Smart: "🎯", Custom: "🧩" };
+  const scratch = typeof document !== "undefined" ? document.createElement("canvas") : null;
+  function thumb(slot, b) {
+    if (slot === "brain") { const s = document.createElement("span"); s.className = "pic icon"; s.setAttribute("aria-hidden", "true"); s.textContent = BRAIN_ICON[PARTS.brain[b.brain].n] || "🧠"; return s; }
+    const c = document.createElement("canvas"), W = 240, H = 150; c.className = "pic"; c.width = W; c.height = H; c.setAttribute("aria-hidden", "true");
+    const ctx = c.getContext("2d");
+    if (slot === "sensor") { // find the head first, then draw it in the middle
+      scratch.width = W; scratch.height = H;
+      const s = 78, at = drawBot(scratch.getContext("2d"), b, 0, 0, s, 1, 0, { bob: 0 });
+      drawBot(ctx, b, W / 2 - at.headX, H * 0.52 - at.headY, s, 1, 0, { bob: 0 });
+    } else {
+      const tool = slot === "tool", s = tool ? 68 : 54, gy = H * (tool ? 1.1 : 0.9), x = tool ? W * 0.3 : W * 0.5 - s * 0.2; // a tool's picture is closer, on the arm
+      ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(x + s * 0.1, gy + 2, s * 1.25, s * 0.14, 0, 0, 7); ctx.fill();
+      drawBot(ctx, b, x, gy, s, 1, 0, { bob: 0 });
+    }
+    return c;
+  }
+
   // Custom brain rules editor, used by the builder and the brain challenges. It edits `rules` in place and calls onChange.
   // It only rebuilds when rules are added or removed, so a select keeps focus while you change it.
   function rulesEditor(box, rules, onChange) {
@@ -55,9 +76,10 @@
         const el = $("c-" + slot); el.innerHTML = "";
         PARTS[slot].forEach((p, i) => {
           const b = document.createElement("button");
-          b.className = "choice"; b.type = "button"; b.setAttribute("aria-pressed", bot[slot] === i);
+          b.className = "choice pk"; b.type = "button"; b.setAttribute("aria-pressed", bot[slot] === i); b.style.setProperty("--sc", SLOT_COLOR[slot]);
           b.innerHTML = `<b></b><span></span><em>${p.wt} kg</em>`;
           b.querySelector("b").textContent = p.n; b.querySelector("span").textContent = p.d;
+          b.prepend(thumb(slot, { ...bot, [slot]: i }));
           b.setAttribute("data-tip", `${p.n} (${p.wt} kg): ${p.tip}`);
           b.onclick = () => { bot[slot] = i; pv.pop = 1; Sound.play("click"); update(); };
           el.appendChild(b);

@@ -1,0 +1,10 @@
+/* The robot builder's part tiles (builder.js adds .pk; Practice mode and the game page's build screen). UI-1: like the
+   lesson cards, each tile shows a picture first: your robot wearing that part, or an icon for a brain. */
+.choice.pk { align-content: start; gap: 4px; padding: 8px 8px 10px; border-radius: 14px; border: 2px solid var(--line); background: rgba(20, 18, 24, .85); transition: border-color .15s, transform .12s, box-shadow .15s; }
+.choice.pk .pic { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; border-radius: 10px; margin-bottom: 4px; background: #22202a; background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--sc) 34%, #2b2733) 0%, #17151c 78%); }
+.choice.pk .pic.icon { display: grid; place-items: center; font-size: 40px; line-height: 1; }
+.choice.pk b { font-size: 17px; }
+.choice.pk:not([aria-pressed="true"]):hover { border-color: var(--sc); transform: translateY(-2px); }
+.choice.pk[aria-pressed="true"] { border-color: var(--orange); background: linear-gradient(180deg, rgba(244, 101, 36, .22), rgba(20, 18, 24, .85)); box-shadow: 0 0 0 3px rgba(244, 101, 36, .25); }
+.choice.pk[aria-pressed="true"]::after { top: -9px; right: -9px; z-index: 1; width: 26px; height: 26px; box-shadow: 0 0 0 3px #17151c; border-radius: 50%; display: grid; place-items: center; background: var(--orange); color: #15131a; font-size: 14px; }
+@media (max-width: 440px) { .choice.pk { padding: 6px 6px 8px; } .choice.pk b { font-size: 15px; } .choice.pk .pic.icon { font-size: 30px; } }

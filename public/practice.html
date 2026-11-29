@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="/css/cards.css">
+<link rel="stylesheet" href="/css/builder.css">
 <style>
 /* Layout: a workshop "garage" on a blueprint floor. Three bays behind numbered tabs: Build (parts left, sticky live preview right), Arena (stadium stage + corners + roster), Flying Car Lab (test track + controls). */
 :root {
@@ -80,6 +81,17 @@ p { margin: 0; }
 .bay { display: grid; gap: 14px; animation: bayIn .35s ease-out; }
 @keyframes bayIn { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .intro { color: var(--muted); max-width: 70ch; }
+/* UI-1: the lessons pages' warmth. The game's guide says the intro; the painted Workshop sits behind the page (not with
+   Simple graphics, practice.js adds .painted once the picture has loaded); panels are rounder and let it show at the edges. */
+.guideband { display: flex; gap: 14px; align-items: center; margin: 4px 0 16px; padding: 12px 16px; max-width: 860px; border-radius: 18px; background: rgba(20, 18, 24, .82); border: 2px solid rgba(244, 101, 36, .45); box-shadow: 0 10px 28px rgba(0, 0, 0, .35); }
+.guideband img { flex: none; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: top; border: 3px solid var(--orange); background: #2b2733; }
+.guideband p { margin: 0; color: #e2dee6; }
+.guideband b { color: var(--fg); font-weight: 600; }
+.guideband .who { color: var(--orange-hi); font-family: var(--display); font-weight: 700; }
+#bay-challenges .guideband { border-color: rgba(76, 201, 240, .5); } #bay-challenges .guideband img { border-color: #4cc9f0; } #bay-challenges .guideband .who { color: #4cc9f0; }
+body.painted { background: linear-gradient(rgba(14, 11, 9, .84), rgba(14, 11, 9, .93)), var(--bg) url("/assets/scenes/workshop.webp") center / cover fixed no-repeat; }
+body.painted .panel { background: linear-gradient(180deg, rgba(51, 50, 58, .94), rgba(43, 42, 48, .94) 120px); border-radius: 18px; }
+@media (max-width: 440px) { .guideband { padding: 10px 12px; gap: 10px; } .guideband img { width: 48px; height: 48px; } }
 .intro b { color: var(--fg); font-weight: 600; }
 .panel { background: linear-gradient(180deg, var(--panel-hi), var(--panel) 120px); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
 .chip { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .08em; padding: 2px 6px; border-radius: 4px; line-height: 1.5; text-transform: uppercase; }
@@ -348,7 +360,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 
   <!-- BUILD -->
   <section class="bay" id="bay-build">
-    <p class="intro">Every robot needs to <b>Sense</b>, <b>Think</b>, and <b>Act</b>. Pick one part for each job, but watch the weight: heavy parts hit hard, and a bot over 75 kg is too heavy for its motors.</p>
+    <div class="guideband"><img src="/img/home/crew-torque.webp" alt="" width="64" height="64"><p><b class="who">Torque:</b> Every robot needs to <b>Sense</b>, <b>Think</b>, and <b>Act</b>. Pick one part for each job, but watch the weight: heavy parts hit hard, and a bot over 75 kg is too heavy for its motors.</p></div>
     <div class="build">
       <div class="panel">
         <h3>Name</h3>
@@ -399,7 +411,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 
   <!-- ARENA -->
   <section class="bay" id="bay-arena" hidden>
-    <p class="intro">Tap a corner, then tap a bot from the roster to put it there. Every move in the fight is a <b>Sense</b>, <b>Think</b>, or <b>Act</b> step.</p>
+    <div class="guideband"><img src="/img/home/crew-torque.webp" alt="" width="64" height="64"><p><b class="who">Torque:</b> Tap a corner, then tap a bot from the roster to put it there. Every move in the fight is a <b>Sense</b>, <b>Think</b>, or <b>Act</b> step.</p></div>
     <div class="arena-grid">
       <div class="panel stage-card">
         <canvas id="arena" class="arena-stage" aria-label="Battle arena"></canvas>
@@ -444,7 +456,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 
   <!-- BRAIN CHALLENGES -->
   <section class="bay" id="bay-challenges" hidden>
-    <p class="intro">Your robot is already built. Beat each boss by writing its <b>Think</b> rules: IF something is true, THEN do a move. Every challenge is the same 10 fights, so the same rules always get the same result. Win 6 to beat it.</p>
+    <div class="guideband"><img src="/img/home/crew-glitch.webp" alt="" width="64" height="64"><p><b class="who">Glitch:</b> Your robot is already built. Beat each boss by writing its <b>Think</b> rules: IF something is true, THEN do a move. Every challenge is the same 10 fights, so the same rules always get the same result. Win 6 to beat it.</p></div>
     <div class="ch-grid">
       <div class="panel ch-main">
         <div class="ch-pick" id="ch-list" role="group" aria-label="Pick a challenge"></div>
