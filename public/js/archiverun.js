@@ -162,7 +162,7 @@
       sv("rect", { x: 0, y: 0, width: RW, height: RH, fill: "#1b1922" }, svg);
       const lb = sv("text", { x: RW - 12, y: RH - 12, fill: "#5d586a", "font-size": 13, "font-family": "JetBrains Mono, monospace", "text-anchor": "end" }, svg); lb.textContent = PLAN[m.setting] + " (art not made yet)";
     }
-    sv("rect", { x: 0, y: 40, width: RW, height: 26, fill: "#2a2631" }, svg); sv("rect", { x: 0, y: 324, width: RW, height: 26, fill: "#2a2631" }, svg); // the corridor's walls
+    if (!plan) { sv("rect", { x: 0, y: 40, width: RW, height: 26, fill: "#2a2631" }, svg); sv("rect", { x: 0, y: 324, width: RW, height: 26, fill: "#2a2631" }, svg); } // the corridor's walls (the paintings have their own)
     sv("line", { x1: 30, y1: LANE, x2: RW - 30, y2: LANE, stroke: "rgba(255,255,255,.12)", "stroke-width": 2, "stroke-dasharray": "8 10" }, svg);
     const things = area.checks.map((c, i) => topThing(svg, c.thing, xs[i]));
     sv("rect", { x: 0, y: 0, width: RW, height: RH, fill: "#05040a", opacity: 0.42, "pointer-events": "none" }, svg); // the dark
