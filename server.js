@@ -238,6 +238,9 @@ function labUpdate(room) {
   toHosts(room, "room:lab", { m: room.lab.m, open: room.lab.open, entries });
 }
 function broadcast(room) { room.lastActive = Date.now(); io.to(room.code).emit("room:state", publicState(room)); }
+// the class settings every page a student has open follows (the Lab, the Racer, lessons, story pages), sent to the
+// pages presence linked with a real game pass: muted, read-along, the reading level
+function classSettings(room) { const s = room.settings; return { code: room.code, quiet: !!s.quiet, read: !!s.read, tier: s.tier || "" }; }
 // Some events only matter to the board (reactions, class status), so they skip the students' devices.
 function toHosts(room, ev, data) { for (const id of room.hosts) io.to(id).emit(ev, data); }
 
@@ -423,7 +426,7 @@ io.on("connection", (socket) => {
   socket.on("host:create", (_d, cb) => {
     const code = newCode();
     const room = { code, hostKey: rid(), phase: "lobby", players: new Map(), bracket: null, current: null, championId: null, lastActive: Date.now(), hosts: new Set([socket.id]),
-      settings: { maxw: Engine.MAXW, bo3: 0, tier: "", read: false }, // bo3: 0 off, 1 the final, 2 semifinals and final; tier: "" = students choose; read: lessons read aloud on every device (RA-1)
+      settings: { maxw: Engine.MAXW, bo3: 0, tier: "", read: false, quiet: false }, // bo3: 0 off, 1 the final, 2 semifinals and final; tier: "" = students choose; read: lessons read aloud on every device (RA-1); quiet: students' devices muted
       live: { chat: true, slow: false, fights: true }, muted: new Set(), chatLog: [], announce: null, watching: null }; // chat, and fights on students' devices
     rooms.set(code, room);
     joined = { room, role: "host" };
@@ -563,7 +566,7 @@ io.on("connection", (socket) => {
     const page = d && PAGES.includes(d.page) ? d.page : null; if (!page) return;
     const p = { page, n: Number.isInteger(d.n) && d.n >= 0 && d.n < 100 ? d.n : 0, t: Date.now(), code: null, playerId: null };
     const who = d.who, room = who && roomFor(who.code), pl = room && room.players.get(who.playerId);
-    if (pl && typeof who.token === "string" && pl.token === who.token) { p.code = room.code; p.playerId = pl.id; }
+    if (pl && typeof who.token === "string" && pl.token === who.token) { p.code = room.code; p.playerId = pl.id; socket.join("class:" + room.code); socket.emit("class:settings", classSettings(room)); }
     const old = presence.get(socket.id);
     if (old && old.code && !p.code) { p.code = old.code; p.playerId = old.playerId; } // the game page links itself on join
     presence.set(socket.id, p);
@@ -605,6 +608,8 @@ io.on("connection", (socket) => {
     const room = requireHost(cb); if (!room) return;
     const s = room.settings, maxw = d && d.maxw, bo3 = d && d.bo3, tier = d && d.tier, read = d && d.read;
     if (read !== undefined) { if (typeof read !== "boolean") return cb && cb({ ok: false }); s.read = read; } // read-along for the whole class, any time
+    const quiet = d && d.quiet;
+    if (quiet !== undefined) { if (typeof quiet !== "boolean") return cb && cb({ ok: false }); s.quiet = quiet; } // students' devices muted, any time
     if (tier !== undefined) { if (!["", ...Tier.LEVELS].includes(tier)) return cb && cb({ ok: false }); s.tier = tier; } // the class's reading level, any time
     if (maxw !== undefined && maxw !== s.maxw) {
       if (!Engine.WEIGHT_CLASSES.some((w) => w.kg === maxw)) return cb && cb({ ok: false });
@@ -614,6 +619,7 @@ io.on("connection", (socket) => {
     if (bo3 !== undefined) { if (![0, 1, 2].includes(bo3)) return cb && cb({ ok: false }); s.bo3 = bo3; } // takes effect from the next match
     cb && cb({ ok: true });
     broadcast(room);
+    io.to("class:" + room.code).emit("class:settings", classSettings(room));
   });
   socket.on("host:lesson", (d, cb) => {
     const room = requireHost(cb); if (!room) return;

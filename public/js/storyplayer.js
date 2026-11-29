@@ -24,6 +24,8 @@
     excited: [[880, 0.06], [1100, 0.06], [1320, 0.06], [1100, 0.06], [1320, 0.13]], thinking: [[500, 0.14], [0, 0.08], [530, 0.14], [0, 0.08], [570, 0.2]],
   };
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  // the teacher's mute for the class ("cr-class-quiet", see Engine.Sound): scenes stay silent while it lasts
+  const classQuiet = () => { try { const c = JSON.parse(store.get("cr-class-quiet")), s = JSON.parse(store.get("ba-session")); return !!(c && s && c.code === s.code); } catch { return false; } };
   function simpleGfx() { const v = store.get("cr-simple"); return v === "1" || v === "0" ? v === "1" : !!(navigator.connection && navigator.connection.saveData); } // Engine.simpleGfx's rule; engine.js isn't loaded on story pages
   const start = (a) => { const p = a.play(); if (p && p.catch) p.catch(() => {}); return p; };
   const textAt = (v, t) => (v && typeof v === "object" ? (v[t] != null ? v[t] : v.recruit) : v);
@@ -139,7 +141,7 @@
     }
 
     // ---- sound: one voice player, music and ambience on two players each (crossfaded at the loop), cues on their own ----
-    let soundOn = audible && (tts || store.get("cr-sound") !== "0");
+    let soundOn = audible && (tts || (store.get("cr-sound") !== "0" && !classQuiet()));
     const voice = new Audio(); voice.preload = "auto";
     let actx = null, beepUntil = 0, ticker = null;
     const chans = { music: { els: [new Audio(), new Audio()], on: 0, src: null, loop: null }, amb: { els: [new Audio(), new Audio()], on: 0, src: null, loop: null } };
@@ -210,7 +212,8 @@
       autoT = setTimeout(function check() { if (my !== tok || stopped) return; if (talking()) autoT = setTimeout(check, 400); else advance(); }, ms);
     }
 
-    function sndLabel() { snd.textContent = soundOn ? "Sound: on" : "Sound: off"; snd.setAttribute("aria-pressed", soundOn); }
+    function sndLabel() { const m = classQuiet() && !tts; snd.disabled = m; snd.textContent = m ? "Muted by teacher" : soundOn ? "Sound: on" : "Sound: off"; snd.setAttribute("aria-pressed", soundOn); }
+    const onClass = () => { if (classQuiet() && soundOn && !tts) { soundOn = false; voice.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); } sndLabel(); };
 
     // ---- lines ----
     function pick(k, j) { // the student's reply becomes their line
@@ -264,7 +267,7 @@
       for (const c of Object.values(chans)) for (const e of c.els) e.pause();
       for (const d of shotEls) if (d && d._vid) d._vid.pause();
       if (actx) actx.close().catch(() => {});
-      removeEventListener("keydown", onKey); wrap.remove();
+      removeEventListener("keydown", onKey); removeEventListener("cr-class", onClass); wrap.remove();
     }
     function end() { if (finished) return; finished = true; stop(); if (o.onDone) o.onDone(); }
     const waiting = () => lines[i].kind === "reply" && picked[i] == null; // a reply line waits for the student's pick
@@ -283,7 +286,7 @@
       if (soundOn) { lineDone(tok, 1500); lineSound(lines[i], tok); kick(); } else { voice.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); }
     };
     wrap.addEventListener("click", (e) => { if (!e.target.closest("button")) advance(); }); // tap anywhere for the next line
-    addEventListener("keydown", onKey);
+    addEventListener("keydown", onKey); addEventListener("cr-class", onClass);
     wrap._stop = stop;
     sndLabel(); ticker = setInterval(tick, 50);
     show(0); next.focus();
@@ -306,9 +309,9 @@
     skip.setAttribute("data-tip", "Close the film. It still counts as watched.");
     ctl.append(clock, snd, pause, skip); box.append(name, text, ctl); wrap.append(v, box);
     document.body.appendChild(wrap);
-    let soundOn = store.get("cr-sound") !== "0", finished = false, stopped = false;
+    let soundOn = store.get("cr-sound") !== "0" && !classQuiet(), finished = false, stopped = false;
     const mm = (s) => (s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
-    const labels = () => { snd.textContent = soundOn ? "Sound: on" : "Sound: off"; snd.setAttribute("aria-pressed", soundOn); pause.textContent = v.paused && !v.ended ? "Play" : "Pause"; clock.textContent = `${mm(v.currentTime)} / ${mm(v.duration)}`; };
+    const labels = () => { snd.disabled = classQuiet(); snd.textContent = classQuiet() ? "Muted by teacher" : soundOn ? "Sound: on" : "Sound: off"; snd.setAttribute("aria-pressed", soundOn); pause.textContent = v.paused && !v.ended ? "Play" : "Pause"; clock.textContent = `${mm(v.currentTime)} / ${mm(v.duration)}`; };
     function caption() { // the cue playing now, or nothing between lines
       const c = tr.track.activeCues && tr.track.activeCues[0], raw = c ? c.text : "", who = (raw.match(/^<v\s+([^>]+)>/) || [])[1] || "";
       text.textContent = raw.replace(/<[^>]+>/g, "").trim();
@@ -320,7 +323,9 @@
     v.addEventListener("error", () => { text.textContent = "The film didn't load. Check your connection and try again."; name.hidden = true; pause.hidden = true; skip.textContent = "Close"; });
     function go() { v.muted = !soundOn; const p = v.play(); if (p && p.catch) p.catch(() => { if (!v.muted) { v.muted = true; soundOn = false; labels(); start(v); } }); } // a refused start with sound plays muted
     const toggle = () => (v.paused ? go() : v.pause());
-    function stop() { if (stopped) return; stopped = true; v.pause(); v.removeAttribute("src"); v.load(); removeEventListener("keydown", onKey); wrap.remove(); }
+    const onClassF = () => { if (classQuiet()) { soundOn = false; v.muted = true; } labels(); };
+    addEventListener("cr-class", onClassF);
+    function stop() { if (stopped) return; stopped = true; v.pause(); v.removeAttribute("src"); v.load(); removeEventListener("keydown", onKey); removeEventListener("cr-class", onClassF); wrap.remove(); }
     function end() { if (finished) return; finished = true; stop(); if (o.onDone) o.onDone(); }
     function onKey(e) {
       if ((e.key === " " || e.key === "Enter") && e.target.closest && e.target.closest("button")) return;

@@ -27,6 +27,9 @@
   $("wclass").onchange = () => socket.emit("host:settings", { maxw: +$("wclass").value }, (r) => { if (r && !r.ok && r.error) $("hostmsg").textContent = r.error; });
   $("bo3").onchange = () => socket.emit("host:settings", { bo3: +$("bo3").value });
   $("tier").onchange = () => socket.emit("host:settings", { tier: $("tier").value });
+  // the teacher's mute for students' devices (any time); the server passes it on to every page they have open
+  $("classmute").onclick = () => socket.emit("host:settings", { quiet: $("classmute").getAttribute("aria-pressed") !== "true" });
+  const muteLabel = (s) => { const q = !!(s && s.settings && s.settings.quiet), b = $("classmute"); b.setAttribute("aria-pressed", String(q)); b.textContent = q ? "Students: muted" : "Students: sound on"; };
   $("readalong").onchange = () => socket.emit("host:settings", { read: $("readalong").value === "1" });
 
   // ---------- battle stage ----------
@@ -94,6 +97,7 @@
   });
   socket.on("disconnect", () => { $("hostmsg").textContent = "Reconnecting to the server..."; });
   socket.on("room:state", (s) => {
+    muteLabel(s);
     $("hostmsg").textContent = ""; state = s; $("rxon").checked = s.reactions;
     if (s.settings) { $("wclass").value = String(s.settings.maxw); $("bo3").value = String(s.settings.bo3); $("tier").value = s.settings.tier || ""; $("readalong").value = s.settings.read ? "1" : "0"; }
     render();

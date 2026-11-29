@@ -86,6 +86,11 @@
     if (s.sprint) spOffset = s.sprint.now - Date.now();
     if (window.Tier && session) Tier.setClass(session.code, s.settings && s.settings.tier); // lessons and missions on this device follow it
     if (window.Tier && session) Tier.setClassRead(session.code, !!(s.settings && s.settings.read)); // and lessons read aloud when the teacher says so
+    if (session) { // and the teacher's mute for students' devices
+      const q = !!(s.settings && s.settings.quiet);
+      const want = q ? JSON.stringify({ code: session.code }) : null;
+      try { if (localStorage.getItem("cr-class-quiet") !== want) { if (want) localStorage.setItem("cr-class-quiet", want); else localStorage.removeItem("cr-class-quiet"); dispatchEvent(new Event("cr-class")); } } catch {}
+    }
     render();
   });
   // this game's weight class: the builder's limit and every "75 kg" on the page follow it

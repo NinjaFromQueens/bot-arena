@@ -182,6 +182,22 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   await sleep(100);
   assert.strictEqual(ana.last("room:state").settings.read, true, "game pages get it");
   await host.emit("host:settings", { read: false });
+  // muting students' devices, and the class settings reaching their other pages live
+  const labPage = await connect(), fake = await connect();
+  labPage.emit("presence:hello", { page: "lab", n: 0, who: ana.who }); fake.emit("presence:hello", { page: "lab", n: 0, who: { ...ana.who, token: "nope" } });
+  await sleep(150);
+  assert.deepStrictEqual(labPage.last("class:settings"), { code, quiet: false, read: false, tier: "" }, "a student's other page gets the class settings when it says hello");
+  assert(!fake.last("class:settings"), "a page without a real game pass gets nothing");
+  assert(!(await ana.emit("host:settings", { quiet: true })).ok, "students can't mute the class");
+  assert(!(await host.emit("host:settings", { quiet: 1 })).ok, "muted is on or off");
+  assert((await host.emit("host:settings", { quiet: true })).ok, "the teacher mutes students' devices");
+  await sleep(150);
+  assert.strictEqual(ana.last("room:state").settings.quiet, true, "game pages get it");
+  assert.strictEqual(labPage.last("class:settings").quiet, true, "and the student's Lab page gets it live");
+  assert(!fake.last("class:settings"), "still nothing for the fake pass");
+  await host.emit("host:settings", { quiet: false }); await sleep(100);
+  assert.strictEqual(labPage.last("class:settings").quiet, false, "unmuting reaches it too");
+  labPage.close && labPage.close(); fake.close && fake.close();
 
   // a resumed board catches up; kicking and resetting clear the data
   const board2 = await connect();

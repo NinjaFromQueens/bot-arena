@@ -6,6 +6,9 @@
 (function () {
   const S = window.Story, $ = (id) => document.getElementById(id);
   const socket = window.baSocket;
+  // the teacher's mute for students' devices (any time); the server passes it on to every page they have open
+  $("classmute").onclick = () => socket.emit("host:settings", { quiet: $("classmute").getAttribute("aria-pressed") !== "true" });
+  const muteLabel = (s) => { const q = !!(s && s.settings && s.settings.quiet), b = $("classmute"); b.setAttribute("aria-pressed", String(q)); b.textContent = q ? "Students: muted" : "Students: sound on"; };
   const onConnect = (fn) => { socket.on("connect", fn); if (socket.connected) fn(); }; // the connection may already be up (made by the page's inline script)
   let saved = null; try { saved = JSON.parse(sessionStorage.getItem("ba-host")); } catch {}
   const ls = {
@@ -177,7 +180,7 @@
   else {
     onConnect(() => socket.emit("host:resume", saved, (r) => { ready = !!(r && r.ok); $("status").textContent = ready ? "Connected" : "That game has ended"; refresh(); }));
     socket.on("disconnect", () => { ready = false; $("status").textContent = "Reconnecting..."; });
-    socket.on("room:state", (s) => { st = s; refresh(); });
+    socket.on("room:state", (s) => { muteLabel(s); st = s; refresh(); });
     socket.on("room:missions", (d) => { missions = d; refresh(); });
   }
   window.__control = { get now() { return st && st.now; }, get missions() { return missions; } };

@@ -25,6 +25,16 @@
     if (c.live) bits.push(`${c.live} tournament${c.live === 1 ? "" : "s"} live`);
     el.innerHTML = `<i></i>${bits.join(" · ")}`; el.hidden = false;
   });
+  // the class settings for a student's other pages, live (the game page gets them in room:state): muted, read-along and
+  // the reading level, saved with the game's code the way the game page saves them, then the page is told ("cr-class")
+  socket.on("class:settings", (c) => {
+    if (!c || !c.code || page === "host") return;
+    const put = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch {} };
+    put("cr-class-quiet", c.quiet ? { code: c.code } : null);
+    put("cr-class-read", c.read ? { code: c.code } : null);
+    put("cr-class-tier", ["cadet", "recruit", "operative"].includes(c.tier) ? { code: c.code, tier: c.tier } : null);
+    dispatchEvent(new Event("cr-class"));
+  });
   // Browsers keep recent pages alive for the Back button; a page left that way shouldn't count as online.
   addEventListener("pagehide", () => socket.disconnect());
   addEventListener("pageshow", (e) => { if (e.persisted) socket.connect(); });

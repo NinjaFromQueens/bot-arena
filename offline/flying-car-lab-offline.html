@@ -87,6 +87,7 @@ p { margin: 0; }
 .small { font-size: 13px; color: var(--muted); }
 .soundbtn { font-family: var(--mono); font-size: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
 .soundbtn[aria-pressed="true"] { color: var(--good); border-color: #4fd18b66; }
+#classmute[aria-pressed="true"] { color: var(--gold); border-color: #ffd23f88; }
 input[type=text] {
   font-family: var(--mono); font-size: 17px; letter-spacing: .04em;
   background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; width: 100%;
@@ -1396,6 +1397,16 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       return true;
     }
     if (typeof window !== "undefined" && window.addEventListener) ["pointerdown", "keydown"].forEach((t) => window.addEventListener(t, wake, { capture: true, passive: true }));
+    // the teacher can mute every student's device in a game: "cr-class-quiet" {code}, saved by the game page and presence.js,
+    // counts only while this device's game pass is for that game. Checked at most once a second (the Racer asks every frame).
+    let qAt = 0, qv = false;
+    function quiet() {
+      const t = Date.now(); if (t - qAt < 1000) return qv; qAt = t;
+      try { const c = JSON.parse(localStorage.getItem("cr-class-quiet")), s = JSON.parse(localStorage.getItem("ba-session")); qv = !!(c && s && c.code === s.code) && document.body.dataset.page !== "host"; } catch { qv = false; } // never the board itself
+      return qv;
+    }
+    const labels = [];
+    if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("cr-class", () => { qAt = 0; labels.forEach((f) => f()); });
     const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
     function makeChip(c) { // the same chip as music.js, kept here so each file works on its own
       const wave = (d) => {
@@ -1466,15 +1477,19 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
     }
     return {
       names: Object.keys(fx),
-      get on() { return on; },
+      get on() { return on && !quiet(); },
+      get muted() { return quiet(); },
       toggle,
-      // a page's Sound button: shows the switch and flips it
+      // a page's Sound button: shows the switch and flips it (greyed while the teacher has muted the class)
       button(b) {
         if (!b) return;
-        const label = () => { b.textContent = "Sound: " + (on ? "on" : "off"); b.setAttribute("aria-pressed", on ? "true" : "false"); };
-        label(); b.addEventListener("click", () => { toggle(); label(); });
+        const label = () => {
+          const m = quiet(); b.disabled = m;
+          b.textContent = m ? "Muted by teacher" : "Sound: " + (on ? "on" : "off"); b.setAttribute("aria-pressed", on && !m ? "true" : "false");
+        };
+        labels.push(label); label(); b.addEventListener("click", () => { toggle(); label(); });
       },
-      play(name) { if (!on || !ctx) return; try { fx[name] && fx[name](); } catch {} },
+      play(name) { if (!on || !ctx || quiet()) return; try { fx[name] && fx[name](); } catch {} },
       // render one effect without playing it (sound test page and level checks): resolves to an AudioBuffer
       render(name, seconds = 3) {
         const keep = [ctx, chip, out], off = new OfflineAudioContext(1, Math.ceil(seconds * 44100), 44100);
@@ -2356,6 +2371,16 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
     if (c.race) bits.push(`${c.race} racing`);
     if (c.live) bits.push(`${c.live} tournament${c.live === 1 ? "" : "s"} live`);
     el.innerHTML = `<i></i>${bits.join(" · ")}`; el.hidden = false;
+  });
+  // the class settings for a student's other pages, live (the game page gets them in room:state): muted, read-along and
+  // the reading level, saved with the game's code the way the game page saves them, then the page is told ("cr-class")
+  socket.on("class:settings", (c) => {
+    if (!c || !c.code || page === "host") return;
+    const put = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch {} };
+    put("cr-class-quiet", c.quiet ? { code: c.code } : null);
+    put("cr-class-read", c.read ? { code: c.code } : null);
+    put("cr-class-tier", ["cadet", "recruit", "operative"].includes(c.tier) ? { code: c.code, tier: c.tier } : null);
+    dispatchEvent(new Event("cr-class"));
   });
   // Browsers keep recent pages alive for the Back button; a page left that way shouldn't count as online.
   addEventListener("pagehide", () => socket.disconnect());

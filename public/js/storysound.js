@@ -18,6 +18,9 @@
   };
   let A = {}, on = store.get("cr-sound") !== "0", actx = null;
   const loops = {}, buttons = [];
+  // the teacher's mute for the class ("cr-class-quiet", see Engine.Sound): it wins over this device's switch while it lasts
+  const quiet = () => { try { const c = JSON.parse(localStorage.getItem("cr-class-quiet")), s = JSON.parse(localStorage.getItem("ba-session")); return !!(c && s && c.code === s.code); } catch { return false; } };
+  const audible = () => on && !quiet();
   const resolve = (ref) => (!ref ? null : ref.startsWith("/") ? ref : (A[ref] && A[ref].made && A[ref].file) || null);
   const start = (a) => { const p = a.play(); if (p && p.catch) p.catch(() => {}); };
   function ctx() {
@@ -40,7 +43,7 @@
     if (!src) return;
     const el = new Audio(src); el.loop = true; el.volume = 0; el.preload = "auto";
     loops[name] = { el, src, vol: (o.vol == null ? 1 : o.vol) * (VOL[o.kind || name] || VOL.ambience) };
-    if (on) { start(el); fade(el, loops[name].vol, 1.6); }
+    if (audible()) { start(el); fade(el, loops[name].vol, 1.6); }
   }
 
   // synthesized effects for the ones without a recording yet (short, soft, under the story's levels)
@@ -67,11 +70,11 @@
     type: () => { for (let i = 0; i < 6; i++) { noise(0.025, 0.12, 2200 + (i % 3) * 400, i * 0.07); } tone("square", 1700, 1700, 0.05, 0.03, 0.45); },
     blink: () => tone("square", 900, 900, 0.03, 0.03),
   };
-  const synth = (name) => { if (on && SYNTH[name]) SYNTH[name](); };
+  const synth = (name) => { if (audible() && SYNTH[name]) SYNTH[name](); };
 
   // one effect: the recording if it's made, else the stand-in path, else the synthesized sound
   function play(ref, o = {}) {
-    if (!on) return null;
+    if (!audible()) return null;
     const src = resolve(ref) || o.stand || null;
     if (!src) { if (o.synth) synth(o.synth); return null; }
     const a = new Audio(src); a.volume = Math.min(1, VOL.sfx * (o.vol == null ? 1 : o.vol)); start(a);
@@ -80,7 +83,7 @@
   }
 
   function beep(feel) {
-    if (!on) return 0;
+    if (!audible()) return 0;
     const c = ctx(); if (!c) return 0;
     const out = c.createGain(); out.gain.value = 0.05; out.connect(c.destination);
     let t = c.currentTime + 0.03;
@@ -95,20 +98,22 @@
     return (t - c.currentTime) * 1000;
   }
 
-  function label(b) { b.textContent = on ? "Sound: on" : "Sound: off"; b.setAttribute("aria-pressed", on ? "true" : "false"); }
+  function label(b) { const m = quiet(); b.disabled = m; b.textContent = m ? "Muted by teacher" : on ? "Sound: on" : "Sound: off"; b.setAttribute("aria-pressed", audible() ? "true" : "false"); }
+  function apply() { for (const l of Object.values(loops)) { if (audible()) { start(l.el); fade(l.el, l.vol, 1.2); } else fade(l.el, 0, 0.5, () => l.el.pause()); } }
   function set(v) {
     on = v; store.set("cr-sound", on ? "1" : "0"); buttons.forEach(label);
-    for (const l of Object.values(loops)) { if (on) { start(l.el); fade(l.el, l.vol, 1.2); } else fade(l.el, 0, 0.5, () => l.el.pause()); }
-    if (on) { ctx(); SYNTH.click(); }
+    apply();
+    if (audible()) { ctx(); SYNTH.click(); }
   }
   function button(b) { buttons.push(b); label(b); b.addEventListener("click", () => set(!on)); }
   // the first tap or key starts the loops that couldn't start yet (not when that tap is the Sound button, which is turning it off)
   function wake(e) {
-    if (!on || buttons.some((b) => b.contains(e.target))) return;
+    if (!audible() || buttons.some((b) => b.contains(e.target))) return;
     for (const l of Object.values(loops)) if (l.el.paused) start(l.el);
     if (actx && actx.state === "suspended") actx.resume();
   }
   ["pointerdown", "keydown"].forEach((t) => window.addEventListener(t, wake, { capture: true, passive: true }));
+  window.addEventListener("cr-class", () => { buttons.forEach(label); apply(); }); // muted or unmuted by the teacher, live
 
-  window.StorySound = { init(assets) { A = assets || {}; }, loop, play, synth, beep, button, set, get on() { return on; } };
+  window.StorySound = { init(assets) { A = assets || {}; }, loop, play, synth, beep, button, set, get on() { return audible(); } };
 })();
