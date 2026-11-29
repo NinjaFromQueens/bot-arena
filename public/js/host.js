@@ -27,6 +27,7 @@
   $("wclass").onchange = () => socket.emit("host:settings", { maxw: +$("wclass").value }, (r) => { if (r && !r.ok && r.error) $("hostmsg").textContent = r.error; });
   $("bo3").onchange = () => socket.emit("host:settings", { bo3: +$("bo3").value });
   $("tier").onchange = () => socket.emit("host:settings", { tier: $("tier").value });
+  $("readalong").onchange = () => socket.emit("host:settings", { read: $("readalong").value === "1" });
 
   // ---------- battle stage ----------
   const stage = new BattleStage($("arena"), {
@@ -94,7 +95,7 @@
   socket.on("disconnect", () => { $("hostmsg").textContent = "Reconnecting to the server..."; });
   socket.on("room:state", (s) => {
     $("hostmsg").textContent = ""; state = s; $("rxon").checked = s.reactions;
-    if (s.settings) { $("wclass").value = String(s.settings.maxw); $("bo3").value = String(s.settings.bo3); $("tier").value = s.settings.tier || ""; }
+    if (s.settings) { $("wclass").value = String(s.settings.maxw); $("bo3").value = String(s.settings.bo3); $("tier").value = s.settings.tier || ""; $("readalong").value = s.settings.read ? "1" : "0"; }
     render();
   });
   socket.on("room:status", (s) => { status = s || {}; if (state) render(); });

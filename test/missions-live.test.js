@@ -174,6 +174,14 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   await sleep(1050);
   assert.strictEqual((await anaP.send({ m: "lab-hop", p: "yes", c: start })).tier, "operative", "mission pages get it in the reply");
   await host.emit("host:settings", { tier: "" });
+  // read-along for the whole class (RA-1)
+  assert.strictEqual(ana.last("room:state").settings.read, false, "read-along starts off");
+  assert(!(await ana.emit("host:settings", { read: true })).ok, "students can't switch read-along on for the class");
+  assert(!(await host.emit("host:settings", { read: "yes" })).ok, "read-along is on or off");
+  assert((await host.emit("host:settings", { read: true })).ok, "the teacher switches it on");
+  await sleep(100);
+  assert.strictEqual(ana.last("room:state").settings.read, true, "game pages get it");
+  await host.emit("host:settings", { read: false });
 
   // a resumed board catches up; kicking and resetting clear the data
   const board2 = await connect();

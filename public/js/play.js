@@ -85,6 +85,7 @@
     state = s; if (s.gp) gpOffset = s.gp.now - Date.now(); applyLimit(s.settings && s.settings.maxw);
     if (s.sprint) spOffset = s.sprint.now - Date.now();
     if (window.Tier && session) Tier.setClass(session.code, s.settings && s.settings.tier); // lessons and missions on this device follow it
+    if (window.Tier && session) Tier.setClassRead(session.code, !!(s.settings && s.settings.read)); // and lessons read aloud when the teacher says so
     render();
   });
   // this game's weight class: the builder's limit and every "75 kg" on the page follow it

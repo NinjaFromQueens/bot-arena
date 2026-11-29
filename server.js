@@ -423,7 +423,7 @@ io.on("connection", (socket) => {
   socket.on("host:create", (_d, cb) => {
     const code = newCode();
     const room = { code, hostKey: rid(), phase: "lobby", players: new Map(), bracket: null, current: null, championId: null, lastActive: Date.now(), hosts: new Set([socket.id]),
-      settings: { maxw: Engine.MAXW, bo3: 0, tier: "" }, // bo3: 0 off, 1 the final, 2 semifinals and final; tier: "" = students choose
+      settings: { maxw: Engine.MAXW, bo3: 0, tier: "", read: false }, // bo3: 0 off, 1 the final, 2 semifinals and final; tier: "" = students choose; read: lessons read aloud on every device (RA-1)
       live: { chat: true, slow: false, fights: true }, muted: new Set(), chatLog: [], announce: null, watching: null }; // chat, and fights on students' devices
     rooms.set(code, room);
     joined = { room, role: "host" };
@@ -603,7 +603,8 @@ io.on("connection", (socket) => {
   });
   socket.on("host:settings", (d, cb) => {
     const room = requireHost(cb); if (!room) return;
-    const s = room.settings, maxw = d && d.maxw, bo3 = d && d.bo3, tier = d && d.tier;
+    const s = room.settings, maxw = d && d.maxw, bo3 = d && d.bo3, tier = d && d.tier, read = d && d.read;
+    if (read !== undefined) { if (typeof read !== "boolean") return cb && cb({ ok: false }); s.read = read; } // read-along for the whole class, any time
     if (tier !== undefined) { if (!["", ...Tier.LEVELS].includes(tier)) return cb && cb({ ok: false }); s.tier = tier; } // the class's reading level, any time
     if (maxw !== undefined && maxw !== s.maxw) {
       if (!Engine.WEIGHT_CLASSES.some((w) => w.kg === maxw)) return cb && cb({ ok: false });

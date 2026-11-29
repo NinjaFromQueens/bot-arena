@@ -305,6 +305,20 @@ canvas { display: block; width: 100%; max-width: 100%; }
   .lband .guide { display: grid; justify-items: center; gap: 4px; font: 600 13px var(--body); color: #d9d5de; }
   .lband .guide img { width: 64px; height: 64px; object-fit: cover; object-position: top; border-radius: 50%; border: 3px solid var(--c); background: #2b2733; }
   @media (max-width: 560px) { .lband { grid-template-columns: 76px minmax(0, 1fr); } .lband .guide { display: none; } }
+  /* read-along (RA-1): the button under the title, the guide glowing while talking, the part being read, the word being said */
+  .readbtn { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 14px 6px 10px; border-radius: 999px; border: 2px solid #4a4555; border-color: color-mix(in srgb, var(--c) 55%, transparent); background: rgba(20, 18, 24, .6); color: var(--fg); font: 600 15px var(--body); cursor: pointer; }
+  .readbtn[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 24%, #15131a); }
+  .readbtn .wave { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+  .readbtn .wave i { width: 3px; height: 5px; border-radius: 2px; background: var(--c); }
+  .readbtn .wave i:nth-child(2) { height: 9px; } .readbtn .wave i:nth-child(3) { height: 7px; }
+  .readbtn.speaking .wave i { animation: rwave .9s ease-in-out infinite; } .readbtn.speaking .wave i:nth-child(2) { animation-delay: .15s; } .readbtn.speaking .wave i:nth-child(3) { animation-delay: .3s; }
+  @keyframes rwave { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+  .lband .guide.talking img { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 40%, transparent); animation: talk 1.1s ease-in-out infinite; }
+  @keyframes talk { 50% { transform: scale(1.06); } }
+  .lesson .card .reading { border-radius: 8px; background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 14%, transparent); transition: background .2s, box-shadow .2s; }
+  .lesson .card .qopt.reading { border-color: var(--c); }
+  ::highlight(readword) { background-color: rgba(255, 210, 63, .5); color: #fff; }
+  @media (prefers-reduced-motion: reduce) { .readbtn.speaking .wave i, .lband .guide.talking img { animation: none; } }
   .lesson .dots { gap: 5px; align-items: center; padding: 0 4px; background: linear-gradient(transparent 6px, #2b231b 6px, #2b231b 8px, transparent 8px); }
   .lesson .dots i { width: 13px; height: 17px; border-radius: 50% 50% 45% 45%; background: #4a4038; margin-top: 4px; }
   .lesson .dots i.done { background: #ffd36b; box-shadow: 0 0 8px #ffb347; }
@@ -2232,9 +2246,16 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     const c = classTier(); if (c) return c;
     try { const t = JSON.parse(localStorage.getItem("cr-tier")); return LEVELS.includes(t) ? t : "recruit"; } catch { return "recruit"; }
   }
+  // read-along (RA-1): the teacher can switch it on for the class; saved like the reading level, with the game's code
+  function classRead() {
+    try { const c = JSON.parse(localStorage.getItem("cr-class-read")), s = JSON.parse(localStorage.getItem("ba-session")); return !!(c && s && c.code === s.code); } catch { return false; }
+  }
+  function setClassRead(code, on) {
+    try { if (code && on) localStorage.setItem("cr-class-read", JSON.stringify({ code })); else localStorage.removeItem("cr-class-read"); } catch {}
+  }
   // this device's own choice (the class setting wins over it)
   function set(t) { if (LEVELS.includes(t)) try { localStorage.setItem("cr-tier", JSON.stringify(t)); } catch {} }
-  return { LEVELS, isTiered, text, current, set, classTier, setClass };
+  return { LEVELS, isTiered, text, current, set, classTier, setClass, classRead, setClassRead };
 });
 
 </script>
@@ -2344,6 +2365,101 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     chip(cfg);
     if (me && me.kind === "student" && document.body.dataset.page !== "login") sync();
   })();
+})();
+
+</script>
+<script>
+/*
+ * Read-along (RA-1, browser only, window.ReadAlong): reads page elements aloud with the browser's own voice, one at a
+ * time, lighting up the one being read (class "reading") and, where the browser says which word it's on, that word (the
+ * CSS highlight "readword"; voices on the device report words, network voices don't). Recorded character voices can
+ * take its place later.
+ * ReadAlong.supported · read(items, { rate, pitch, onStart, onEnd }) · stop() · speaking
+ * items: elements, or { el, prefix } where prefix is said first (a quiz choice's letter).
+ */
+(function () {
+  const synth = window.speechSynthesis, supported = !!(synth && window.SpeechSynthesisUtterance);
+  const HL = typeof CSS !== "undefined" && CSS.highlights && typeof Highlight === "function";
+  let token = 0, voice = null, cur = null, done = null;
+
+  // an English voice; one on the device first (it reports words), US English first (the lessons' spelling)
+  function pickVoice() {
+    const vs = synth.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang));
+    return vs.find((v) => v.localService && /^en[-_]US/i.test(v.lang)) || vs.find((v) => v.localService) || vs.find((v) => /^en[-_]US/i.test(v.lang)) || vs[0] || null;
+  }
+  if (supported) { voice = pickVoice(); synth.onvoiceschanged = () => { voice = pickVoice(); }; }
+
+  // what an element says, and where each of its text pieces starts in that. Two blocks side by side with no space
+  // between them (a card's title and its text) get ". " so the voice pauses instead of running the words together.
+  function words(el) {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), parts = [];
+    const block = (e) => e && e !== el && getComputedStyle(e).display !== "inline";
+    let n, text = "", prev = null;
+    while ((n = walk.nextNode())) {
+      if (!n.nodeValue) continue;
+      if (prev && prev.parentElement !== n.parentElement && /[^\s.,:;!?]$/.test(text) && /^\S/.test(n.nodeValue) && (block(prev.parentElement) || block(n.parentElement))) text += ". ";
+      parts.push({ n, at: text.length }); text += n.nodeValue; prev = n;
+    }
+    return { text, parts };
+  }
+  // a range over characters start..start+len of what an element says
+  function rangeAt(w, start, len) {
+    const end = start + len;
+    let r = null, last = null;
+    for (const { n, at } of w.parts) {
+      const L = n.nodeValue.length;
+      if (r && end <= at) { r.setEnd(last, last.nodeValue.length); return r; } // it ends inside a pause we added
+      if (!r && start >= at && start < at + L) { r = document.createRange(); r.setStart(n, start - at); }
+      if (r && end <= at + L) { r.setEnd(n, end - at); return r; }
+      last = n;
+    }
+    if (r) r.setEnd(last, last.nodeValue.length);
+    return r;
+  }
+  function mark(w, start, len) {
+    if (!HL) return;
+    const r = len > 0 && rangeAt(w, start, len);
+    if (r) CSS.highlights.set("readword", new Highlight(r)); else CSS.highlights.delete("readword");
+  }
+  function clear() { if (cur) cur.classList.remove("reading"); cur = null; if (HL) CSS.highlights.delete("readword"); }
+  function finish() { clear(); const f = done; done = null; if (f) f(); }
+  function stop() { token++; if (supported) synth.cancel(); finish(); }
+
+  function read(items, o = {}) {
+    stop();
+    if (!supported) return false;
+    const my = token, list = items.map((it) => (it instanceof Element ? { el: it } : it)).filter((it) => it && it.el && it.el.textContent.trim());
+    if (!list.length) return false;
+    done = o.onEnd || null;
+    let i = 0;
+    const next = () => {
+      if (my !== token) return;
+      clear();
+      if (i >= list.length) { finish(); return; }
+      const it = list[i++], pre = it.prefix || "", w = words(it.el), u = new SpeechSynthesisUtterance(pre + w.text);
+      if (voice) u.voice = voice;
+      u.lang = (voice && voice.lang) || "en-US"; u.rate = o.rate || 1; u.pitch = o.pitch || 1;
+      u.onstart = () => {
+        if (my !== token) return;
+        cur = it.el; cur.classList.add("reading");
+        const r = cur.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) try { cur.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } catch {}
+      };
+      u.onboundary = (e) => {
+        if (my !== token || (e.name && e.name !== "word")) return;
+        const s = e.charIndex - pre.length; if (s < 0) return;
+        mark(w, s, e.charLength || (/^\S+/.exec(w.text.slice(s)) || [""])[0].length);
+      };
+      u.onend = u.onerror = () => { if (my === token) setTimeout(next, 150); };
+      synth.speak(u);
+    };
+    if (o.onStart) o.onStart();
+    setTimeout(next, 60); // Chrome can drop a line spoken straight after cancel()
+    return true;
+  }
+
+  addEventListener("pagehide", stop);
+  window.ReadAlong = { supported, read, stop, get speaking() { return !!done; } };
 })();
 
 </script>
@@ -2509,6 +2625,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     renderStep(); window.scrollTo(0, 0);
   }
   function closeLesson() {
+    if (canRead) RA.stop();
     cur = null; $("v-list").hidden = false; $("v-lesson").hidden = true;
     try { history.replaceState(null, "", location.pathname); } catch {}
     if (window.Presence) Presence.where(0);
@@ -2526,6 +2643,49 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
   };
   function setNext(enabled) { $("next").disabled = !enabled && !present.on; } // presenting: the teacher sets the pace
 
+  // read-along (RA-1): the chapter's guide reads each card aloud (the browser's own voice for now) and the words light
+  // up. On when the student switches it on (cr-readalong) or the teacher turns it on for the class (Tier.classRead).
+  const RA = window.ReadAlong, canRead = !!(RA && RA.supported);
+  const readPref = () => { try { return localStorage.getItem("cr-readalong") === "1"; } catch { return false; } };
+  const classRead = () => !!(window.Tier && Tier.classRead && Tier.classRead());
+  const readOn = () => canRead && (readPref() || classRead());
+  function readBtn(L) {
+    let b = $("readbtn");
+    if (!b) { b = el("button", "readbtn"); b.id = "readbtn"; b.type = "button"; b.onclick = readToggle; document.querySelector(".lband .ltext").appendChild(b); }
+    b.hidden = !canRead; if (!canRead) return;
+    const g = chapterOf(L).guide.name, cls = classRead(), on = readOn(), talking = RA.speaking;
+    b.setAttribute("aria-pressed", String(on)); b.classList.toggle("speaking", talking);
+    b.innerHTML = `<span class="wave" aria-hidden="true"><i></i><i></i><i></i></span><span></span>`;
+    b.lastChild.textContent = cls ? (talking ? "Stop reading" : "Read it again") : on ? `${g} reads to you` : "Read to me";
+    b.setAttribute("data-tip", cls ? `Your teacher turned on read-along: ${g} reads each card aloud. Tap to stop, or to hear it again.`
+      : on ? `${g} reads each card aloud and lights up the words. Tap to turn it off.` : `${g} reads each card aloud and lights up the words.`);
+  }
+  // what a card says: a quiz's question and choices (with their letters), a read card's text, an activity's heading and intro
+  function readItems(card) {
+    const s = cur && LESSONS[cur.i].steps[cur.step]; if (!s) return [];
+    if (s.type === "quiz") return [card.querySelector(".big"), ...[...card.querySelectorAll(".qopt")].map((b, i) => ({ el: b, prefix: "ABCDEF"[i] + ". " }))];
+    const all = [...card.querySelectorAll(s.type === "read" ? "h2, h3, h4, p, li, .sta" : ":scope > h3, :scope > p")];
+    return all.filter((e) => !all.some((o) => o !== e && o.contains(e)));
+  }
+  function readEls(items) {
+    if (!cur || !canRead) return;
+    const L = LESSONS[cur.i], look = chapterOf(L);
+    RA.read(items, {
+      rate: { cadet: 0.88, recruit: 0.98, operative: 1.05 }[Tier.current()] || 1, pitch: look.guide.name === "Rivet" ? 0.95 : 1.12,
+      onStart: () => { $("lguide").classList.add("talking"); readBtn(L); },
+      onEnd: () => { $("lguide").classList.remove("talking"); if (cur) readBtn(LESSONS[cur.i]); },
+    });
+  }
+  const readCard = () => { if (readOn()) readEls(readItems($("card"))); };
+  function readToggle() {
+    if (!cur) return;
+    if (classRead()) { if (RA.speaking) RA.stop(); else readEls(readItems($("card"))); return; }
+    const on = !readPref();
+    try { localStorage.setItem("cr-readalong", on ? "1" : "0"); } catch {}
+    if (on) readEls(readItems($("card"))); else RA.stop();
+    readBtn(LESSONS[cur.i]);
+  }
+
   // the lesson's header band (LV-2): its picture, its chapter, its title, and its chapter's guide
   function renderBand(L) {
     const look = chapterOf(L), info = (SEASON && SEASON.episodes.find((e) => e.num === L.episode)) || null;
@@ -2534,8 +2694,10 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     $("lkick").textContent = info ? `EPISODE ${L.episode} · ${info.place.toUpperCase()}` : `EPISODE ${L.episode}`;
     const g = $("lguide"); g.innerHTML = "";
     const im = el("img"); im.src = look.guide.pic; im.alt = look.guide.name; g.append(im, el("span", "", T({ cadet: `with ${look.guide.name}`, recruit: `with ${look.guide.name}`, operative: look.guide.name })));
+    readBtn(L);
   }
   function renderStep() {
+    if (canRead) RA.stop();
     const L = LESSONS[cur.i], card = $("card"), n = L.steps.length;
     $("ltitle").textContent = L.n;
     renderBand(L);
@@ -2550,6 +2712,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     else if (s.type === "quiz") renderQuiz(s, card);
     else if (s.type === "interactive") INTERACTIVES[s.kind](card);
     present.send();
+    readCard();
   }
 
   function renderQuiz(s, card) {
@@ -2571,6 +2734,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       b.onclick = () => {
         if (!(key in cur.answered)) { cur.answered[key] = i; if (i === s.answer) cur.score++; }
         E.Sound.play(i === s.answer ? "win" : "miss"); show(i);
+        if (readOn()) readEls([fb.querySelector(".feedback")]); // the guide says whether it was right, and why
       };
       box.appendChild(b);
     });

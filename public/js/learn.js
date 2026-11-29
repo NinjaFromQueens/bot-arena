@@ -159,6 +159,7 @@
     renderStep(); window.scrollTo(0, 0);
   }
   function closeLesson() {
+    if (canRead) RA.stop();
     cur = null; $("v-list").hidden = false; $("v-lesson").hidden = true;
     try { history.replaceState(null, "", location.pathname); } catch {}
     if (window.Presence) Presence.where(0);
@@ -176,6 +177,49 @@
   };
   function setNext(enabled) { $("next").disabled = !enabled && !present.on; } // presenting: the teacher sets the pace
 
+  // read-along (RA-1): the chapter's guide reads each card aloud (the browser's own voice for now) and the words light
+  // up. On when the student switches it on (cr-readalong) or the teacher turns it on for the class (Tier.classRead).
+  const RA = window.ReadAlong, canRead = !!(RA && RA.supported);
+  const readPref = () => { try { return localStorage.getItem("cr-readalong") === "1"; } catch { return false; } };
+  const classRead = () => !!(window.Tier && Tier.classRead && Tier.classRead());
+  const readOn = () => canRead && (readPref() || classRead());
+  function readBtn(L) {
+    let b = $("readbtn");
+    if (!b) { b = el("button", "readbtn"); b.id = "readbtn"; b.type = "button"; b.onclick = readToggle; document.querySelector(".lband .ltext").appendChild(b); }
+    b.hidden = !canRead; if (!canRead) return;
+    const g = chapterOf(L).guide.name, cls = classRead(), on = readOn(), talking = RA.speaking;
+    b.setAttribute("aria-pressed", String(on)); b.classList.toggle("speaking", talking);
+    b.innerHTML = `<span class="wave" aria-hidden="true"><i></i><i></i><i></i></span><span></span>`;
+    b.lastChild.textContent = cls ? (talking ? "Stop reading" : "Read it again") : on ? `${g} reads to you` : "Read to me";
+    b.setAttribute("data-tip", cls ? `Your teacher turned on read-along: ${g} reads each card aloud. Tap to stop, or to hear it again.`
+      : on ? `${g} reads each card aloud and lights up the words. Tap to turn it off.` : `${g} reads each card aloud and lights up the words.`);
+  }
+  // what a card says: a quiz's question and choices (with their letters), a read card's text, an activity's heading and intro
+  function readItems(card) {
+    const s = cur && LESSONS[cur.i].steps[cur.step]; if (!s) return [];
+    if (s.type === "quiz") return [card.querySelector(".big"), ...[...card.querySelectorAll(".qopt")].map((b, i) => ({ el: b, prefix: "ABCDEF"[i] + ". " }))];
+    const all = [...card.querySelectorAll(s.type === "read" ? "h2, h3, h4, p, li, .sta" : ":scope > h3, :scope > p")];
+    return all.filter((e) => !all.some((o) => o !== e && o.contains(e)));
+  }
+  function readEls(items) {
+    if (!cur || !canRead) return;
+    const L = LESSONS[cur.i], look = chapterOf(L);
+    RA.read(items, {
+      rate: { cadet: 0.88, recruit: 0.98, operative: 1.05 }[Tier.current()] || 1, pitch: look.guide.name === "Rivet" ? 0.95 : 1.12,
+      onStart: () => { $("lguide").classList.add("talking"); readBtn(L); },
+      onEnd: () => { $("lguide").classList.remove("talking"); if (cur) readBtn(LESSONS[cur.i]); },
+    });
+  }
+  const readCard = () => { if (readOn()) readEls(readItems($("card"))); };
+  function readToggle() {
+    if (!cur) return;
+    if (classRead()) { if (RA.speaking) RA.stop(); else readEls(readItems($("card"))); return; }
+    const on = !readPref();
+    try { localStorage.setItem("cr-readalong", on ? "1" : "0"); } catch {}
+    if (on) readEls(readItems($("card"))); else RA.stop();
+    readBtn(LESSONS[cur.i]);
+  }
+
   // the lesson's header band (LV-2): its picture, its chapter, its title, and its chapter's guide
   function renderBand(L) {
     const look = chapterOf(L), info = (SEASON && SEASON.episodes.find((e) => e.num === L.episode)) || null;
@@ -184,8 +228,10 @@
     $("lkick").textContent = info ? `EPISODE ${L.episode} · ${info.place.toUpperCase()}` : `EPISODE ${L.episode}`;
     const g = $("lguide"); g.innerHTML = "";
     const im = el("img"); im.src = look.guide.pic; im.alt = look.guide.name; g.append(im, el("span", "", T({ cadet: `with ${look.guide.name}`, recruit: `with ${look.guide.name}`, operative: look.guide.name })));
+    readBtn(L);
   }
   function renderStep() {
+    if (canRead) RA.stop();
     const L = LESSONS[cur.i], card = $("card"), n = L.steps.length;
     $("ltitle").textContent = L.n;
     renderBand(L);
@@ -200,6 +246,7 @@
     else if (s.type === "quiz") renderQuiz(s, card);
     else if (s.type === "interactive") INTERACTIVES[s.kind](card);
     present.send();
+    readCard();
   }
 
   function renderQuiz(s, card) {
@@ -221,6 +268,7 @@
       b.onclick = () => {
         if (!(key in cur.answered)) { cur.answered[key] = i; if (i === s.answer) cur.score++; }
         E.Sound.play(i === s.answer ? "win" : "miss"); show(i);
+        if (readOn()) readEls([fb.querySelector(".feedback")]); // the guide says whether it was right, and why
       };
       box.appendChild(b);
     });
