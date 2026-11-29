@@ -22,11 +22,14 @@
 
   // ---------------- missions ----------------
   function starStr(arr) { return arr.map((s) => (s ? "<b>★</b>" : "☆")).join(""); }
+  // each mission's icon on its card (UI-1)
+  const MICON = { hop: "🛫", car: "🚗", semi: "🚚", flip: "🔄", five: "🚙", semiflip: "🌀", people: "🧑‍🤝‍🧑", budget: "💰", bridge: "🌉" };
   function renderMissions() {
     const el = $("missions"); el.innerHTML = "";
     F.MISSIONS.forEach((m, i) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "mcard"; b.setAttribute("aria-pressed", i === mIdx);
-      b.innerHTML = `<span class="num">MISSION ${i + 1}</span><span class="nm"></span><span class="stars">${starStr(stars[m.id] || [false, false, false])}</span>`;
+      const got = stars[m.id] || [false, false, false]; if (got.every(Boolean)) b.classList.add("done");
+      b.innerHTML = `<span class="mic" aria-hidden="true">${MICON[m.id] || "🚀"}</span><span class="num">MISSION ${i + 1}</span><span class="nm"></span><span class="stars">${starStr(got)}</span>`;
       b.querySelector(".nm").textContent = m.n; b.setAttribute("data-tip", m.goal);
       b.onclick = () => { mIdx = i; ls.set("fcl-mission", i); classLab.onMission(i); if (window.Presence) Presence.where(i + 1); Sound.play("click"); stopRun(); renderMissions(); renderGoal(); renderSheet(); $("report").innerHTML = ""; prevResult = null; lastResult = null; $("replay").disabled = true; loop.load(); };
       el.appendChild(b);
@@ -35,7 +38,7 @@
   }
   function renderGoal() {
     const m = mission(), got = stars[m.id] || [];
-    $("goal").innerHTML = `<b>${m.n}</b><span></span>`; $("goal").lastChild.textContent = m.goal;
+    $("goal").innerHTML = `<span class="gk">Sparrow · Mission ${mIdx + 1}</span><b>${m.n}</b><span></span>`; $("goal").lastChild.textContent = m.goal;
     const crit = ["Complete the mission", "Smooth landing", m.eff.text];
     const why = ["Reach the goal and land without crashing.", "Land at no more than 75% of the speed your car can take (its strength on the design sheet).", "Bonus star for an efficient design."];
     $("crit").innerHTML = crit.map((c, i) => `<span class="${got[i] ? "got" : ""}" tabindex="0" data-tip="${why[i]}">${got[i] ? "★" : "☆"} ${c}</span>`).join("");

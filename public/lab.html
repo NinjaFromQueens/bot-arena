@@ -204,6 +204,29 @@
   @media (max-width: 420px) { .mobilebar { gap: 10px; } .mobilebar .mb { gap: 9px; font-size: 11px; } .mobilebar .mb b { font-size: 14px; } .mobilebar .btn.big { padding-left: 16px; padding-right: 16px; } }
   @media (max-width: 560px) { .sheetnums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 440px) { .opt span { display: none; } .cards3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* UI-1: the lessons pages' warmth. Sparrow gives each mission's brief; mission cards show an icon and gold stars; the panels
+     are rounder; the body materials show a swatch of what they look like. */
+  .missions { gap: 10px; grid-auto-columns: minmax(172px, 1fr); }
+  .mcard .nm { white-space: normal; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .mcard { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; border-radius: 16px; border-width: 2px; background: linear-gradient(180deg, #2f2d36, var(--panel)); }
+  .mcard .mic { grid-row: 1 / span 3; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: rgba(255, 179, 71, .14); }
+  .mcard[aria-pressed="true"] { border-color: #ffb347; background: linear-gradient(180deg, rgba(255, 179, 71, .22), var(--panel)); box-shadow: 0 0 0 3px rgba(255, 179, 71, .2); }
+  .mcard.done { border-color: rgba(255, 210, 63, .6); } .mcard.done .mic { background: rgba(255, 210, 63, .22); }
+  .goalbar { flex-wrap: nowrap; padding: 12px 16px; border-radius: 18px; background: rgba(20, 18, 24, .82); border: 2px solid rgba(255, 179, 71, .5); box-shadow: 0 10px 28px rgba(0, 0, 0, .3); }
+  .goalbar .gguide { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: top; border: 3px solid #ffb347; background: #2b2733; }
+  .goalbar .gtext { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .goalbar .goal .gk { display: block; font: 600 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #ffb347; }
+  .goalbar .goal b { color: var(--fg); }
+  .lab .panel { border-radius: 18px; }
+  .opt { border-radius: 12px; border-width: 2px; }
+  .opt[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(244, 101, 36, .22); }
+  #o-material .opt { padding-left: 46px; }
+  #o-material .opt::before { content: ""; position: absolute; left: 10px; top: 11px; width: 26px; height: 26px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 2px 4px rgba(0, 0, 0, .4); }
+  #o-material .opt:nth-child(1)::before { background: linear-gradient(135deg, #f2f7fa, #9fc2d6); }
+  #o-material .opt:nth-child(2)::before { background: linear-gradient(135deg, #f1f3f5 0%, #aab3bb 45%, #e2e6ea 55%, #8d969e 100%); }
+  #o-material .opt:nth-child(3)::before { background: linear-gradient(135deg, #8a9097, #4d535a 50%, #7a8087); }
+  #o-material .opt:nth-child(4)::before { background: repeating-linear-gradient(45deg, #1d1f22 0 4px, #3a3d42 4px 8px); }
+  @media (max-width: 560px) { .goalbar { padding: 10px 12px; gap: 10px; } .goalbar .gguide { width: 44px; height: 44px; } }
   /* class challenge */
   .classlab { display: grid; gap: 10px; margin-bottom: 14px; border-color: var(--orange); box-shadow: 0 0 0 4px var(--orange-soft); }
   .classlab .cl-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
@@ -296,8 +319,11 @@
   <nav class="missions" id="missions" aria-label="Missions"></nav>
   <section class="panel classlab" id="classlab" hidden aria-live="polite"></section>
   <div class="goalbar">
-    <p class="goal" id="goal"></p>
-    <div class="crit" id="crit"></div>
+    <img class="gguide" src="/img/home/crew-sparrow.webp" alt="" width="56" height="56">
+    <div class="gtext">
+      <p class="goal" id="goal"></p>
+      <div class="crit" id="crit"></div>
+    </div>
   </div>
 
   <div class="lab">
