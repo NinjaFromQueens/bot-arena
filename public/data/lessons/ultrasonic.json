@@ -83,9 +83,17 @@
       "explain": "It measures distance, so your robot dodges better. Its aim is okay, but the Camera aims best."
     }
   ],
-  "missions": [],
+  "missions": [
+    "arc-bench-soft",
+    "arc-soft"
+  ],
   "next": {
-    "label": "Give your robot an Ultrasonic sensor",
-    "href": "/practice"
+    "label": {
+      "cadet": "Go to the reading room",
+      "recruit": "Into the Archive's reading room",
+      "operative": "Into the Archive's reading room"
+    },
+    "mission": "arc-bench-soft",
+    "game": "archive"
   }
 }

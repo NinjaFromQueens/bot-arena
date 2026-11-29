@@ -17,8 +17,18 @@ assert.strictEqual(S.read("infrared", "glass", 0.6).reason, "pass", "infrared sh
 assert.strictEqual(S.read("infrared", "wall", 3).reason, "far", "infrared should miss the far wall");
 assert(S.read("infrared", "wall", 0.6).ok && S.read("infrared", "soft", 0.6).ok, "infrared should see a near wall and couch");
 
-// every sensor has a blind spot among the Showdown targets (0.6 m targets plus the 3 m wall), so the activity can be finished
-for (const k of Object.keys(S.SENSORS)) {
+// lesson 2's camera and touch sensor (the Archive run's dark stacks rely on both rules)
+assert.strictEqual(S.read("camera", "wall", 1, 0, { light: false }).reason, "dark", "a camera sees nothing in the dark");
+assert(S.read("camera", "wall", 1).ok, "a camera sees in a lit room (rooms are lit unless they say otherwise)");
+for (const f of Object.keys(S.SURFACES)) assert.strictEqual(S.read("camera", f, 0.5, 0, { light: false }).reason, "dark", `the dark beats every surface for the camera (${f})`);
+assert.strictEqual(S.read("touch", "wall", 0.5).reason, "touch", "a touch sensor can't feel a wall half a meter away");
+assert(S.read("touch", "wall", 0).ok && S.read("touch", "glass", 0).ok, "a touch sensor feels what it touches");
+assert(/needs light/.test(S.read("camera", "wall", 1, 0, { light: false }).why), "the camera's reason says it needs light");
+const lesson2 = JSON.stringify(require("../public/data/lessons/sensors.json"));
+assert(/needs light/.test(lesson2) && /dark/.test(lesson2), "lesson 2 says a camera needs light, so the Archive run can rely on it");
+
+// every Showdown sensor has a blind spot among its targets (0.6 m targets plus the 3 m wall), so the activity can be finished
+for (const k of ["ultrasonic", "lidar", "infrared"]) {
   const misses = Object.keys(S.SURFACES).some((f) => !S.read(k, f, 0.6).ok) || !S.read(k, "wall", 3).ok;
   assert(misses, `${k} needs a blind spot in the Showdown`);
 }

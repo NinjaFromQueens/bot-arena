@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Archive run · Circuit Rebels</title>
+<meta name="description" content="Guide Volt through the dark Archive by choosing its sensor: test each sensor on the bench, then send Volt through the stacks, the reading room and the security wing without a bump.">
+<link rel="icon" href="/img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  /* The Archive run (ARC-1, docs/archive-run-plan.md): the sealed underground library with the power off. The floor
+     plans and Volt's top-down token are art (labeled placeholders until made); beams, readings and stamps are code. */
+  body { background: #0e0d12; }
+  body.painted { background: linear-gradient(rgba(10,9,14,.86), rgba(10,9,14,.94)), #0e0d12 url("/assets/scenes/archive.webp") center / cover fixed no-repeat; }
+  .wrap { max-width: 1400px; }
+  .top { margin-bottom: 10px; }
+  .kick { font-family: var(--mono); font-size: 13px; letter-spacing: .16em; color: var(--orange-hi); }
+  .intro { display: grid; gap: 6px; margin: 6px 0 16px; }
+  .intro h2 { margin: 0; font-size: clamp(26px, 4vw, 40px); color: var(--fg); }
+  .intro p { margin: 0; font-size: 18px; color: #d9d5de; max-width: 66ch; }
+  .intro p b { color: var(--orange-hi); font-family: var(--display); }
+  .area { margin: 6px 0 18px; }
+  .area h3 { margin: 0 0 8px; font-size: 20px; color: var(--fg); text-transform: none; letter-spacing: 0; }
+  .prints { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; padding: 4px 4px 8px; }
+  .print { position: relative; display: grid; gap: 8px; align-content: start; padding: 12px 12px 14px; background: #ece4d4; color: #241d14; border-radius: 4px; box-shadow: 0 14px 30px rgba(0,0,0,.5); transform: rotate(-.8deg); text-decoration: none; transition: transform .2s ease; }
+  .print:nth-child(even) { transform: rotate(1deg); }
+  .print:hover, .print:focus-visible { transform: rotate(0) translateY(-4px); outline: none; }
+  .print:focus-visible { box-shadow: 0 0 0 4px var(--orange-hi); }
+  .print .pic { aspect-ratio: 16 / 7; border-radius: 2px; background: #2c2a33 center / cover no-repeat; display: grid; place-items: center; font-size: 40px; filter: saturate(.8) brightness(.8); }
+  .print h4 { margin: 0; font-family: var(--display); font-size: 21px; color: #241d14; }
+  .print p { margin: 0; font-size: 15px; color: #4a3f31; } .print .kick { color: #a04a14; font-size: 12px; }
+  .print .st { font-family: var(--mono); font-size: 12px; color: #6b5d4b; } .print .go { justify-self: start; }
+  .solved { position: absolute; right: 16px; top: 22px; padding: 5px 11px; border: 4px solid #1f8a54; color: #1f8a54; font: 700 20px var(--display); transform: rotate(-10deg); background: rgba(236,228,212,.65); border-radius: 6px; }
+
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; align-items: start; }
+  @media (max-width: 920px) { .desk { grid-template-columns: minmax(0, 1fr); } }
+  .stage { position: relative; border-radius: 14px; overflow: hidden; background: #15131a; border: 2px solid #3b3646; box-shadow: 0 18px 50px rgba(0,0,0,.6); min-width: 0; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .stage .bigstamp { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-9deg); z-index: 4; padding: 8px 22px; border: 7px solid currentColor; border-radius: 14px; font: 700 clamp(26px, 4.4vw, 56px) var(--display); background: rgba(13,12,16,.62); animation: bigin .38s cubic-bezier(.2,1.5,.4,1); white-space: nowrap; pointer-events: none; }
+  .bigstamp.good { color: #4fd18b; } .bigstamp.bad { color: #ff6b6b; }
+  @keyframes bigin { from { transform: translate(-50%, -50%) rotate(-9deg) scale(2.2); opacity: 0; } }
+  .stage .say { position: absolute; left: 3%; top: 4%; z-index: 3; max-width: min(70%, 520px); padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: #eef3ff; color: #1d2433; font: 600 16px var(--body); box-shadow: 0 8px 20px rgba(0,0,0,.45); animation: fadein .25s ease; }
+  .stage .say b { color: #2a6fd6; font-family: var(--display); }
+  .stage .hud { position: absolute; right: 10px; top: 10px; z-index: 3; padding: 5px 10px; border-radius: 8px; background: rgba(13,12,16,.72); color: #d9d5de; font: 500 13px var(--mono); }
+  @keyframes fadein { from { opacity: 0; } }
+  .shake { animation: shake .35s ease; } @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+
+  .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; position: sticky; top: 10px; }
+  @media (max-width: 920px) { .side { position: static; } }
+  .who { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .who img { width: 70px; height: 70px; object-fit: cover; object-position: top; border-radius: 12px; background: #2b2733; }
+  .who h2 { margin: 0; font-size: 22px; line-height: 1.1; color: var(--fg); }
+  .who p { margin: 4px 0 0; font-size: 15px; color: #d9d5de; }
+  .who p b { color: var(--orange-hi); font-family: var(--display); }
+  .pick { display: grid; gap: 6px; }
+  .pick > span { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .chip { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel, #1c1b22); color: var(--fg); font: 600 14px var(--body); text-align: left; cursor: pointer; line-height: 1.1; min-height: 52px; }
+  .chip.text { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .chip:hover, .chip:focus-visible { border-color: var(--orange-hi); outline: none; }
+  .chip[aria-pressed="true"] { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 2px var(--orange); }
+  .chip .ic { width: 40px; height: 36px; display: grid; place-items: center; border-radius: 8px; background: #efe6d6; font-size: 20px; overflow: hidden; }
+  .chip .ic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .chip:disabled { opacity: .5; cursor: default; }
+  .side .pcard { padding: 10px; gap: 8px; }
+  .side .pcard .popts { grid-template-columns: 1fr 1fr; }
+  .side .btn.big { width: 100%; }
+  .changeline { font-size: 15px; color: #d9d5de; }
+  #result { display: grid; gap: 10px; margin-top: 16px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nudge { animation: nudge .5s ease; } @keyframes nudge { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .headline { font-family: var(--display); font-weight: 700; font-size: 22px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .headline.good { color: var(--good); } .headline.bad { color: var(--bad); }
+  .finding { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+  .finding .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--ink); background: #6b6775; }
+  .finding.good .ic { background: var(--good); } .finding.bad .ic { background: var(--bad); }
+  .finding h4 { margin: 0 0 2px; font-family: var(--display); font-size: 16px; }
+  .finding p { color: #d9d5de; font-size: 15px; margin: 0; }
+  .tipbox { padding: 12px 14px; border-radius: 12px; border: 1.5px dashed var(--orange); background: var(--orange-soft); font-size: 16px; display: grid; gap: 8px; justify-items: start; }
+  .tipbox b { font-family: var(--display); color: var(--orange-hi); display: block; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+  #result > div:not(.verdict):not(.acts) { display: grid; gap: 8px; }
+  @media (prefers-reduced-motion: reduce) { .print, .bigstamp, .say, .shake, .nudge { animation: none !important; transition: none !important; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body data-page="archive">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" data-tip="Go to the Circuit Rebels home page.">
+      <img class="logo" src="/img/logo.svg" alt="">
+      <div><small>Circuit Rebels</small><h1 style="font-size:28px">The Archive run</h1></div>
+    </a>
+    <div class="headright">
+      <button class="btn ghost" id="snd" type="button" style="padding:8px 14px" data-tip="Turn the Archive's music and sounds on or off. They start off.">Sound: off</button>
+      <a class="btn ghost" id="tolist" href="/archive" style="padding:8px 14px" data-tip="All six Archive missions.">The Archive</a>
+      <a class="btn ghost" id="tolesson" href="/learn#lesson-sensors" style="padding:8px 14px" data-tip="The lesson this mission uses.">Lesson</a>
+    </div>
+  </header>
+  <section class="intro" id="intro"><span class="kick">THE ARCHIVE</span><h2>Loading...</h2></section>
+  <main id="main"></main>
+</div>
+<script src="/js/tips.js"></script>
+<script src="/js/tiers.js"></script>
+<script src="/js/missions.js"></script>
+<script src="/js/sensors.js"></script>
+<script src="/js/archive.js"></script>
+<script src="/js/cards.js"></script>
+<script src="/js/storysound.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script>if (window.io && location.protocol !== "file:") window.baSocket = io(); // shared with presence.js; mission runs reach the teacher's board in a class game</script>
+<script src="/js/presence.js"></script>
+<script src="/js/account.js"></script>
+<script src="/js/runbar.js"></script>
+<script src="/js/archiverun.js"></script>
+</body>
+</html>

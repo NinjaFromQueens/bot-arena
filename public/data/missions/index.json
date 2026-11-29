@@ -21,5 +21,11 @@
   "echo-play",
   "echo-archive",
   "rep-sort",
-  "rep-volt"
+  "rep-volt",
+  "arc-bench-dark",
+  "arc-dark",
+  "arc-bench-soft",
+  "arc-soft",
+  "arc-bench-glass",
+  "arc-glass"
 ]

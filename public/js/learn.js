@@ -16,7 +16,7 @@
   let LESSONS = [];
   const tier = Tier.current(), T = (v) => Tier.text(v, tier);
   // a lesson's last button opens its first mission (the offline copy links to the offline Racer or Lab instead)
-  const PAGE = { racer: "race", lab: "lab", echo: "echo", repair: "repair" }; // a mission's game -> the page that plays it
+  const PAGE = { racer: "race", lab: "lab", echo: "echo", repair: "repair", archive: "archive" }; // a mission's game -> the page that plays it
   // offline, a game with no offline copy (Echo Lab) opens on the live site rather than a dead link
   const missionHref = (game, id) => { const page = PAGE[game] || "race", off = window.OFFLINE_PAGES; return `${off ? off[page] || "https://circuitrebels.org/" + page : "/" + page}?mission=${encodeURIComponent(id)}`; };
   function fromData(d) {

@@ -12,7 +12,7 @@
       "type": "read",
       "html": [
         "<p class=\"big\">Sensors are a robot's senses.</p>",
-        "<ul><li><b>Camera:</b> sees colors and shapes, like your eyes.</li>",
+        "<ul><li><b>Camera:</b> sees colors and shapes, like your eyes. It needs light, just like your eyes: in the dark, it sees nothing.</li>",
         "<li><b>Ultrasonic:</b> measures distance with sound you can't hear, like a bat.</li>",
         "<li><b>Touch:</b> feels when it bumps into something.</li>",
         "<li><b>Gyro:</b> feels tilting and turning, like your inner ear.</li></ul>"
@@ -55,9 +55,17 @@
       "explain": "The camera sees the target clearly. Ultrasonic helps you dodge, and Touch is light but aims poorly."
     }
   ],
-  "missions": [],
+  "missions": [
+    "arc-bench-dark",
+    "arc-dark"
+  ],
   "next": {
-    "label": "Pick a sensor for your robot",
-    "href": "/practice"
+    "label": {
+      "cadet": "Help Volt in the dark",
+      "recruit": "Guide Volt through the dark Archive",
+      "operative": "Guide Volt through the dark Archive"
+    },
+    "mission": "arc-bench-dark",
+    "game": "archive"
   }
 }

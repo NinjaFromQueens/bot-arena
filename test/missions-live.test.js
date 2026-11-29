@@ -15,6 +15,7 @@ Echoes.use(JSON.parse(require("fs").readFileSync(require("path").join(__dirname,
 Missions.register("echo", Echoes.MISSION);
 const Repair = require("../public/js/repair.js");
 Missions.register("repair", Repair.MISSION);
+Missions.register("archive", require("../public/js/archive.js").MISSION);
 const file = (id) => require(`../public/data/missions/${id}.json`);
 
 const PORT = 3198, BASE = `http://localhost:${PORT}`;
@@ -149,6 +150,20 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   await sleep(150);
   d = host.last("room:missions");
   assert.deepStrictEqual(row(ben.id, "rep-volt").slice(2), [0, 2, 1, 0, 1], "Ben's repair: wrong first, 2 tries, one part swapped, Volt awake");
+
+  // the Archive run: the server works out where Volt gets stuck (ultrasonic is fooled by the reading room's curtain)
+  await sleep(1050);
+  r = await benP.send({ m: "arc-soft", p: "yes", c: { sensor: 1 } });
+  assert(r.ok && !r.correct && !r.goal, "the Archive run: ultrasonic doesn't get Volt through the reading room");
+  await sleep(1050);
+  r = await benP.send({ m: "arc-soft", p: "yes", c: { sensor: 3 } });
+  assert(r.ok && r.correct && r.goal, "the Archive run: the lidar gets Volt through");
+  await sleep(1050);
+  r = await benP.send({ m: "arc-soft", p: "yes", c: { sensor: 9 } });
+  assert(r.ok && !r.goal, "the Archive run: a sensor outside the mission's choices falls back to its start (ultrasonic)");
+  await sleep(150);
+  d = host.last("room:missions");
+  assert.deepStrictEqual(row(ben.id, "arc-soft").slice(2, 4), [0, 3], "Ben's Archive run: wrong first, 3 tries");
 
   // the class's reading level
   assert(!(await ana.emit("host:settings", { tier: "cadet" })).ok, "students can't set it");

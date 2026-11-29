@@ -1,0 +1,47 @@
+{
+  "id": "arc-bench-glass",
+  "title": "What fools lidar?",
+  "game": "archive",
+  "lesson": "lidar",
+  "episode": 1,
+  "core": true,
+  "setting": "bench-glass",
+  "allow": {
+    "sensor": [
+      1,
+      3
+    ],
+    "target": [
+      0,
+      1,
+      2
+    ]
+  },
+  "start": {
+    "sensor": 3,
+    "target": 0
+  },
+  "predict": {
+    "kind": "finds",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "fools"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "The security wing has glass display cases and glass doors. Test the lidar on the bench: a bookshelf, a glass case, and a far wall 6 m away. Find what fools the lidar.",
+      "question": "Will the sensor find it?"
+    },
+    "cadet": {
+      "brief": "Test the lidar on a bookshelf, a glass case and a far wall. Find what fools it!",
+      "question": "Will it find it?"
+    },
+    "operative": {
+      "brief": "Bench: a bookshelf and a glass case at 1.5 m, a wall at 6 m. Find the lidar's blind spot, and compare the ultrasonic sensor.",
+      "question": "Will the sensor get a return?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

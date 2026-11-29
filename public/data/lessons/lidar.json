@@ -77,9 +77,17 @@
       "explain": "The laser can't go through things, so the back of the shape stays hidden until you look from another side."
     }
   ],
-  "missions": [],
+  "missions": [
+    "arc-bench-glass",
+    "arc-glass"
+  ],
   "next": {
-    "label": "Build a robot in practice mode",
-    "href": "/practice"
+    "label": {
+      "cadet": "Go to the glass rooms",
+      "recruit": "Into the Archive's security wing",
+      "operative": "Into the Archive's security wing"
+    },
+    "mission": "arc-bench-glass",
+    "game": "archive"
   }
 }

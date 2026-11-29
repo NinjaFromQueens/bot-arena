@@ -15,6 +15,8 @@ Echoes.use(JSON.parse(require("fs").readFileSync(require("path").join(__dirname,
 Missions.register("echo", Echoes.MISSION);
 const Repair = require("../public/js/repair.js");
 Missions.register("repair", Repair.MISSION);
+const Archive = require("../public/js/archive.js");
+Missions.register("archive", Archive.MISSION);
 // sorting ten parts into four bins has a million answers: the right sort, everything in "None of these", and the right
 // sort with each part moved to each wrong bin
 function sortSamples() {
@@ -68,7 +70,7 @@ for (const id of index) {
     if (Missions.once(m)) assert.deepStrictEqual(ans, Missions.answer(m, all[0]), `${at}: a question asked once compares every choice, so its answer can't depend on the one picked`);
     if (m.predict.kind === "firstHome" && m.goal.kind === "bestGear") assert.strictEqual(run.goal, c.gear === ans, `${at}: only the gear that finishes first meets the goal`);
     // the explain card: findings and a tip, and a tip's change really is better (it reaches the goal, or gets there faster)
-    const model = { racer: Race.MISSION, lab: Flight.MISSION, challenge: Challenges.MISSION, echo: Echoes.MISSION, repair: Repair.MISSION }[m.game];
+    const model = { racer: Race.MISSION, lab: Flight.MISSION, challenge: Challenges.MISSION, echo: Echoes.MISSION, repair: Repair.MISSION, archive: Archive.MISSION }[m.game];
     if (!model.explain) continue; // the Lab keeps its own flight report (Flight.explain)
     const e = model.explain(m, Missions.choice(m, c));
     assert(e.headline && e.headline.text && e.items.length && e.tip && e.tip.text, `${at}: the explain card needs a headline, findings and a tip`);

@@ -1,0 +1,47 @@
+{
+  "id": "arc-bench-dark",
+  "title": "Sensors in the dark",
+  "game": "archive",
+  "lesson": "sensors",
+  "episode": 1,
+  "core": true,
+  "setting": "bench-dark",
+  "allow": {
+    "sensor": [
+      0,
+      1,
+      2
+    ],
+    "light": [
+      0,
+      1
+    ]
+  },
+  "start": {
+    "sensor": 0,
+    "light": 0
+  },
+  "predict": {
+    "kind": "finds",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "foundInDark"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Before the Archive, test Volt's sensors on the bench. A bookshelf stands 1.5 m in front of Volt. Pick a sensor, and switch the flashlight on or off. The Archive's lights are dead, so you need a sensor that works in the dark.",
+      "question": "Will Volt's sensor find the bookshelf?"
+    },
+    "cadet": {
+      "brief": "Test Volt's sensors on a bookshelf. The Archive is dark! Find a sensor that works with the light off.",
+      "question": "Will it find the bookshelf?"
+    },
+    "operative": {
+      "brief": "Bench test: a steel bookshelf at 1.5 m. Choose a sensor and the lighting. The Archive has no power, so you need a sensor that works unlit.",
+      "question": "Will the sensor get a reading?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

@@ -1,0 +1,43 @@
+{
+  "id": "arc-glass",
+  "title": "The security wing",
+  "game": "archive",
+  "lesson": "lidar",
+  "episode": 1,
+  "core": true,
+  "setting": "glass",
+  "allow": {
+    "sensor": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "start": {
+    "sensor": 3
+  },
+  "predict": {
+    "kind": "getsThrough",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "through"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "The security wing: glass display cases and a glass door between the shelves. Bump the glass and the alarm could wake the Sentinel. Pick Volt's sensor.",
+      "question": "Will Volt get through without a bump?"
+    },
+    "cadet": {
+      "brief": "Glass cases and a glass door! Pick a sensor so Volt doesn't bump the glass.",
+      "question": "Will Volt get through without a bump?"
+    },
+    "operative": {
+      "brief": "Security wing: a shelf (2.5 m), a glass display case (1.5 m), a glass door (2 m). Choose Volt's sensor; contact fails the run.",
+      "question": "Will Volt clear the wing without contact?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

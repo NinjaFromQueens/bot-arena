@@ -15,6 +15,7 @@ Last updated: November 22, 2026
 | # | Feature | Notes |
 |---|---|---|
 | EP1-3 | Episode 1's asset list (the quote to approve) and its animatic: the twelve draft scenes played in the story player with placeholders and the browser's voice, to check pacing for free | Built Nov 26: `npm run animatic` (local only; e855540, checked off on circuitrebels.org), quote about 123 credits in `docs/batches/ep1-recruit.json`. Waiting for Duron: pacing OK, and the quote |
+| ARC-1 | The Archive run (`/archive`): guide Volt through the dark Archive by choosing its sensor, Episode 1 missions 2–4 (lessons 2–4), on `sensors.js` plus a new camera rule | Game card and plan written Nov 29, waiting for Duron's OK on seven decisions |
 
 ---
 

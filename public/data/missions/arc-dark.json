@@ -1,0 +1,42 @@
+{
+  "id": "arc-dark",
+  "title": "The dark stacks",
+  "game": "archive",
+  "lesson": "sensors",
+  "episode": 1,
+  "core": true,
+  "setting": "dark",
+  "allow": {
+    "sensor": [
+      0,
+      1,
+      2
+    ]
+  },
+  "start": {
+    "sensor": 0
+  },
+  "predict": {
+    "kind": "getsThrough",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "through"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "The dark stacks: rows of bookshelves and no light at all. Pick the sensor Volt uses to find each shelf in time. One bump could topple the stacks, and the Sentinel sleeps near the exit.",
+      "question": "Will Volt get through without a bump?"
+    },
+    "cadet": {
+      "brief": "It's dark in the stacks! Pick a sensor so Volt doesn't bump the shelves.",
+      "question": "Will Volt get through without a bump?"
+    },
+    "operative": {
+      "brief": "The dark stacks: shelves at 2, 1.2 and 3 m along the path, no light. Choose Volt's sensor. Any contact fails the run.",
+      "question": "Will Volt clear the stacks without contact?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

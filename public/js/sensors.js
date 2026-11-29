@@ -2,7 +2,9 @@
  * Sensor physics for the Robot Lessons simulators — shared by the browser and Node tests.
  * Meters and seconds. The lesson text and quizzes rely on these rules, so keep them true:
  * ultrasonic is fooled by soft things, tilted walls and distance past 4 m;
- * lidar by clear glass; infrared by clear glass, black surfaces and distance past 0.8 m.
+ * lidar by clear glass; infrared by clear glass, black surfaces and distance past 0.8 m;
+ * a camera needs light (in the dark it sees nothing); a touch sensor feels a thing only by touching it.
+ * The camera and touch sensor are lesson 2's (the Archive run uses them); the Sensor Showdown lists its own three.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -13,7 +15,10 @@
     ultrasonic: { n: "Ultrasonic", signal: "sound", speed: SOUND, range: 4, cone: 15 }, // cone = half-angle in degrees
     lidar: { n: "Lidar", signal: "laser", speed: LIGHT, range: 12, cone: 0 },
     infrared: { n: "Infrared", signal: "infrared light", speed: LIGHT, range: 0.8, cone: 0 },
+    camera: { n: "Camera", signal: "light", range: 12, cone: 0, needsLight: true }, // sees colors and shapes, like your eyes
+    touch: { n: "Touch", signal: "touch", range: 0, cone: 0, contact: true }, // feels when it bumps into something
   };
+  const TOUCHING = 0.02; // m: closer than this counts as touching
   // What each surface does to each sensor's signal: echo (bounces back), pass (goes through), absorb (soaked up).
   const SURFACES = {
     wall: { n: "Wall", ultrasonic: "echo", lidar: "echo", infrared: "echo" },
@@ -31,8 +36,17 @@
   function fmtTime(t) { return t < 1e-6 ? (t * 1e9).toFixed(1) + " ns" : (t * 1000).toFixed(1) + " ms"; }
 
   // One reading straight ahead. tilt = how many degrees the surface is turned away from facing the sensor.
-  function read(sensor, surface, dist, tilt = 0) {
+  // env.light = false for a dark room (it only matters to the camera); rooms are lit unless they say otherwise.
+  function read(sensor, surface, dist, tilt = 0, env = {}) {
     const S = SENSORS[sensor], F = SURFACES[surface], act = F[sensor];
+    if (S.needsLight) {
+      if (env.light === false) return { ok: false, reason: "dark", why: "A camera needs light, just like your eyes. In the dark, it sees nothing." };
+      return { ok: true, reason: "ok", dist, why: "There's light, so the camera can see colors and shapes." };
+    }
+    if (S.contact) {
+      if (dist > TOUCHING) return { ok: false, reason: "touch", why: "A touch sensor only feels something when it bumps into it. It can't tell what's ahead." };
+      return { ok: true, reason: "ok", dist: 0, why: "Bump! The touch sensor felt it, but only by hitting it." };
+    }
     if (dist > S.range) return { ok: false, reason: "far", why: FAR[sensor] };
     if (act === "pass") return { ok: false, reason: "pass", why: `The ${S.signal} ${F.pass}. ${CLEAR}` };
     if (act === "absorb") return { ok: false, reason: "absorb", why: `${F.absorb}. ${CLEAR}` };

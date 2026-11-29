@@ -1,0 +1,43 @@
+{
+  "id": "arc-soft",
+  "title": "The reading room",
+  "game": "archive",
+  "lesson": "ultrasonic",
+  "episode": 1,
+  "core": true,
+  "setting": "soft",
+  "allow": {
+    "sensor": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "start": {
+    "sensor": 1
+  },
+  "predict": {
+    "kind": "getsThrough",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "through"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "The reading room: velvet curtains, a fallen shelf leaning at an angle, and a wide atrium. Volt must notice each one in time, then measure the atrium's far wall so Glitch can map it. Pick Volt's sensor.",
+      "question": "Will Volt get through and fill in Glitch's map?"
+    },
+    "cadet": {
+      "brief": "Curtains, a tipped-over shelf, and a big wide room. Pick a sensor so Volt gets through and Glitch can make a map.",
+      "question": "Will Volt get through?"
+    },
+    "operative": {
+      "brief": "Reading room checkpoints: a shelf (2 m), a velvet curtain (1.2 m), a shelf leaning 35° (1.5 m), then range the atrium wall at 6 m for the map. Choose Volt's sensor.",
+      "question": "Will Volt clear the room and complete the map?"
+    }
+  },
+  "reward": null,
+  "art": []
+}
