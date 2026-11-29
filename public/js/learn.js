@@ -64,12 +64,25 @@
     const r = await fetch("/data/season.json"); if (!r.ok) throw new Error("season " + r.status);
     return r.json();
   }
-  const CHAPTER = { // a chapter's banner (a painted place) and color; the words come from season.json
-    1: { bg: "/assets/scenes/archive.webp", c: "#35c2b0" }, 2: { bg: "/assets/scenes/workshop.webp", c: "#f7b733" },
-    3: { bg: "/assets/scenes/scrap_pile.webp", c: "#f46524" }, 4: { bg: "/assets/scenes/omni_core.webp", c: "#4cc9f0" },
-    5: { bg: "/assets/scenes/bridge_blockade.webp", c: "#ffb347" }, 6: { bg: "/assets/scenes/city_restored.webp", c: "#9ad16b" },
-    7: { bg: "/assets/scenes/supply_depot.webp", c: "#c9a7ff" }, 8: { bg: "/assets/scenes/city_2046.webp", c: "#ff7a7a" },
+  // a chapter's banner (a painted place), color and guide (the episode's spotlight character in the bible; the guide
+  // only appears and cheers, the lesson text stays the lesson's); the words come from season.json
+  const CREW = (id, name) => ({ name, pic: `/img/home/crew-${id}.webp` });
+  const CHAPTER = {
+    1: { bg: "/assets/scenes/archive.webp", c: "#35c2b0", guide: CREW("glitch", "Glitch") }, 2: { bg: "/assets/scenes/workshop.webp", c: "#f7b733", guide: CREW("torque", "Torque") },
+    3: { bg: "/assets/scenes/scrap_pile.webp", c: "#f46524", guide: CREW("torque", "Torque") }, 4: { bg: "/assets/scenes/omni_core.webp", c: "#4cc9f0", guide: CREW("glitch", "Glitch") },
+    5: { bg: "/assets/scenes/bridge_blockade.webp", c: "#ffb347", guide: CREW("sparrow", "Sparrow") }, 6: { bg: "/assets/scenes/city_restored.webp", c: "#9ad16b", guide: CREW("ezra", "Ezra") },
+    7: { bg: "/assets/scenes/supply_depot.webp", c: "#c9a7ff", guide: CREW("rivet", "Rivet") }, 8: { bg: "/assets/scenes/city_2046.webp", c: "#ff7a7a", guide: CREW("rivet", "Rivet") },
   };
+  const chapterOf = (L) => CHAPTER[L.episode] || { bg: "", c: "#f46524", guide: CREW("rivet", "Rivet") };
+  // a lesson's picture tile (the card's pictures, or its icon), shared by the list and the lesson's header
+  function artTile(L, cls) {
+    const art = el("div", cls + (L.card && L.card.fit === "cover" ? " cover" : "")), pics = L.card ? L.card.pics || (L.card.pic ? [L.card.pic] : []) : [];
+    const icon = () => el("span", "icon", (L.card && L.card.icon) || "⚙");
+    if (pics.length > 1) art.classList.add("multi");
+    for (const src of pics) { const im = el("img"); im.src = src; im.alt = ""; im.loading = "lazy"; if (L.card.pos) im.style.objectPosition = L.card.pos; im.onerror = () => { im.remove(); if (!art.querySelector("img, .icon")) { art.classList.remove("multi", "cover"); art.appendChild(icon()); } }; art.appendChild(im); }
+    if (!pics.length) art.appendChild(icon());
+    return art;
+  }
   const LEVEL_NAME = { cadet: ["Cadet", "grades 1–3"], recruit: ["Recruit", "grades 4–8"], operative: ["Operative", "grades 9–12"] };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   function renderHero(done) {
@@ -93,7 +106,7 @@
     hello.appendChild(lv);
     const lights = el("div", "lights"), bulbs = el("div", "bulbs");
     bulbs.setAttribute("aria-hidden", "true");
-    LESSONS.forEach((L, i) => bulbs.appendChild(el("i", i < done ? "on" : "")));
+    storyOrder().forEach((x) => bulbs.appendChild(el("i", progress[x.L.id] && progress[x.L.id].done ? "on" : ""))); // a bulb per lesson, in story order
     const pt = el("span", "ptext", `${done} of ${LESSONS.length} lessons done`); pt.id = "ptext";
     lights.append(bulbs, pt);
     box.append(host, hello, lights);
@@ -119,13 +132,7 @@
       for (const { L, i } of items) {
         const p = progress[L.id], isDone = !!(p && p.done), isNext = next && next.L === L;
         const b = el("button", "lcard" + (isDone ? " done" : "") + (isNext ? " next" : "")); b.type = "button";
-        const art = el("div", "art" + (L.card && L.card.fit === "cover" ? " cover" : ""));
-        const pics = L.card ? L.card.pics || (L.card.pic ? [L.card.pic] : []) : [];
-        if (pics.length > 1) art.classList.add("multi");
-        const icon = () => el("span", "icon", (L.card && L.card.icon) || "⚙");
-        for (const src of pics) { const im = el("img"); im.src = src; im.alt = ""; im.loading = "lazy"; if (L.card.pos) im.style.objectPosition = L.card.pos; im.onerror = () => { im.remove(); if (!art.querySelector("img, .icon")) { art.classList.remove("multi", "cover"); art.appendChild(icon()); } }; art.appendChild(im); }
-        if (!pics.length) art.appendChild(icon());
-        b.append(art);
+        b.append(artTile(L, "art"));
         if (isNext) b.appendChild(el("span", "ribbon", T({ cadet: "START HERE", recruit: "UP NEXT", operative: "UP NEXT" })));
         const body = el("div", "lbody");
         body.append(el("h3", "", L.n), el("p", "", L.about));
@@ -168,10 +175,21 @@
   };
   function setNext(enabled) { $("next").disabled = !enabled && !present.on; } // presenting: the teacher sets the pace
 
+  // the lesson's header band (LV-2): its picture, its chapter, its title, and its chapter's guide
+  function renderBand(L) {
+    const look = chapterOf(L), info = (SEASON && SEASON.episodes.find((e) => e.num === L.episode)) || null;
+    $("v-lesson").style.setProperty("--c", look.c);
+    const art = $("lart"); art.innerHTML = ""; art.appendChild(artTile(L, "art"));
+    $("lkick").textContent = info ? `EPISODE ${L.episode} · ${info.place.toUpperCase()}` : `EPISODE ${L.episode}`;
+    const g = $("lguide"); g.innerHTML = "";
+    const im = el("img"); im.src = look.guide.pic; im.alt = look.guide.name; g.append(im, el("span", "", T({ cadet: `with ${look.guide.name}`, recruit: `with ${look.guide.name}`, operative: look.guide.name })));
+  }
   function renderStep() {
     const L = LESSONS[cur.i], card = $("card"), n = L.steps.length;
-    $("ltitle").textContent = `Lesson ${cur.i + 1}: ${L.n}`;
+    $("ltitle").textContent = L.n;
+    renderBand(L);
     $("dots").innerHTML = Array.from({ length: n + 1 }, (_, k) => `<i class="${k < cur.step ? "done" : k === cur.step ? "on" : ""}"></i>`).join("");
+    $("dots").setAttribute("aria-label", `Step ${Math.min(cur.step + 1, n + 1)} of ${n + 1}`);
     $("prev").disabled = cur.step === 0;
     card.className = "panel card"; card.innerHTML = ""; card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
     if (cur.step >= n) { renderDone(L, card); present.send(); return; }
@@ -192,7 +210,9 @@
     const show = (picked) => {
       const right = picked === s.answer;
       [...box.children].forEach((b, i) => { b.disabled = right; b.classList.toggle("right", right && i === s.answer); b.classList.toggle("wrong", i === picked && !right); });
-      fb.innerHTML = `<div class="feedback ${right ? "good" : "bad"}"><b>${right ? "Yes!" : "Not quite. Try again."}</b> ${right ? esc(s.explain) : ""}</div>`;
+      if (!right && box.children[picked]) { const w = box.children[picked]; w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake"); }
+      const cheer = T({ cadet: ["Yay!", "You got it!", "Great job!"], recruit: ["Yes!", "Nice work!", "You got it!"], operative: ["Correct.", "Right.", "Exactly."] })[key % 3];
+      fb.innerHTML = `<div class="feedback ${right ? "good" : "bad"}"><b>${right ? cheer : T({ cadet: "Not quite. Try again!", recruit: "Not quite. Try again.", operative: "Not quite. Try again." })}</b> ${right ? esc(s.explain) : ""}</div>`;
       setNext(right);
     };
     s.options.forEach((o, i) => {
@@ -211,10 +231,25 @@
   function renderDone(L, card) {
     const pct = cur.total ? cur.score / cur.total : 1;
     if (!present.on) { progress[L.id] = { done: true, score: cur.score, total: cur.total }; ls.set("learn-progress", progress); }
+    // the finish (LV-2): confetti, the guide's cheer, stars, the Workshop's lights with this lesson's bulb lit, the mission
     card.className = "panel card done-card";
-    card.innerHTML = `<div class="medal">✓</div><p class="big">Lesson complete!</p>
-      <p>You got <b>${cur.score} of ${cur.total}</b> questions right on the first try.${pct === 1 ? " Perfect!" : ""}</p>
-      <a class="btn big" href="${L.next.href}"></a>`;
+    const look = chapterOf(L), done = LESSONS.filter((x) => progress[x.id] && progress[x.id].done).length;
+    const p = progress[L.id] || { score: cur.score, total: cur.total };
+    card.innerHTML = `<div class="confetti" aria-hidden="true"></div><div class="cheer"><img alt=""><div><span class="kick"></span><p class="big"></p></div></div>
+      <div class="bigstars" aria-hidden="true"></div><p class="score"></p>
+      <div class="lights done-lights"><div class="bulbs" aria-hidden="true"></div><span class="ptext"></span></div>
+      <p class="mlabel"></p><a class="btn big" href="${L.next.href}"></a>`;
+    const cf = card.querySelector(".confetti"), COL = ["#f46524", "#35c2b0", "#ffd36b", "#ff7a7a", "#4cc9f0", "#9ad16b"];
+    for (let k = 0; k < 28; k++) { const c = el("i"); c.style.left = (k * 37) % 100 + "%"; c.style.background = COL[k % COL.length]; c.style.animationDelay = (k % 7) * 0.08 + "s"; c.style.setProperty("--x", ((k % 5) - 2) * 18 + "px"); cf.appendChild(c); }
+    const cheer = card.querySelector(".cheer"); cheer.querySelector("img").src = look.guide.pic;
+    cheer.querySelector(".kick").textContent = look.guide.name.toUpperCase();
+    cheer.querySelector(".big").textContent = T({ cadet: "You did it! Lesson complete!", recruit: "Lesson complete! Nice work, Recruit.", operative: "Lesson complete. Well done, Operative." });
+    card.querySelector(".bigstars").textContent = stars(p);
+    card.querySelector(".score").innerHTML = `You got <b>${cur.score} of ${cur.total}</b> questions right on the first try.${pct === 1 ? " Perfect!" : ""}`;
+    const bulbs = card.querySelector(".bulbs"), mine = storyOrder().findIndex((x) => x.L === L);
+    storyOrder().forEach((x, k) => { const b = el("i", progress[x.L.id] && progress[x.L.id].done ? "on" : ""); if (k === mine) b.classList.add("new"); bulbs.appendChild(b); });
+    card.querySelector(".ptext").textContent = `${done} of ${LESSONS.length} lessons done`;
+    card.querySelector(".mlabel").textContent = T({ cadet: "Now play it!", recruit: "Your mission:", operative: "Your mission:" });
     card.querySelector("a").textContent = L.next.label;
     $("next").textContent = nextInStory(cur.i) >= 0 ? "Next lesson" : "All lessons";
     setNext(true);

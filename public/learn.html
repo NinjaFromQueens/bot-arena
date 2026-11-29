@@ -39,12 +39,12 @@
   .lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; }
   .lcard { position: relative; display: grid; grid-template-rows: auto 1fr; text-align: left; padding: 0; overflow: hidden; background: #1e1c24; border: 2px solid #3a3644; border-radius: 16px; cursor: pointer; color: var(--fg); font: inherit; box-shadow: 0 8px 22px rgba(0,0,0,.35); transition: transform .15s ease, border-color .15s, box-shadow .15s; }
   .lcard:hover, .lcard:focus-visible { border-color: var(--c); transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 14px 30px rgba(0,0,0,.5), 0 0 0 2px color-mix(in srgb, var(--c) 40%, transparent); outline: none; }
-  .lcard .art { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; background: #2a2733; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--c) 55%, #fff 0%) 0%, color-mix(in srgb, var(--c) 30%, #15131a) 70%); }
-  .lcard .art img { max-width: 78%; max-height: 86%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); transition: transform .2s ease; }
-  .lcard .art.cover img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; filter: none; }
-  .lcard .art.multi { display: flex; justify-content: center; gap: 4px; } .lcard .art.multi img { max-width: 36%; }
+  .lcard .art, .lband .art { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; background: #2a2733; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--c) 55%, #fff 0%) 0%, color-mix(in srgb, var(--c) 30%, #15131a) 70%); }
+  .lcard .art img, .lband .art img { max-width: 78%; max-height: 86%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); transition: transform .2s ease; }
+  .lcard .art.cover img, .lband .art.cover img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; filter: none; }
+  .lcard .art.multi, .lband .art.multi { display: flex; justify-content: center; align-items: center; gap: 4px; } .lcard .art.multi img, .lband .art.multi img { max-width: 36%; }
   .lcard:hover .art img { transform: scale(1.06); }
-  .lcard .art .icon { font-size: 54px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
+  .lcard .art .icon, .lband .art .icon { font-size: 54px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
   .lcard .lbody { display: grid; gap: 6px; align-content: start; padding: 12px 14px 14px; }
   .lcard h3 { margin: 0; font-family: var(--display); font-size: 19px; line-height: 1.15; color: var(--fg); text-transform: none; letter-spacing: 0; }
   .lcard p { margin: 0; color: #c9c4d2; font-size: 15px; }
@@ -56,6 +56,47 @@
   .lcard.next { border-color: var(--orange); box-shadow: 0 0 0 2px var(--orange), 0 12px 28px rgba(244,101,36,.25); }
   @media (max-width: 560px) { .hero { grid-template-columns: 76px minmax(0, 1fr); align-items: start; } .hero .host { width: 76px; height: 76px; } }
   @media (prefers-reduced-motion: reduce) { .lcard, .lcard .art img { transition: none; } .lcard:hover, .lcard:focus-visible { transform: none; } .lcard:hover .art img { transform: none; } }
+  /* Inside a lesson (LV-2): the header band, steps as a string of lights, big lettered quiz tiles, and a finish with
+     confetti, the guide's cheer, stars and the lesson's bulb lighting up. --c is the lesson's chapter color. */
+  #v-lesson { --c: #f46524; }
+  .lband { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 18px; background: linear-gradient(120deg, rgba(20,18,24,.92), rgba(20,18,24,.78)); border: 2px solid #3a3644; border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .lband .lart { min-width: 0; } .lband .art { aspect-ratio: 4 / 3; border-radius: 12px; } .lband .art .icon { font-size: 40px; }
+  .lband .kick { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--c); }
+  .lband h2 { margin: 2px 0 0; font-size: clamp(22px, 3.4vw, 32px); line-height: 1.12; color: var(--fg); }
+  .lband .guide { display: grid; justify-items: center; gap: 4px; font: 600 13px var(--body); color: #d9d5de; }
+  .lband .guide img { width: 64px; height: 64px; object-fit: cover; object-position: top; border-radius: 50%; border: 3px solid var(--c); background: #2b2733; }
+  @media (max-width: 560px) { .lband { grid-template-columns: 76px minmax(0, 1fr); } .lband .guide { display: none; } }
+  .lesson .dots { gap: 5px; align-items: center; padding: 0 4px; background: linear-gradient(transparent 6px, #2b231b 6px, #2b231b 8px, transparent 8px); }
+  .lesson .dots i { width: 13px; height: 17px; border-radius: 50% 50% 45% 45%; background: #4a4038; margin-top: 4px; }
+  .lesson .dots i.done { background: #ffd36b; box-shadow: 0 0 8px #ffb347; }
+  .lesson .dots i.on { background: #fff1c2; box-shadow: 0 0 12px #ffd36b, 0 0 0 2px var(--c); }
+  .lesson .card { border-radius: 18px; border-top: 5px solid var(--c); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 9%, var(--panel)), var(--panel) 140px); }
+  .lesson .card h3 { color: var(--c); }
+  .lesson .choices2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; counter-reset: q; }
+  @media (max-width: 640px) { .lesson .choices2 { grid-template-columns: minmax(0, 1fr); } }
+  .lesson .qopt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 10px 14px; border-radius: 14px; border-width: 2px; font-size: 18px; color: var(--fg); transition: border-color .15s, transform .12s, background .15s; }
+  .lesson .qopt:not(.poll)::before { counter-increment: q; content: counter(q, upper-alpha); flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 30%, #15131a); color: #fff; font: 700 16px var(--display); }
+  .lesson .qopt:not(:disabled):hover { border-color: var(--c); transform: translateY(-2px); }
+  .lesson .qopt.right::before { content: "✓"; background: var(--good); color: #062b18; }
+  .lesson .qopt.wrong::before { content: "✗"; background: var(--bad); color: #2b0606; }
+  .lesson .qopt.right { box-shadow: 0 0 0 3px rgba(79,209,139,.25); }
+  .lesson .qopt.right::after { content: ""; position: absolute; inset: -6px; border-radius: 18px; pointer-events: none; background: radial-gradient(circle, #ffd36b 0 2px, transparent 3px) 10% 20% / 26px 26px, radial-gradient(circle, #35c2b0 0 2px, transparent 3px) 70% 60% / 30px 30px; opacity: 0; animation: sparkle .7s ease-out; }
+  @keyframes sparkle { 30% { opacity: 1; } to { opacity: 0; transform: scale(1.08); } }
+  .shake { animation: shake .35s ease; } @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .done-card { position: relative; overflow: hidden; gap: 12px; }
+  .done-card .confetti { position: absolute; inset: 0; pointer-events: none; }
+  .done-card .confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; animation: fall 1.8s ease-in forwards; }
+  @keyframes fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), 360px) rotate(540deg); } }
+  .done-card .cheer { display: flex; align-items: center; gap: 14px; text-align: left; animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+  .done-card .cheer img { width: 92px; height: 92px; object-fit: cover; object-position: top; border-radius: 50%; border: 4px solid var(--c); background: #2b2733; }
+  .done-card .cheer .kick { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--c); }
+  .done-card .bigstars { font-size: 44px; color: #ffd36b; letter-spacing: 6px; text-shadow: 0 0 14px rgba(255,211,107,.5); animation: pop .6s .15s cubic-bezier(.3,1.8,.5,1) both; }
+  .done-card .score { margin: 0; }
+  .done-card .done-lights { width: min(560px, 100%); }
+  .done-card .bulbs i.new { animation: lightup 1s .5s ease-out both; }
+  @keyframes lightup { 0% { background: #4a4038; box-shadow: none; transform: scale(1); } 60% { transform: scale(1.6); } 100% { background: #ffd36b; box-shadow: 0 0 14px #ffb347; transform: scale(1); } }
+  .done-card .mlabel { margin: 4px 0 -4px; font: 600 14px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .done-card .confetti, .lesson .qopt.right::after { display: none; } .shake, .done-card .cheer, .done-card .bigstars, .done-card .bulbs i.new, .lesson .qopt { animation: none !important; transition: none !important; } .lesson .qopt:hover { transform: none !important; } }
   .lesson { display: grid; gap: 14px; }
   .lhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .lhead h2 { font-size: 26px; }
@@ -171,7 +212,6 @@
   .qopt .pbar2 i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .3s; }
   .qopt .pn { font-family: var(--mono); font-size: 14px; color: var(--muted); }
   .pollmeta { font-family: var(--mono); font-size: 15px; color: var(--muted); margin: 0; }
-  .done-card .medal { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #ffe680, #ffd23f 55%, #c99a12); color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 34px; box-shadow: 0 6px 0 #8f6d0a; animation: pop .6s cubic-bezier(.3,1.8,.5,1); }
 </style>
 </head>
 <body data-page="learn">
@@ -197,7 +237,7 @@
       <button class="btn ghost" id="back" type="button">All lessons</button>
       <div class="dots" id="dots" aria-hidden="true"></div>
     </div>
-    <h2 id="ltitle"></h2>
+    <div class="lband"><div class="lart" id="lart"></div><div class="ltext"><span class="kick" id="lkick"></span><h2 id="ltitle"></h2></div><div class="guide" id="lguide"></div></div>
     <div class="panel card" id="card" aria-live="polite"></div>
     <div class="nav">
       <button class="btn ghost" id="prev" type="button">Back</button>
