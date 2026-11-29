@@ -159,6 +159,18 @@
   .gptable td:first-child { font-family: var(--mono); font-weight: 700; color: var(--muted); width: 3.2em; }
   .gptable td:nth-child(n+3) { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .gptable tr.me td { color: var(--orange-hi); font-weight: 700; }
+  /* UI-1: the lessons pages' warmth. Torque says the intro (.guideband, cards.css); the garage's panels and choices are rounder
+     and glow when picked; each tire shows its tread. The track view and the car stay as they are until the art redo. */
+  .garage .panel { border-radius: 18px; }
+  .tcard { border-radius: 14px; border-width: 2px; }
+  .tcard canvas { border-radius: 10px; background: rgba(244, 101, 36, .1); }
+  .opt { border-radius: 12px; border-width: 2px; }
+  .tcard[aria-pressed="true"], .opt[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(244, 101, 36, .22); }
+  #o-tire .opt { padding-left: 44px; position: relative; }
+  #o-tire .opt::before { content: ""; position: absolute; left: 10px; top: 50%; width: 24px; height: 30px; margin-top: -15px; border-radius: 7px; box-shadow: inset 0 0 0 2px #0008, 0 2px 4px #0006; }
+  #o-tire .opt:nth-child(1)::before { background: linear-gradient(90deg, #2a2a2e, #45454b 50%, #2a2a2e); }
+  #o-tire .opt:nth-child(2)::before { background: repeating-linear-gradient(180deg, #3b3b41 0 4px, #1f1f23 4px 6px); }
+  #o-tire .opt:nth-child(3)::before { background: repeating-linear-gradient(180deg, #3d3d44 0 5px, transparent 5px 8px), linear-gradient(90deg, #1c1c20 0 30%, #2c2c31 30% 70%, #1c1c20 70%); background-size: 100% 100%, 100% 100%; }
 </style>
 </head>
 <body data-page="race">
@@ -176,7 +188,7 @@
     </div>
   </header>
   <section class="panel mission" id="missionp" aria-live="polite" hidden></section>
-  <p class="intro" style="margin-bottom:12px">Pick a <b>track</b>, a <b>gear ratio</b> and <b>tires</b> for your robot car, then race one lap against the clock. Each track has its own straights, corners and hills, so no setup is best everywhere. After each lap, the report shows where your setup helped and where it held you back.</p>
+  <div class="guideband intro" style="margin-bottom:12px"><img src="/img/home/crew-torque.webp" alt="" width="64" height="64"><p><b class="who">Torque:</b> Pick a <b>track</b>, a <b>gear ratio</b> and <b>tires</b> for your robot car, then race one lap against the clock. Each track has its own straights, corners and hills, so no setup is best everywhere. After each lap, the report shows where your setup helped and where it held you back.</p></div>
   <section class="panel gpbox" id="gpbox" aria-live="polite" hidden style="margin-bottom:14px"></section>
 
   <div class="race">
