@@ -11,10 +11,14 @@
   const HL = typeof CSS !== "undefined" && CSS.highlights && typeof Highlight === "function";
   let token = 0, voice = null, cur = null, done = null;
 
-  // an English voice; one on the device first (it reports words), US English first (the lessons' spelling)
+  // the most natural-sounding English voice: Edge's and Windows' "Natural" voices, then Google's (Chrome, Chromebooks),
+  // then any US English voice. The computer's own offline voices sound robotic; they report each word (for the word
+  // lighting) but natural voices matter more to a child listening. US English first: the lessons' spelling.
   function pickVoice() {
-    const vs = synth.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang));
-    return vs.find((v) => v.localService && /^en[-_]US/i.test(v.lang)) || vs.find((v) => v.localService) || vs.find((v) => /^en[-_]US/i.test(v.lang)) || vs[0] || null;
+    const vs = synth.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang)), us = (v) => /^en[-_]US/i.test(v.lang);
+    return vs.find((v) => us(v) && /natural|neural/i.test(v.name)) || vs.find((v) => /natural|neural/i.test(v.name))
+      || vs.find((v) => us(v) && /google/i.test(v.name)) || vs.find((v) => /google/i.test(v.name))
+      || vs.find(us) || vs[0] || null;
   }
   if (supported) { voice = pickVoice(); synth.onvoiceschanged = () => { voice = pickVoice(); }; }
 
