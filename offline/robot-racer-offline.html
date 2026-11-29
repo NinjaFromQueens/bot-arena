@@ -177,22 +177,12 @@ canvas { display: block; width: 100%; max-width: 100%; }
 @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* Learning-loop cards (cards.js): the prediction before a run, the verdict after it, and the one-change line. */
-.pcard { display: grid; gap: 10px; padding: 14px; border-radius: 12px; border: 1.5px solid var(--orange); background: var(--orange-soft); }
-.pkick { font-family: var(--display); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-hi); }
-.pq { font-family: var(--display); font-weight: 700; font-size: 21px; margin: 0; }
-.popts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
-.popt { min-height: 48px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
-.popt[aria-checked="true"] { border-color: var(--orange); background: var(--panel-hi); box-shadow: inset 0 0 0 1px var(--orange); }
-.popt:disabled { cursor: default; opacity: .85; }
-.pstatus { margin: 0; font-size: 14px; color: var(--muted); }
+/* Learning-loop cards (cards.js): the verdict after a run and the one-change line. The predict and explain cards' own
+   styles are in cards.css, which every page that uses cards.js links (Practice mode has no style.css). */
 .verdict { padding: 10px 14px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--line); font-size: 16px; }
 .verdict.good { border-color: var(--good); } .verdict.bad { border-color: var(--bad); }
 .verdict b { font-family: var(--display); }
 .changeline { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--bg); border-left: 4px solid var(--blue); font-size: 15px; }
-.pcard.nudge { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(255, 210, 63, .25); }
-@media (prefers-reduced-motion: no-preference) { .pcard.nudge { animation: pnudge .45s ease-out; } }
-@keyframes pnudge { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 
 /* The story player (storyplayer.js): a scene's shots (painted stills with a slow camera move and parallax layers, or
    clips), the speaker's picture, and the line in the story's hand-drawn dialog frame (ui/dialog_frame.webp, stretched
@@ -254,6 +244,50 @@ canvas { display: block; width: 100%; max-width: 100%; }
 .sp-overlay.big .sp-text { font-size: clamp(26px, 2.8vw, 40px); } .sp-overlay.big .sp-name { font-size: 26px; }
 @media (max-width: 640px) { .sp-face { height: 42vh; max-width: 70vw; margin-left: 0; } .sp-box { border-width: 20px; border-image-width: 20px; margin-top: -4vh; } .sp-ctl { gap: 6px; } .sp-ctl .btn { padding: 9px 12px; font-size: 14px; } }
 @media (max-width: 420px) { .sp-count { display: none; } } /* the four buttons need the whole row on a phone */
+
+</style>
+<style>
+/* The learning loop's cards (cards.js): the prediction before a run and the explain card after it.
+   UI-1: the lessons pages' warmth: the game's guide, big lettered choices, and the game's chapter color (--pc). Scoped to
+   .lc (and .xc in the explain card) because the board's player cards are also called .pcard. */
+.pcard.lc { --pc: var(--orange); display: grid; gap: 12px; padding: 16px; border-radius: 18px; border: 2px solid var(--orange); border-color: color-mix(in srgb, var(--pc) 60%, transparent); background: #17151c; background: linear-gradient(135deg, color-mix(in srgb, var(--pc) 16%, #17151c), #17151c 75%); box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+.phead { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.pguide { flex: none; display: grid; justify-items: center; gap: 2px; font: 600 12px var(--body); color: #d9d5de; }
+.pguide img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: top; border: 3px solid var(--pc); background: #2b2733; }
+.ptext { min-width: 0; display: grid; gap: 2px; }
+.pcard.lc .pkick { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--pc); }
+.pcard.lc .pq { font-family: var(--display); font-weight: 700; font-size: 21px; line-height: 1.2; margin: 0; }
+.pcard.lc .popts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; counter-reset: popt; }
+.pcard.lc .popt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line); background: rgba(14, 12, 18, .7); color: var(--fg); font: inherit; font-size: 17px; line-height: 1.25; text-align: left; cursor: pointer; transition: border-color .15s, transform .12s, background .15s; }
+.pcard.lc .popt::before { counter-increment: popt; content: counter(popt, upper-alpha); flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #3a3644; background: color-mix(in srgb, var(--pc) 30%, #15131a); color: #fff; font: 700 16px var(--display); }
+.pcard.lc .popt:not(:disabled):hover { border-color: var(--pc); transform: translateY(-2px); }
+.pcard.lc .popt[aria-checked="true"] { border-color: var(--pc); background: color-mix(in srgb, var(--pc) 20%, #15131a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 25%, transparent); }
+.pcard.lc .popt[aria-checked="true"]::before { background: var(--pc); color: #15131a; }
+.pcard.lc .popt:disabled { cursor: default; }
+.pcard.lc.locked .popt:not([aria-checked="true"]) { opacity: .45; }
+.pcard.lc .pstatus { margin: 0; font-size: 14px; color: #c9c4cf; }
+.pcard.lc.locked .pstatus::before { content: "🔒 "; }
+/* the explain card's parts (cards.js adds .xc, so each page's older look for its own reports stays as it was) */
+.headline.xc { display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 12px 16px; border-radius: 16px; font: 700 21px/1.2 var(--display); color: var(--fg); background: rgba(14, 12, 18, .72); border: 2px solid var(--gold, #ffd23f); }
+.headline.xc::before { content: "🔧"; flex: none; font-size: 26px; }
+.headline.xc.good { color: var(--fg); border-color: var(--good); background: linear-gradient(135deg, rgba(79, 209, 139, .2), rgba(14, 12, 18, .72) 70%); }
+.headline.xc.good::before { content: "🎉"; }
+.finding.xc { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 14px; border-radius: 14px; background: rgba(14, 12, 18, .72); border: 2px solid #3a3644; }
+.finding.xc .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font: 700 16px var(--display); color: #15131a; background: var(--blue); }
+.finding.xc.good { border-color: rgba(79, 209, 139, .45); } .finding.xc.good .ic { background: var(--good); }
+.finding.xc.bad { border-color: rgba(255, 93, 93, .45); } .finding.xc.bad .ic { background: var(--bad); }
+.finding.xc h4 { margin: 0 0 2px; font: 700 17px var(--display); }
+.finding.xc p { margin: 0; font-size: 15.5px; line-height: 1.45; color: #e2dee6; }
+@media (prefers-reduced-motion: no-preference) { .finding.xc { animation: xin .35s ease-out both; } }
+@keyframes xin { from { opacity: 0; transform: translateY(6px); } }
+.tipbox.xc { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; border: 2px solid var(--gold, #ffd23f); background: linear-gradient(135deg, rgba(255, 210, 63, .14), rgba(14, 12, 18, .75) 70%); font-size: 16px; }
+.tipbox.xc .pguide img { border-color: var(--gold, #ffd23f); width: 48px; height: 48px; }
+.tipbox.xc .tbody { min-width: 0; display: grid; gap: 4px; justify-items: start; }
+.tipbox.xc b { display: block; margin: 0; font: 700 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold, #ffd23f); }
+.tipbox.xc .btn { margin-top: 6px; padding: 8px 18px; }
+.pcard.nudge { border-color: var(--gold, #ffd23f); box-shadow: 0 0 0 4px rgba(255, 210, 63, .25); }
+@media (prefers-reduced-motion: no-preference) { .pcard.nudge { animation: pnudge .45s ease-out; } }
+@keyframes pnudge { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 
 </style>
 <style>
@@ -2437,12 +2471,24 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
 (function () {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  // o: { question, options: [{ value, label }], onPick(value), go: the run button's name, kicker } -> { value, lock(), say(text) }
+  // the game's guide (the character who runs it, from its game card) as a small portrait with a name
+  function guideNode(g) {
+    const n = el("div", "pguide"), img = el("img"); img.src = g.pic; img.alt = ""; img.width = 52; img.height = 52;
+    n.append(img, el("span", null, g.name)); return n;
+  }
+  const look = (card, o) => { if (o.color) card.style.setProperty("--pc", o.color); };
+
+  // o: { question, options: [{ value, label }], onPick(value), go: the run button's name, kicker, guide: { pic, name }, color }
+  // -> { value, lock(), say(text) }
   function predict(box, o) {
     box.innerHTML = "";
     const go = o.go || "Run";
-    const card = el("div", "pcard"), row = el("div", "popts"), status = el("p", "pstatus", `Pick what you think will happen. It locks when you press ${go}.`);
-    card.append(el("span", "pkick", o.kicker || "Predict first"), el("p", "pq", o.question), row, status);
+    const card = el("div", "pcard lc"), row = el("div", "popts"), status = el("p", "pstatus", `Pick what you think will happen. It locks when you press ${go}.`);
+    const head = el("div", "phead"), txt = el("div", "ptext");
+    txt.append(el("span", "pkick", o.kicker || "Predict first"), el("p", "pq", o.question));
+    if (o.guide) head.appendChild(guideNode(o.guide));
+    head.appendChild(txt); look(card, o);
+    card.append(head, row, status);
     row.setAttribute("role", "radiogroup"); row.setAttribute("aria-label", o.question);
     let value = null, locked = false;
     const btns = o.options.map((op) => {
@@ -2457,7 +2503,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       row.appendChild(b); return b;
     });
     box.appendChild(card);
-    return { get value() { return value; }, lock() { locked = true; btns.forEach((b) => (b.disabled = true)); status.textContent = "Locked in. Let's see!"; }, say(text) { status.textContent = text; }, card };
+    return { get value() { return value; }, lock() { locked = true; card.classList.add("locked"); btns.forEach((b) => (b.disabled = true)); status.textContent = "Locked in. Let's see!"; }, say(text) { status.textContent = text; }, card };
   }
 
   // text with the first use of each glossary term underlined, showing its meaning (glossary: id -> { term, forms, def })
@@ -2499,11 +2545,12 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     ctx.save(); ctx.translate(12, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("km/h", 0, 0); ctx.restore();
   }
 
-  // d: { headline, items: [{ tone, title, text, terms }], tip: { text, change }, graph }; o: { glossary, onTry(change), before: [nodes] }
+  // d: { headline, items: [{ tone, title, text, terms }], tip: { text, change }, graph }
+  // o: { glossary, onTry(change), before: [nodes], guide: { pic, name } (beside the tip) }
   function explain(box, d, o = {}) {
     const frag = document.createDocumentFragment();
     (o.before || []).forEach((n) => frag.appendChild(n));
-    if (d.headline) frag.appendChild(el("div", "headline" + (d.headline.tone === "good" ? " good" : ""), d.headline.text));
+    if (d.headline) frag.appendChild(el("div", "headline xc" + (d.headline.tone === "good" ? " good" : ""), d.headline.text));
     if (d.graph && d.graph.kind === "speedDistance") {
       const wrap = el("div", "xgraph"), cv = el("canvas"); cv.setAttribute("role", "img");
       cv.setAttribute("aria-label", "A graph of the car's speed along the test, drawn over the shape of the hill." + (d.graph.stop != null ? " The line drops to zero where the car stopped." : ""));
@@ -2512,14 +2559,17 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       else requestAnimationFrame(() => graph(cv, d.graph));
     }
     d.items.forEach((it, i) => {
-      const f = el("div", "finding " + it.tone); f.style.animationDelay = i * 0.06 + "s";
+      const f = el("div", "finding xc " + it.tone); f.style.animationDelay = i * 0.06 + "s";
       f.append(el("span", "ic", it.tone === "good" ? "✓" : it.tone === "bad" ? "✗" : "i"));
       const body = el("div"), p = el("p"); body.append(el("h4", null, it.title), p); termText(p, it.text, it.terms, o.glossary); f.appendChild(body);
       frag.appendChild(f);
     });
     if (d.tip) {
-      const t = el("div", "tipbox"); t.append(el("b", null, "Try this next"), el("span", null, d.tip.text));
-      if (d.tip.change && o.onTry) { const b = el("button", "btn ghost", "Try it"); b.type = "button"; b.setAttribute("data-tip", "Make this one change in the garage, then predict again."); b.onclick = () => o.onTry(d.tip.change); t.appendChild(b); }
+      const t = el("div", "tipbox xc"), body = el("div", "tbody");
+      if (o.guide) t.appendChild(guideNode(o.guide));
+      body.append(el("b", null, o.guide ? `${o.guide.name}'s tip: try this next` : "Try this next"), el("span", null, d.tip.text));
+      if (d.tip.change && o.onTry) { const b = el("button", "btn", "Try it"); b.type = "button"; b.setAttribute("data-tip", "Make this one change, then predict again."); b.onclick = () => o.onTry(d.tip.change); body.appendChild(b); }
+      t.appendChild(body);
       frag.appendChild(t);
     }
     box.appendChild(frag);
@@ -2644,6 +2694,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
    The physics is race.js (shared with the server). A lap runs in fixed 1/60 s steps and records one letter per step,
    so the report, the ghost and the server's check all drive exactly the same lap again. Drawing is racedraw.js. */
 (function () {
+  const LOOK = { guide: { pic: "/img/home/crew-torque.webp", name: "Torque" }, color: "#f46524" }; // the shared cards in this game's guide and chapter color (UI-1)
   const E = window.Engine, R = window.Race, D = window.RaceDraw;
   const { clamp, bigText, rr, Sound, RM, FX } = E;
   const $ = (id) => document.getElementById(id);
@@ -2899,7 +2950,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       const s = document.createElement("p"); s.className = "pstatus";
       s.textContent = left.length ? `Test every gear to find out. Still to try: ${left.map(gearName).join(", ")}.` : "You've tried every gear. Run any of them again, or go on to the next mission.";
       note.append(k, q, s); box.appendChild(note);
-    } else mis.card = Cards.predict(box, { question: Missions.text(m, "question", tier), options: Missions.options(m, tier), onPick: () => renderAll() });
+    } else mis.card = Cards.predict(box, { ...LOOK, question: Missions.text(m, "question", tier), options: Missions.options(m, tier), onPick: () => renderAll() });
     renderAll();
   }
   function missionDone() {
@@ -2978,7 +3029,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       before.push(line);
     }
     rep.innerHTML = "";
-    Cards.explain(rep, e, { glossary: mis.gloss, before, onTry: (change) => { Object.assign(setup, Missions.choice(m, { ...setup, ...change })); Sound.play("click"); nextTry(); } });
+    Cards.explain(rep, e, { guide: LOOK.guide, glossary: mis.gloss, before, onTry: (change) => { Object.assign(setup, Missions.choice(m, { ...setup, ...change })); Sound.play("click"); nextTry(); } });
     const ctl = document.createElement("div"); ctl.className = "repctl";
     const again = document.createElement("button"); again.type = "button"; again.className = "btn"; again.textContent = "Next try";
     again.setAttribute("data-tip", once ? "Pick another gear in the garage and run it." : "Change one thing in the garage, predict again, and run it."); again.onclick = nextTry;

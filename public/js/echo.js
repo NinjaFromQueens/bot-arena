@@ -10,6 +10,7 @@
  * Progress goes to cr-missions on this device; in a class game, Missions.send reports the run to the teacher's board.
  */
 (function () {
+  const LOOK = { guide: { pic: "/img/home/crew-ezra.webp", name: "Ezra" }, color: "#35c2b0" }; // the shared cards in this game's guide and chapter color (UI-1)
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -101,7 +102,7 @@
     const brief = el("p"); brief.append(el("b", "", "Ezra: "), document.createTextNode(Missions.text(m, "brief", t0))); ht.appendChild(brief);
     head.append(voltEl, ht);
     const pbox = el("div"), strip = el("div", "strip"); strip.hidden = true;
-    const pc = Cards.predict(pbox, { question: Missions.text(m, "question", t0), options: Missions.options(m, t0), go: "your first clue", kicker: "Your first call", onPick: (v) => (st.pred = v) });
+    const pc = Cards.predict(pbox, { ...LOOK, question: Missions.text(m, "question", t0), options: Missions.options(m, t0), go: "your first clue", kicker: "Your first call", onPick: (v) => (st.pred = v) });
     const tools = el("div", "tools"), board = el("div", "board"), bhd = el("div", "hd"), meter = el("div", "meter"), cards = el("div", "cards");
     bhd.append(el("b", "", "Evidence"), meter); board.append(bhd, cards);
     const piles = el("div", "piles"); piles.hidden = !set;
@@ -375,7 +376,7 @@
       const box = el("div");
       if (!set) {
         const e = Echoes.explain(cases[0], st.verdicts[0], run.checked, t0);
-        Cards.explain(box, e, { glossary });
+        Cards.explain(box, e, { guide: LOOK.guide, glossary });
         setTimeout(() => volt(e.right ? (e.backed ? "happy" : "thinking") : "sad"), 200);
       } else {
         const reveal = el("div", "reveal");
@@ -394,7 +395,7 @@
           return { tone: e.right && e.backed ? "good" : "bad", title: `${k + 1}. ${T(c.title)}: ${Echoes.altered(c) ? T({ cadet: "changed", recruit: "altered", operative: "altered" }) : T({ cadet: "real", recruit: "real", operative: "real" })}${e.right ? "" : ` (you said ${st.verdicts[k] ? "altered" : "real"})`}`, text: `${proof ? proof.text : e.items[0].text}${e.right && !e.backed ? " " + T({ cadet: "Next time, look first.", recruit: "You decided before checking the clue that shows it.", operative: "Your verdict wasn't backed by the evidence you checked." }) : ""}`, terms: ["evidence"] };
         });
         const n = out.result.each.filter((r) => r.right && r.backed).length, wrongOne = cases.find((c, k) => !out.result.each[k].right || !out.result.each[k].backed);
-        Cards.explain(box, { headline: { tone: out.goal ? "good" : "bad", text: out.goal ? T({ cadet: "All five checked! Only the real ones go home.", recruit: "All five right. Only the real Echoes leave the Archive.", operative: "Five for five, every verdict backed by evidence." }) : `${n} of ${cases.length} ${T({ cadet: "right, and checked first.", recruit: "right and backed by a clue you checked.", operative: "correct and supported by the evidence you checked." })}` }, items, tip: { text: wrongOne ? Echoes.explain(wrongOne, 1 - Echoes.altered(wrongOne), [], t0).tip.text : T({ cadet: "Great checking!", recruit: "Every Echo you carry home is the real past.", operative: "That's how a source gets verified." }) } }, { glossary });
+        Cards.explain(box, { headline: { tone: out.goal ? "good" : "bad", text: out.goal ? T({ cadet: "All five checked! Only the real ones go home.", recruit: "All five right. Only the real Echoes leave the Archive.", operative: "Five for five, every verdict backed by evidence." }) : `${n} of ${cases.length} ${T({ cadet: "right, and checked first.", recruit: "right and backed by a clue you checked.", operative: "correct and supported by the evidence you checked." })}` }, items, tip: { text: wrongOne ? Echoes.explain(wrongOne, 1 - Echoes.altered(wrongOne), [], t0).tip.text : T({ cadet: "Great checking!", recruit: "Every Echo you carry home is the real past.", operative: "That's how a source gets verified." }) } }, { guide: LOOK.guide, glossary });
         setTimeout(() => volt(out.goal ? "happy" : n >= 3 ? "thinking" : "sad"), 300);
       }
       result.appendChild(box);

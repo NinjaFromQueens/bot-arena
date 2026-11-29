@@ -7,6 +7,7 @@
  * sensors.js) decides everything; this file draws it. Progress goes to cr-missions; in a class game, Missions.send.
  */
 (function () {
+  const LOOK = { guide: { pic: "/img/home/crew-glitch.webp", name: "Glitch" }, color: "#35c2b0" }; // the shared cards in this game's guide and chapter color (UI-1)
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -236,7 +237,7 @@
     const draw = () => { view = bench ? benchScene(stage, m, Missions.choice(m, st.choice)) : runScene(stage, m); if (!bench) { const h = el("div", "hud", `${AR.AREAS[m.setting].checks.length} ${T({ cadet: "things in the way", recruit: "checkpoints", operative: "checkpoints" })}`); stage.appendChild(h); } };
     function newPrediction() {
       st.pred = null;
-      st.pc = Cards.predict(pbox, { question: Missions.text(m, "question", t0), options: Missions.options(m, t0), go: go.textContent, kicker: st.tries.length ? T({ cadet: "Guess again", recruit: "Predict this try", operative: "Predict this try" }) : "Your first call", onPick: (v) => (st.pred = v) });
+      st.pc = Cards.predict(pbox, { ...LOOK, question: Missions.text(m, "question", t0), options: Missions.options(m, t0), go: go.textContent, kicker: st.tries.length ? T({ cadet: "Guess again", recruit: "Predict this try", operative: "Predict this try" }) : "Your first call", onPick: (v) => (st.pred = v) });
     }
     const fresh = () => { result.innerHTML = ""; st.shown = false; go.disabled = false; newPrediction(); draw(); };
 
@@ -287,7 +288,7 @@
       result.innerHTML = "";
       result.appendChild(el("div", "verdict " + (right ? "good" : "bad"), right ? T({ cadet: "Your guess was right!", recruit: "Your prediction was right.", operative: "Prediction confirmed." }) : T({ cadet: "Your guess was wrong this time.", recruit: "Not what you predicted. Here's why.", operative: "Prediction refuted. Here's why." })));
       const e = AR.report(m, choice, t0), box = el("div");
-      Cards.explain(box, e, { glossary, onTry: (c) => { Object.assign(st.choice, c); fresh(); drawPicks(); stage.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" }); } });
+      Cards.explain(box, e, { guide: LOOK.guide, glossary, onTry: (c) => { Object.assign(st.choice, c); fresh(); drawPicks(); stage.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" }); } });
       result.appendChild(box);
       const acts = el("div", "acts"), next = ORDER[ORDER.indexOf(m.id) + 1];
       acts.appendChild(btn(out.goal ? T({ cadet: "Try another", recruit: "Try another sensor", operative: "Test another setup" }) : T({ cadet: "Try again", recruit: "Next try", operative: "Next try" }), "Change one thing and test again.", () => { fresh(); drawPicks(); }, "btn ghost"));

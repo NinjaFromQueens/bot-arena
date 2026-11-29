@@ -7,6 +7,7 @@
  * Progress goes to cr-missions on this device; in a class game, Missions.send reports each try to the teacher's board.
  */
 (function () {
+  const LOOK = { guide: { pic: "/img/home/crew-torque.webp", name: "Torque" }, color: "#35c2b0" }; // the shared cards in this game's guide and chapter color (UI-1)
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -137,7 +138,7 @@
     const { bench, side, result } = frame(m), t0 = tier();
     const st = { bins: R.PARTS.map(() => null), sel: null, pred: null, locked: false, checked: null, tries: 0 };
     const pbox = el("div"), strip = el("div", "strip"); strip.hidden = true;
-    const pc = Cards.predict(pbox, { question: Missions.text(m, "question", t0), options: Missions.options(m, t0), go: "your first part", kicker: "Your first call", onPick: (v) => (st.pred = v) });
+    const pc = Cards.predict(pbox, { ...LOOK, question: Missions.text(m, "question", t0), options: Missions.options(m, t0), go: "your first part", kicker: "Your first call", onPick: (v) => (st.pred = v) });
     const count = el("div", "count"), check = btn(T({ cadet: "Check my boxes", recruit: "Check the bins", operative: "Check the sort" }), "Torque checks every bin and says what's wrong.", () => doCheck(), "btn big");
     side.append(pbox, strip, count, check);
     const tray = el("div", "tray"), bins = el("div", "bins"); bench.append(tray, bins);
@@ -189,7 +190,7 @@
       const bat = R.PARTS[R.BATTERY];
       if (r.each[R.BATTERY].right) items.push({ tone: "good", title: `${T(bat.name)}: ${T(R.KIND_NAME.none)}`, text: T({ cadet: "Right! The battery gives power, but it doesn't sense, think or act.", recruit: "Right: the battery powers all three, but it doesn't sense, think or act by itself.", operative: "Correct: energy enables all three subsystems but isn't one of them." }) });
       const box = el("div");
-      Cards.explain(box, { headline: { tone: out.goal ? "good" : "bad", text: out.goal ? T({ cadet: "All sorted! Now let's fix him.", recruit: "Every part in the right bin. Now we can fix him.", operative: "Classification complete." }) : `${r.right} of ${r.all} ${T({ cadet: "in the right box. Move the red ones!", recruit: "in the right bin. Move the ones marked ✗ and check again.", operative: "correct. Reclassify the flagged parts." })}` }, items: items.length ? items : [{ tone: "good", title: "✓", text: "" }], tip: { text: out.goal ? T({ cadet: "Next, give the robot one of each!", recruit: "A robot needs all three: something to sense with, something to think with, and something to act with.", operative: "Next: one working part per subsystem." }) : T({ cadet: "Ask: does it notice, decide, or move?", recruit: "For each part ask: does it notice things (Sense), decide (Think), or move (Act)? If none, it's None of these.", operative: "Classify by function: input, processing or output. Power is none of those." }) } }, { glossary });
+      Cards.explain(box, { headline: { tone: out.goal ? "good" : "bad", text: out.goal ? T({ cadet: "All sorted! Now let's fix him.", recruit: "Every part in the right bin. Now we can fix him.", operative: "Classification complete." }) : `${r.right} of ${r.all} ${T({ cadet: "in the right box. Move the red ones!", recruit: "in the right bin. Move the ones marked ✗ and check again.", operative: "correct. Reclassify the flagged parts." })}` }, items: items.length ? items : [{ tone: "good", title: "✓", text: "" }], tip: { text: out.goal ? T({ cadet: "Next, give the robot one of each!", recruit: "A robot needs all three: something to sense with, something to think with, and something to act with.", operative: "Next: one working part per subsystem." }) : T({ cadet: "Ask: does it notice, decide, or move?", recruit: "For each part ask: does it notice things (Sense), decide (Think), or move (Act)? If none, it's None of these.", operative: "Classify by function: input, processing or output. Power is none of those." }) } }, { guide: LOOK.guide, glossary });
       result.appendChild(box);
       nextLinks(result, m, out.goal, null);
       result.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
@@ -209,7 +210,7 @@
     const tray = el("div", "tray"); bench.append(bay, tray);
     function newPrediction() {
       st.pred = null;
-      st.pc = Cards.predict(pbox, { question: Missions.text(m, "question", t0), options: Missions.options(m, t0), go: T({ cadet: "Turn him on", recruit: "Power on", operative: "Power on" }), kicker: st.tries.length ? T({ cadet: "Guess again", recruit: "Predict this try", operative: "Predict this try" }) : "Your first call", onPick: (v) => (st.pred = v) });
+      st.pc = Cards.predict(pbox, { ...LOOK, question: Missions.text(m, "question", t0), options: Missions.options(m, t0), go: T({ cadet: "Turn him on", recruit: "Power on", operative: "Power on" }), kicker: st.tries.length ? T({ cadet: "Guess again", recruit: "Predict this try", operative: "Predict this try" }) : "Your first call", onPick: (v) => (st.pred = v) });
     }
     const fresh = () => { result.innerHTML = ""; vimg.src = VOLT.off; vp.classList.remove("awake"); vp.querySelectorAll(".bigstamp").forEach((x) => x.remove()); power.disabled = false; newPrediction(); render(); };
     const place = (part, sock) => { if (st.busy) return; if (power.disabled) fresh(); for (const k of R.SOCKETS) if (st.sockets[k] === part) st.sockets[k] = 0; st.sockets[sock] = part; st.sel = null; sound.place(); render(); };
@@ -252,7 +253,7 @@
       const stopIdx = r.stopAt ? R.SOCKETS.indexOf(r.stopAt) : 2;
       const items = e.items.slice(0, stopIdx + 1);
       if (!r.awake && stopIdx < 2) items.push({ tone: "info", title: T({ cadet: "Not tested yet", recruit: "Not tested yet", operative: "Not tested" }), text: T({ cadet: "Volt stopped here, so we don't know about the other sockets yet.", recruit: "Volt stopped at this socket, so the sockets after it weren't tested yet.", operative: "The run halted here; later sockets are untested." }) });
-      const box = el("div"); Cards.explain(box, { headline: e.headline, items, tip: { text: e.tip.text } }, { glossary }); result.appendChild(box);
+      const box = el("div"); Cards.explain(box, { headline: e.headline, items, tip: { text: e.tip.text } }, { guide: LOOK.guide, glossary }); result.appendChild(box);
       nextLinks(result, m, out.goal, out.goal ? null : () => fresh());
       if (out.goal) { const a = result.querySelector(".acts"); a.prepend(btn(T({ cadet: "Fix him again", recruit: "Try other parts", operative: "Test another build" }), "Take parts out and try a different build.", () => fresh(), "btn ghost")); }
       st.busy = false;

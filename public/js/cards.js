@@ -7,12 +7,24 @@
 (function () {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  // o: { question, options: [{ value, label }], onPick(value), go: the run button's name, kicker } -> { value, lock(), say(text) }
+  // the game's guide (the character who runs it, from its game card) as a small portrait with a name
+  function guideNode(g) {
+    const n = el("div", "pguide"), img = el("img"); img.src = g.pic; img.alt = ""; img.width = 52; img.height = 52;
+    n.append(img, el("span", null, g.name)); return n;
+  }
+  const look = (card, o) => { if (o.color) card.style.setProperty("--pc", o.color); };
+
+  // o: { question, options: [{ value, label }], onPick(value), go: the run button's name, kicker, guide: { pic, name }, color }
+  // -> { value, lock(), say(text) }
   function predict(box, o) {
     box.innerHTML = "";
     const go = o.go || "Run";
-    const card = el("div", "pcard"), row = el("div", "popts"), status = el("p", "pstatus", `Pick what you think will happen. It locks when you press ${go}.`);
-    card.append(el("span", "pkick", o.kicker || "Predict first"), el("p", "pq", o.question), row, status);
+    const card = el("div", "pcard lc"), row = el("div", "popts"), status = el("p", "pstatus", `Pick what you think will happen. It locks when you press ${go}.`);
+    const head = el("div", "phead"), txt = el("div", "ptext");
+    txt.append(el("span", "pkick", o.kicker || "Predict first"), el("p", "pq", o.question));
+    if (o.guide) head.appendChild(guideNode(o.guide));
+    head.appendChild(txt); look(card, o);
+    card.append(head, row, status);
     row.setAttribute("role", "radiogroup"); row.setAttribute("aria-label", o.question);
     let value = null, locked = false;
     const btns = o.options.map((op) => {
@@ -27,7 +39,7 @@
       row.appendChild(b); return b;
     });
     box.appendChild(card);
-    return { get value() { return value; }, lock() { locked = true; btns.forEach((b) => (b.disabled = true)); status.textContent = "Locked in. Let's see!"; }, say(text) { status.textContent = text; }, card };
+    return { get value() { return value; }, lock() { locked = true; card.classList.add("locked"); btns.forEach((b) => (b.disabled = true)); status.textContent = "Locked in. Let's see!"; }, say(text) { status.textContent = text; }, card };
   }
 
   // text with the first use of each glossary term underlined, showing its meaning (glossary: id -> { term, forms, def })
@@ -69,11 +81,12 @@
     ctx.save(); ctx.translate(12, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("km/h", 0, 0); ctx.restore();
   }
 
-  // d: { headline, items: [{ tone, title, text, terms }], tip: { text, change }, graph }; o: { glossary, onTry(change), before: [nodes] }
+  // d: { headline, items: [{ tone, title, text, terms }], tip: { text, change }, graph }
+  // o: { glossary, onTry(change), before: [nodes], guide: { pic, name } (beside the tip) }
   function explain(box, d, o = {}) {
     const frag = document.createDocumentFragment();
     (o.before || []).forEach((n) => frag.appendChild(n));
-    if (d.headline) frag.appendChild(el("div", "headline" + (d.headline.tone === "good" ? " good" : ""), d.headline.text));
+    if (d.headline) frag.appendChild(el("div", "headline xc" + (d.headline.tone === "good" ? " good" : ""), d.headline.text));
     if (d.graph && d.graph.kind === "speedDistance") {
       const wrap = el("div", "xgraph"), cv = el("canvas"); cv.setAttribute("role", "img");
       cv.setAttribute("aria-label", "A graph of the car's speed along the test, drawn over the shape of the hill." + (d.graph.stop != null ? " The line drops to zero where the car stopped." : ""));
@@ -82,14 +95,17 @@
       else requestAnimationFrame(() => graph(cv, d.graph));
     }
     d.items.forEach((it, i) => {
-      const f = el("div", "finding " + it.tone); f.style.animationDelay = i * 0.06 + "s";
+      const f = el("div", "finding xc " + it.tone); f.style.animationDelay = i * 0.06 + "s";
       f.append(el("span", "ic", it.tone === "good" ? "✓" : it.tone === "bad" ? "✗" : "i"));
       const body = el("div"), p = el("p"); body.append(el("h4", null, it.title), p); termText(p, it.text, it.terms, o.glossary); f.appendChild(body);
       frag.appendChild(f);
     });
     if (d.tip) {
-      const t = el("div", "tipbox"); t.append(el("b", null, "Try this next"), el("span", null, d.tip.text));
-      if (d.tip.change && o.onTry) { const b = el("button", "btn ghost", "Try it"); b.type = "button"; b.setAttribute("data-tip", "Make this one change in the garage, then predict again."); b.onclick = () => o.onTry(d.tip.change); t.appendChild(b); }
+      const t = el("div", "tipbox xc"), body = el("div", "tbody");
+      if (o.guide) t.appendChild(guideNode(o.guide));
+      body.append(el("b", null, o.guide ? `${o.guide.name}'s tip: try this next` : "Try this next"), el("span", null, d.tip.text));
+      if (d.tip.change && o.onTry) { const b = el("button", "btn", "Try it"); b.type = "button"; b.setAttribute("data-tip", "Make this one change, then predict again."); b.onclick = () => o.onTry(d.tip.change); body.appendChild(b); }
+      t.appendChild(body);
       frag.appendChild(t);
     }
     box.appendChild(frag);

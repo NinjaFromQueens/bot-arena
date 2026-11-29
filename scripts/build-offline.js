@@ -22,9 +22,9 @@ function bundle(page, links, data) {
   let html = read(page).replace(/<script src="\/socket\.io\/socket\.io\.js"><\/script>\n?/g, ""); // no server offline
   // data files become globals the page script reads instead of fetching them
   if (data) html = html.replace(/<script src="\/js\//, (m) => `<script>\n${Object.entries(data).map(([k, v]) => `window.${k} = ${JSON.stringify(v).replace(/<\/script/gi, "<\\/script")};`).join("\n")}\n</script>\n${m}`);
-  // inline local scripts and the shared stylesheet
+  // inline local scripts and the shared stylesheets
   html = html.replace(/<script src="\/js\/([\w-]+\.js)"><\/script>/g, (_m, f) => `<script>\n${read("js/" + f).replace(/<\/script/gi, "<\\/script")}\n</script>`);
-  html = html.replace(/<link rel="stylesheet" href="\/css\/style\.css">/, () => `<style>\n${read("css/style.css")}\n</style>`);
+  html = html.replace(/<link rel="stylesheet" href="\/css\/([\w-]+\.css)">/g, (_m, f) => `<style>\n${read("css/" + f)}\n</style>`);
   html = html.replace(/(href|src)="\/img\/logo\.svg"/g, `$1="${logo}"`);
   for (const [from, to] of Object.entries(links)) {
     html = html.split(`href="${from}"`).join(`href="${to}"`);

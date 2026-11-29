@@ -1,5 +1,6 @@
 /* Flying Car Lab: build a car, pick a mission, launch, and read the flight report. */
 (function () {
+  const LOOK = { guide: { pic: "/img/home/crew-sparrow.webp", name: "Sparrow" }, color: "#ffb347" }; // the shared cards in this game's guide and chapter color (UI-1)
   const E = window.Engine, F = window.Flight;
   const { clamp, ease, bigText, rr, FX, Sound, RM } = E;
   const $ = (id) => document.getElementById(id);
@@ -588,7 +589,7 @@
     // a fresh question ("Next try" once there's a flight to learn from)
     function ask() {
       const box = $("predict"); box.innerHTML = ""; card = null; pending = null;
-      if (m) card = Cards.predict(box, { question: Missions.text(m, "question", tier()), options: Missions.options(m, tier()), go: "Launch", kicker: prev ? "Next try: predict first" : "Predict first", onPick: () => { card.card.classList.remove("nudge"); gate(); } });
+      if (m) card = Cards.predict(box, { ...LOOK, question: Missions.text(m, "question", tier()), options: Missions.options(m, tier()), go: "Launch", kicker: prev ? "Next try: predict first" : "Predict first", onPick: () => { card.card.classList.remove("nudge"); gate(); } });
       gate();
     }
     function load() {

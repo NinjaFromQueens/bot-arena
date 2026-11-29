@@ -1,6 +1,7 @@
 /* Practice mode (one device): build bots and battle them.
    Uses the same engine as the tournament, so the rules match. */
 (function () {
+  const LOOK = { guide: { pic: "/img/home/crew-glitch.webp", name: "Glitch" }, color: "#4cc9f0" }; // the shared cards in this game's guide and chapter color (UI-1)
   const E = window.Engine;
   const { fit, rr, ease, clamp, bigText, FX, RM, COLORS, PARTS, statsOf, MAXW, codeOf, parseCode } = E;
   const $ = (id) => document.getElementById(id);
@@ -257,7 +258,7 @@
     function gate() { const b = $("ch-run"), w = waiting(); b.classList.toggle("wait", w); b.setAttribute("aria-disabled", String(w)); }
     function ask() {
       const box = $("ch-predict"); box.innerHTML = ""; card = null; pending = null;
-      if (m) card = Cards.predict(box, { question: Missions.text(m, "question", tier()), options: Missions.options(m, tier()), go: "Run 10 fights", kicker: prev ? "Next try: predict first" : "Predict first", onPick: () => { gate(); } });
+      if (m) card = Cards.predict(box, { ...LOOK, question: Missions.text(m, "question", tier()), options: Missions.options(m, tier()), go: "Run 10 fights", kicker: prev ? "Next try: predict first" : "Predict first", onPick: () => { gate(); } });
       gate();
     }
     function open(i) {

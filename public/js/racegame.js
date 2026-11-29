@@ -3,6 +3,7 @@
    The physics is race.js (shared with the server). A lap runs in fixed 1/60 s steps and records one letter per step,
    so the report, the ghost and the server's check all drive exactly the same lap again. Drawing is racedraw.js. */
 (function () {
+  const LOOK = { guide: { pic: "/img/home/crew-torque.webp", name: "Torque" }, color: "#f46524" }; // the shared cards in this game's guide and chapter color (UI-1)
   const E = window.Engine, R = window.Race, D = window.RaceDraw;
   const { clamp, bigText, rr, Sound, RM, FX } = E;
   const $ = (id) => document.getElementById(id);
@@ -258,7 +259,7 @@
       const s = document.createElement("p"); s.className = "pstatus";
       s.textContent = left.length ? `Test every gear to find out. Still to try: ${left.map(gearName).join(", ")}.` : "You've tried every gear. Run any of them again, or go on to the next mission.";
       note.append(k, q, s); box.appendChild(note);
-    } else mis.card = Cards.predict(box, { question: Missions.text(m, "question", tier), options: Missions.options(m, tier), onPick: () => renderAll() });
+    } else mis.card = Cards.predict(box, { ...LOOK, question: Missions.text(m, "question", tier), options: Missions.options(m, tier), onPick: () => renderAll() });
     renderAll();
   }
   function missionDone() {
@@ -337,7 +338,7 @@
       before.push(line);
     }
     rep.innerHTML = "";
-    Cards.explain(rep, e, { glossary: mis.gloss, before, onTry: (change) => { Object.assign(setup, Missions.choice(m, { ...setup, ...change })); Sound.play("click"); nextTry(); } });
+    Cards.explain(rep, e, { guide: LOOK.guide, glossary: mis.gloss, before, onTry: (change) => { Object.assign(setup, Missions.choice(m, { ...setup, ...change })); Sound.play("click"); nextTry(); } });
     const ctl = document.createElement("div"); ctl.className = "repctl";
     const again = document.createElement("button"); again.type = "button"; again.className = "btn"; again.textContent = "Next try";
     again.setAttribute("data-tip", once ? "Pick another gear in the garage and run it." : "Change one thing in the garage, predict again, and run it."); again.onclick = nextTry;
