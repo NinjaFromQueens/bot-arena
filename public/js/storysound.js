@@ -1,6 +1,7 @@
 /*
  * The story's sound for games and labs (ECHO-2; game standard S1–S4). Browser only: window.StorySound.
- * - Off by default (S1): a page's Sound button turns it on, and the choice is the story player's (cr-story-sound).
+ * - On unless the device turned sound off (S1): a page's Sound button is the switch, shared by every page (cr-sound "0").
+ *   Browsers only allow sound after a tap or a key, so the loops start on the first one.
  * - Loops (music, ambience) and effects are a path under /assets/ or an asset ID from story-assets.json; an ID not made
  *   yet falls back to its stand-in path, then to a synthesized sound, so a page never waits for audio.
  * - Volt's beeps by feeling are the story player's square-wave beeps (Volt only beeps in Episode 1).
@@ -15,12 +16,13 @@
     curious: [[700, 0.09], [920, 0.09], [660, 0.09], [1040, 0.17]], scared: [[900, 0.05], [960, 0.05], [900, 0.05], [960, 0.05]],
     excited: [[880, 0.06], [1100, 0.06], [1320, 0.06], [1100, 0.06], [1320, 0.13]], thinking: [[500, 0.14], [0, 0.08], [530, 0.14], [0, 0.08], [570, 0.2]],
   };
-  let A = {}, on = store.get("cr-story-sound") === "1", actx = null;
+  let A = {}, on = store.get("cr-sound") !== "0", actx = null;
   const loops = {}, buttons = [];
   const resolve = (ref) => (!ref ? null : ref.startsWith("/") ? ref : (A[ref] && A[ref].made && A[ref].file) || null);
   const start = (a) => { const p = a.play(); if (p && p.catch) p.catch(() => {}); };
   function ctx() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    if (!actx && navigator.userActivation && !navigator.userActivation.hasBeenActive) return null; // no tap yet: it would stay silent
     if (!actx) actx = new AC(); if (actx.state === "suspended") actx.resume();
     return actx;
   }
@@ -95,11 +97,18 @@
 
   function label(b) { b.textContent = on ? "Sound: on" : "Sound: off"; b.setAttribute("aria-pressed", on ? "true" : "false"); }
   function set(v) {
-    on = v; store.set("cr-story-sound", on ? "1" : "0"); buttons.forEach(label);
+    on = v; store.set("cr-sound", on ? "1" : "0"); buttons.forEach(label);
     for (const l of Object.values(loops)) { if (on) { start(l.el); fade(l.el, l.vol, 1.2); } else fade(l.el, 0, 0.5, () => l.el.pause()); }
     if (on) { ctx(); SYNTH.click(); }
   }
   function button(b) { buttons.push(b); label(b); b.addEventListener("click", () => set(!on)); }
+  // the first tap or key starts the loops that couldn't start yet (not when that tap is the Sound button, which is turning it off)
+  function wake(e) {
+    if (!on || buttons.some((b) => b.contains(e.target))) return;
+    for (const l of Object.values(loops)) if (l.el.paused) start(l.el);
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+  ["pointerdown", "keydown"].forEach((t) => window.addEventListener(t, wake, { capture: true, passive: true }));
 
   window.StorySound = { init(assets) { A = assets || {}; }, loop, play, synth, beep, button, set, get on() { return on; } };
 })();

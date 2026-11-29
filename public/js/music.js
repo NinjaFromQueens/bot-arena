@@ -1,8 +1,9 @@
 /*
  * Background music for the host board: original chiptune tracks in the style of 8-bit console games
  * (two pulse-wave channels, a triangle bass and a noise drum channel), synthesized with Web Audio, no audio files.
- * Off until the Music button turns it on. host.js calls Music.play(scene) as the game moves;
- * the scene is remembered while music is off, so turning it on starts the right loop.
+ * On unless the board's Music button turned it off ("cr-music" "0" on that computer). Browsers only allow sound after a tap
+ * or a key, so it starts on the first one. host.js calls Music.play(scene) as the game moves; the scene is remembered
+ * until the music can play, so it starts with the right loop.
  *
  * A track has one chord per bar and 16 steps per bar. Each part lists one pattern per bar
  * (the list repeats; null = silent that bar). Pattern tokens, separated by spaces:
@@ -208,7 +209,8 @@
     return { name, tr, i: 0, t, ctx, chip, bus, dest };
   }
 
-  let actx = null, out = null, chip = null, on = false, want = "garage", cur = null, timer = null;
+  const saved = () => { try { return localStorage.getItem("cr-music") !== "0"; } catch { return true; } };
+  let actx = null, out = null, chip = null, on = typeof window !== "undefined" && saved(), want = "garage", cur = null, timer = null;
   function tick() {
     if (!cur) return;
     if (cur.t < actx.currentTime) cur.t = actx.currentTime + 0.05; // fell behind (tab asleep): skip ahead instead of piling up notes
@@ -222,24 +224,40 @@
     cur = newState(actx, chip, name, bus, actx.currentTime + delay + 0.05);
     tick();
   }
+  let btn = null;
+  function wake(e) {
+    if (!on || (e && btn && btn.contains(e.target))) return; // a tap on the Music button is turning it off
+    if (!actx) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); out = actx.createGain(); out.gain.value = VOL; out.connect(actx.destination); chip = makeChip(actx); }
+      catch { actx = null; return; }
+    }
+    if (actx.state === "suspended") actx.resume();
+    if (!timer) { start(want); timer = setInterval(tick, 50); }
+  }
+  if (typeof window !== "undefined" && window.addEventListener) ["pointerdown", "keydown"].forEach((t) => window.addEventListener(t, wake, { capture: true, passive: true }));
+  function toggle() {
+    on = !on;
+    try { localStorage.setItem("cr-music", on ? "1" : "0"); } catch {}
+    clearInterval(timer); timer = null;
+    if (on) wake(); else if (actx) start(null);
+    return on;
+  }
 
   return {
     TRACKS, VOL,
     get on() { return on; },
-    toggle() {
-      on = !on;
-      if (on && !actx) {
-        try { actx = new (window.AudioContext || window.webkitAudioContext)(); out = actx.createGain(); out.gain.value = VOL; out.connect(actx.destination); chip = makeChip(actx); }
-        catch { on = false; actx = null; }
-      }
-      clearInterval(timer);
-      if (on) { actx.resume(); start(want); timer = setInterval(tick, 50); } else if (actx) start(null);
-      return on;
+    toggle,
+    // the board's Music button: shows the switch and flips it
+    button(b) {
+      if (!b) return;
+      btn = b;
+      const label = () => { b.textContent = "Music: " + (on ? "on" : "off"); b.setAttribute("aria-pressed", on ? "true" : "false"); };
+      label(); b.addEventListener("click", () => { toggle(); label(); });
     },
     play(name, delay = 0) {
       if (name === want) return;
       want = name;
-      if (on) start(name, delay);
+      if (on && timer) start(name, delay);
     },
     // render `seconds` of a track without playing it (sound test page and level checks): resolves to an AudioBuffer
     render(name, seconds) {

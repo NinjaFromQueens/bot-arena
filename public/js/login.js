@@ -2,6 +2,7 @@
    prints). Then this device's progress and the account's are put together (account.js) and you go where you were headed. */
 (function () {
   const $ = (id) => document.getElementById(id), C = window.Catalog, Sound = window.Engine.Sound;
+  Sound.button($("sound"));
   const show = (id) => ["s-code", "s-name", "s-pics", "s-done", "s-off"].forEach((s) => ($(s).hidden = s !== id));
   const post = (path, body) => fetch("/api/account" + path, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     .then((r) => r.json()).catch(() => ({ ok: false, error: "Couldn't reach the server. Check the internet and try again." }));

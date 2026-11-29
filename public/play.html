@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="/css/style.css">
 <style>
-  .gamechip { font-family: var(--mono); font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .gamechip { margin-left: auto; font-family: var(--mono); font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
   .gamechip b { color: var(--orange-hi); letter-spacing: .12em; }
   .gamechip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; }
   .gamechip.off .dot { background: var(--bad); }
@@ -133,6 +133,7 @@
     </a>
     <span class="gamechip" id="gamechip" hidden tabindex="0" data-tip="Green dot: connected to your teacher's game.
 Red dot: reconnecting. Keep this page open."><span class="dot"></span>Game <b id="gamecode"></b></span>
+    <button class="soundbtn" id="sound" type="button" aria-pressed="true" data-tip="Turn sound effects on or off on this device.">Sound: on</button>
   </header>
 
   <!-- 1. who are you -->

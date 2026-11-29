@@ -575,7 +575,7 @@
     motor.gain.gain.setTargetAtTime(want ? 0.045 : 0, now, 0.06);
     motor.osc.frequency.setTargetAtTime(50 + clamp(car.rpm / R.MOTOR.rpm, 0, 1.3) * 170, now, 0.03);
   }
-  $("sound").onclick = () => { const on = Sound.toggle(); $("sound").textContent = "Sound: " + (on ? "on" : "off"); $("sound").setAttribute("aria-pressed", on); };
+  Sound.button($("sound"));
 
   // ---------------- drawing ----------------
   const lightsFor = (rem) => (rem <= 0 ? "go" : rem > 3 ? 0 : Math.min(5, Math.floor((3 - rem) / 0.6) + 1)); // five reds, one by one, then green

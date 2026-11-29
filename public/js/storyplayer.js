@@ -5,8 +5,8 @@
  * runner uses it for one student; Mission Control plays it on the projector (o.big). Text is set with textContent and
  * always shows (it's the caption), so scenes work with sound off. Skipping counts as watched: a scene is story, not a test.
  * Art and sound are paths under /assets/ or asset IDs from /assets/story-assets.json. Anything not made yet shows a
- * labeled placeholder (or plays nothing), so scenes can be written and timed before the art exists. Sound stays off
- * until the player's Sound button turns it on (cr-story-sound on the device). With ?animatic in the address (EP1-3),
+ * labeled placeholder (or plays nothing), so scenes can be written and timed before the art exists. Sound is on unless
+ * the device turned it off (cr-sound, every page's one sound switch: "0" = off). With ?animatic in the address (EP1-3),
  * lines without a voice file are read by the browser's voice and the scene moves on by itself, to check timing for free.
  * A reply line (kind "reply") is the student's own: they pick one of its short replies, shown with their recruit and call
  * sign from the map (cr-recruit, cr-callsign). Season 1 has no branches, so every reply leads to the same next line.
@@ -139,7 +139,7 @@
     }
 
     // ---- sound: one voice player, music and ambience on two players each (crossfaded at the loop), cues on their own ----
-    let soundOn = audible && (tts || store.get("cr-story-sound") === "1");
+    let soundOn = audible && (tts || store.get("cr-sound") !== "0");
     const voice = new Audio(); voice.preload = "auto";
     let actx = null, beepUntil = 0, ticker = null;
     const chans = { music: { els: [new Audio(), new Audio()], on: 0, src: null, loop: null }, amb: { els: [new Audio(), new Audio()], on: 0, src: null, loop: null } };
@@ -279,7 +279,7 @@
     }
     next.onclick = advance; skip.onclick = end; back.onclick = goBack;
     snd.onclick = () => {
-      soundOn = !soundOn; store.set("cr-story-sound", soundOn ? "1" : "0"); sndLabel();
+      soundOn = !soundOn; store.set("cr-sound", soundOn ? "1" : "0"); sndLabel();
       if (soundOn) { lineDone(tok, 1500); lineSound(lines[i], tok); kick(); } else { voice.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); }
     };
     wrap.addEventListener("click", (e) => { if (!e.target.closest("button")) advance(); }); // tap anywhere for the next line
@@ -306,7 +306,7 @@
     skip.setAttribute("data-tip", "Close the film. It still counts as watched.");
     ctl.append(clock, snd, pause, skip); box.append(name, text, ctl); wrap.append(v, box);
     document.body.appendChild(wrap);
-    let soundOn = store.get("cr-story-sound") === "1", finished = false, stopped = false;
+    let soundOn = store.get("cr-sound") !== "0", finished = false, stopped = false;
     const mm = (s) => (s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
     const labels = () => { snd.textContent = soundOn ? "Sound: on" : "Sound: off"; snd.setAttribute("aria-pressed", soundOn); pause.textContent = v.paused && !v.ended ? "Play" : "Pause"; clock.textContent = `${mm(v.currentTime)} / ${mm(v.duration)}`; };
     function caption() { // the cue playing now, or nothing between lines
@@ -328,7 +328,7 @@
       else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); try { v.currentTime = Math.max(0, v.currentTime + (e.key === "ArrowRight" ? 5 : -5)); } catch {} }
       else if (e.key === "Escape") end();
     }
-    snd.onclick = () => { soundOn = !soundOn; store.set("cr-story-sound", soundOn ? "1" : "0"); v.muted = !soundOn; labels(); };
+    snd.onclick = () => { soundOn = !soundOn; store.set("cr-sound", soundOn ? "1" : "0"); v.muted = !soundOn; labels(); };
     pause.onclick = toggle; skip.onclick = end;
     wrap.addEventListener("click", (e) => { if (!e.target.closest("button")) toggle(); });
     addEventListener("keydown", onKey);

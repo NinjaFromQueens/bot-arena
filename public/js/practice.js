@@ -371,7 +371,7 @@
   document.querySelectorAll(".tab[data-bay]").forEach((t) => (t.onclick = () => { E.Sound.play("click"); show(t.dataset.bay); }));
   const start = (location.hash || "").replace("#", "");
   show(["build", "arena", "challenges"].includes(start) ? start : "build");
-  $("sound").onclick = () => { const on = E.Sound.toggle(); $("sound").textContent = "Sound: " + (on ? "on" : "off"); $("sound").setAttribute("aria-pressed", on); };
+  E.Sound.button($("sound"));
 
   renderRoster(); resetFight(); renderArtRows(builder.bot); applyArt();
 })();

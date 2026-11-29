@@ -743,7 +743,7 @@
   })();
 
   // ---------------- boot ----------------
-  $("sound").onclick = () => { const on = Sound.toggle(); $("sound").textContent = "Sound: " + (on ? "on" : "off"); $("sound").setAttribute("aria-pressed", on); };
+  Sound.button($("sound"));
   document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === document.body && !document.body.classList.contains("srmode")) loop.launch(); }); // not on the Speed Run tab, where the track is hidden
   renderMissions(); renderGoal(); renderBuilder(); renderSheet(); loop.load();
   let last = performance.now();

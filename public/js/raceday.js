@@ -317,8 +317,8 @@
   };
 
   // ---------------- controls ----------------
-  $("music").onclick = () => { const on = M.toggle(); $("music").textContent = "Music: " + (on ? "on" : "off"); $("music").setAttribute("aria-pressed", on); };
-  $("sound").onclick = () => { const on = Sound.toggle(); $("sound").textContent = "Sound: " + (on ? "on" : "off"); $("sound").setAttribute("aria-pressed", on); };
+  M.button($("music"));
+  Sound.button($("sound"));
   addEventListener("keydown", (e) => { // presentation clickers: Space / → / PageDown press the main button
     if (!(e.key === " " || e.key === "ArrowRight" || e.key === "PageDown")) return;
     if (e.target.closest && e.target.closest("input, select, textarea, button, a")) return;

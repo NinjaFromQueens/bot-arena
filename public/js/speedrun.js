@@ -161,7 +161,7 @@
   }
 
   // ---------------- controls ----------------
-  $("sound").onclick = () => { const on = Sound.toggle(); $("sound").textContent = "Sound: " + (on ? "on" : "off"); $("sound").setAttribute("aria-pressed", on); };
+  Sound.button($("sound"));
   addEventListener("keydown", (e) => { // presentation clickers: Space / → / PageDown press the main button
     if (!(e.key === " " || e.key === "ArrowRight" || e.key === "PageDown")) return;
     if (e.target.closest && e.target.closest("input, select, textarea, button, a")) return;

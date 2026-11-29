@@ -2,6 +2,7 @@
 (function () {
   const E = window.Engine, F = window.Flight;
   const $ = (id) => document.getElementById(id);
+  E.Sound.button($("sound"));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ls = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },

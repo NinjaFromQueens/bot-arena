@@ -3,6 +3,7 @@
 (function () {
   const E = window.Engine;
   const $ = (id) => document.getElementById(id);
+  E.Sound.button($("sound"));
   const socket = io(); window.baSocket = socket;
   const params = new URLSearchParams(location.search);
   const code = (params.get("code") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);

@@ -420,7 +420,7 @@ canvas { display: block; width: 100%; max-width: 100%; }
     <div class="headright">
       <a class="btn ghost" href="robot-lessons-offline.html" style="padding:8px 14px" data-tip="Robot Lessons: motors, gears, sensors and more.">Lessons</a>
       <a class="btn ghost" href="bot-arena-offline.html" style="padding:8px 14px" data-tip="Practice mode: build robots and battle them.">Practice</a>
-      <button class="soundbtn" id="sound" type="button" aria-pressed="false" data-tip="Turn sound effects on or off.">Sound: off</button>
+      <button class="soundbtn" id="sound" type="button" aria-pressed="true" data-tip="Turn sound effects on or off.">Sound: on</button>
     </div>
   </header>
   <section class="panel mission" id="missionp" aria-live="polite" hidden></section>
@@ -1182,11 +1182,24 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     drawBot(ctx, b, w * (dir === 1 ? 0.43 : 0.57), h * 0.92, s, dir, 0, { bob: 0 });
   }
 
-  // ---------------- sound effects (off until turned on) ----------------
+  // ---------------- sound effects (on unless the device turned them off) ----------------
   // 8-bit style, like the music: pulse waves at three duty cycles, a triangle, and NES-style shift-register noise.
   // Effects are scheduled from "now" (no timers), so Sound.render can play one into a buffer for the sound test page.
+  // "cr-sound" is the device's one sound switch ("0" = off), shared with the story's sound. Browsers only let a page
+  // make sound after a tap or a key, so the chip starts on the first one; effects asked for before it are skipped.
   const Sound = (() => {
-    let ctx = null, chip = null, out = null, on = false;
+    const saved = () => { try { return localStorage.getItem("cr-sound") !== "0"; } catch { return true; } };
+    let ctx = null, chip = null, out = null, on = typeof window !== "undefined" && saved();
+    function wake() {
+      if (!on) return false;
+      if (!ctx) {
+        try { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.connect(ctx.destination); chip = makeChip(ctx); }
+        catch { ctx = null; return false; }
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return true;
+    }
+    if (typeof window !== "undefined" && window.addEventListener) ["pointerdown", "keydown"].forEach((t) => window.addEventListener(t, wake, { capture: true, passive: true }));
     const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
     function makeChip(c) { // the same chip as music.js, kept here so each file works on its own
       const wave = (d) => {
@@ -1249,17 +1262,21 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
         tune([[48, 6], [55, 4], [48, 10], [53, 4], [55, 2], [48, 10]], step, { tri: true, vol: 0.14 });
       },
     };
+    function toggle() {
+      on = !on;
+      try { localStorage.setItem("cr-sound", on ? "1" : "0"); } catch {}
+      if (on && wake()) fx.go();
+      return on;
+    }
     return {
       names: Object.keys(fx),
       get on() { return on; },
-      toggle() {
-        on = !on;
-        if (on && !ctx) {
-          try { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.connect(ctx.destination); chip = makeChip(ctx); }
-          catch { on = false; ctx = null; }
-        }
-        if (on) { ctx.resume(); fx.go(); }
-        return on;
+      toggle,
+      // a page's Sound button: shows the switch and flips it
+      button(b) {
+        if (!b) return;
+        const label = () => { b.textContent = "Sound: " + (on ? "on" : "off"); b.setAttribute("aria-pressed", on ? "true" : "false"); };
+        label(); b.addEventListener("click", () => { toggle(); label(); });
       },
       play(name) { if (!on || !ctx) return; try { fx[name] && fx[name](); } catch {} },
       // render one effect without playing it (sound test page and level checks): resolves to an AudioBuffer
@@ -3199,7 +3216,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     motor.gain.gain.setTargetAtTime(want ? 0.045 : 0, now, 0.06);
     motor.osc.frequency.setTargetAtTime(50 + clamp(car.rpm / R.MOTOR.rpm, 0, 1.3) * 170, now, 0.03);
   }
-  $("sound").onclick = () => { const on = Sound.toggle(); $("sound").textContent = "Sound: " + (on ? "on" : "off"); $("sound").setAttribute("aria-pressed", on); };
+  Sound.button($("sound"));
 
   // ---------------- drawing ----------------
   const lightsFor = (rem) => (rem <= 0 ? "go" : rem > 3 ? 0 : Math.min(5, Math.floor((3 - rem) / 0.6) + 1)); // five reds, one by one, then green
