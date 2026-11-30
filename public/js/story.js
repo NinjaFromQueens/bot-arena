@@ -40,7 +40,7 @@
   }
   // an episode opens when every core mission of the one before it is done, or when it's marked open (a pilot)
   function episodeUnlocked(ep, episodes, saved) {
-    if (ep.open) return true;
+    if (ep.open || ep.num === 1) return true; // the season starts open
     const prev = episodes.find((e) => e.num === ep.num - 1);
     return !!prev && prev.missions.filter((m) => m.core).every((m) => missionDone(m, saved));
   }

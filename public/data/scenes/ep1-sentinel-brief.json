@@ -1,0 +1,106 @@
+{
+  "id": "ep1-sentinel-brief",
+  "music": "music_boss",
+  "ambience": "amb_archive",
+  "shots": [
+    {
+      "kind": "still",
+      "art": "bg_archive",
+      "move": "pan-left",
+      "secs": 20
+    },
+    {
+      "kind": "video",
+      "art": "boss_sentinel_intro",
+      "poster": "boss_sentinel"
+    },
+    {
+      "kind": "still",
+      "art": "boss_sentinel",
+      "move": "push",
+      "secs": 30
+    }
+  ],
+  "lines": [
+    {
+      "id": "ep1-sentinel-b01",
+      "who": "omni",
+      "text": {
+        "cadet": "The old library is being cleaned up. A helper robot is on its way.",
+        "recruit": "Archive maintenance cycle: on schedule. Unauthorized activity detected. A Warden has been sent to help.",
+        "operative": "Archive maintenance cycle: on schedule. Unauthorized access detected. A Warden has been dispatched to restore order. Thank you for your cooperation."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b01.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-b02",
+      "kind": "narration",
+      "shot": 1,
+      "sfx": [
+        "sfx_sentinel_sweep"
+      ],
+      "text": {
+        "cadet": "A big guard robot stands up in front of the door. Beep. Beep. Its blue eye looks all around. It has a little eye on its chest, too.",
+        "recruit": "Something unfolds in front of the only exit: tall, white and silent, with one blue eye that sweeps the room. Below it, a small eye on its chest sees anything that comes close."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b02.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-b03",
+      "who": "glitch",
+      "face": "focused",
+      "shot": 2,
+      "text": {
+        "cadet": "That's a Sentinel. It guards the door. It doesn't chase anybody. It just watches.",
+        "recruit": "A Sentinel. It guards the exit. It doesn't chase you. It just watches.",
+        "operative": "A Sentinel. A close-range infrared eye for anything near the exit, and distance sensors for the room. It guards one door and never leaves it."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b03.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-b04",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": "So we can't fight it.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b04.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-b05",
+      "who": "rivet",
+      "text": "You don't fight it. You out-think it. OMNI only knows what its sensors tell it. So what can't this one sense?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b05.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-b06",
+      "kind": "beeps",
+      "who": "volt",
+      "face": "stage2",
+      "feel": "scared",
+      "text": "(scared beeps. Then Volt rolls forward and plants itself between you and the Sentinel.)"
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "Okay, Volt. Let's think."
+        },
+        {
+          "text": "Sense it. Think it. Then act."
+        },
+        {
+          "text": "Stay close, buddy."
+        }
+      ]
+    }
+  ]
+}

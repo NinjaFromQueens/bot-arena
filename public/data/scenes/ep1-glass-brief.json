@@ -1,0 +1,72 @@
+{
+  "id": "ep1-glass-brief",
+  "music": "music_archive",
+  "ambience": "amb_archive",
+  "shots": [
+    {
+      "kind": "still",
+      "art": "bg_archive",
+      "move": "drift",
+      "secs": 40
+    }
+  ],
+  "lines": [
+    {
+      "id": "ep1-glass-b01",
+      "who": "glitch",
+      "face": "focused",
+      "text": "The old security office is behind that wall. Glass doors, glass cases, glass everything.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-b01.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-b02",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": "So we just walk up to it. It's glass. We can see it.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-b02.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-b03",
+      "who": "glitch",
+      "face": "focused",
+      "text": "You can. In the dark, Volt has to find its way with its sensors.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-b03.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-b04",
+      "kind": "beeps",
+      "who": "volt",
+      "face": "stage2",
+      "feel": "curious",
+      "text": "(puzzled beeps. Volt's ears say there's a wall. Its spinning lidar says the way is wide open.)"
+    },
+    {
+      "id": "ep1-glass-b05",
+      "who": "rivet",
+      "text": "Your two sensors disagree. One finds a wall. One finds nothing. Which one do you trust, and why?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-b05.mp3"
+      }
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "I don't know yet."
+        },
+        {
+          "text": "Let's test both."
+        },
+        {
+          "text": "Can't we just knock?"
+        }
+      ]
+    }
+  ]
+}

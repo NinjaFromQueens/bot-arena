@@ -1,0 +1,146 @@
+{
+  "id": "ep1-glass-debrief",
+  "music": "music_archive",
+  "ambience": "amb_archive",
+  "shots": [
+    {
+      "kind": "still",
+      "art": "bg_archive",
+      "move": "push",
+      "secs": 30
+    },
+    {
+      "kind": "still",
+      "art": "char_lazarus_silhouette",
+      "look": "camera",
+      "stamp": "ARCHIVE CAM 07 · 02:14"
+    }
+  ],
+  "lines": [
+    {
+      "id": "ep1-glass-d01",
+      "who": "glitch",
+      "face": "focused",
+      "text": "The cameras kept recording after the Archive was sealed. Nobody ever turned them off.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d01.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-d02",
+      "who": "glitch",
+      "face": "focused",
+      "text": "Mostly dust. Some rats. Wait.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d02.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-d03",
+      "kind": "narration",
+      "shot": 1,
+      "music": null,
+      "text": {
+        "cadet": "A fuzzy video. Someone in a long coat walks between the shelves.",
+        "recruit": "A grainy recording. A man in a long hooded coat walks down a dark aisle and stops at a server rack.",
+        "operative": "A grainy recording, its date years after the Archive was sealed. A man in a long hooded coat walks down a dark aisle and stops at a server rack."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d03.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-d04",
+      "kind": "narration",
+      "text": {
+        "cadet": "Then the video stops.",
+        "recruit": "Then the feed cuts out, just before he turns around."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d04.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-d05",
+      "who": "glitch",
+      "face": "focused",
+      "shot": 0,
+      "text": {
+        "cadet": "Somebody visited the old library. But who?",
+        "recruit": "Somebody's been down here. After it was sealed."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d05.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-d06",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": {
+        "cadet": "That was long after the library closed! I'm writing this down.",
+        "recruit": "Look at the date. That's years after the doors were locked. I'm writing it down.",
+        "operative": "Look at the date stamp: years after the sealing. Either the date is fake, or somebody had a way in. Both are worth knowing. I'm writing it down."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d06.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-d07",
+      "who": "rivet",
+      "text": "Bring it home. We'll look at it together.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d07.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-d08",
+      "kind": "narration",
+      "music": "music_archive",
+      "text": {
+        "cadet": "Glitch types a name: MAYA. Nothing comes up. He looks sad for a second.",
+        "recruit": "Glitch types a name into the server's search: MAYA. No results. He closes it fast."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d08.mp3"
+      }
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "Who's Maya?"
+        },
+        {
+          "text": "Glitch? You okay?"
+        },
+        {
+          "text": "(Say nothing.)"
+        }
+      ]
+    },
+    {
+      "id": "ep1-glass-d09",
+      "who": "glitch",
+      "face": "focused",
+      "text": "Nobody. Let's go.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d09.mp3"
+      }
+    },
+    {
+      "id": "ep1-glass-d10",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": {
+        "cadet": "Maya is his big sister. She was sent to work far away, and he misses her.",
+        "recruit": "His sister. She went quiet two years ago. He doesn't talk about it.",
+        "operative": "His sister, Maya. She went quiet two years ago. That's what we call it when OMNI takes someone off every list. No trial, no goodbye. He doesn't talk about it."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d10.mp3"
+      }
+    }
+  ]
+}

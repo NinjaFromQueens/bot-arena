@@ -1,0 +1,184 @@
+{
+  "id": "ep1-invite-debrief",
+  "music": "/assets/audio/music/workshop.mp3",
+  "ambience": "/assets/audio/ambient/workshop.mp3",
+  "shots": [
+    {
+      "kind": "still",
+      "art": "bg_scrap_pile",
+      "move": "push",
+      "secs": 30
+    },
+    {
+      "kind": "video",
+      "art": "cut_ch01",
+      "poster": "cut_ch01_key"
+    },
+    {
+      "kind": "still",
+      "art": "bg_workshop",
+      "move": "drift",
+      "secs": 40
+    }
+  ],
+  "lines": [
+    {
+      "id": "ep1-invite-d01",
+      "kind": "narration",
+      "text": "Every part is in its slot. Sense, think, act. But the robot stays dark.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d01.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d02",
+      "who": "glitch",
+      "face": "focused",
+      "text": "It needs power. Here.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d02.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d03",
+      "kind": "narration",
+      "shot": 1,
+      "text": "Glitch clips his spare battery onto the robot's back.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d03.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d04",
+      "kind": "beeps",
+      "who": "volt",
+      "face": "stage1",
+      "feel": "happy",
+      "text": "(a crackle, a pause... then happy, wobbly beeps)"
+    },
+    {
+      "id": "ep1-invite-d05",
+      "who": "june",
+      "face": "smile",
+      "text": "It's awake! It's looking at me! Hi, little guy!",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d05.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d06",
+      "kind": "beeps",
+      "who": "volt",
+      "face": "stage1",
+      "feel": "curious",
+      "text": "(curious beeps. It looks at June's sticker jacket, then at a wrench, then back at June.)"
+    },
+    {
+      "id": "ep1-invite-d07",
+      "who": "torque",
+      "face": "pose",
+      "text": "Don't get attached. That battery's tiny. A day, maybe less.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d07.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d08",
+      "who": "sparrow",
+      "face": "pose",
+      "text": "It needs a name. Something fast. Rocket? Turbo? Sparrow Junior?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d08.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d09",
+      "who": "june",
+      "face": "smile",
+      "text": "Volt! Because it runs on a battery.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d09.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d10",
+      "kind": "beeps",
+      "who": "volt",
+      "face": "stage1",
+      "feel": "excited",
+      "text": "(excited beeps. Volt spins in a circle and nearly tips over.)"
+    },
+    {
+      "id": "ep1-invite-d11",
+      "who": "rivet",
+      "face": "briefing",
+      "shot": 2,
+      "text": "Volt it is.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d11.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d12",
+      "who": "rivet",
+      "face": "briefing",
+      "text": "And you, Recruit, need a call sign. Choose it well. You'll be hearing it a lot.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d12.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d13",
+      "who": "glitch",
+      "face": "focused",
+      "text": "Now for the real reason I brought you.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d13.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d14",
+      "who": "glitch",
+      "face": "focused",
+      "text": {
+        "cadet": "OMNI is going to clean out the Archive soon. It's an old library under the city, full of lost pictures.",
+        "recruit": "OMNI is wiping the Archive this week. It's the old library under the Grid. Its servers still hold things OMNI erased."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d14.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-d15",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": "Like your graduation video. Where do you think that came from?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d15.mp3"
+      }
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "The Archive?"
+        },
+        {
+          "text": "Someone wanted me to see it."
+        },
+        {
+          "text": "I want to find the rest of it."
+        }
+      ]
+    },
+    {
+      "id": "ep1-invite-d16",
+      "who": "rivet",
+      "face": "briefing",
+      "text": "Tomorrow night, we go in. Get some sleep. Volt's going to need a lot of work.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d16.mp3"
+      }
+    }
+  ]
+}

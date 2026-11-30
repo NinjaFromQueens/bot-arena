@@ -8,5 +8,84 @@
       "recruit": "An Echo from before the Day of Silence: the harbor bridge lit up for a city festival, full of people."
     },
     "art": null
+  },
+  {
+    "id": "volt-awake",
+    "kind": "volt",
+    "title": "Volt wakes up",
+    "text": {
+      "cadet": "You fixed Volt! Its eye lights up and it beeps hello.",
+      "recruit": "Volt runs on Glitch's spare battery: its eye is lit, it can roll and beep. It won't last forever."
+    },
+    "art": "/assets/characters/volt/stage1_power.webp"
+  },
+  {
+    "id": "workshop-access",
+    "kind": "access",
+    "title": "The Workshop",
+    "text": {
+      "recruit": "The Circuit Rebels' hideout is on your map now. You're one of them."
+    },
+    "art": "/assets/scenes/workshop.webp"
+  },
+  {
+    "id": "volt-sensor-kit",
+    "kind": "volt",
+    "title": "Volt's sensor kit",
+    "text": {
+      "cadet": "Volt has new ears and a spinning eye, so it can find its way in the dark.",
+      "recruit": "Two ultrasonic ears and a lidar puck: Volt can find its way where a camera can't see."
+    },
+    "art": "/assets/characters/volt/stage2_sensors.webp"
+  },
+  {
+    "id": "echo-graduation",
+    "kind": "echo",
+    "title": "Graduation, 2033",
+    "text": {
+      "cadet": "A picture from long ago: kids in caps throwing them in the air, and families cheering.",
+      "recruit": "The whole video you glimpsed in class: a graduation in 2033, caps flying, families cheering. OMNI erased it."
+    },
+    "art": "/assets/echoes/graduation.webp"
+  },
+  {
+    "id": "echo-faith-christmas",
+    "kind": "echo",
+    "title": "Christmas Eve at Harbor Light",
+    "text": {
+      "cadet": "Families holding candles in a church on Christmas Eve, with a nativity at the front.",
+      "recruit": "Christmas Eve at Harbor Light Church: candles, stained glass and a nativity. The first of the Echoes of Faith. Ezra kept the Bible."
+    },
+    "art": "/assets/echoes/faith_christmas.webp"
+  },
+  {
+    "id": "file-security-recording",
+    "kind": "file",
+    "title": "The security recording",
+    "text": {
+      "cadet": "A mystery: someone visited the old library after it closed. Who?",
+      "recruit": "A hooded man in the Archive, years after it was sealed. Nobody knows who he is.",
+      "operative": "A hooded man in the Archive, dated years after it was sealed. Who got in, how, and why?"
+    },
+    "art": "/assets/characters/lazarus/silhouette.webp"
+  },
+  {
+    "id": "echo-festival-2034",
+    "kind": "echo",
+    "title": "Waterfront festival, 2034",
+    "text": {
+      "recruit": "The real festival photo, checked against its copies. OMNI's version stayed behind."
+    },
+    "art": "/assets/echoes/festival_2034.webp"
+  },
+  {
+    "id": "rank-scout",
+    "kind": "access",
+    "title": "Rank: Scout",
+    "text": {
+      "recruit": "Rivet made you a Scout. Episode 2 is on your map."
+    },
+    "art": null,
+    "todo": "rewards.json has no rank kind yet; access for now"
   }
 ]

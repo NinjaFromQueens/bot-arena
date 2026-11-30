@@ -224,9 +224,15 @@
    "job": "8e21d06f-9127-4dd1-aca3-9c679d0abbdf"
   },
   "boss_sentinel_intro": {
-   "file": "/assets/bosses/sentinel_intro.mp4",
+   "file": "/assets/bosses/sentinel_intro.webm",
    "kind": "video",
-   "made": false
+   "made": true,
+   "from": "boss_sentinel",
+   "secs": 5,
+   "prompt": "The Sentinel unfolds from a crouch in front of a tall exit door, panels sliding open, its single sensor eye lighting blue and sweeping slowly across the room",
+   "job": "faa4a936-1a87-40a2-9809-80330735caaf",
+   "batch": "ep1-6",
+   "credits": 7.5
   },
   "boss_loader_intro": {
    "file": "/assets/bosses/loader_intro.mp4",
@@ -1972,6 +1978,67 @@
    "batch": "med-5",
    "job": "131965a0-f5d8-4d22-b470-a3ec844c04f4",
    "credits": 0.51
+  },
+  "bg_learning_center": {
+   "file": "/assets/scenes/learning_center.webp",
+   "kind": "image",
+   "made": true,
+   "job": "44f50c0c-956a-4af0-8ffd-d2b02549a754",
+   "prompt": "A bright white OMNI classroom, identical desks in rows, each with a glowing tablet, a large OMNI ring on the front wall, no decorations"
+  },
+  "bg_the_grid": {
+   "file": "/assets/scenes/the_grid.webp",
+   "kind": "image",
+   "made": true,
+   "job": "4be358ac-b23a-4cbc-ab7a-9105e885a4d4",
+   "prompt": "Rows of identical white residential towers in perfect lines, spotless empty walkways, delivery drones in neat lanes"
+  },
+  "echo_faith_bible": {
+   "file": "/assets/echoes/faith_bible.webp",
+   "kind": "image",
+   "made": true,
+   "job": "1b003bab-d68a-4c60-bbda-248e8d686a9c",
+   "prompt": "An old leather Bible open on a dusty Archive desk, a faint blue scanner light passing over the page"
+  },
+  "char_lazarus_silhouette": {
+   "file": "/assets/characters/lazarus/silhouette.webp",
+   "kind": "image",
+   "made": true,
+   "job": "074231f7-c85f-4bc8-9249-7e4cfc84be73",
+   "prompt": "A grainy security-camera frame of a hooded man walking through a dark library aisle, face unseen"
+  },
+  "bg_grid_apartment": {
+   "file": "/assets/scenes/grid_apartment.webp",
+   "kind": "image",
+   "made": true,
+   "aspect": "16:9",
+   "refs": [
+    "4be358ac-b23a-4cbc-ab7a-9105e885a4d4"
+   ],
+   "prompt": "A small, spotless white apartment in an OMNI residential tower at dawn: a neatly made bed, a plain desk with a glowing tablet showing a calm blue ring, a window looking out over rows of identical white towers, no decorations, no people",
+   "job": "41ddd2a0-35e8-4072-b164-514ccdb7137f",
+   "batch": "ep1-4",
+   "credits": 2
+  },
+  "vid_ep1_tablet_glitch": {
+   "file": "/assets/story/ep1/tablet_glitch.webm",
+   "kind": "video",
+   "made": false,
+   "secs": 5,
+   "from": "echo_graduation",
+   "prompt": "The graduation picture flickers in and out of digital static like a broken screen, caps frozen in the air, a small circuit-shaped symbol flashing in the noise for a moment, then the picture snaps back to plain white",
+   "note": "Not used: two Kling takes (jobs 9dfb2c4a, a142f426) moved the frozen crowd; the scene uses the player's glitch look on echo_graduation instead (Nov 30)"
+  },
+  "vid_ep1_archive_open": {
+   "file": "/assets/story/ep1/archive_open.webm",
+   "kind": "video",
+   "made": true,
+   "secs": 5,
+   "from": "bg_archive",
+   "prompt": "A slow push into the dark library stacks as dust drifts through the single shaft of light and old server racks flicker on, one by one, down the aisle",
+   "job": "a0621986-b482-4c72-ab98-e1060c985998",
+   "batch": "ep1-6",
+   "credits": 7.5
   }
  }
 }

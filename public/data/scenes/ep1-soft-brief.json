@@ -1,0 +1,89 @@
+{
+  "id": "ep1-soft-brief",
+  "music": "music_archive",
+  "ambience": "amb_archive",
+  "shots": [
+    {
+      "kind": "still",
+      "art": "bg_archive",
+      "move": "pan-right",
+      "secs": 40
+    }
+  ],
+  "lines": [
+    {
+      "id": "ep1-soft-b01",
+      "who": "glitch",
+      "face": "focused",
+      "text": "The reading room is past the stacks. Here's the bad news.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-b01.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-b02",
+      "who": "glitch",
+      "face": "focused",
+      "text": "Shelves fell over and they're leaning at weird angles. There are heavy curtains in every doorway. And then there's the atrium. It's huge.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-b02.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-b03",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": "Bad news for us, or for Volt?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-b03.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-b04",
+      "who": "glitch",
+      "face": "focused",
+      "text": "For Volt's ears. You'll see.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-b04.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-b05",
+      "kind": "beeps",
+      "who": "volt",
+      "face": "stage2",
+      "feel": "excited",
+      "text": "(confident beeps. Volt aims both ears at a velvet curtain and rolls straight at it.)"
+    },
+    {
+      "id": "ep1-soft-b06",
+      "kind": "narration",
+      "text": "Volt bumps right into the curtain. It never heard it coming.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-b06.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-b07",
+      "who": "rivet",
+      "text": "Interesting. Why would a wall echo, and a curtain not?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-b07.mp3"
+      }
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "Good question."
+        },
+        {
+          "text": "Let's test it."
+        },
+        {
+          "text": "Is Volt's hearing broken?"
+        }
+      ]
+    }
+  ]
+}

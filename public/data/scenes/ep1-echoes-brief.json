@@ -1,0 +1,122 @@
+{
+  "id": "ep1-echoes-brief",
+  "music": "music_archive",
+  "ambience": "amb_archive",
+  "shots": [
+    {
+      "kind": "still",
+      "art": "bg_archive",
+      "move": "push",
+      "secs": 30
+    },
+    {
+      "kind": "still",
+      "art": "echo_festival_2034",
+      "move": "drift",
+      "secs": 20
+    },
+    {
+      "kind": "still",
+      "art": "echo_festival_2034_altered",
+      "move": "drift",
+      "secs": 20
+    }
+  ],
+  "lines": [
+    {
+      "id": "ep1-echoes-b01",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": "Wait. Look at these two.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-b01.mp3"
+      }
+    },
+    {
+      "id": "ep1-echoes-b02",
+      "who": "ezra",
+      "face": "thoughtful",
+      "shot": 1,
+      "text": "The same festival, the same night in 2034. Two copies, on two different servers. In this one, the banner has a painted sun.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-b02.mp3"
+      }
+    },
+    {
+      "id": "ep1-echoes-b03",
+      "who": "ezra",
+      "face": "thoughtful",
+      "shot": 2,
+      "text": "In this one, it has OMNI's hexagon.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-b03.mp3"
+      }
+    },
+    {
+      "id": "ep1-echoes-b04",
+      "who": "glitch",
+      "face": "focused",
+      "text": "So? OMNI's everywhere.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-b04.mp3"
+      }
+    },
+    {
+      "id": "ep1-echoes-b05",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": {
+        "cadet": "But OMNI wasn't even made yet in 2034! So somebody changed this picture.",
+        "recruit": "Not in 2034. OMNI was switched on in 2036. That banner couldn't exist yet.",
+        "operative": "Not in 2034. OMNI went online in 2036, so a 2034 banner with its logo is impossible. One copy was edited, and we know which."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-b05.mp3"
+      }
+    },
+    {
+      "id": "ep1-echoes-b06",
+      "who": "glitch",
+      "face": "focused",
+      "shot": 0,
+      "text": "OMNI's been changing the old files. Not erasing them. Changing them.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-b06.mp3"
+      }
+    },
+    {
+      "id": "ep1-echoes-b07",
+      "who": "rivet",
+      "text": {
+        "cadet": "If we take home the changed pictures, we'll believe the wrong story. Let's check every picture first.",
+        "recruit": "If you carry OMNI's versions home, you carry home OMNI's story. Check every Echo before it leaves the Archive."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-b07.mp3"
+      }
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "How do we tell which is real?"
+        },
+        {
+          "text": "We check every one."
+        },
+        {
+          "text": "That's sneaky."
+        }
+      ]
+    },
+    {
+      "id": "ep1-echoes-b08",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": "Dates that can't be right. Shadows that don't match. Copies that disagree. That's what we look for.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-b08.mp3"
+      }
+    }
+  ]
+}

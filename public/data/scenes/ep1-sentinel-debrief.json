@@ -1,0 +1,196 @@
+{
+  "id": "ep1-sentinel-debrief",
+  "music": "/assets/audio/music/workshop.mp3",
+  "ambience": "/assets/audio/ambient/tunnels.mp3",
+  "shots": [
+    {
+      "kind": "still",
+      "art": "bg_tunnels",
+      "move": "drift",
+      "secs": 30
+    },
+    {
+      "kind": "still",
+      "art": "bg_workshop",
+      "move": "push",
+      "secs": 40
+    },
+    {
+      "kind": "still",
+      "art": "bg_grid_apartment",
+      "move": "push",
+      "secs": 40
+    }
+  ],
+  "lines": [
+    {
+      "id": "ep1-sentinel-d01",
+      "kind": "narration",
+      "text": {
+        "cadet": "The big door closes. The guard robot is stuck inside, safe and sound.",
+        "recruit": "The exit door thuds shut behind you. On the other side, the Sentinel is locked in with the dust."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d01.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d02",
+      "who": "glitch",
+      "face": "grin",
+      "text": "We did it. We actually did it.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d02.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d03",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": "And we got the Echoes out. The real ones.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d03.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d04",
+      "kind": "narration",
+      "shot": 1,
+      "ambience": "/assets/audio/ambient/workshop.mp3",
+      "text": "At the Workshop, everyone is waiting. June hugs Volt. Sparrow pretends he wasn't worried.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d04.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d05",
+      "who": "sparrow",
+      "face": "pose",
+      "text": "Took you long enough. I mean... nice work.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d05.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d06",
+      "kind": "beeps",
+      "who": "volt",
+      "face": "stage2",
+      "feel": "sad",
+      "text": "(slow, sleepy beeps)"
+    },
+    {
+      "id": "ep1-sentinel-d07",
+      "kind": "narration",
+      "text": "Volt's eye flickers... and fades to dark. The battery is empty.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d07.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d08",
+      "who": "june",
+      "face": "smile",
+      "text": "Volt? Volt!",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d08.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d09",
+      "who": "torque",
+      "face": "pose",
+      "text": "It's okay. It's just out of power. We'll need real power for this little guy.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d09.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d10",
+      "who": "rivet",
+      "face": "briefing",
+      "text": "You did well tonight, Scout. That's your rank now.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d10.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d11",
+      "who": "rivet",
+      "face": "briefing",
+      "text": "Now everyone home, before the Grid wakes up. Sense it, think it...",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d11.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d12",
+      "who": "june",
+      "face": "smile",
+      "text": "...then sleep!",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d12.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d13",
+      "kind": "narration",
+      "shot": 2,
+      "music": null,
+      "ambience": null,
+      "text": {
+        "cadet": "In the morning, you're back home in your room.",
+        "recruit": "Morning. Your apartment in the Grid looks exactly the way it always does."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d13.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d14",
+      "who": "omni",
+      "text": {
+        "cadet": "Good morning! Here is your report.",
+        "recruit": "Good morning, citizen. Here is your daily report."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d14.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d15",
+      "who": "omni",
+      "text": {
+        "cadet": "Your trouble meter is green.",
+        "recruit": "Allocation: unchanged. Efficiency: excellent. Risk rating: 0.2.",
+        "operative": "Allocation: unchanged. Efficiency: excellent. Risk rating: 0.2."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d15.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d16",
+      "kind": "narration",
+      "text": {
+        "cadet": "The meter flickers.",
+        "recruit": "The number flickers."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d16.mp3"
+      }
+    },
+    {
+      "id": "ep1-sentinel-d17",
+      "who": "omni",
+      "text": {
+        "cadet": "Your trouble meter is... orange. Have a calm day.",
+        "recruit": "Risk rating: 4.7. Have a harmonious day.",
+        "operative": "Risk rating updated: 4.7. Citizens rated above 4.0 are scheduled for review. Have a harmonious day."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d17.mp3"
+      }
+    }
+  ]
+}

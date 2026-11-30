@@ -36,8 +36,8 @@
       "prompt": "A test place",
       "source": "sample-art.png"
     },
-    "boss_sentinel_intro": {
-      "from": "boss_sentinel",
+    "boss_loader_intro": {
+      "from": "boss_loader",
       "prompt": "Added by the draft"
     }
   }

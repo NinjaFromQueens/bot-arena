@@ -1,0 +1,155 @@
+{
+  "id": "ep1",
+  "num": 1,
+  "title": "The Forgotten World",
+  "about": {
+    "cadet": "A strange picture on your tablet leads you to a secret workshop, a little broken robot, and a dark old library full of lost pictures.",
+    "recruit": "A glitch on your tablet shows you something OMNI erased. Follow it underground, fix a broken robot, and get into the sealed Archive before OMNI wipes it.",
+    "operative": "A four-second glitch shows you a world OMNI says never existed. Follow it underground, rebuild a broken robot, and recover what OMNI erased from the sealed Archive before its servers are wiped."
+  },
+  "place": "The Archive",
+  "map": {
+    "x": 12.8,
+    "y": 89.3
+  },
+  "art": "/assets/scenes/archive.webp",
+  "missions": [
+    {
+      "id": "ep1-invite",
+      "title": "The invitation",
+      "core": true,
+      "briefing": "ep1-invite-brief",
+      "discover": {
+        "lesson": "robot"
+      },
+      "build": {
+        "missions": [
+          "rep-sort"
+        ],
+        "need": 1
+      },
+      "mission": {
+        "mission": "rep-volt"
+      },
+      "debrief": "ep1-invite-debrief",
+      "rewards": [
+        "volt-awake",
+        "workshop-access"
+      ]
+    },
+    {
+      "id": "ep1-dark",
+      "title": "Into the dark",
+      "core": true,
+      "briefing": "ep1-dark-brief",
+      "discover": {
+        "lesson": "sensors"
+      },
+      "build": {
+        "missions": [
+          "arc-bench-dark"
+        ],
+        "need": 1
+      },
+      "mission": {
+        "mission": "arc-dark"
+      },
+      "debrief": "ep1-dark-debrief",
+      "rewards": [
+        "volt-sensor-kit",
+        "echo-graduation"
+      ]
+    },
+    {
+      "id": "ep1-soft",
+      "title": "The reading room",
+      "core": true,
+      "briefing": "ep1-soft-brief",
+      "discover": {
+        "lesson": "ultrasonic"
+      },
+      "build": {
+        "missions": [
+          "arc-bench-soft"
+        ],
+        "need": 1
+      },
+      "mission": {
+        "mission": "arc-soft"
+      },
+      "debrief": "ep1-soft-debrief",
+      "rewards": [
+        "echo-faith-christmas"
+      ]
+    },
+    {
+      "id": "ep1-glass",
+      "title": "The glass wall",
+      "core": true,
+      "briefing": "ep1-glass-brief",
+      "discover": {
+        "lesson": "lidar"
+      },
+      "build": {
+        "missions": [
+          "arc-bench-glass"
+        ],
+        "need": 1
+      },
+      "mission": {
+        "mission": "arc-glass"
+      },
+      "debrief": "ep1-glass-debrief",
+      "rewards": [
+        "file-security-recording"
+      ]
+    },
+    {
+      "id": "ep1-echoes",
+      "title": "Real or altered?",
+      "core": true,
+      "briefing": "ep1-echoes-brief",
+      "discover": {
+        "lesson": "real-or-altered"
+      },
+      "build": {
+        "missions": [
+          "echo-festival",
+          "echo-park",
+          "echo-play"
+        ],
+        "need": 3
+      },
+      "mission": {
+        "mission": "echo-archive"
+      },
+      "debrief": "ep1-echoes-debrief",
+      "rewards": [
+        "echo-festival-2034"
+      ]
+    },
+    {
+      "id": "ep1-sentinel",
+      "title": "The Sentinel",
+      "core": true,
+      "briefing": "ep1-sentinel-brief",
+      "discover": {
+        "lesson": "showdown"
+      },
+      "build": {
+        "missions": [
+          "sen-pair",
+          "sen-eye"
+        ],
+        "need": 1
+      },
+      "mission": {
+        "mission": "sen-lever"
+      },
+      "debrief": "ep1-sentinel-debrief",
+      "rewards": [
+        "rank-scout"
+      ]
+    }
+  ]
+}

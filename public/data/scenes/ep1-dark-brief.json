@@ -1,0 +1,205 @@
+{
+  "id": "ep1-dark-brief",
+  "music": "/assets/audio/music/workshop.mp3",
+  "ambience": "/assets/audio/ambient/workshop.mp3",
+  "shots": [
+    {
+      "kind": "still",
+      "art": "bg_workshop",
+      "move": "push",
+      "secs": 40
+    },
+    {
+      "kind": "still",
+      "art": "bg_tunnels",
+      "move": "pan-right",
+      "secs": 30
+    },
+    {
+      "kind": "video",
+      "art": "vid_ep1_archive_open",
+      "poster": "bg_archive"
+    }
+  ],
+  "lines": [
+    {
+      "id": "ep1-dark-b01",
+      "who": "torque",
+      "face": "pose",
+      "text": "Hold still, little guy. Two ears on the sides... and this spinning one on top.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b01.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b02",
+      "kind": "beeps",
+      "who": "volt",
+      "face": "stage2",
+      "feel": "curious",
+      "text": "(curious beeps. Volt points its new ears at the string lights, as if it could hear them glow.)"
+    },
+    {
+      "id": "ep1-dark-b03",
+      "who": "torque",
+      "face": "pose",
+      "text": "Ha. No, buddy. Those ears listen for echoes, not light. You'll see.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b03.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b04",
+      "who": "rivet",
+      "face": "briefing",
+      "text": "The team for the Archive. Glitch, you lead. You know the locks.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b04.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b05",
+      "who": "glitch",
+      "face": "focused",
+      "text": "Obviously.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b05.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b06",
+      "who": "rivet",
+      "face": "briefing",
+      "text": "Ezra, you go. You wanted to see what OMNI erased.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b06.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b07",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": "I want to see if OMNI had a good reason.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b07.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b08",
+      "who": "rivet",
+      "face": "briefing",
+      "text": "And the Recruit runs Volt.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b08.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b09",
+      "who": "sparrow",
+      "face": "pose",
+      "text": "And me! I'm fast, I'm brilliant, I'm...",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b09.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b10",
+      "who": "rivet",
+      "face": "briefing",
+      "text": "Staying here with June. I'll be on the radio. Sense it. Think it. Then act.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b10.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b11",
+      "who": "june",
+      "face": "smile",
+      "text": "Bring back an Echo! A good one!",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b11.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b12",
+      "kind": "narration",
+      "shot": 1,
+      "music": null,
+      "ambience": "/assets/audio/ambient/tunnels.mp3",
+      "text": "Under the Grid, the tunnel ends at a sealed door. A white hexagon lock glows in the middle of it.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b12.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b13",
+      "who": "glitch",
+      "face": "focused",
+      "text": "OMNI's lock. Old model. Give me ten seconds.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b13.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b14",
+      "kind": "narration",
+      "shot": 2,
+      "music": "music_archive",
+      "ambience": "amb_archive",
+      "sfx": [
+        "sfx_hex_lock"
+      ],
+      "text": "Nine seconds later, the lock clicks. The door groans open.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b14.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b15",
+      "kind": "narration",
+      "text": "Darkness. Dust. Shelves taller than houses, and old servers glowing faintly between them. The Archive.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b15.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b16",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": "I can't see a thing. How is a robot supposed to?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b16.mp3"
+      }
+    },
+    {
+      "id": "ep1-dark-b17",
+      "kind": "beeps",
+      "who": "volt",
+      "face": "stage2",
+      "feel": "thinking",
+      "text": "(thinking beeps. Volt points its eye into the dark... then turns its ears instead.)"
+    },
+    {
+      "id": "ep1-dark-b18",
+      "who": "rivet",
+      "text": "That's your question for tonight. What can Volt sense when there's no light at all?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-dark-b18.mp3"
+      }
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "Let's find out."
+        },
+        {
+          "text": "Its ears, maybe?"
+        },
+        {
+          "text": "Ready, Volt?"
+        }
+      ]
+    }
+  ]
+}

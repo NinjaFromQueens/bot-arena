@@ -28,7 +28,7 @@ const serve = (env) => new Promise((ok) => { const app = express(); const on = d
     const a = (await json("/drafts/assets.json")).assets;
     assert(a.bg_test_place.made && a.bg_test_place.file === "/drafts/art/sample-art.png" && a.bg_test_place.draftArt, "art generated already plays from the story folder");
     assert(!a.char_tester_pose.made, "art not made yet stays a placeholder");
-    assert.strictEqual(a.boss_sentinel_intro.kind, "video", "a draft's fields join a listed asset's entry");
+    assert.strictEqual(a.boss_loader_intro.kind, "video", "a draft's fields join a listed asset's entry");
     assert.deepStrictEqual((await json("/drafts/check.json")).problems, [], "the scene check runs on the draft");
     assert.strictEqual((await json("/drafts/scenes/ep9-a-brief.json")).id, "ep9-a-brief", "a draft scene");
     for (const bad of ["/drafts/scenes/nope.json", "/drafts/scenes/Ep9.json", "/drafts/scenes/..%2Fdraft.json"]) assert.strictEqual((await fetch(base + bad)).status, 404, "refused: " + bad);

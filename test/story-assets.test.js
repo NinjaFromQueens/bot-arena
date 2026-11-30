@@ -63,12 +63,12 @@ assert(r.episodes.every((x) => !x.noId.length), "every real line that needs a vo
 // a draft episode (EP1-2): merged for the report, its scenes checked, art that only needs a web copy, the script
 const dr = A.withDraft(real, path.join(__dirname, "fixtures/story/draft"));
 assert.deepStrictEqual(A.checkDraft(dr.data, dr.scenes), [], "the draft's scenes pass the scene check");
-assert.strictEqual(dr.data.assets.boss_sentinel_intro.kind, "video", "a draft adds fields to a listed asset without losing its own");
+assert.strictEqual(dr.data.assets.boss_loader_intro.kind, "video", "a draft adds fields to a listed asset without losing its own");
 const de = A.report(dr.data, { only: ["ep9"] }).episodes[0];
 assert(de && de.id === "ep9" && de.scenes.length === 2, "the draft episode groups its scenes");
-assert.deepStrictEqual(de.make.map((m) => m.id).sort(), ["boss_sentinel_intro", "char_tester_pose"], "to make: the new face and the clip");
+assert.deepStrictEqual(de.make.map((m) => m.id).sort(), ["boss_loader_intro", "char_tester_pose"], "to make: the new face and the clip");
 assert.deepStrictEqual(de.copies, ["bg_test_place"], "art with a job only needs its web copy, for free");
-assert(!de.noPrompt.includes("boss_sentinel_intro"), "the draft gave the clip its prompt");
+assert(!de.noPrompt.includes("boss_loader_intro"), "the draft gave the clip its prompt");
 assert(de.reused.ambience === 1, "a line's ambience is counted");
 // a draft's recorded voice (EP1-5: a job, kept private until the episode ships) only needs its web copy, like art
 const first = de.voices.find((v) => v.scene === "ep9-a-brief"), sv = JSON.parse(JSON.stringify(dr.data.scenes["ep9-a-brief"]));

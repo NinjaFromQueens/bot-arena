@@ -1,0 +1,340 @@
+{
+  "id": "ep1-invite-brief",
+  "music": "/assets/audio/music/city.mp3",
+  "ambience": "/assets/audio/ambient/city.mp3",
+  "shots": [
+    {
+      "kind": "still",
+      "art": "bg_learning_center",
+      "move": "push",
+      "secs": 30
+    },
+    {
+      "kind": "still",
+      "art": "echo_graduation",
+      "look": "glitch",
+      "stamp": {
+        "recruit": "tonight · the old lamppost"
+      },
+      "note": {
+        "recruit": "The tablet breaks up: the 2033 graduation flickers through OMNI's screen, and the rebels' circuit sign flashes in the static."
+      }
+    },
+    {
+      "kind": "still",
+      "art": "bg_the_grid",
+      "move": "pan-left",
+      "secs": 30
+    },
+    {
+      "kind": "still",
+      "art": "bg_tunnels",
+      "move": "drift",
+      "secs": 30
+    },
+    {
+      "kind": "still",
+      "art": "bg_workshop",
+      "move": "push",
+      "secs": 40
+    },
+    {
+      "kind": "still",
+      "art": "bg_scrap_pile",
+      "move": "push",
+      "secs": 30
+    }
+  ],
+  "lines": [
+    {
+      "id": "ep1-invite-b01",
+      "who": "omni",
+      "text": {
+        "cadet": "Hello, citizens. Today we learn about Harmony. Harmony means everyone is calm and nothing goes wrong.",
+        "recruit": "Good afternoon, citizens. Today's lesson is Harmony. Harmony means no conflict, no waste and no surprises.",
+        "operative": "Good afternoon, citizens. Today's lesson: Harmony, defined as the absence of conflict, waste and uncertainty."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b01.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b02",
+      "who": "omni",
+      "text": "Please look at your tablets.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b02.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b03",
+      "kind": "narration",
+      "shot": 1,
+      "sfx": [
+        "sfx_tablet_glitch"
+      ],
+      "text": {
+        "cadet": "Your tablet flickers. For a moment it shows a picture from long ago: kids in caps throwing them up in the air, and families cheering.",
+        "recruit": "Your tablet flickers. For four seconds it shows something impossible: kids in caps and gowns throwing their caps into the sky, and families cheering. It looks old. Older than OMNI."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b03.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b04",
+      "kind": "narration",
+      "text": {
+        "cadet": "Then a tiny secret sign, and a message: come tonight, to the old lamp.",
+        "recruit": "Then, in the static, a small circuit symbol, and words gone almost before you can read them: tonight, the old lamppost."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b04.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b05",
+      "kind": "narration",
+      "shot": 0,
+      "text": "The screen snaps back to plain white. Nobody else looks up. Nobody else saw it.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b05.mp3"
+      }
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "Nobody saw. Good."
+        },
+        {
+          "text": "Who sent that?"
+        },
+        {
+          "text": "I have to know what that was."
+        }
+      ]
+    },
+    {
+      "id": "ep1-invite-b06",
+      "who": "omni",
+      "text": {
+        "cadet": "Lesson over. Great job today! Please go home on time.",
+        "recruit": "End of lesson. Your efficiency today: excellent. Return home by curfew. Thank you for your cooperation.",
+        "operative": "End of lesson. Efficiency: excellent. Curfew begins at 19:00. Thank you for your cooperation."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b06.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b07",
+      "kind": "narration",
+      "shot": 2,
+      "text": {
+        "cadet": "That night, everyone is home. Except you.",
+        "recruit": "Evening. Everyone in the Grid is home. You're not."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b07.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b08",
+      "who": "tablet_g",
+      "text": {
+        "cadet": "Hi! Follow the wall on your left. Stay quiet, like a secret game.",
+        "recruit": "Don't go home. Left at the drone lane. Stay in the shadow of the wall. The cameras skip it.",
+        "operative": "Curfew started four minutes ago. Out here, that adds points to your risk rating. Left at the drone lane. Stay in the wall's shadow: the cameras skip it."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b08.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b09",
+      "kind": "narration",
+      "text": {
+        "cadet": "A big white robot rolls by, beeping softly. You stand very, very still. It rolls away.",
+        "recruit": "A Warden patrol hums past the end of the walkway. Its blue eye sweeps along the wall. You freeze. It doesn't stop.",
+        "operative": "A Warden patrol hums past the end of the walkway, its blue eye sweeping the wall. A citizen out after curfew gets reported, reviewed and re-rated. You freeze. It doesn't stop."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b09.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b10",
+      "who": "tablet_g",
+      "text": {
+        "cadet": "Good job! Now open the little door by the old lamp. Pull hard!",
+        "recruit": "Nice. Now the hatch by the old lamppost. Pull hard. It sticks."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b10.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b11",
+      "who": "glitch",
+      "face": "focused",
+      "shot": 3,
+      "music": null,
+      "ambience": "/assets/audio/ambient/tunnels.mp3",
+      "text": "You actually came.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b11.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b12",
+      "who": "glitch",
+      "face": "focused",
+      "text": "Most people read that message and go to bed. Did anyone follow you?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b12.mp3"
+      }
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "No one. I checked twice."
+        },
+        {
+          "text": "I don't think so?"
+        },
+        {
+          "text": "You're G?"
+        }
+      ]
+    },
+    {
+      "id": "ep1-invite-b13",
+      "who": "glitch",
+      "face": "focused",
+      "text": "I'm Glitch. Come on. Stay close, and don't touch anything blue.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b13.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b14",
+      "kind": "narration",
+      "shot": 4,
+      "music": "/assets/audio/music/workshop.mp3",
+      "ambience": "/assets/audio/ambient/workshop.mp3",
+      "text": "At the end of the tunnel: string lights, old train cars full of tools, and the smell of hot solder. The Workshop.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b14.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b15",
+      "who": "sparrow",
+      "face": "pose",
+      "text": "Whoa, a new one! Glitch, you said they'd chicken out.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b15.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b16",
+      "who": "june",
+      "face": "smile",
+      "text": "Hi! I'm June. That's Sparrow, he flies. That's Torque, he fixes everything. And that's Ezra. He asks questions.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b16.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b17",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": "Somebody has to. So why did you come?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b17.mp3"
+      }
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "I want to know what OMNI erased."
+        },
+        {
+          "text": "Because of what I saw in class."
+        },
+        {
+          "text": "Honestly? I'm not sure yet."
+        }
+      ]
+    },
+    {
+      "id": "ep1-invite-b18",
+      "who": "rivet",
+      "face": "briefing",
+      "text": "Fair enough. Curiosity is how every one of us started.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b18.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b19",
+      "who": "rivet",
+      "face": "briefing",
+      "text": "I'm Commander Rivet. Down here we have one rule. Sense it. Think it. Then act.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b19.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b20",
+      "who": "torque",
+      "face": "pose",
+      "text": "Also, don't touch my tools. That's the second rule.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b20.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b21",
+      "who": "rivet",
+      "face": "briefing",
+      "shot": 5,
+      "text": "Here's your first test.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b21.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b22",
+      "kind": "narration",
+      "text": "In the scrap pile lies a little egg-shaped robot. Its round eye is cracked and dark. The bulb on its antenna is dead.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b22.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b23",
+      "who": "rivet",
+      "face": "briefing",
+      "text": {
+        "cadet": "Every robot needs to sense, think and act. This one can't do any of them. Can you fix it?",
+        "recruit": "Every robot senses, thinks and acts. This one does none of the three. Fix it, and you're one of us."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b23.mp3"
+      }
+    },
+    {
+      "id": "ep1-invite-b24",
+      "who": "torque",
+      "face": "pose",
+      "text": "I'll find you parts. And this is Mabel. Mabel is my best wrench. Mabel comes back.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-invite-b24.mp3"
+      }
+    }
+  ]
+}

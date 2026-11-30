@@ -63,9 +63,9 @@
   "glitch": {
     "name": "Glitch",
     "faces": {
-      "neutral": "char_glitch_neutral",
-      "grin": "char_glitch_grin",
       "focused": "char_glitch_focused",
+      "grin": "char_glitch_grin",
+      "neutral": "char_glitch_neutral",
       "worried": "char_glitch_worried",
       "surprised": "char_glitch_surprised",
       "sad": "char_glitch_sad"
@@ -74,23 +74,27 @@
   "ezra": {
     "name": "Ezra",
     "faces": {
+      "thoughtful": "char_ezra_thoughtful",
+      "moved": "char_ezra_moved",
       "neutral": "char_ezra_neutral",
       "smile": "char_ezra_smile",
-      "thoughtful": "char_ezra_thoughtful",
       "skeptical": "char_ezra_skeptical",
-      "surprised": "char_ezra_surprised",
-      "moved": "char_ezra_moved"
+      "surprised": "char_ezra_surprised"
     }
   },
   "june": {
     "name": "June",
     "faces": {
-      "neutral": "char_june_neutral",
       "smile": "char_june_smile",
+      "neutral": "char_june_neutral",
       "excited": "char_june_excited",
       "worried": "char_june_worried",
       "surprised": "char_june_surprised",
       "sad": "char_june_sad"
     }
+  },
+  "tablet_g": {
+    "name": "G",
+    "faces": {}
   }
 }

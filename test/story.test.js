@@ -103,6 +103,9 @@ assert(!Story.missionUnlocked(episodes, "nope", saved));
 const fake = [{ ...ep5, id: "ep4", num: 4, open: false, missions: [{ ...m, id: "ep4-a" }] }, { ...ep5, open: false, missions: [{ ...m, id: "ep5-a" }] }];
 assert(!Story.episodeUnlocked(fake[0], fake, S()) && !Story.missionUnlocked(fake, "ep5-a", S()), "no previous episode file, not open: locked");
 assert(Story.missionUnlocked(fake, "ep5-a", S({}, {}, { "ep4-a": { done: 1 } })), "the previous episode's core missions done: open");
+const ep1 = episodes.find((e) => e.id === "ep1");
+assert(ep1 && !ep1.open && Story.episodeUnlocked(ep1, episodes, S()) && Story.missionUnlocked(episodes, ep1.missions[0].id, S()), "Episode 1 is open to a new student without being marked open");
+assert(!Story.missionUnlocked(episodes, ep1.missions[1].id, S()), "its second mission waits for the first");
 
 // the class's progress on a student's record (PF-3): the one rule the game page and the mission bar both use
 let out = Story.applyClass(null, { now: { mission: m.id, step: "build" }, finished: [] }, episodes, 5);

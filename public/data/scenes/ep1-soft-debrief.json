@@ -1,0 +1,124 @@
+{
+  "id": "ep1-soft-debrief",
+  "music": "music_archive",
+  "ambience": "amb_archive",
+  "shots": [
+    {
+      "kind": "still",
+      "art": "bg_archive",
+      "move": "push",
+      "secs": 30
+    },
+    {
+      "kind": "still",
+      "art": "echo_faith_bible",
+      "move": "push",
+      "secs": 30
+    },
+    {
+      "kind": "still",
+      "art": "echo_faith_christmas",
+      "move": "pull",
+      "secs": 40
+    }
+  ],
+  "lines": [
+    {
+      "id": "ep1-soft-d01",
+      "kind": "narration",
+      "text": "The reading room is quiet. Dust floats in the light from Volt's eye.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d01.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-d02",
+      "kind": "narration",
+      "shot": 1,
+      "text": "On a desk, an old leather book lies open. A faint blue scanner light passes over the page, again and again, as if it never finished.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d02.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-d03",
+      "who": "ezra",
+      "face": "thoughtful",
+      "text": {
+        "cadet": "A Bible! It's a very old book. People used to read it in church.",
+        "recruit": "A Bible. I've only heard of these. OMNI calls them unverifiable.",
+        "operative": "A Bible. In 2047 OMNI reclassified these as \"unverifiable belief\" and pulled every copy off the networks. Somebody left this one open."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d03.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-d04",
+      "who": "glitch",
+      "face": "focused",
+      "text": "The scanner's linked to a terminal. There's an Echo on it.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d04.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-d05",
+      "kind": "narration",
+      "shot": 2,
+      "music": null,
+      "text": {
+        "cadet": "Christmas Eve at Harbor Light Church. Lots of candles, glowing windows, a nativity at the front, and families singing.",
+        "recruit": "Christmas Eve at Harbor Light Church. Hundreds of candles. Stained-glass windows glowing gold. A nativity at the front, and families singing."
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d05.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-d06",
+      "who": "ezra",
+      "face": "moved",
+      "text": "Why would OMNI erase candles?",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d06.mp3"
+      }
+    },
+    {
+      "kind": "reply",
+      "replies": [
+        {
+          "text": "Maybe it isn't about the candles."
+        },
+        {
+          "text": "It looks warm. Nothing like the Grid."
+        },
+        {
+          "text": "Let's find out."
+        }
+      ]
+    },
+    {
+      "id": "ep1-soft-d07",
+      "who": "ezra",
+      "face": "moved",
+      "text": "I'm taking this with us.",
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d07.mp3"
+      }
+    },
+    {
+      "id": "ep1-soft-d08",
+      "kind": "narration",
+      "music": "music_archive",
+      "text": {
+        "cadet": "Ezra puts the Bible in his bag very carefully.",
+        "recruit": "Ezra slips the Bible into his bag, carefully, like it might break.",
+        "operative": "Ezra slips the Bible into his bag, carefully, like it might break. In his notebook he's already writing questions: why did so many people believe? What did they believe in? And what is OMNI afraid of?"
+      },
+      "voice": {
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d08.mp3"
+      }
+    }
+  ]
+}
