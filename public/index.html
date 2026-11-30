@@ -85,6 +85,7 @@
 
 <main id="main">
 <section class="hp-hero" aria-label="Circuit Rebels">
+  <video class="hp-live" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
   <div class="hp-in">
     <div class="hp-card hp-card-wide">
       <p class="hp-kicker gold">Neo Harbor · 2060</p>
@@ -413,6 +414,24 @@
     if (!("IntersectionObserver" in window)) { els.forEach((el) => el.classList.add("in")); return; }
     const seen = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); seen.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
     els.forEach((el) => seen.observe(el));
+  })();
+  // The hero painting comes alive (a 10 s loop of the same picture) on wide screens once the page has loaded. Phones,
+  // reduced motion, Data Saver and Simple graphics keep the still, and the loop pauses off screen or in a hidden tab.
+  (function () {
+    const hero = document.querySelector(".hp-hero"), v = hero && hero.querySelector(".hp-live"); if (!v) return;
+    let s = null; try { s = localStorage.getItem("cr-simple"); } catch {}
+    const save = !!(navigator.connection && navigator.connection.saveData), simple = s === "1" || (s !== "0" && save);
+    if (simple || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(min-width: 701px)").matches) return;
+    let seen = true;
+    const run = () => { if (hero.classList.contains("vid")) { if (seen && !document.hidden) v.play().catch(() => {}); else v.pause(); } };
+    const start = () => {
+      for (const [src, type] of [["/img/home/hero-live.webm", "video/webm"], ["/img/home/hero-live.mp4", "video/mp4"]]) { const so = document.createElement("source"); so.src = src; so.type = type; v.appendChild(so); }
+      v.addEventListener("playing", () => hero.classList.add("live"), { once: true });
+      hero.classList.add("vid"); v.load(); run();
+    };
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(hero);
+    document.addEventListener("visibilitychange", run);
+    if (document.readyState === "complete") setTimeout(start, 500); else addEventListener("load", () => setTimeout(start, 500), { once: true });
   })();
 </script>
 <script src="/js/presence.js"></script>

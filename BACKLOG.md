@@ -14,7 +14,7 @@ Last updated: November 30, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| EP1-5 | Episode 1's media: 122 voice lines, the Grid apartment keyframe, three clips (EP1-4, EP1-5, EP1-6) | Nov 30: Duron approved 89.66; made for 69.00. Every character's lines measured within about 8% of their chosen voice's pitch (no drift, none adult). Kept in the private draft (`../bot-arena-v2/art-work/story/ep1/voice`, `clips-web`, `art-web`) and played by `npm run animatic` (d04a2e0). The tablet glitch clip missed twice (the approved redo too), so the story player draws a glitch look over the graduation still instead (1fb0ae9, live). 76.50 of 89.66 spent; Episode 1 has nothing left to make. Waiting for Duron to listen and look; then the mix and assemble (EP1-6) |
+| F-55 | The homepage's Neo Harbor picture comes alive: a 10 s loop made from the same painting (drones flying, water, the Spire's rings), faded in over the still on wide screens | Nov 30: Duron chose the 10 s sharp loop (17.50, up to 35 with one redo). Phones, reduced motion, Data Saver and Simple graphics keep the still; the loop pauses off screen |
 
 ---
 
@@ -71,6 +71,7 @@ The whole plan is in [docs/racer-plan.md](docs/racer-plan.md): the Nov 15 review
 ## ✅ Recently Completed
 | # | Item | Deployed | Commit |
 |---|---|---|---|
+| EP1 | Episode 1, The Forgotten World, shipped: six missions (repair bench, Archive run, Echo Lab, the Sentinel), twelve scenes with 122 recorded lines, the Grid apartment, two clips and the player's glitch look, eight rewards. Episode 1 opens by rule. 76.50 of the approved 89.66 spent. Checked locally and live (map, briefing voices, steps, phone) | Production (circuitrebels.org), Nov 30, 2026 | 649a372 |
 | B-05 | Chat buttons greyed for a moment as a match starts. Not a timing bug: it was the 3-second wait after a message the student had just sent, with nothing saying so (a student who hadn't chatted gets the cheers on at once). The chat now says "Sent! You can send another in 3 s." and counts down until the buttons turn back on. Checked locally (a repro of both cases, the F-27 class chat check, `npm test`) and live | Production (circuitrebels.org), Nov 30, 2026 | f4340f9 |
 | MED-5 | The season's first media batch: 36 character portraits from six expression sheets, a library of 42 sound effects (Volt's feelings now recorded, except "thinking"), the main theme, the boss theme, OMNI's theme, the mystery and rooftop themes, five stings | Production (circuitrebels.org), Nov 29, 2026 | b25bc2b |
 | SEN-2 | The Sentinel, Episode 1's boss: a boss mode of the Archive run in three phases (lidar in the dark atrium; ultrasonic + lidar together through glass and velvet; the black tarp under its infrared eye), two benches, phases in order, its exit-hall art (7.25 credits); lesson 5's last button opens it | Production (circuitrebels.org), Nov 29, 2026 | af3cb1b |

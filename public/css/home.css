@@ -42,6 +42,11 @@ body.hp { --soft: #cfc9d6; background-image: none; font-size: 18px; line-height:
 .hp-hero::before { content: ""; position: absolute; inset: -3%; background: url(/img/home/hero.webp) center 40% / cover no-repeat; }
 @keyframes hp-drift { from { transform: scale(1); } to { transform: scale(1.06) translateX(-1.2%); } }
 @media (prefers-reduced-motion: no-preference) { .hp-hero::before { animation: hp-drift 36s ease-in-out infinite alternate; } }
+/* the living painting: a loop made from the same picture (drones flying, water, the Spire's rings), faded in over the
+   still once it plays; the still's drift stops so the two line up */
+.hp-live { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; object-position: center 40%; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+.hp-hero.vid::before { animation-play-state: paused; }
+.hp-hero.live .hp-live { opacity: 1; }
 .hp-hero .hp-in { position: relative; width: 100%; padding-block: 56px; }
 /* minmax(0, 1fr): the wide code box must not stretch the card past a phone's screen */
 .hp-card { max-width: 600px; background: #141316e3; border: 1px solid var(--line); border-radius: 18px; padding: 36px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
