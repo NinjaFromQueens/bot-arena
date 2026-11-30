@@ -418,7 +418,7 @@
   }
 
   // ---------------- class chat: quick messages only (Engine.QUICK), nothing typed ----------------
-  let feed = [], chatUntil = 0, quickSig = "";
+  let feed = [], chatUntil = 0, chatTick = 0, quickSig = "";
   socket.on("room:chatlog", (log) => { feed = (log || []).slice(-30); renderFeed(); });
   socket.on("room:chat", (m) => { feed.push(m); if (feed.length > 30) feed.shift(); renderFeed(); });
   socket.on("room:chatClear", () => { feed = []; renderFeed(); });
@@ -435,7 +435,12 @@
   function sendChat(q) {
     if (Date.now() < chatUntil) return;
     socket.emit("player:chat", { q }, (r) => {
-      if (r && r.ok) { const wait = state && state.live && state.live.slow ? 10000 : 3000; chatUntil = Date.now() + wait; E.Sound.play("click"); render(); setTimeout(render, wait + 50); }
+      if (r && r.ok) {
+        const wait = state && state.live && state.live.slow ? 10000 : 3000; chatUntil = Date.now() + wait; E.Sound.play("click"); render();
+        // B-05: greyed buttons with no reason looked broken, so the wait counts down where students can see it
+        clearInterval(chatTick);
+        chatTick = setInterval(() => { renderChat(state && session ? state.players.find((p) => p.id === session.playerId) : null); if (Date.now() >= chatUntil) clearInterval(chatTick); }, 250);
+      }
       else if (r && r.error) $("chatmsg").textContent = r.error;
     });
   }
@@ -460,7 +465,7 @@
     }
     const muted = L.muted.includes(me.id), waiting = Date.now() < chatUntil;
     [...$("quick").children].forEach((b) => (b.disabled = muted || waiting));
-    $("chatmsg").textContent = muted ? "Your teacher turned off chat for you." : L.slow ? "Slow mode: one message every 10 seconds." : "";
+    $("chatmsg").textContent = muted ? "Your teacher turned off chat for you." : waiting ? `Sent! You can send another in ${Math.ceil((chatUntil - Date.now()) / 1000)} s.` : L.slow ? "Slow mode: one message every 10 seconds." : "";
   }
 
   // ---------------- a message from the teacher (shown for 10 minutes) ----------------
