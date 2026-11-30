@@ -14,7 +14,7 @@ Last updated: November 30, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| EP1-3 | Episode 1's asset list (the quote to approve) and its animatic: the twelve draft scenes played in the story player with placeholders and the browser's voice, to check pacing for free | Built Nov 26: `npm run animatic` (local only; e855540, checked off on circuitrebels.org), quote about 123 credits in `docs/batches/ep1-recruit.json`. Nov 29: MED-5 made its portraits, boss theme and sound effects, so the rest is about 89.66 (voices, three clips, one keyframe). Waiting for Duron: pacing OK, and the quote |
+| EP1-5 | Episode 1's media: 122 voice lines, the Grid apartment keyframe, three clips (EP1-4, EP1-5, EP1-6) | Nov 30: Duron approved 89.66; made for 69.00. Every character's lines measured within about 8% of their chosen voice's pitch (no drift, none adult). Kept in the private draft (`../bot-arena-v2/art-work/story/ep1/voice`, `clips-web`, `art-web`) and played by `npm run animatic` (d04a2e0). The tablet glitch clip missed (no static, the crowd turns around): a 7.50 redo waits for Duron. Waiting for Duron to listen and look; then the mix and assemble (EP1-6) |
 
 ---
 
