@@ -35,6 +35,9 @@ const serve = (env) => new Promise((ok) => { const app = express(); const on = d
     const img = await fetch(base + "/drafts/art/sample-art.png");
     assert(img.status === 200 && /image\/png/.test(img.headers.get("content-type")), "a picture from the story folder");
     for (const bad of ["/drafts/art/scene-v2.json", "/drafts/art/draft/draft.json", "/drafts/art/../../../package.json", "/drafts/art/%2e%2e/%2e%2e/blog/x.png"]) assert.notStrictEqual((await fetch(base + bad)).status, 200, "only pictures, only from the story folder: " + bad);
+    const vo = await fetch(base + "/drafts/art/draft/voice/ep9-a-01.mp3");
+    assert(vo.status === 200 && /audio\/mpeg/.test(vo.headers.get("content-type")), "the draft's own recordings play (EP1-5)");
+    for (const bad of ["/drafts/art/casting-ref.mp3", "/drafts/art/draft/../casting-ref.mp3", "/drafts/art/draft%2f..%2fcasting-ref.mp3"]) assert.notStrictEqual((await fetch(base + bad)).status, 200, "sound only from inside the draft's folder: " + bad);
     const page = await fetch(base + "/animatic");
     assert(page.status === 200 && /Animatic/.test(await page.text()), "the animatic page");
     console.log("Drafts route tests passed");

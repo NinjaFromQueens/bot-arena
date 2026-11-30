@@ -70,6 +70,13 @@ assert.deepStrictEqual(de.make.map((m) => m.id).sort(), ["boss_sentinel_intro", 
 assert.deepStrictEqual(de.copies, ["bg_test_place"], "art with a job only needs its web copy, for free");
 assert(!de.noPrompt.includes("boss_sentinel_intro"), "the draft gave the clip its prompt");
 assert(de.reused.ambience === 1, "a line's ambience is counted");
+// a draft's recorded voice (EP1-5: a job, kept private until the episode ships) only needs its web copy, like art
+const first = de.voices.find((v) => v.scene === "ep9-a-brief"), sv = JSON.parse(JSON.stringify(dr.data.scenes["ep9-a-brief"]));
+sv.lines[first.line - 1].voice = { recruit: "vo_test_line" };
+const dv = { ...dr.data, scenes: { ...dr.data.scenes, "ep9-a-brief": sv }, assets: { ...dr.data.assets, vo_test_line: { file: "/assets/story/ep9/voice/x.mp3", kind: "voice", made: false, job: "j-1", source: "draft/voice/ep9-a-01.mp3" } } };
+const dvr = A.report(dv, { only: ["ep9"] }).episodes[0];
+assert(dvr.voiceCopies === 1 && dvr.voices.length === de.voices.length - 1 && !dvr.voices.some((v) => v.id === first.id), "a recorded draft voice isn't asked for again; it waits for its web copy");
+assert(!dvr.copies.includes("vo_test_line") && !dvr.reused.voice, "voice copies are counted apart from art, and not as reused");
 const md = A.script(dr.data, ["ep9"], "Script");
 for (const want of ["## Episode 9: The Test Episode", "### The test mission: Briefing (`ep9-a-brief`)", "**TESTER (pose):** Hello there.", "- C: Hi.", "**YOU (reply):**", "2. Who are you?", "ambience: city.mp3", "*Narration* The end."]) assert(md.includes(want), "the script has: " + want);
 const broken = JSON.parse(JSON.stringify(dr.scenes)); broken["ep9-a-brief"].lines[0].face = "nope";

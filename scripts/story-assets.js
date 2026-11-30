@@ -102,7 +102,7 @@ function refsOf(sc, characters) {
 // the speaking lines that still need a voice at this level (beeps and the student's replies have none); out.recorded
 // counts the ones that have it
 function voiceNeeds(sc, d, tier) {
-  const out = []; out.recorded = 0;
+  const out = []; out.recorded = 0; out.copies = [];
   (sc.lines || []).forEach((ln, k) => {
     const kind = ln.kind || "line";
     if (kind === "beeps" || kind === "reply" || ln.voice === false) return;
@@ -111,6 +111,8 @@ function voiceNeeds(sc, d, tier) {
     const words = textAt(ln.text, tier), same = words === textAt(ln.text, "recruit");
     const ref = v[tier] || (same ? v.recruit : null);
     if (made(ref)) { out.recorded++; return; }
+    // recorded already (a draft's voice before its episode ships): only the web copy is missing, like generated art
+    if (ref && !ref.startsWith("/") && d.assets[ref] && d.assets[ref].job) { out.copies.push(ref); return; }
     if (tier !== "recruit" && same) return; // this level hears the Recruit recording, counted at the Recruit level
     out.push({ line: k + 1, id: ln.id || null, who: kind === "narration" ? "narrator" : ln.who, text: String(words || ""), ref: ref || null });
   });
@@ -145,6 +147,7 @@ function report(d, { only = null, tier = "recruit", cast = null } = {}) {
       m.where.push(at); e.make.set(r.ref, m);
     }
     const vn = voiceNeeds(sc, d, tier); e.recorded += vn.recorded;
+    for (const c of vn.copies) e.copies.set(c, "voice");
     for (const v of vn) { e.voices.push({ scene: sid, ...v }); if (!v.id) e.noId.push(`${sid} line ${v.line}`); }
     for (const ln of sc.lines || []) if (ln.kind === "beeps" && !(ln.sfx && ln.sfx.length)) e.feels.add(ln.feel || "curious");
   }
@@ -157,7 +160,7 @@ function report(d, { only = null, tier = "recruit", cast = null } = {}) {
     const noPrompt = [...e.make.values()].filter((m) => !m.asset.prompt).map((m) => m.id);
     const total = round(Object.values(rows).reduce((s, r) => s + r.credits, 0));
     for (const r of Object.values(rows)) r.credits = round(r.credits);
-    return { id: e.id, title: e.title, scenes: e.scenes, rows, total, make: [...e.make.values()], copies: [...e.copies.keys()], voices: e.voices, reused, unlisted: e.unlisted, missingFiles: e.missingFiles, noPrompt, noId: e.noId, feels: [...e.feels], feelsRec: [...e.feels].filter((f) => d.assets["sfx_volt_" + f] && d.assets["sfx_volt_" + f].made) };
+    return { id: e.id, title: e.title, scenes: e.scenes, rows, total, make: [...e.make.values()], copies: [...e.copies].filter(([, u]) => u !== "voice").map(([k]) => k), voiceCopies: [...e.copies.values()].filter((u) => u === "voice").length, voices: e.voices, reused, unlisted: e.unlisted, missingFiles: e.missingFiles, noPrompt, noId: e.noId, feels: [...e.feels], feelsRec: [...e.feels].filter((f) => d.assets["sfx_volt_" + f] && d.assets["sfx_volt_" + f].made) };
   });
   return { tier, episodes: out, total: round(out.reduce((s, e) => s + e.total, 0)) };
 }
@@ -210,6 +213,7 @@ function print(rep, w = console.log) {
       if (e.voices.length) w(`      voice lines by speaker: ${Object.entries(byWho).map(([k, n]) => `${k} ${n}`).join(", ")}`);
     }
     if (e.copies.length) w(`  Web copies to make (the art exists; free with npm run media): ${e.copies.join(", ")}`);
+    if (e.voiceCopies) w(`  Voice lines recorded, waiting for their web copies when the episode ships: ${e.voiceCopies}`);
     const re = Object.entries(e.reused);
     if (re.length) w(`  Reused (already made): ${re.map(([u, n]) => `${n} ${n === 1 ? NAMES[u].replace(/s$/, "") : NAMES[u]}`).join(", ")}`);
     if (e.feels.length) { const rec = e.feelsRec || [], syn = e.feels.filter((f) => !rec.includes(f)); w(`  Volt's feelings used: ${e.feels.join(", ")}${rec.length ? ` (recorded: ${rec.join(", ")}` : " ("}${rec.length && syn.length ? "; " : ""}${syn.length ? `synthesized beeps until recorded: ${syn.join(", ")}` : ""})`); }
