@@ -71,7 +71,9 @@
         "operative": "Not in 2034. OMNI went online in 2036, so a 2034 banner with its logo is impossible. One copy was edited, and we know which."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-echoes-b05.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-b05.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-echoes-b05-cadet.mp3",
+        "operative": "/assets/story/ep1/voice/ep1-echoes-b05-operative.mp3"
       }
     },
     {
@@ -92,7 +94,8 @@
         "recruit": "If you carry OMNI's versions home, you carry home OMNI's story. Check every Echo before it leaves the Archive."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-echoes-b07.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-b07.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-echoes-b07-cadet.mp3"
       }
     },
     {

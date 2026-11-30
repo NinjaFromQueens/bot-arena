@@ -31,7 +31,8 @@
         "recruit": "The exit door thuds shut behind you. On the other side, the Sentinel is locked in with the dust."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d01.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d01.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-sentinel-d01-cadet.mp3"
       }
     },
     {
@@ -143,7 +144,8 @@
         "recruit": "Morning. Your apartment in the Grid looks exactly the way it always does."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d13.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d13.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-sentinel-d13-cadet.mp3"
       }
     },
     {
@@ -154,7 +156,8 @@
         "recruit": "Good morning, citizen. Here is your daily report."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d14.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d14.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-sentinel-d14-cadet.mp3"
       }
     },
     {
@@ -166,7 +169,8 @@
         "operative": "Allocation: unchanged. Efficiency: excellent. Risk rating: 0.2."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d15.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d15.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-sentinel-d15-cadet.mp3"
       }
     },
     {
@@ -177,7 +181,8 @@
         "recruit": "The number flickers."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d16.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d16.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-sentinel-d16-cadet.mp3"
       }
     },
     {
@@ -189,7 +194,9 @@
         "operative": "Risk rating updated: 4.7. Citizens rated above 4.0 are scheduled for review. Have a harmonious day."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d17.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-d17.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-sentinel-d17-cadet.mp3",
+        "operative": "/assets/story/ep1/voice/ep1-sentinel-d17-operative.mp3"
       }
     }
   ]

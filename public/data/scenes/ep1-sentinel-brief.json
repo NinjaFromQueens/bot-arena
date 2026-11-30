@@ -31,7 +31,9 @@
         "operative": "Archive maintenance cycle: on schedule. Unauthorized access detected. A Warden has been dispatched to restore order. Thank you for your cooperation."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b01.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b01.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-sentinel-b01-cadet.mp3",
+        "operative": "/assets/story/ep1/voice/ep1-sentinel-b01-operative.mp3"
       }
     },
     {
@@ -46,7 +48,8 @@
         "recruit": "Something unfolds in front of the only exit: tall, white and silent, with one blue eye that sweeps the room. Below it, a small eye on its chest sees anything that comes close."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b02.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b02.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-sentinel-b02-cadet.mp3"
       }
     },
     {
@@ -60,7 +63,9 @@
         "operative": "A Sentinel. A close-range infrared eye for anything near the exit, and distance sensors for the room. It guards one door and never leaves it."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b03.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-sentinel-b03.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-sentinel-b03-cadet.mp3",
+        "operative": "/assets/story/ep1/voice/ep1-sentinel-b03-operative.mp3"
       }
     },
     {

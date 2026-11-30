@@ -49,7 +49,8 @@
         "recruit": "Then every light in the Archive flashes white. An alarm starts to pulse."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-echoes-d04.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-echoes-d04.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-echoes-d04-cadet.mp3"
       }
     },
     {

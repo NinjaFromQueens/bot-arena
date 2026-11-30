@@ -50,7 +50,9 @@
         "operative": "A Bible. In 2047 OMNI reclassified these as \"unverifiable belief\" and pulled every copy off the networks. Somebody left this one open."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-soft-d03.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d03.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-soft-d03-cadet.mp3",
+        "operative": "/assets/story/ep1/voice/ep1-soft-d03-operative.mp3"
       }
     },
     {
@@ -72,7 +74,8 @@
         "recruit": "Christmas Eve at Harbor Light Church. Hundreds of candles. Stained-glass windows glowing gold. A nativity at the front, and families singing."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-soft-d05.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d05.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-soft-d05-cadet.mp3"
       }
     },
     {
@@ -117,7 +120,9 @@
         "operative": "Ezra slips the Bible into his bag, carefully, like it might break. In his notebook he's already writing questions: why did so many people believe? What did they believe in? And what is OMNI afraid of?"
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-soft-d08.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-soft-d08.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-soft-d08-cadet.mp3",
+        "operative": "/assets/story/ep1/voice/ep1-soft-d08-operative.mp3"
       }
     }
   ]

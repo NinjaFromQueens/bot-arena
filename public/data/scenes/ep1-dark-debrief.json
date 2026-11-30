@@ -59,7 +59,8 @@
         "recruit": "It's the whole video. Caps in the air. Families cheering. A grandma crying happy tears. Kids your age, choosing what to do next."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-dark-d05.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-dark-d05.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-dark-d05-cadet.mp3"
       }
     },
     {
@@ -85,7 +86,8 @@
         "recruit": "No wars, no hunger. OMNI gave us that. But it took this."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-dark-d06.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-dark-d06.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-dark-d06-cadet.mp3"
       }
     },
     {

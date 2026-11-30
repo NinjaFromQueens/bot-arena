@@ -145,7 +145,8 @@
         "recruit": "OMNI is wiping the Archive this week. It's the old library under the Grid. Its servers still hold things OMNI erased."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-invite-d14.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-invite-d14.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-invite-d14-cadet.mp3"
       }
     },
     {

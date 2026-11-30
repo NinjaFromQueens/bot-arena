@@ -46,7 +46,9 @@
         "operative": "A grainy recording, its date years after the Archive was sealed. A man in a long hooded coat walks down a dark aisle and stops at a server rack."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-glass-d03.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d03.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-glass-d03-cadet.mp3",
+        "operative": "/assets/story/ep1/voice/ep1-glass-d03-operative.mp3"
       }
     },
     {
@@ -57,7 +59,8 @@
         "recruit": "Then the feed cuts out, just before he turns around."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-glass-d04.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d04.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-glass-d04-cadet.mp3"
       }
     },
     {
@@ -70,7 +73,8 @@
         "recruit": "Somebody's been down here. After it was sealed."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-glass-d05.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d05.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-glass-d05-cadet.mp3"
       }
     },
     {
@@ -83,7 +87,9 @@
         "operative": "Look at the date stamp: years after the sealing. Either the date is fake, or somebody had a way in. Both are worth knowing. I'm writing it down."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-glass-d06.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d06.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-glass-d06-cadet.mp3",
+        "operative": "/assets/story/ep1/voice/ep1-glass-d06-operative.mp3"
       }
     },
     {
@@ -103,7 +109,8 @@
         "recruit": "Glitch types a name into the server's search: MAYA. No results. He closes it fast."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-glass-d08.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d08.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-glass-d08-cadet.mp3"
       }
     },
     {
@@ -139,7 +146,9 @@
         "operative": "His sister, Maya. She went quiet two years ago. That's what we call it when OMNI takes someone off every list. No trial, no goodbye. He doesn't talk about it."
       },
       "voice": {
-        "recruit": "/assets/story/ep1/voice/ep1-glass-d10.mp3"
+        "recruit": "/assets/story/ep1/voice/ep1-glass-d10.mp3",
+        "cadet": "/assets/story/ep1/voice/ep1-glass-d10-cadet.mp3",
+        "operative": "/assets/story/ep1/voice/ep1-glass-d10-operative.mp3"
       }
     }
   ]
