@@ -14,7 +14,7 @@ Last updated: November 30, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| EP1-5 | Episode 1's media: 122 voice lines, the Grid apartment keyframe, three clips (EP1-4, EP1-5, EP1-6) | Nov 30: Duron approved 89.66; made for 69.00. Every character's lines measured within about 8% of their chosen voice's pitch (no drift, none adult). Kept in the private draft (`../bot-arena-v2/art-work/story/ep1/voice`, `clips-web`, `art-web`) and played by `npm run animatic` (d04a2e0). The tablet glitch clip missed (no static, the crowd turns around): a 7.50 redo waits for Duron. Waiting for Duron to listen and look; then the mix and assemble (EP1-6) |
+| EP1-5 | Episode 1's media: 122 voice lines, the Grid apartment keyframe, three clips (EP1-4, EP1-5, EP1-6) | Nov 30: Duron approved 89.66; made for 69.00. Every character's lines measured within about 8% of their chosen voice's pitch (no drift, none adult). Kept in the private draft (`../bot-arena-v2/art-work/story/ep1/voice`, `clips-web`, `art-web`) and played by `npm run animatic` (d04a2e0). The tablet glitch clip missed twice (the approved redo too), so the story player draws a glitch look over the graduation still instead (1fb0ae9, live). 76.50 of 89.66 spent; Episode 1 has nothing left to make. Waiting for Duron to listen and look; then the mix and assemble (EP1-6) |
 
 ---
 
