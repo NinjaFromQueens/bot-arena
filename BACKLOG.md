@@ -1,20 +1,20 @@
 # Circuit Rebels — Backlog
 
-Last updated: November 29, 2026
+Last updated: November 30, 2026
 
 ---
 
 ## 🔴 Active Bugs
 | # | Issue | Status | First seen |
 |---|---|---|---|
-| B-05 | Small: when a match starts, a student's chat buttons (including the "Go …!" cheers) can stay greyed for under a second before turning on by themselves, so a very fast tap does nothing. Seen in the F-27 browser check; the code only greys them while muted or inside the 3-second wait after a message | Open, low priority | Nov 21, 2026 |
+| — | None open | | |
 
 ---
 
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| EP1-3 | Episode 1's asset list (the quote to approve) and its animatic: the twelve draft scenes played in the story player with placeholders and the browser's voice, to check pacing for free | Built Nov 26: `npm run animatic` (local only; e855540, checked off on circuitrebels.org), quote about 123 credits in `docs/batches/ep1-recruit. Nov 29: MED-5 made its portraits, boss theme and sound effects, so the rest is about 89.66 (voices, three clips, one keyframe).json`. Waiting for Duron: pacing OK, and the quote |
+| EP1-3 | Episode 1's asset list (the quote to approve) and its animatic: the twelve draft scenes played in the story player with placeholders and the browser's voice, to check pacing for free | Built Nov 26: `npm run animatic` (local only; e855540, checked off on circuitrebels.org), quote about 123 credits in `docs/batches/ep1-recruit.json`. Nov 29: MED-5 made its portraits, boss theme and sound effects, so the rest is about 89.66 (voices, three clips, one keyframe). Waiting for Duron: pacing OK, and the quote |
 
 ---
 
@@ -71,6 +71,7 @@ The whole plan is in [docs/racer-plan.md](docs/racer-plan.md): the Nov 15 review
 ## ✅ Recently Completed
 | # | Item | Deployed | Commit |
 |---|---|---|---|
+| B-05 | Chat buttons greyed for a moment as a match starts. Not a timing bug: it was the 3-second wait after a message the student had just sent, with nothing saying so (a student who hadn't chatted gets the cheers on at once). The chat now says "Sent! You can send another in 3 s." and counts down until the buttons turn back on. Checked locally (a repro of both cases, the F-27 class chat check, `npm test`) and live | Production (circuitrebels.org), Nov 30, 2026 | f4340f9 |
 | MED-5 | The season's first media batch: 36 character portraits from six expression sheets, a library of 42 sound effects (Volt's feelings now recorded, except "thinking"), the main theme, the boss theme, OMNI's theme, the mystery and rooftop themes, five stings | Production (circuitrebels.org), Nov 29, 2026 | b25bc2b |
 | SEN-2 | The Sentinel, Episode 1's boss: a boss mode of the Archive run in three phases (lidar in the dark atrium; ultrasonic + lidar together through glass and velvet; the black tarp under its infrared eye), two benches, phases in order, its exit-hall art (7.25 credits); lesson 5's last button opens it | Production (circuitrebels.org), Nov 29, 2026 | af3cb1b |
 | ART | The approved art: the Archive run's three painted floor plans and Volt's top-down token (no more placeholders), and part pictures for the Stepper motors, Links and joints, Arm strength and Thrust lesson cards (12.25 credits) | Production (circuitrebels.org), Nov 29, 2026 | e4bdb1d |
