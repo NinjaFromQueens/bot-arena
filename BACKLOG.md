@@ -15,7 +15,6 @@ Last updated: November 29, 2026
 | # | Feature | Notes |
 |---|---|---|
 | EP1-3 | Episode 1's asset list (the quote to approve) and its animatic: the twelve draft scenes played in the story player with placeholders and the browser's voice, to check pacing for free | Built Nov 26: `npm run animatic` (local only; e855540, checked off on circuitrebels.org), quote about 123 credits in `docs/batches/ep1-recruit.json`. Waiting for Duron: pacing OK, and the quote |
-| SEN-2 | The Sentinel: Episode 1's boss as a boss mode of the Archive run (three phases, two benches) | Plan approved Nov 29 (`docs/sentinel-plan.md`, private), all seven decisions as recommended; building now, art batch (7.25 credits) approved |
 
 ---
 
@@ -71,6 +70,7 @@ The whole plan is in [docs/racer-plan.md](docs/racer-plan.md): the Nov 15 review
 ## ✅ Recently Completed
 | # | Item | Deployed | Commit |
 |---|---|---|---|
+| SEN-2 | The Sentinel, Episode 1's boss: a boss mode of the Archive run in three phases (lidar in the dark atrium; ultrasonic + lidar together through glass and velvet; the black tarp under its infrared eye), two benches, phases in order, its exit-hall art (7.25 credits); lesson 5's last button opens it | Production (circuitrebels.org), Nov 29, 2026 | af3cb1b |
 | ART | The approved art: the Archive run's three painted floor plans and Volt's top-down token (no more placeholders), and part pictures for the Stepper motors, Links and joints, Arm strength and Thrust lesson cards (12.25 credits) | Production (circuitrebels.org), Nov 29, 2026 | e4bdb1d |
 | MUTE | The teacher can mute every student's device at once: a Students' sound button on the board, Race Day, Speed Run and Mission Control; the mute reaches every page a student has open, live. Read-along now prefers natural browser voices | Production (circuitrebels.org), Nov 29, 2026 | 996bb0c, e9999f9 |
 | RA-1 | Read-along: the chapter's guide reads each lesson card aloud with the browser's voice, lighting up the part being read and the word being said; quizzes with their lettered choices, then the feedback. "Read to me" in each lesson's band for one device, and the board's Read-along setting for the whole class. Recorded character voices later (quoted first) | Production (circuitrebels.org), Nov 29, 2026 | 1c8c373 |
