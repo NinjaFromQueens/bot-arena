@@ -10,7 +10,8 @@
     { "kind": "still", "art": "key_demo_not_made", "note": { "recruit": "A placeholder: this picture isn't made yet." } },
     { "kind": "still", "art": "/assets/scenes/omni_core.webp", "look": "camera", "stamp": "ARCHIVE CAM 3 · 02:17" },
     { "kind": "video", "art": "cut_ch01", "poster": "/assets/cutscenes/ch01_wake_up.webp" },
-    { "kind": "video", "art": "cut_ch02", "poster": "/assets/cutscenes/ch02_eyes.webp" }
+    { "kind": "video", "art": "cut_ch02", "poster": "/assets/cutscenes/ch02_eyes.webp" },
+    { "kind": "still", "art": "/assets/echoes/graduation.webp", "look": "glitch", "stamp": { "recruit": "tonight · the old lamppost" } }
   ],
   "lines": [
     { "id": "demo-01", "kind": "narration", "text": { "cadet": "The tunnels were dark.", "recruit": "Under the city, the old subway tunnels were dark and quiet." } },

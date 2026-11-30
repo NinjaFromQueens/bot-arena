@@ -212,6 +212,25 @@ canvas { display: block; width: 100%; max-width: 100%; }
   background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 2px, transparent 2px 4px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65)); }
 .sp-look b { position: absolute; top: 18px; left: 20px; color: #ff5252; }
 .sp-look span { position: absolute; top: 18px; right: 20px; }
+/* the broken-screen look: an old Echo breaking through an OMNI tablet, the rebels' circuit sign flashing in the static */
+.sp-glitch { position: absolute; inset: 0; pointer-events: none; overflow: hidden; background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 2px, transparent 2px 4px); }
+.sp-band { position: absolute; left: -5%; right: -5%; top: 30%; height: 9%; opacity: .45; mix-blend-mode: screen;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 3px, rgba(120,140,160,.35) 3px 7px, rgba(255,60,90,.45) 7px 9px, rgba(60,220,255,.45) 9px 12px); }
+.sp-band.b2 { top: 66%; height: 4%; }
+.sp-sym { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 10px; opacity: .85; color: #7df9ff;
+  font-family: var(--mono); font-size: clamp(14px, 2.2vw, 22px); letter-spacing: .2em; text-transform: uppercase; text-shadow: 0 0 10px #35c2ff, 0 0 2px #000; }
+.sp-sym svg { width: clamp(64px, 10vw, 120px); height: auto; filter: drop-shadow(0 0 10px #35c2ff); }
+@media (prefers-reduced-motion: no-preference) {
+  .sp-band, .sp-sym { opacity: 0; }
+  .sp-shot.look-glitch.run .sp-art { animation: spJitter 2.6s steps(1) infinite; }
+  .sp-shot.look-glitch.run .sp-band { animation: spBand 1.9s linear infinite; }
+  .sp-shot.look-glitch.run .sp-band.b2 { animation-duration: 2.7s; animation-delay: -1.1s; }
+  .sp-shot.look-glitch.run .sp-sym { animation: spSym 4.2s steps(1) 1.4s infinite; }
+}
+@keyframes spJitter { 0% { transform: none; filter: none; } 8% { transform: translateX(-1.6%) skewX(-2deg); filter: hue-rotate(40deg) saturate(1.8); } 10% { transform: translateX(1.2%); filter: none; } 12% { transform: none; }
+  47% { transform: translateY(.8%) scale(1.01); filter: contrast(1.6) brightness(1.2); } 49% { transform: none; filter: none; } 71% { transform: translateX(2%); filter: invert(.15) hue-rotate(-30deg); } 73% { transform: none; filter: none; } }
+@keyframes spBand { 0% { top: -10%; opacity: .9; } 60% { opacity: .9; } 100% { top: 105%; opacity: .15; } }
+@keyframes spSym { 0% { opacity: 0; } 6% { opacity: 1; } 16% { opacity: 0; } 18% { opacity: .7; } 21% { opacity: 0; } }
 /* a picture that isn't made yet: its asset ID and what the shot shows */
 .sp-ph { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); width: min(560px, 86%); display: grid; gap: 8px; padding: 22px; border-radius: 14px; background: #3a3842; color: #d8d4dc; text-align: center; font-family: var(--mono); font-size: 14px; }
 .sp-ph b { color: #fff; font-size: 16px; overflow-wrap: anywhere; }

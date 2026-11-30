@@ -15,6 +15,7 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const MOVES = { push: "spPush", pull: "spPull", "pan-left": "spPanL", "pan-right": "spPanR", drift: "spDrift" }; // CSS keyframes in style.css
+  const CIRCUIT = '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><circle cx="32" cy="32" r="9"/><path d="M32 23V8M41 32h15M32 41v8l-12 7M23 32H12l-4-6"/><circle cx="32" cy="6" r="3" fill="currentColor"/><circle cx="58" cy="32" r="3" fill="currentColor"/><circle cx="18" cy="57" r="3" fill="currentColor"/><circle cx="7" cy="24" r="3" fill="currentColor"/></svg>'; // the rebels' sign in the static
   const VOL = { music: 0.42, musicDuck: 0.16, amb: 0.3, ambDuck: 0.12, sfx: 0.5 }; // the tour's levels, approved by ear
   const FADE = 1.5; // seconds of crossfade where a music loop comes round
   // Volt's feelings: the recorded sound (sfx_volt_<feel>, MED-5) when it's made, otherwise these square-wave beeps
@@ -119,6 +120,10 @@
         (s.layers || []).forEach((l, j) => d.appendChild(picture(d, l, Math.min(1.8, 1 + 0.4 * (j + 1)), null))); // nearer layers move more
       }
       if (s.look === "camera") { const lk = el("div", "sp-look"); lk.append(el("b", "", "● REC")); if (s.stamp) lk.append(el("span", "", T(s.stamp))); d.appendChild(lk); }
+      if (s.look === "glitch") { // a screen breaking up (EP1-6: video models wouldn't keep a photo frozen): static bands, a color jump, the circuit symbol
+        const g = el("div", "sp-glitch"), sym = el("div", "sp-sym"); g.append(el("i", "sp-band"), el("i", "sp-band b2"));
+        sym.innerHTML = CIRCUIT; if (s.stamp) sym.append(el("span", "", T(s.stamp))); g.appendChild(sym); d.appendChild(g);
+      }
       return (shotEls[k] = d);
     }
     function showShot(k) {

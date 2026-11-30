@@ -196,7 +196,7 @@
   const EVENTS = ["labchallenge", "raceday", "speedrun", "tournament"]; // class events a Mission step can be (PF-3)
   const REWARD_KINDS = ["echo", "volt", "file", "access"];
   // the scene format the story player plays (storyplayer.js, ST-2)
-  const SHOT_KINDS = ["still", "video"], MOVES = ["push", "pull", "pan-left", "pan-right", "drift"], LOOKS = ["camera"];
+  const SHOT_KINDS = ["still", "video"], MOVES = ["push", "pull", "pan-left", "pan-right", "drift"], LOOKS = ["camera", "glitch"];
   const LINE_KINDS = ["line", "narration", "beeps", "reply"], FEELS = ["happy", "sad", "curious", "scared", "excited", "thinking"];
   const LEVELS = ["cadet", "recruit", "operative"];
 
