@@ -164,6 +164,22 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   await sleep(150);
   d = host.last("room:missions");
   assert.deepStrictEqual(row(ben.id, "arc-soft").slice(2, 4), [0, 3], "Ben's Archive run: wrong first, 3 tries");
+  // the Sentinel: the server works out the pair in phase 2 and the eye in phase 3
+  await sleep(1050);
+  r = await benP.send({ m: "sen-hall", p: "yes", c: { sensor: 3, sensor2: 4 } });
+  assert(r.ok && !r.correct && !r.goal, "the Sentinel, phase 2: the lidar alone bumps the first glass case");
+  await sleep(1050);
+  r = await benP.send({ m: "sen-hall", p: "yes", c: { sensor: 3, sensor2: 1 } });
+  assert(r.ok && r.correct && r.goal, "the Sentinel, phase 2: the lidar and the ultrasonic together get through");
+  await sleep(1050);
+  r = await benP.send({ m: "sen-lever", p: "no", c: { cover: 1 } });
+  assert(r.ok && !r.correct && !r.goal, "the Sentinel, phase 3: the eye sees Volt through the glass");
+  await sleep(1050);
+  r = await benP.send({ m: "sen-lever", p: "no", c: { cover: 2 } });
+  assert(r.ok && r.correct && r.goal, "the Sentinel, phase 3: under the black tarp the eye sees nothing and Volt pulls the lever");
+  await sleep(150);
+  d = host.last("room:missions");
+  assert.deepStrictEqual(row(ben.id, "sen-lever").slice(2, 4), [0, 2], "Ben's phase 3: wrong first, 2 tries");
 
   // the class's reading level
   assert(!(await ana.emit("host:settings", { tier: "cadet" })).ok, "students can't set it");

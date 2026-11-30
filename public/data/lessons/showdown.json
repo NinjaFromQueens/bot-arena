@@ -74,10 +74,21 @@
       "explain": "No sensor is perfect. A team of different sensors covers each other's blind spots."
     }
   ],
-  "missions": [],
+  "missions": [
+    "sen-pair",
+    "sen-eye",
+    "sen-dark",
+    "sen-hall",
+    "sen-lever"
+  ],
   "next": {
-    "label": "Pick the best sensor for your robot",
-    "href": "/practice"
+    "label": {
+      "cadet": "Face the Sentinel",
+      "recruit": "Out of the Archive: the Sentinel",
+      "operative": "Out of the Archive: the Sentinel"
+    },
+    "mission": "sen-pair",
+    "game": "archive"
   },
   "card": {
     "pics": [

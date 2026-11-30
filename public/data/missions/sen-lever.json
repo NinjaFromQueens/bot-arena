@@ -1,0 +1,47 @@
+{
+  "id": "sen-lever",
+  "title": {
+    "cadet": "Phase 3: Hide from the eye",
+    "recruit": "Phase 3: What can't it sense?",
+    "operative": "Phase 3: What can't it sense?"
+  },
+  "game": "archive",
+  "lesson": "showdown",
+  "episode": 1,
+  "core": true,
+  "setting": "lever",
+  "allow": {
+    "cover": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "start": {
+    "cover": 0
+  },
+  "predict": {
+    "kind": "eyeSees",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "pullsLever"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "The exit lever is right under the Sentinel's infrared eye, about 0.5 m away. Rivet's question: what can't it sense? Pick how Volt sneaks up to the lever.",
+      "question": "Will the Sentinel's eye see Volt?"
+    },
+    "cadet": {
+      "brief": "The big lever is right next to the Sentinel's eye. How can Volt sneak up without being seen?",
+      "question": "Will the eye see Volt?"
+    },
+    "operative": {
+      "brief": "Phase 3: the lever sits 0.5 m from the Sentinel's infrared eye (range about 0.8 m). Choose Volt's approach.",
+      "question": "Will the eye get a return from Volt?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

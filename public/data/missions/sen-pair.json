@@ -1,0 +1,55 @@
+{
+  "id": "sen-pair",
+  "title": {
+    "cadet": "Two sensors, one team",
+    "recruit": "Two sensors, one team",
+    "operative": "Sensor fusion bench"
+  },
+  "game": "archive",
+  "lesson": "showdown",
+  "episode": 1,
+  "core": true,
+  "setting": "bench-pair",
+  "allow": {
+    "sensor": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "sensor2": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "start": {
+    "sensor": 3,
+    "sensor2": 4
+  },
+  "predict": {
+    "kind": "findsBoth",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "findsBoth"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "The exit hall has glass cases and velvet curtains, and Volt can switch on two sensors at once. Test a pair on a glass case and a curtain, both 2 m away.",
+      "question": "Will Volt notice both the glass case and the curtain?"
+    },
+    "cadet": {
+      "brief": "Volt can use two sensors at once! Test them on a glass box and a soft curtain.",
+      "question": "Will Volt find both?"
+    },
+    "operative": {
+      "brief": "Bench: a glass case and a velvet curtain at 2 m, in the dark. Fit up to two sensors; a target counts if either returns.",
+      "question": "Will the pair return from both targets?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

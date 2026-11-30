@@ -982,6 +982,58 @@
    "prompt": "Volt (stage 1) as a game token seen from above, facing right: the egg-shaped orange and teal body with rivets and an X bandage patch, the big blue porthole eye at the front, the antenna bulb, stubby feet, no arms, no mouth; transparent background",
    "job": "837c5c15-8546-4476-8508-2d3a807ff719",
    "credits": 1.25
+  },
+  "arc_plan_atrium": {
+   "file": "/assets/archive/plan_atrium.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "sen-2",
+   "aspect": "21:9",
+   "refs": [
+    "bg_archive"
+   ],
+   "prompt": "the Archive's grand atrium in the dark: a round mosaic stone floor, balcony railings and bookshelves along the top and bottom edges, a big exit door at the far right; a top-down view, seen from directly above like a game map, running left to right, the middle half of the picture clear empty floor (the game draws what's in the way), no people, no robots",
+   "job": "b5b03590-a7dc-4c2c-92a4-406f7a01e204",
+   "credits": 2
+  },
+  "arc_plan_hall": {
+   "file": "/assets/archive/plan_hall.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "sen-2",
+   "aspect": "21:9",
+   "refs": [
+    "bg_archive"
+   ],
+   "prompt": "the Archive's exit hall: stone arches and display alcoves with red velvet curtain swags along the top and bottom edges, a worn stone floor; a top-down view, seen from directly above like a game map, running left to right, the middle half of the picture clear empty floor (the game draws what's in the way), no people, no robots",
+   "job": "56a3892b-26d1-419d-9197-6b1fc8fda89a",
+   "credits": 2
+  },
+  "arc_plan_lever": {
+   "file": "/assets/archive/plan_lever.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "sen-2",
+   "aspect": "21:9",
+   "refs": [
+    "bg_archive"
+   ],
+   "prompt": "the Archive's last room meeting an old subway tunnel: library floor on the left turning into a platform edge with rail tracks along the bottom, a big exit door with a wall lever at the far right; a top-down view, seen from directly above like a game map, running left to right, the middle half of the picture clear empty floor (the game draws what's in the way), no people, no robots",
+   "job": "b91e006f-38bd-40ef-9538-db05c9fafcd3",
+   "credits": 2
+  },
+  "arc_sentinel_top": {
+   "file": "/assets/archive/sentinel_top.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "sen-2",
+   "aspect": "1:1",
+   "refs": [
+    "boss_sentinel"
+   ],
+   "prompt": "the Sentinel seen from directly above as a game token, facing right: its round white sensor dish head with a glowing blue center, white shoulders with blue light strips, long thin arms; transparent background",
+   "job": "b425f664-6dec-434e-a777-41ab624ba7f4",
+   "credits": 1.25
   }
  }
 }

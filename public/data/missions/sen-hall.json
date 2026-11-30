@@ -1,0 +1,55 @@
+{
+  "id": "sen-hall",
+  "title": {
+    "cadet": "Phase 2: Glass and curtains",
+    "recruit": "Phase 2: Glass and velvet",
+    "operative": "Phase 2: Glass and velvet"
+  },
+  "game": "archive",
+  "lesson": "showdown",
+  "episode": 1,
+  "core": true,
+  "setting": "hall",
+  "allow": {
+    "sensor": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "sensor2": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "start": {
+    "sensor": 3,
+    "sensor2": 4
+  },
+  "predict": {
+    "kind": "getsThrough",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "through"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "The exit hall: glass display cases and velvet curtains, one after the other, and the Sentinel is watching. One bump and it hears us. Volt can switch on two sensors. Which ones?",
+      "question": "Will Volt get through without a bump?"
+    },
+    "cadet": {
+      "brief": "Glass boxes and soft curtains, and the Sentinel is watching! Volt can use two sensors. Pick them.",
+      "question": "Will Volt get through?"
+    },
+    "operative": {
+      "brief": "Phase 2: glass cases (2.5 m, 1.5 m) alternating with velvet curtains (2 m, 2.5 m). Up to two sensors; a checkpoint counts if either returns.",
+      "question": "Will Volt clear all four checkpoints?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

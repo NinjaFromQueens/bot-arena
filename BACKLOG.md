@@ -15,7 +15,7 @@ Last updated: November 29, 2026
 | # | Feature | Notes |
 |---|---|---|
 | EP1-3 | Episode 1's asset list (the quote to approve) and its animatic: the twelve draft scenes played in the story player with placeholders and the browser's voice, to check pacing for free | Built Nov 26: `npm run animatic` (local only; e855540, checked off on circuitrebels.org), quote about 123 credits in `docs/batches/ep1-recruit.json`. Waiting for Duron: pacing OK, and the quote |
-| SEN-1 | The Sentinel: the boss that guards the Archive's exit (Episode 1), designed in three phases | Plan written Nov 29 (`docs/sentinel-plan.md`, private), every phase checked against `sensors.js`; waiting for Duron's OK on seven decisions and the 7.25-credit art quote, then SEN-2 builds it |
+| SEN-2 | The Sentinel: Episode 1's boss as a boss mode of the Archive run (three phases, two benches) | Plan approved Nov 29 (`docs/sentinel-plan.md`, private), all seven decisions as recommended; building now, art batch (7.25 credits) approved |
 
 ---
 

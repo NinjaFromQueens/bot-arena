@@ -27,5 +27,10 @@
   "arc-bench-soft",
   "arc-soft",
   "arc-bench-glass",
-  "arc-glass"
+  "arc-glass",
+  "sen-pair",
+  "sen-eye",
+  "sen-dark",
+  "sen-hall",
+  "sen-lever"
 ]

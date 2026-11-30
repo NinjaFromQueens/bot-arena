@@ -1,0 +1,53 @@
+{
+  "id": "sen-eye",
+  "title": {
+    "cadet": "The Sentinel's eye",
+    "recruit": "The Sentinel's eye",
+    "operative": "Infrared eye bench"
+  },
+  "game": "archive",
+  "lesson": "showdown",
+  "episode": 1,
+  "core": true,
+  "setting": "bench-eye",
+  "allow": {
+    "cover": [
+      0,
+      1,
+      2
+    ],
+    "dist": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "start": {
+    "cover": 0,
+    "dist": 1
+  },
+  "predict": {
+    "kind": "eyeSees",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "hidesClose"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Up close, the Sentinel checks with a small infrared eye. Test it on the bench: put Volt in the open, behind glass, or under a black tarp, and pick how close it is. Can Volt stay hidden right next to it?",
+      "question": "Will the Sentinel's eye see Volt?"
+    },
+    "cadet": {
+      "brief": "The Sentinel has a little eye that sees things up close. Can Volt hide from it? Pick how Volt hides and how close it is.",
+      "question": "Will the eye see Volt?"
+    },
+    "operative": {
+      "brief": "Bench: the Sentinel's infrared rangefinder (about 0.8 m). Place Volt in the open, behind clear glass, or under a black tarp, at a chosen distance. Goal: undetected inside its range.",
+      "question": "Will the eye get a return from Volt?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

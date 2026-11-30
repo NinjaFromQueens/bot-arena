@@ -1,0 +1,47 @@
+{
+  "id": "sen-dark",
+  "title": {
+    "cadet": "Phase 1: Lights out",
+    "recruit": "Phase 1: Lights out",
+    "operative": "Phase 1: Lights out"
+  },
+  "game": "archive",
+  "lesson": "showdown",
+  "episode": 1,
+  "core": true,
+  "setting": "atrium",
+  "allow": {
+    "sensor": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "start": {
+    "sensor": 1
+  },
+  "predict": {
+    "kind": "getsThrough",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "through"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "The Sentinel switched off the lights! The exit door is about 9 m across the dark atrium. Volt must pass a shelf without bumping it, then measure the door so I can steer it there. Pick Volt's sensor.",
+      "question": "Will Volt get across and find the door?"
+    },
+    "cadet": {
+      "brief": "The lights went out! The door is far away across a big dark room. Pick a sensor so Volt can find it.",
+      "question": "Will Volt find the door?"
+    },
+    "operative": {
+      "brief": "Phase 1: total darkness. A shelf at 2 m, then range the exit door at 9 m for the route. Choose Volt's sensor.",
+      "question": "Will Volt clear the shelf and range the door?"
+    }
+  },
+  "reward": null,
+  "art": []
+}
