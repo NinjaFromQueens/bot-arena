@@ -14,7 +14,6 @@ Last updated: November 30, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| F-55 | The homepage's Neo Harbor picture comes alive: a 10 s loop made from the same painting (drones flying, water, the Spire's rings), faded in over the still on wide screens | Nov 30: Duron chose the 10 s sharp loop (17.50, up to 35 with one redo). Phones, reduced motion, Data Saver and Simple graphics keep the still; the loop pauses off screen |
 
 ---
 
@@ -71,6 +70,7 @@ The whole plan is in [docs/racer-plan.md](docs/racer-plan.md): the Nov 15 review
 ## ✅ Recently Completed
 | # | Item | Deployed | Commit |
 |---|---|---|---|
+| F-55 | The homepage's Neo Harbor painting comes alive: an 8 s seamless loop made from the same painting (drones flying their lanes, clouds drifting, the Spire's rings), faded in over the still on wide screens after the page loads. Phones, reduced motion, Data Saver and Simple graphics keep the still and never download it; it pauses off screen. 35 credits (the first take, which had to start and end on the same frame, barely moved; the approved redo flies) | Production (circuitrebels.org), Nov 30, 2026 | 987e5a5 |
 | EP1 | Episode 1, The Forgotten World, shipped: six missions (repair bench, Archive run, Echo Lab, the Sentinel), twelve scenes with 122 recorded lines, the Grid apartment, two clips and the player's glitch look, eight rewards. Episode 1 opens by rule. 76.50 of the approved 89.66 spent. Checked locally and live (map, briefing voices, steps, phone) | Production (circuitrebels.org), Nov 30, 2026 | 649a372 |
 | B-05 | Chat buttons greyed for a moment as a match starts. Not a timing bug: it was the 3-second wait after a message the student had just sent, with nothing saying so (a student who hadn't chatted gets the cheers on at once). The chat now says "Sent! You can send another in 3 s." and counts down until the buttons turn back on. Checked locally (a repro of both cases, the F-27 class chat check, `npm test`) and live | Production (circuitrebels.org), Nov 30, 2026 | f4340f9 |
 | MED-5 | The season's first media batch: 36 character portraits from six expression sheets, a library of 42 sound effects (Volt's feelings now recorded, except "thinking"), the main theme, the boss theme, OMNI's theme, the mystery and rooftop themes, five stings | Production (circuitrebels.org), Nov 29, 2026 | b25bc2b |
