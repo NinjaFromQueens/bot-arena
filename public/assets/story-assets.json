@@ -758,9 +758,11 @@
    "file": "/assets/audio/sfx/echo_stamp.mp3",
    "kind": "sfx",
    "secs": 1,
-   "prompt": "A rubber stamp pressed firmly onto paper on a wooden desk: one solid thunk",
-   "made": false,
-   "batch": "echo-2",
+   "prompt": "a rubber stamp thumping onto paper, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "2eb317dd-6aa5-4d46-b1ad-5335037b4494",
+   "credits": 0.25,
    "tries": [
     {
      "job": "c223c5e2-ddc3-4508-b175-38ed8e8cf08d",
@@ -1034,6 +1036,942 @@
    "prompt": "the Sentinel seen from directly above as a game token, facing right: its round white sensor dish head with a glowing blue center, white shoulders with blue light strips, long thin arms; transparent background",
    "job": "b425f664-6dec-434e-a777-41ab624ba7f4",
    "credits": 1.25
+  },
+  "char_glitch_neutral": {
+   "file": "/assets/characters/glitch/neutral.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_glitch",
+   "job": "2d298d48-e230-451e-b7c1-ae53e3a79a39",
+   "prompt": "cropped from sheet_glitch (neutral)"
+  },
+  "char_glitch_grin": {
+   "file": "/assets/characters/glitch/grin.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_glitch",
+   "job": "2d298d48-e230-451e-b7c1-ae53e3a79a39",
+   "prompt": "cropped from sheet_glitch (grin)"
+  },
+  "char_glitch_focused": {
+   "file": "/assets/characters/glitch/focused.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_glitch",
+   "job": "2d298d48-e230-451e-b7c1-ae53e3a79a39",
+   "prompt": "cropped from sheet_glitch (focused)"
+  },
+  "char_glitch_worried": {
+   "file": "/assets/characters/glitch/worried.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_glitch",
+   "job": "2d298d48-e230-451e-b7c1-ae53e3a79a39",
+   "prompt": "cropped from sheet_glitch (worried)"
+  },
+  "char_glitch_surprised": {
+   "file": "/assets/characters/glitch/surprised.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_glitch",
+   "job": "2d298d48-e230-451e-b7c1-ae53e3a79a39",
+   "prompt": "cropped from sheet_glitch (surprised)"
+  },
+  "char_glitch_sad": {
+   "file": "/assets/characters/glitch/sad.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_glitch",
+   "job": "2d298d48-e230-451e-b7c1-ae53e3a79a39",
+   "prompt": "cropped from sheet_glitch (sad)"
+  },
+  "char_ezra_neutral": {
+   "file": "/assets/characters/ezra/neutral.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_ezra",
+   "job": "b6833b75-e22f-48aa-bd78-daff48457966",
+   "prompt": "cropped from sheet_ezra (neutral)"
+  },
+  "char_ezra_smile": {
+   "file": "/assets/characters/ezra/smile.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_ezra",
+   "job": "b6833b75-e22f-48aa-bd78-daff48457966",
+   "prompt": "cropped from sheet_ezra (smile)"
+  },
+  "char_ezra_thoughtful": {
+   "file": "/assets/characters/ezra/thoughtful.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_ezra",
+   "job": "b6833b75-e22f-48aa-bd78-daff48457966",
+   "prompt": "cropped from sheet_ezra (thoughtful)"
+  },
+  "char_ezra_skeptical": {
+   "file": "/assets/characters/ezra/skeptical.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_ezra",
+   "job": "b6833b75-e22f-48aa-bd78-daff48457966",
+   "prompt": "cropped from sheet_ezra (skeptical)"
+  },
+  "char_ezra_surprised": {
+   "file": "/assets/characters/ezra/surprised.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_ezra",
+   "job": "b6833b75-e22f-48aa-bd78-daff48457966",
+   "prompt": "cropped from sheet_ezra (surprised)"
+  },
+  "char_ezra_moved": {
+   "file": "/assets/characters/ezra/moved.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_ezra",
+   "job": "b6833b75-e22f-48aa-bd78-daff48457966",
+   "prompt": "cropped from sheet_ezra (moved)"
+  },
+  "char_june_neutral": {
+   "file": "/assets/characters/june/neutral.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_june",
+   "job": "9b5fbe3c-02c1-451b-a653-7739fd9a6472",
+   "prompt": "cropped from sheet_june (neutral)"
+  },
+  "char_june_smile": {
+   "file": "/assets/characters/june/smile.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_june",
+   "job": "9b5fbe3c-02c1-451b-a653-7739fd9a6472",
+   "prompt": "cropped from sheet_june (smile)"
+  },
+  "char_june_excited": {
+   "file": "/assets/characters/june/excited.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_june",
+   "job": "9b5fbe3c-02c1-451b-a653-7739fd9a6472",
+   "prompt": "cropped from sheet_june (excited)"
+  },
+  "char_june_worried": {
+   "file": "/assets/characters/june/worried.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_june",
+   "job": "9b5fbe3c-02c1-451b-a653-7739fd9a6472",
+   "prompt": "cropped from sheet_june (worried)"
+  },
+  "char_june_surprised": {
+   "file": "/assets/characters/june/surprised.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_june",
+   "job": "9b5fbe3c-02c1-451b-a653-7739fd9a6472",
+   "prompt": "cropped from sheet_june (surprised)"
+  },
+  "char_june_sad": {
+   "file": "/assets/characters/june/sad.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_june",
+   "job": "9b5fbe3c-02c1-451b-a653-7739fd9a6472",
+   "prompt": "cropped from sheet_june (sad)"
+  },
+  "char_sparrow_neutral": {
+   "file": "/assets/characters/sparrow/neutral.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_sparrow",
+   "job": "840ec0a2-f3ef-4c44-ae75-635bac8a060f",
+   "prompt": "cropped from sheet_sparrow (neutral)"
+  },
+  "char_sparrow_grin": {
+   "file": "/assets/characters/sparrow/grin.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_sparrow",
+   "job": "840ec0a2-f3ef-4c44-ae75-635bac8a060f",
+   "prompt": "cropped from sheet_sparrow (grin)"
+  },
+  "char_sparrow_determined": {
+   "file": "/assets/characters/sparrow/determined.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_sparrow",
+   "job": "840ec0a2-f3ef-4c44-ae75-635bac8a060f",
+   "prompt": "cropped from sheet_sparrow (determined)"
+  },
+  "char_sparrow_worried": {
+   "file": "/assets/characters/sparrow/worried.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_sparrow",
+   "job": "840ec0a2-f3ef-4c44-ae75-635bac8a060f",
+   "prompt": "cropped from sheet_sparrow (worried)"
+  },
+  "char_sparrow_surprised": {
+   "file": "/assets/characters/sparrow/surprised.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_sparrow",
+   "job": "840ec0a2-f3ef-4c44-ae75-635bac8a060f",
+   "prompt": "cropped from sheet_sparrow (surprised)"
+  },
+  "char_sparrow_proud": {
+   "file": "/assets/characters/sparrow/proud.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_sparrow",
+   "job": "840ec0a2-f3ef-4c44-ae75-635bac8a060f",
+   "prompt": "cropped from sheet_sparrow (proud)"
+  },
+  "char_torque_neutral": {
+   "file": "/assets/characters/torque/neutral.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_torque",
+   "job": "a0dd2029-328f-4443-8f94-dbbe5ac49536",
+   "prompt": "cropped from sheet_torque (neutral)"
+  },
+  "char_torque_grin": {
+   "file": "/assets/characters/torque/grin.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_torque",
+   "job": "a0dd2029-328f-4443-8f94-dbbe5ac49536",
+   "prompt": "cropped from sheet_torque (grin)"
+  },
+  "char_torque_focused": {
+   "file": "/assets/characters/torque/focused.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_torque",
+   "job": "a0dd2029-328f-4443-8f94-dbbe5ac49536",
+   "prompt": "cropped from sheet_torque (focused)"
+  },
+  "char_torque_worried": {
+   "file": "/assets/characters/torque/worried.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_torque",
+   "job": "a0dd2029-328f-4443-8f94-dbbe5ac49536",
+   "prompt": "cropped from sheet_torque (worried)"
+  },
+  "char_torque_surprised": {
+   "file": "/assets/characters/torque/surprised.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_torque",
+   "job": "a0dd2029-328f-4443-8f94-dbbe5ac49536",
+   "prompt": "cropped from sheet_torque (surprised)"
+  },
+  "char_torque_proud": {
+   "file": "/assets/characters/torque/proud.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_torque",
+   "job": "a0dd2029-328f-4443-8f94-dbbe5ac49536",
+   "prompt": "cropped from sheet_torque (proud)"
+  },
+  "char_rivet_neutral": {
+   "file": "/assets/characters/rivet/neutral.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_rivet",
+   "job": "2bfd1168-e483-40cd-9492-631e008f5caa",
+   "prompt": "cropped from sheet_rivet (neutral)"
+  },
+  "char_rivet_warm": {
+   "file": "/assets/characters/rivet/warm.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_rivet",
+   "job": "2bfd1168-e483-40cd-9492-631e008f5caa",
+   "prompt": "cropped from sheet_rivet (warm)"
+  },
+  "char_rivet_stern": {
+   "file": "/assets/characters/rivet/stern.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_rivet",
+   "job": "2bfd1168-e483-40cd-9492-631e008f5caa",
+   "prompt": "cropped from sheet_rivet (stern)"
+  },
+  "char_rivet_worried": {
+   "file": "/assets/characters/rivet/worried.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_rivet",
+   "job": "2bfd1168-e483-40cd-9492-631e008f5caa",
+   "prompt": "cropped from sheet_rivet (worried)"
+  },
+  "char_rivet_surprised": {
+   "file": "/assets/characters/rivet/surprised.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_rivet",
+   "job": "2bfd1168-e483-40cd-9492-631e008f5caa",
+   "prompt": "cropped from sheet_rivet (surprised)"
+  },
+  "char_rivet_proud": {
+   "file": "/assets/characters/rivet/proud.webp",
+   "kind": "image",
+   "made": true,
+   "batch": "med-5",
+   "aspect": "1:1",
+   "from": "sheet_rivet",
+   "job": "2bfd1168-e483-40cd-9492-631e008f5caa",
+   "prompt": "cropped from sheet_rivet (proud)"
+  },
+  "sfx_ui_tap": {
+   "file": "/assets/audio/sfx/ui_tap.mp3",
+   "kind": "sfx",
+   "secs": 1,
+   "prompt": "a soft, short wooden-and-metal tap, a friendly interface click, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "2dd76e53-c816-4ea1-8dff-0a4fccddf048",
+   "credits": 0.25
+  },
+  "sfx_ui_confirm": {
+   "file": "/assets/audio/sfx/ui_confirm.mp3",
+   "kind": "sfx",
+   "secs": 1,
+   "prompt": "a bright two-note confirm chime, warm and hopeful, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "f29e2f3b-ca87-4b32-b1e1-0c1076f39bf8",
+   "credits": 0.25
+  },
+  "sfx_ui_back": {
+   "file": "/assets/audio/sfx/ui_back.mp3",
+   "kind": "sfx",
+   "secs": 1,
+   "prompt": "a soft descending two-note blip, going back, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "1131c362-9356-40bb-ba35-9643d86d0705",
+   "credits": 0.25
+  },
+  "sfx_ui_error": {
+   "file": "/assets/audio/sfx/ui_error.mp3",
+   "kind": "sfx",
+   "secs": 1,
+   "prompt": "a gentle low buzz-blip, not harsh, 'not quite', clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "04b66886-760f-4a14-8d4e-eaf19745a8ea",
+   "credits": 0.25
+  },
+  "sfx_ui_reward": {
+   "file": "/assets/audio/sfx/ui_reward.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a sparkly reward shimmer with a small rising chime, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "b3ce4a3a-4d52-4e94-9ce6-a6d8dd1c8ba1",
+   "credits": 0.5
+  },
+  "sfx_ui_rankup": {
+   "file": "/assets/audio/sfx/ui_rankup.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "a triumphant short brass-and-chime flourish, rank up, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "eb50e976-21cb-4bf1-8c52-083a1e3db068",
+   "credits": 0.75
+  },
+  "sfx_ui_echo_found": {
+   "file": "/assets/audio/sfx/ui_echo_found.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a soft glassy shimmer with a faint old radio crackle, a lost memory found, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "3d3b40aa-05fc-4141-b8f1-682a2691bbea",
+   "credits": 0.5
+  },
+  "sfx_ui_lazarus_file": {
+   "file": "/assets/audio/sfx/ui_lazarus_file.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "a glitchy corrupted data stutter that resolves into a low mysterious tone, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "3f0d6fde-65d7-44b2-acfa-aa3dca998634",
+   "credits": 0.75
+  },
+  "sfx_volt_happy": {
+   "file": "/assets/audio/sfx/volt_happy.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a small cute robot chirping happily, three rising beeps, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "6ee445c9-fcc7-4167-b263-3b48ed13f79a",
+   "credits": 0.5
+  },
+  "sfx_volt_sad": {
+   "file": "/assets/audio/sfx/volt_sad.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a small cute robot making slow falling sad beeps, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "5ab0d5ac-7432-4192-88f3-0df0f539a711",
+   "credits": 0.5
+  },
+  "sfx_volt_curious": {
+   "file": "/assets/audio/sfx/volt_curious.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a small cute robot making a questioning rising warble of beeps, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "394d592e-f0d2-4a09-98fc-70e126f9a273",
+   "credits": 0.5
+  },
+  "sfx_volt_scared": {
+   "file": "/assets/audio/sfx/volt_scared.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a small cute robot making fast trembling nervous beeps, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "9063a034-0bca-4cf8-b3f1-d40efe320bc7",
+   "credits": 0.5
+  },
+  "sfx_volt_excited": {
+   "file": "/assets/audio/sfx/volt_excited.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a small cute robot making a fast bouncy run of happy beeps, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "3f2e9727-b4b1-474f-8b9b-b16f95cafa88",
+   "credits": 1,
+   "tries": [
+    {
+     "job": "12b48fd2-3ee0-4d22-b8d5-7c830a8cd72c",
+     "credits": 0.5,
+     "note": "nearly silent: replaced by a retake"
+    }
+   ]
+  },
+  "sfx_volt_thinking": {
+   "file": "/assets/audio/sfx/volt_thinking.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a small cute robot making slow thoughtful processing blips, clean, no music, no voice",
+   "made": false,
+   "batch": "med-5",
+   "credits": 0.5,
+   "tries": [
+    {
+     "job": "ac206361-9703-4f17-ab86-17c201321a26",
+     "credits": 0.5,
+     "note": "came out nearly silent"
+    },
+    {
+     "job": "4c324391-4e06-4698-b658-a11325596404",
+     "credits": 0.5,
+     "note": "a retake, still very quiet: not used; listen, or redo in a later batch (the synthesized sound plays meanwhile)"
+    }
+   ]
+  },
+  "sfx_omni_chime": {
+   "file": "/assets/audio/sfx/omni_chime.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a calm, perfect, clinical notification chime, cool and polished, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "94af0d80-1f84-43d9-8906-980365579b06",
+   "credits": 0.5
+  },
+  "sfx_omni_alert": {
+   "file": "/assets/audio/sfx/omni_alert.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a smooth but urgent synthetic alert tone, two pulses, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "a16f84d0-94d6-4435-8f0c-67a52aba4740",
+   "credits": 0.5
+  },
+  "sfx_omni_correction": {
+   "file": "/assets/audio/sfx/omni_correction.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "a cold rising synthetic alarm with a red-alert feel, unsettling but not scary, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "d86f4e4d-0636-420f-bf60-040f7ee4bdc1",
+   "credits": 0.75
+  },
+  "sfx_warden_scan": {
+   "file": "/assets/audio/sfx/warden_scan.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a robotic visor scanning sweep, a smooth electronic hum passing by, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "539793d0-907d-42b0-b650-1dcadc78c86d",
+   "credits": 0.5
+  },
+  "sfx_warden_steps": {
+   "file": "/assets/audio/sfx/warden_steps.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "heavy smooth robotic footsteps on a hard floor, four steps, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "407d6e18-1c27-4939-a89f-98dce2e7cf16",
+   "credits": 0.75
+  },
+  "sfx_warden_hover": {
+   "file": "/assets/audio/sfx/warden_hover.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "a soft steady drone hover hum, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "002abee9-b7e7-4f52-8cc6-36013975b5df",
+   "credits": 0.75
+  },
+  "sfx_warden_servo": {
+   "file": "/assets/audio/sfx/warden_servo.mp3",
+   "kind": "sfx",
+   "secs": 1,
+   "prompt": "a quick precise robotic servo whir, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "cdaae1a1-f293-4866-86a3-c331143bc767",
+   "credits": 0.25
+  },
+  "sfx_warden_powerdown": {
+   "file": "/assets/audio/sfx/warden_powerdown.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a robot powering down, a falling electronic whine and a soft clunk, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "2088bcfb-437a-4a05-9ea6-7f74f98233a3",
+   "credits": 0.5
+  },
+  "sfx_warden_defeat": {
+   "file": "/assets/audio/sfx/warden_defeat.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a robot fizzling out with sparks and a final beep, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "09cf7ea7-094e-49fd-ba8c-d63c6a1f28b0",
+   "credits": 0.5
+  },
+  "sfx_sentinel_sweep": {
+   "file": "/assets/audio/sfx/sentinel_sweep.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "a large sensor dish sweeping the room, a low sonar-like whoosh with a soft ping, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "1839c579-190b-49b1-80b0-45d71af74da4",
+   "credits": 0.75
+  },
+  "sfx_power_switch": {
+   "file": "/assets/audio/sfx/power_switch.mp3",
+   "kind": "sfx",
+   "secs": 1,
+   "prompt": "a chunky old light switch clicking on, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "e5ca072d-8609-4fb6-95f2-1e08ca0b9dba",
+   "credits": 0.25
+  },
+  "sfx_power_hum": {
+   "file": "/assets/audio/sfx/power_hum.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "a steady electrical hum of lights coming on, warm, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "c078035a-0693-4164-9848-d7a899cb8c9b",
+   "credits": 0.75
+  },
+  "sfx_power_outage": {
+   "file": "/assets/audio/sfx/power_outage.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "lights powering down with a falling hum and a click into silence, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "f92255d7-a48a-4133-9525-6012003b877c",
+   "credits": 0.5
+  },
+  "sfx_solar_charge": {
+   "file": "/assets/audio/sfx/solar_charge.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a gentle rising electric charging shimmer, clean, no music, no voice",
+   "made": false,
+   "batch": "med-5",
+   "credits": 0.5,
+   "tries": [
+    {
+     "job": "a5b0ee01-69b6-449e-8b72-496a7c4b3c88",
+     "credits": 0.5,
+     "note": "came out nearly silent"
+    },
+    {
+     "job": "66190bd2-ec32-4aea-ab39-ad89cf39d867",
+     "credits": 0.5,
+     "note": "a retake, still very quiet: not used; listen, or redo in a later batch (the synthesized sound plays meanwhile)"
+    }
+   ]
+  },
+  "sfx_breaker": {
+   "file": "/assets/audio/sfx/breaker.mp3",
+   "kind": "sfx",
+   "secs": 1,
+   "prompt": "a heavy circuit breaker snapping, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "6c94d641-ae1f-4584-9fef-f3555809fa46",
+   "credits": 0.25
+  },
+  "sfx_gears": {
+   "file": "/assets/audio/sfx/gears.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "old metal gears turning and clicking, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "a4812196-0061-4e0c-98a5-b1962ee44621",
+   "credits": 0.5
+  },
+  "sfx_motor": {
+   "file": "/assets/audio/sfx/motor.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a small electric motor spinning up and down, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "0bdc20c7-7415-44dd-9f54-d084507a9904",
+   "credits": 0.5
+  },
+  "sfx_ratchet": {
+   "file": "/assets/audio/sfx/ratchet.mp3",
+   "kind": "sfx",
+   "secs": 1,
+   "prompt": "a ratchet wrench clicking quickly, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "5bc96c99-5b73-444e-973b-6bf75d9ea0e1",
+   "credits": 0.25
+  },
+  "sfx_clank": {
+   "file": "/assets/audio/sfx/clank.mp3",
+   "kind": "sfx",
+   "secs": 1,
+   "prompt": "a hollow metal clank of a dropped part, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "67355e0f-79ec-4c9d-aa40-bfef03ebc033",
+   "credits": 0.25
+  },
+  "sfx_sparks": {
+   "file": "/assets/audio/sfx/sparks.mp3",
+   "kind": "sfx",
+   "secs": 1,
+   "prompt": "a short crackle of electric sparks, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "97f5bc83-da84-4c00-8b0e-0dd7e8684a41",
+   "credits": 0.25
+  },
+  "sfx_thruster": {
+   "file": "/assets/audio/sfx/thruster.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "an air thruster whooshing on and lifting, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "389f59df-c31e-413d-ace9-0acd99708417",
+   "credits": 0.75
+  },
+  "sfx_convoy_horn": {
+   "file": "/assets/audio/sfx/convoy_horn.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a deep truck convoy air horn, two blasts, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "b7479e0e-16ee-4092-b47f-b8fb5f85e179",
+   "credits": 0.5
+  },
+  "sfx_blast_door": {
+   "file": "/assets/audio/sfx/blast_door.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "a heavy blast door grinding open with a hiss, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "26932762-210b-429a-aeb4-8d3443f23c33",
+   "credits": 0.75
+  },
+  "sfx_subway_rumble": {
+   "file": "/assets/audio/sfx/subway_rumble.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "a distant subway train rumbling through a tunnel, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "a5184e64-d7cd-40b8-809b-ee1230f15e4c",
+   "credits": 0.75
+  },
+  "sfx_drips": {
+   "file": "/assets/audio/sfx/drips.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "water dripping in a cave-like tunnel, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "9b3937ff-e122-4516-a9fa-78d0494d9548",
+   "credits": 0.75
+  },
+  "sfx_rooftop_wind": {
+   "file": "/assets/audio/sfx/rooftop_wind.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "wind gusting across a city rooftop at night, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "53cae6aa-5ac0-4fb3-abd9-005d21fe6927",
+   "credits": 0.75
+  },
+  "sfx_hex_lock": {
+   "file": "/assets/audio/sfx/hex_lock.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a high-tech hexagon lock clicking open with a soft blue electronic tone, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "3e3a1b7d-845c-4186-9d78-4efca1106cf5",
+   "credits": 0.5
+  },
+  "sfx_archive_alarm": {
+   "file": "/assets/audio/sfx/archive_alarm.mp3",
+   "kind": "sfx",
+   "secs": 3,
+   "prompt": "an old building alarm waking up, a deep rising wail with a bell, not too loud, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "cf909cf7-ca4e-42f0-b414-a255d5757e63",
+   "credits": 0.75
+  },
+  "sfx_tablet_glitch": {
+   "file": "/assets/audio/sfx/tablet_glitch.mp3",
+   "kind": "sfx",
+   "secs": 2,
+   "prompt": "a tablet screen glitching, digital stutter and static, clean, no music, no voice",
+   "made": true,
+   "batch": "med-5",
+   "job": "54aef1f3-3cbd-4776-96a4-f3d18b580343",
+   "credits": 1,
+   "tries": [
+    {
+     "job": "123ed90e-503a-41f3-a745-af2cc9c449f4",
+     "credits": 0.5,
+     "note": "nearly silent: replaced by a retake"
+    }
+   ]
+  },
+  "music_main_theme": {
+   "file": "/assets/audio/music/main_theme.mp3",
+   "kind": "music",
+   "secs": 90,
+   "prompt": "An original adventurous main theme for a hopeful kids' animated series about young rebels and their little robot in a city run by an AI: warm strings, bright brass, a hand-clapped beat and a soft electronic pulse, a memorable heroic melody that rises in the middle, ends on a confident chord, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "9378e9ec-d1fc-4481-a333-9623a1f68f5f",
+   "credits": 13.08
+  },
+  "music_boss": {
+   "file": "/assets/audio/music/boss.mp3",
+   "kind": "music",
+   "secs": 75,
+   "prompt": "An original loopable boss-encounter theme for a kids' adventure game: tense but not scary, steady driving percussion, low synth pulses, staccato strings and a cool robotic motif, clever rather than violent, seamless loop, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "fa389e13-9b0e-48e1-b7b7-1b93e6dfd36a",
+   "credits": 4.8
+  },
+  "music_boss_sting": {
+   "file": "/assets/audio/music/boss_sting.mp3",
+   "kind": "music",
+   "secs": 8,
+   "prompt": "A short original boss-appears sting: a deep synth hit, a rising string swell and a robotic two-note motif, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "52a51de7-d485-48a6-90a6-a86180a14b6f",
+   "credits": 0.51
+  },
+  "music_omni": {
+   "file": "/assets/audio/music/omni.mp3",
+   "kind": "music",
+   "secs": 75,
+   "prompt": "An original loopable theme for a calm, polite AI that runs the city: pristine, too perfect, glassy synth pads, a slow clean piano pattern, faint cold choir-like pads, quietly unsettling, seamless loop, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "61164aed-ea48-4c4f-ba64-0e2fd7e9a411",
+   "credits": 4.8
+  },
+  "music_mystery": {
+   "file": "/assets/audio/music/mystery.mp3",
+   "kind": "music",
+   "secs": 60,
+   "prompt": "An original loopable mystery theme about a hooded figure in old security recordings: sparse plucked notes, low warm strings, a ticking clock texture, a curious unresolved melody, seamless loop, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "1596038c-e387-4725-a6ff-a64c57cc8c7f",
+   "credits": 3.84
+  },
+  "music_rooftop": {
+   "file": "/assets/audio/music/rooftop.mp3",
+   "kind": "music",
+   "secs": 75,
+   "prompt": "An original loopable theme for a hidden rooftop at night above a sleeping city where kids build solar power: gentle hopeful acoustic guitar, soft synth stars, light percussion, warm and determined, seamless loop, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "dc698b7f-8d67-45a6-a8e0-fa6d20f55853",
+   "credits": 4.8
+  },
+  "music_sting_victory": {
+   "file": "/assets/audio/music/sting_victory.mp3",
+   "kind": "music",
+   "secs": 8,
+   "prompt": "A short original victory sting for a kids' adventure: bright brass and strings, a quick happy flourish, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "fdafaf8d-21ee-4b59-b320-63397d66e803",
+   "credits": 0.51
+  },
+  "music_sting_reward": {
+   "file": "/assets/audio/music/sting_reward.mp3",
+   "kind": "music",
+   "secs": 8,
+   "prompt": "A short original reward sting: sparkly chimes and a warm rising string chord, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "8da4664a-75bc-43bf-a25f-3d8e95ebf1dd",
+   "credits": 0.51
+  },
+  "music_sting_echo": {
+   "file": "/assets/audio/music/sting_echo.mp3",
+   "kind": "music",
+   "secs": 8,
+   "prompt": "A short original sting for finding a lost memory: a soft music-box phrase with a gentle glassy shimmer, a little nostalgic, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "abb03fd7-1bc0-4785-a741-db54c2b20839",
+   "credits": 0.51
+  },
+  "music_sting_rankup": {
+   "file": "/assets/audio/music/sting_rankup.mp3",
+   "kind": "music",
+   "secs": 8,
+   "prompt": "A short original rank-up sting: a proud brass fanfare with a drum roll, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "f25df654-7571-463f-b0e9-25d17b19b729",
+   "credits": 0.51
+  },
+  "music_sting_cliffhanger": {
+   "file": "/assets/audio/music/sting_cliffhanger.mp3",
+   "kind": "music",
+   "secs": 8,
+   "prompt": "A short original cliffhanger sting: a low suspended chord, a rising tension swell that stops suddenly, no vocals",
+   "made": true,
+   "batch": "med-5",
+   "job": "131965a0-f5d8-4d22-b470-a3ec844c04f4",
+   "credits": 0.51
   }
  }
 }

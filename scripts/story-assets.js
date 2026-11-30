@@ -157,7 +157,7 @@ function report(d, { only = null, tier = "recruit", cast = null } = {}) {
     const noPrompt = [...e.make.values()].filter((m) => !m.asset.prompt).map((m) => m.id);
     const total = round(Object.values(rows).reduce((s, r) => s + r.credits, 0));
     for (const r of Object.values(rows)) r.credits = round(r.credits);
-    return { id: e.id, title: e.title, scenes: e.scenes, rows, total, make: [...e.make.values()], copies: [...e.copies.keys()], voices: e.voices, reused, unlisted: e.unlisted, missingFiles: e.missingFiles, noPrompt, noId: e.noId, feels: [...e.feels] };
+    return { id: e.id, title: e.title, scenes: e.scenes, rows, total, make: [...e.make.values()], copies: [...e.copies.keys()], voices: e.voices, reused, unlisted: e.unlisted, missingFiles: e.missingFiles, noPrompt, noId: e.noId, feels: [...e.feels], feelsRec: [...e.feels].filter((f) => d.assets["sfx_volt_" + f] && d.assets["sfx_volt_" + f].made) };
   });
   return { tier, episodes: out, total: round(out.reduce((s, e) => s + e.total, 0)) };
 }
@@ -212,7 +212,7 @@ function print(rep, w = console.log) {
     if (e.copies.length) w(`  Web copies to make (the art exists; free with npm run media): ${e.copies.join(", ")}`);
     const re = Object.entries(e.reused);
     if (re.length) w(`  Reused (already made): ${re.map(([u, n]) => `${n} ${n === 1 ? NAMES[u].replace(/s$/, "") : NAMES[u]}`).join(", ")}`);
-    if (e.feels.length) w(`  Volt's feelings used: ${e.feels.join(", ")} (synthesized beeps until the sound library's feelings exist)`);
+    if (e.feels.length) { const rec = e.feelsRec || [], syn = e.feels.filter((f) => !rec.includes(f)); w(`  Volt's feelings used: ${e.feels.join(", ")}${rec.length ? ` (recorded: ${rec.join(", ")}` : " ("}${rec.length && syn.length ? "; " : ""}${syn.length ? `synthesized beeps until recorded: ${syn.join(", ")}` : ""})`); }
     if (e.unlisted.length) w(`  NOT IN THE ASSET LIST (add them, made: false): ${e.unlisted.join("; ")}`);
     if (e.missingFiles.length) w(`  MISSING FILES: ${e.missingFiles.join("; ")}`);
     if (e.noPrompt.length) w(`  No prompt yet (add "prompt" to the entry before the batch): ${e.noPrompt.join(", ")}`);

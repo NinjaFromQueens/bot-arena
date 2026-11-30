@@ -17,7 +17,8 @@
   const MOVES = { push: "spPush", pull: "spPull", "pan-left": "spPanL", "pan-right": "spPanR", drift: "spDrift" }; // CSS keyframes in style.css
   const VOL = { music: 0.42, musicDuck: 0.16, amb: 0.3, ambDuck: 0.12, sfx: 0.5 }; // the tour's levels, approved by ear
   const FADE = 1.5; // seconds of crossfade where a music loop comes round
-  // Volt's feelings as square-wave beeps ([hertz, seconds], 0 = a rest) until the recorded feeling sounds exist
+  // Volt's feelings: the recorded sound (sfx_volt_<feel>, MED-5) when it's made, otherwise these square-wave beeps
+  // ([hertz, seconds], 0 = a rest)
   const BEEPS = {
     happy: [[660, 0.09], [880, 0.09], [1100, 0.15]], sad: [[620, 0.2], [500, 0.2], [380, 0.32]],
     curious: [[700, 0.09], [920, 0.09], [660, 0.09], [1040, 0.17]], scared: [[900, 0.05], [960, 0.05], [900, 0.05], [960, 0.05], [900, 0.05], [960, 0.05]],
@@ -145,7 +146,7 @@
     const voice = new Audio(); voice.preload = "auto";
     let actx = null, beepUntil = 0, ticker = null;
     const chans = { music: { els: [new Audio(), new Audio()], on: 0, src: null, loop: null }, amb: { els: [new Audio(), new Audio()], on: 0, src: null, loop: null } };
-    const talking = () => (!voice.paused && !voice.ended) || (window.speechSynthesis && speechSynthesis.speaking) || (actx && actx.currentTime < beepUntil);
+    const talking = () => (!voice.paused && !voice.ended) || (window.speechSynthesis && speechSynthesis.speaking) || (actx && actx.currentTime < beepUntil) || (beepEl && !beepEl.paused && !beepEl.ended);
     function track(c, ref) {
       const src = resolve(ref, A); if (src === c.src) return;
       c.src = src; c.loop = (typeof ref === "string" && A[ref] && A[ref].loop) || null; // loop points come from the asset list
@@ -169,7 +170,10 @@
       }
     }
     const kick = () => { for (const c of Object.values(chans)) for (const e of c.els) e._tried = 0; tick(); }; // inside a tap, so phones allow it
+    let beepEl = null;
     function beep(feel) {
+      const rec = resolve("sfx_volt_" + feel, A);
+      if (rec) { beepEl = new Audio(rec); beepEl.volume = VOL.sfx; start(beepEl); return ((A["sfx_volt_" + feel] || {}).secs || 2) * 1000; }
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
       if (!actx) actx = new AC(); if (actx.state === "suspended") actx.resume();
       const out = actx.createGain(); out.gain.value = 0.06; out.connect(actx.destination);

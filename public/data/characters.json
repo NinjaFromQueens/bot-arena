@@ -2,19 +2,37 @@
   "sparrow": {
     "name": "Sparrow",
     "faces": {
-      "pose": "/assets/characters/sparrow/pose.webp"
+      "pose": "/assets/characters/sparrow/pose.webp",
+      "neutral": "char_sparrow_neutral",
+      "grin": "char_sparrow_grin",
+      "determined": "char_sparrow_determined",
+      "worried": "char_sparrow_worried",
+      "surprised": "char_sparrow_surprised",
+      "proud": "char_sparrow_proud"
     }
   },
   "torque": {
     "name": "Torque",
     "faces": {
-      "pose": "/assets/characters/torque/pose.webp"
+      "pose": "/assets/characters/torque/pose.webp",
+      "neutral": "char_torque_neutral",
+      "grin": "char_torque_grin",
+      "focused": "char_torque_focused",
+      "worried": "char_torque_worried",
+      "surprised": "char_torque_surprised",
+      "proud": "char_torque_proud"
     }
   },
   "rivet": {
     "name": "Commander Rivet",
     "faces": {
-      "briefing": "/assets/characters/rivet/briefing.webp"
+      "briefing": "/assets/characters/rivet/briefing.webp",
+      "neutral": "char_rivet_neutral",
+      "warm": "char_rivet_warm",
+      "stern": "char_rivet_stern",
+      "worried": "char_rivet_worried",
+      "surprised": "char_rivet_surprised",
+      "proud": "char_rivet_proud"
     }
   },
   "volt": {
@@ -40,6 +58,39 @@
       "friendly": "/assets/characters/omni/friendly.webp",
       "alert": "/assets/characters/omni/alert.webp",
       "cadet": "/assets/characters/omni/cadet.webp"
+    }
+  },
+  "glitch": {
+    "name": "Glitch",
+    "faces": {
+      "neutral": "char_glitch_neutral",
+      "grin": "char_glitch_grin",
+      "focused": "char_glitch_focused",
+      "worried": "char_glitch_worried",
+      "surprised": "char_glitch_surprised",
+      "sad": "char_glitch_sad"
+    }
+  },
+  "ezra": {
+    "name": "Ezra",
+    "faces": {
+      "neutral": "char_ezra_neutral",
+      "smile": "char_ezra_smile",
+      "thoughtful": "char_ezra_thoughtful",
+      "skeptical": "char_ezra_skeptical",
+      "surprised": "char_ezra_surprised",
+      "moved": "char_ezra_moved"
+    }
+  },
+  "june": {
+    "name": "June",
+    "faces": {
+      "neutral": "char_june_neutral",
+      "smile": "char_june_smile",
+      "excited": "char_june_excited",
+      "worried": "char_june_worried",
+      "surprised": "char_june_surprised",
+      "sad": "char_june_sad"
     }
   }
 }

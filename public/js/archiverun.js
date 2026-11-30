@@ -428,7 +428,7 @@
     }
     // the Sentinel notices: its cone swings onto Volt, a red flash, and Volt scurries back to where it started (nobody hurt)
     async function alarm(volt, x0, y0) {
-      S.synth("sweep"); sound.bad();
+      S.play("sfx_sentinel_sweep", { synth: "sweep", vol: 0.9 }); sound.bad(); // the recorded sweep (MED-5), or the synthesized one
       if (view.cone) view.cone.classList.add("caught");
       const fl = el("div", "alarm"); stage.appendChild(fl);
       await wait(900);

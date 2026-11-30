@@ -4,7 +4,7 @@
  *   Browsers only allow sound after a tap or a key, so the loops start on the first one.
  * - Loops (music, ambience) and effects are a path under /assets/ or an asset ID from story-assets.json; an ID not made
  *   yet falls back to its stand-in path, then to a synthesized sound, so a page never waits for audio.
- * - Volt's beeps by feeling are the story player's square-wave beeps (Volt only beeps in Episode 1).
+ * - Volt's beeps by feeling: the recorded sound (sfx_volt_<feel>) when made, else the story player's square-wave beeps.
  * StorySound.init(assets) · loop(name, ref, {stand, vol}) · play(ref, {stand, synth, vol, max}) · synth(name) · beep(feel)
  * · button(el) · on
  */
@@ -84,6 +84,8 @@
 
   function beep(feel) {
     if (!audible()) return 0;
+    const rec = resolve("sfx_volt_" + feel); // the recorded feeling (MED-5) when it's made
+    if (rec) { play(rec, { kind: "sfx" }); return ((A["sfx_volt_" + feel] || {}).secs || 2) * 1000; }
     const c = ctx(); if (!c) return 0;
     const out = c.createGain(); out.gain.value = 0.05; out.connect(c.destination);
     let t = c.currentTime + 0.03;
