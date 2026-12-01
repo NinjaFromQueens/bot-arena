@@ -108,6 +108,15 @@ assert(Story.missionUnlocked(fake, "ep5-a", S({}, {}, { "ep4-a": { done: 1 } }))
 const ep1 = episodes.find((e) => e.id === "ep1");
 assert(ep1 && Story.episodeUnlocked(ep1, episodes, S()) && Story.missionUnlocked(episodes, ep1.missions[0].id, S()), "Episode 1 is open to a new student");
 assert(!Story.missionUnlocked(episodes, ep1.missions[1].id, S()), "its second mission waits for the first");
+// the teacher picks any episode for the class: once the class has taken a student into it, it's open to them
+const withClass = (now, finished = []) => S({}, {}, Story.applyClass(null, { now, finished }, episodes, Date.now()).record.missions);
+assert(!Story.missionUnlocked(episodes, m.id, S()), "without the class, Episode 5 stays locked");
+assert(Story.missionUnlocked(episodes, m.id, withClass({ mission: m.id, step: "briefing" })), "the teacher started Episode 5 with the class: from its briefing on, the student can open the mission page");
+assert(Story.missionUnlocked(episodes, m.id, withClass({ mission: m.id, step: "discover" })), "and later steps too (the story bar's Back to the mission works)");
+assert(Story.episodeUnlocked(ep5, episodes, withClass({ mission: m.id, step: "build" })), "and its episode is open to them on the map");
+const after = withClass(null, [m.id]);
+assert(Story.missionDone(m, after) && Story.missionUnlocked(episodes, m.id, after), "after the class finished it, the student can open it again (Scenes you've seen)");
+assert(!Story.missionUnlocked(episodes, ep1.missions[1].id, after), "class play elsewhere doesn't skip Episode 1's order");
 
 // the class's progress on a student's record (PF-3): the one rule the game page and the mission bar both use
 let out = Story.applyClass(null, { now: { mission: m.id, step: "build" }, finished: [] }, episodes, 5);

@@ -38,16 +38,21 @@
     const k = STEPS.indexOf(step);
     return stepDone(m, step, saved) || STEPS.slice(0, k).every((s) => stepDone(m, s, saved));
   }
-  // an episode opens when every core mission of the one before it is done, with no exceptions: an episode whose
-  // previous one isn't built yet stays locked (Duron, Nov 30). Episode 1 is where the season starts.
+  // the student reached this mission already: only the mission page (behind the locks) and the class signal
+  // (Story.applyClass, wherever the teacher took the class) write a mission into the record
+  const reached = (m, saved) => !!(saved.record && saved.record.missions && saved.record.missions[m.id]);
+  // Playing alone, an episode opens only when every core mission of the one before it is done: an episode whose
+  // previous one isn't built yet stays locked (Duron, Nov 30). The teacher picks any episode for the class, so one the
+  // class played with this student is open to them afterwards too. Episode 1 is where the season starts.
   function episodeUnlocked(ep, episodes, saved) {
-    if (ep.num === 1) return true;
+    if (ep.num === 1 || ep.missions.some((m) => reached(m, saved))) return true;
     const prev = episodes.find((e) => e.num === ep.num - 1);
     return !!prev && prev.missions.filter((m) => m.core).every((m) => missionDone(m, saved));
   }
-  // a mission opens when the one before it in its episode is done
+  // a mission opens when the one before it in its episode is done, or once the student has reached it (with the class)
   function missionUnlocked(episodes, id, saved) {
     const f = find(episodes, id); if (!f) return false;
+    if (reached(f.mission, saved)) return true;
     if (!episodeUnlocked(f.episode, episodes, saved)) return false;
     return f.index === 0 || missionDone(f.episode.missions[f.index - 1], saved);
   }
