@@ -29,8 +29,35 @@
   $("tier").onchange = () => socket.emit("host:settings", { tier: $("tier").value });
   // the teacher's mute for students' devices (any time); the server passes it on to every page they have open
   $("classmute").onclick = () => socket.emit("host:settings", { quiet: $("classmute").getAttribute("aria-pressed") !== "true" });
-  const muteLabel = (s) => { const q = !!(s && s.settings && s.settings.quiet), b = $("classmute"); b.setAttribute("aria-pressed", String(q)); b.textContent = q ? "Students: muted" : "Students: sound on"; };
+  const muteLabel = (s) => { const q = !!(s && s.settings && s.settings.quiet), b = $("classmute"); b.setAttribute("aria-pressed", String(q)); b.textContent = q ? "Students: muted" : "Students: sound on"; $("classnote").hidden = !q; };
   $("readalong").onchange = () => socket.emit("host:settings", { read: $("readalong").value === "1" });
+  // Class settings (reading, students' sound, chat) live in one dialog, reachable from the header in every phase
+  $("classbtn").onclick = () => $("classset").showModal();
+  $("classclose").onclick = () => $("classset").close();
+  $("classset").addEventListener("click", (e) => { if (e.target === $("classset")) $("classset").close(); }); // a click on the dimmed backdrop
+
+  // ---------- the lobby: today's activities ----------
+  // painted pictures on the activity cards, never downloaded with Simple graphics on
+  if (!E.simpleGfx()) document.querySelectorAll("[data-art]").forEach((el) => {
+    const pic = el.classList.contains("pic") ? el : el.querySelector(".pic");
+    pic.style.backgroundImage = `url("/img/host/${el.dataset.art}.webp")`; pic.classList.add("art");
+  });
+  // picking the tournament opens its settings and Start in place of the cards; the tab remembers it across a reload
+  const pickTour = (on) => {
+    $("picks").hidden = on; $("tourset").hidden = !on; ss.set("ba-host-pick", on ? "tour" : null);
+    if (state && state.phase === "lobby") renderLobby();
+  };
+  // focus follows only for the keyboard (a click has e.detail > 0), so a mouse click doesn't pop a tooltip on the projector
+  $("picktour").onclick = (e) => { pickTour(true); if (!e.detail) $("pickback").focus({ preventScroll: true }); };
+  $("pickback").onclick = (e) => { pickTour(false); if (!e.detail) $("picktour").focus({ preventScroll: true }); };
+  if (ss.get("ba-host-pick") === "tour") pickTour(true);
+  // the story card names the class's next mission: the first one this device hasn't marked done in Mission Control
+  fetch("/data/episodes/index.json").then((r) => r.json())
+    .then((ids) => Promise.all(ids.map((id) => fetch(`/data/episodes/${id}.json`).then((r) => r.json()))))
+    .then((eps) => {
+      const done = ls.get("cr-control", { done: {} }).done || {}, T = (t) => (t && typeof t === "object" ? t.recruit : t);
+      for (const ep of eps) for (const m of ep.missions) if (!done[m.id]) { $("nextup").textContent = `Next up: Episode ${ep.num}, ${T(m.title)}`; $("nextup").dataset.has = "1"; if (state) renderStoryAct(); return; }
+    }).catch(() => {});
 
   // ---------- battle stage ----------
   const stage = new BattleStage($("arena"), {
@@ -127,6 +154,7 @@
     if (!state) return;
     $("v-lobby").hidden = state.phase !== "lobby";
     $("v-tour").hidden = state.phase === "lobby";
+    $("boardtitle").textContent = state.phase === "lobby" ? "Class game" : "Bot Arena";
     renderRace(); renderMissions(); renderStoryAct();
     renderChat();
     if (state.phase === "lobby") renderLobby();
@@ -135,8 +163,15 @@
 
   function renderLobby() {
     M.play("garage");
-    const n = state.players.length;
-    $("pcount").textContent = n; $("start").disabled = n < 2; $("emptymsg").hidden = n > 0;
+    const n = state.players.length, over = state.players.filter((p) => p.over).length, picked = !$("tourset").hidden;
+    $("pcount").textContent = n; $("pword").textContent = n === 1 ? "student" : "students"; $("emptymsg").hidden = n > 0;
+    $("start").disabled = n < 2 || over > 0;
+    $("starthint").textContent = n < 2 ? `Waiting for robots: ${n} of 2 needed.`
+      : over ? `${over} ${over === 1 ? "robot is" : "robots are"} over the weight limit. ${over === 1 ? "It needs" : "They need"} to swap a part first.`
+      : `${n} robots ready. Students can't join after it starts.`;
+    $("rivetsay").textContent = !n ? "Get everyone in with the code. Then pick what we're doing today."
+      : picked ? `${n} ${n === 1 ? "recruit is" : "recruits are"} in. When everyone's robot is here, press Start tournament.`
+      : `${n} ${n === 1 ? "recruit is" : "recruits are"} in. Pick what we're doing today, or wait for the rest.`;
     const grid = $("players"), have = new Map([...grid.children].map((el) => [el.dataset.id, el]));
     state.players.forEach((p) => {
       let el = have.get(p.id);
@@ -205,6 +240,7 @@
     const k = state.now ? STEP.indexOf(state.now.step) : -1;
     ad.textContent = k >= 0 ? `In progress: step ${k + 1} of 5, ${NAME[k]}. Open it to go on or end it.` : a.dataset.ad;
     a.classList.toggle("live", k >= 0);
+    $("nextup").hidden = k >= 0 || !$("nextup").dataset.has;
   }
 
   // the fastest Robot Racer lap on each track from this game (checked by the server)

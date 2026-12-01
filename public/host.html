@@ -36,27 +36,64 @@
   .mistable th, .mistable td { text-align: left; padding: 5px 8px; border-top: 1px solid var(--line); white-space: nowrap; }
   .mistable th { position: sticky; top: 0; background: var(--panel); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; border-top: 0; }
   .mistable td.y { color: var(--good); } .mistable td.n { color: var(--bad); }
-  .joinpanel h2 { margin: 0; font-size: 22px; }
+  .joinpanel { border: 1.5px solid #f4652455; background: linear-gradient(180deg, #f465241a, var(--panel) 160px); }
+  .joinpanel h2 { margin: 0; font-size: 24px; }
   .lobbymain { display: grid; gap: 16px; min-width: 0; }
-  .tourpanel { border: 1.5px solid #f4652466; }
-  .sechead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 8px; }
-  .sechead h2 { margin: 6px 0 0; font-size: clamp(24px, 2.4vw, 32px); }
+  /* Commander Rivet's welcome */
+  .rivet { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; padding: 10px 18px 10px 10px; border-radius: 16px; background: linear-gradient(90deg, #f4652424, transparent 75%), var(--panel); border: 1px solid #f465244d; }
+  .rivet img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--orange); background: #f6e7d4; flex: none; }
+  .rivet p { margin: 0; font-size: clamp(18px, 1.7vw, 24px); line-height: 1.3; }
+  .rivet b { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--orange-hi); }
+  /* today's activities: picture cards */
+  .ptitle { margin: 0 0 12px; font-size: clamp(24px, 2.2vw, 32px); }
+  .acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .act { display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 16px; background: var(--bg); border: 2px solid var(--line); color: var(--fg); text-decoration: none; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; }
+  .act:hover, .act:focus-visible { border-color: var(--orange); box-shadow: 0 10px 24px #0008; outline: none; }
+  @media (prefers-reduced-motion: no-preference) { .act:hover, .act:focus-visible { transform: translateY(-3px); } }
+  .act .pic, .tshead .pic { position: relative; display: grid; place-items: center; background: linear-gradient(135deg, var(--panel-hi), var(--bg)) center / cover no-repeat; }
+  .act .pic { aspect-ratio: 16 / 7; }
+  .act .ic { font-size: 40px; }
+  .act .pic.art .ic { display: none; }
+  .act .tx { display: grid; gap: 4px; padding: 10px 14px 14px; }
+  .act b { font-family: var(--display); font-size: clamp(20px, 1.7vw, 24px); line-height: 1.15; }
+  .act .ad { font-size: 15px; color: var(--muted); line-height: 1.35; }
+  .act .nx { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--orange-hi); }
+  .act.rec { border-color: #f46524aa; }
+  .ribbon { position: absolute; left: 10px; top: 10px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; background: var(--orange); color: var(--ink); box-shadow: 0 2px 8px #0006; }
+  .act.live { border-color: var(--orange); } .act.live .ad { color: var(--orange-hi); }
+  .picknote { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+  .picknote b { color: var(--fg); }
+  /* the tournament's setup, once picked */
+  .backlink { font: inherit; font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--muted); background: none; border: 0; padding: 4px 0; margin: 0 0 8px; cursor: pointer; }
+  .backlink:hover, .backlink:focus-visible { color: var(--orange-hi); }
+  .tshead { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 18px; align-items: center; margin-bottom: 14px; }
+  .tshead .pic { aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); }
+  .tshead h2 { margin: 6px 0 4px; font-size: clamp(24px, 2.4vw, 32px); }
   .kicker { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; }
   .kicker.main { background: var(--orange); color: var(--ink); }
-  .kicker.opt { background: var(--panel-hi); color: var(--muted); border: 1px solid var(--line); }
-  .count { font-family: var(--display); font-weight: 700; font-size: 20px; margin-top: 2px; }
-  .count b { color: var(--orange-hi); }
-  .startwrap { display: grid; gap: 4px; justify-items: end; text-align: right; }
-  .startwrap small { color: var(--muted); font-size: 13px; max-width: 22em; }
-  .lead { margin: 0 0 12px; font-size: 17px; color: var(--muted); max-width: 70ch; }
+  .lead { margin: 0; font-size: 17px; color: var(--muted); max-width: 70ch; }
   .lead b { color: var(--fg); }
-  .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-  .act { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--line); color: var(--fg); text-decoration: none; transition: border-color .15s, transform .15s; }
-  .act:hover, .act:focus-visible { border-color: var(--orange); transform: translateY(-2px); }
-  .act .ic { grid-row: span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; background: var(--panel-hi); }
-  .act b { font-family: var(--display); font-size: 18px; }
-  .act .ad { font-size: 14px; color: var(--muted); line-height: 1.3; }
-  .act.live { border-color: var(--orange); } .act.live .ad { color: var(--orange-hi); }
+  .startrow { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
+  .starthint { margin: 0; font-size: 18px; color: var(--muted); }
+  .starthint b { color: var(--fg); }
+  #start:disabled { background: var(--panel-hi); color: var(--muted); box-shadow: none; border: 1px solid var(--line); opacity: 1; }
+  /* who's here */
+  .whohead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .whohead h2 { margin: 0; font-size: clamp(22px, 2vw, 28px); }
+  .whocount { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--muted); }
+  .whocount b { color: var(--orange-hi); font-size: 30px; }
+  /* class settings */
+  #classbtn { display: inline-flex; align-items: center; gap: 6px; }
+  #classbtn .cnote { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 2px 6px; border-radius: 5px; background: var(--bad); color: var(--ink); }
+  .cset { width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; padding: 18px 22px 8px; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  .cset::backdrop { background: #000b; }
+  .csethead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .csethead h2 { margin: 0; font-size: 26px; }
+  .cseti { margin: 4px 0 10px; color: var(--muted); font-size: 16px; }
+  .csec { border-top: 1px solid var(--line); padding: 14px 0; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+  .csec h3 { flex-basis: 100%; margin: 0; }
+  .cchat:not(:has(#chatp)) { display: none; }
+  .cset #chatp { background: none; border: 0; padding: 0; flex-basis: 100%; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .pcard { position: relative; background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px; display: grid; gap: 4px; text-align: center; animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
   .pcard canvas { width: 100%; aspect-ratio: 1; border-radius: 8px; }
@@ -169,6 +206,7 @@
   .award .w { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .award .dt { font-size: 13px; color: var(--muted); }
   @media (max-width: 1000px) { .lobby, .tour { grid-template-columns: minmax(0, 1fr); } .joinpanel { position: static; } }
+  @media (max-width: 640px) { .tshead { grid-template-columns: minmax(0, 1fr); } .tshead .pic { display: none; } .rivet img { width: 48px; height: 48px; } }
 </style>
 </head>
 <body data-page="host">
@@ -176,60 +214,34 @@
   <header class="top">
     <a class="brand" href="/" data-tip="Go to the Circuit Rebels home page.">
       <img class="logo" src="/img/logo.svg" alt="">
-      <div><small>Circuit Rebels</small><h1 style="font-size:28px">Bot Arena</h1></div>
+      <div><small>Circuit Rebels</small><h1 style="font-size:28px" id="boardtitle">Class game</h1></div>
     </a>
     <div class="headright">
       <button class="soundbtn" id="music" type="button" aria-pressed="true" data-tip="Retro 8-bit music on the board (on unless you turn it off): a bouncy lobby tune, a tense riff while students predict, a boss-battle track for fights, and a victory song for the champion. Try it first on the Sound test page.">Music: on</button>
       <button class="soundbtn" id="sound" type="button" aria-pressed="true" data-tip="Sound effects: joins, countdown beeps, hits and KOs.">Sound: on</button>
-      <button class="soundbtn" id="classmute" type="button" aria-pressed="false" data-tip="Mute every student's device in this game: game sounds, music and story scenes. Read-along still reads aloud. Press again to give them their sound back.">Students: sound on</button>
+      <button class="btn ghost" id="classbtn" type="button" aria-haspopup="dialog" data-tip="Reading level, read-along, students' sound and class chat. They apply to everything the class does in this game, and you can change them any time."><span aria-hidden="true">⚙</span> Class settings<span class="cnote" id="classnote" hidden>Students muted</span></button>
       <button class="btn ghost" id="fullscreen" type="button" data-tip="Fill the whole screen. Press Esc to leave.">Full screen</button>
     </div>
   </header>
 
   <p class="warn" id="hostmsg" role="status"></p>
 
-  <!-- LOBBY -->
-  <section id="v-lobby" hidden>
-    <div class="lobby">
-      <div class="panel joinpanel">
-        <h2>Students join here</h2>
-        <p class="step">1. Go to</p>
-        <p class="url" id="joinurl"></p>
-        <p class="step">2. Enter the code</p>
-        <div class="bigcode" id="bigcode">····</div>
-        <p class="step">or scan</p>
-        <div id="qr" aria-label="QR code to join"></div>
-      </div>
-      <div class="lobbymain">
-      <div class="panel tourpanel">
-        <div class="sechead">
-          <div>
-            <span class="kicker main">Main event</span>
-            <h2>Battle Bot Tournament</h2>
-            <p class="count"><b id="pcount">0</b> robots ready</p>
-          </div>
-          <div class="startwrap">
-            <button class="btn huge" id="start" type="button" disabled data-tip="Build the bracket and begin. Needs at least 2 robots. New students can't join after this.">Start tournament</button>
-            <small>Needs at least 2 robots. Students can't join after it starts.</small>
-          </div>
-        </div>
-        <p class="lead">Students build a robot on their device and press <b>Join the tournament</b>. Their robots show up here. When everyone is in, press <b>Start tournament</b>.</p>
-        <div class="settings">
-          <label class="switch" data-tip="The weight limit for every robot in this game. Standard (75 kg) is the balanced one. Lightweight (50 kg) rules out Treads and the Hammer, so students need new plans. Open (100 kg) allows a few extra heavy builds. Robots over the limit are marked TOO HEAVY."><span>Weight class</span>
-            <select id="wclass" aria-label="Weight class"></select></label>
-          <label class="switch" data-tip="Big matches as best of 3: the first robot to win 2 fights moves on, so luck matters less. Each fight is played on the board."><span>Best of 3</span>
-            <select id="bo3" aria-label="Best of 3"><option value="0">Off</option><option value="1">Final</option><option value="2">Semifinals + final</option></select></label>
-          <label class="switch" data-tip="How long students get to predict the winner before each fight."><span>Predict time</span>
-            <select id="ptime2" aria-label="Prediction time"><option value="0">Off</option><option value="8">8 s</option><option value="12">12 s</option><option value="20">20 s</option></select></label>
-          <label class="switch" data-tip="How lessons and missions read on every student's device: Cadet (grades 1 to 3), Recruit (4 to 8) or Operative (9 to 12). Let students choose leaves it to each device."><span>Reading level</span>
-            <select id="tier" aria-label="Reading level"><option value="">Let students choose</option><option value="cadet">Cadet</option><option value="recruit">Recruit</option><option value="operative">Operative</option></select></label>
-          <label class="switch" data-tip="Read-along: the chapter's guide reads each lesson card aloud on students' devices, lighting up the words. On for everyone switches it on for the whole class; Students choose leaves it to each device."><span>Read-along</span>
-            <select id="readalong" aria-label="Read-along"><option value="0">Students choose</option><option value="1">On for everyone</option></select></label>
-        </div>
-        <div class="grid" id="players"></div>
-        <div class="empty" id="emptymsg">Robots will appear here as students join.</div>
-        <p class="small" style="margin-top:12px">To remove a robot (for example, an inappropriate name), click the × on its card twice. · <a href="/soundtest" style="color:inherit" data-tip="Hear the music and sound effects before class (opens the sound test page).">Sound test</a></p>
-      </div>
+  <!-- CLASS SETTINGS: for the whole class, in every activity -->
+  <dialog class="cset" id="classset" aria-labelledby="csettitle">
+    <div class="csethead"><h2 id="csettitle">Class settings</h2><button class="btn" type="button" id="classclose" data-tip="Close class settings (Esc).">Done</button></div>
+    <p class="cseti">These apply to the whole class, in every activity. Change them any time.</p>
+    <section class="csec">
+      <h3>Reading</h3>
+      <label class="switch" data-tip="How lessons and missions read on every student's device: Cadet (grades 1 to 3), Recruit (4 to 8) or Operative (9 to 12). Let students choose leaves it to each device."><span>Reading level</span>
+        <select id="tier" aria-label="Reading level"><option value="">Let students choose</option><option value="cadet">Cadet</option><option value="recruit">Recruit</option><option value="operative">Operative</option></select></label>
+      <label class="switch" data-tip="Read-along: the chapter's guide reads each lesson card aloud on students' devices, lighting up the words. On for everyone switches it on for the whole class; Students choose leaves it to each device."><span>Read-along</span>
+        <select id="readalong" aria-label="Read-along"><option value="0">Students choose</option><option value="1">On for everyone</option></select></label>
+    </section>
+    <section class="csec">
+      <h3>Students' devices</h3>
+      <button class="soundbtn" id="classmute" type="button" aria-pressed="false" data-tip="Mute every student's device in this game: game sounds, music and story scenes. Read-along still reads aloud. Press again to give them their sound back.">Students: sound on</button>
+    </section>
+    <section class="csec cchat">
       <div class="slot" id="chatslot-lobby">
       <div class="panel" id="chatp">
         <h2 style="margin-bottom:8px"><span class="hastip" tabindex="0" data-tip="Students can tap quick messages on their device (like Good game! or Go ZAPPY!). They can't type, so there's nothing to filter. Messages show here and as bubbles over the battle, and disappear when the game ends.">Class chat</span></h2>
@@ -247,24 +259,76 @@
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn ghost" type="button" id="chatclear" data-tip="Clear the chat on the board and on every device.">Clear chat</button><span class="small" id="annmsg"></span></div>
       </div>
       </div>
-      <div class="panel">
-        <div class="sechead"><div><span class="kicker opt">Optional</span><h2>Other class activities</h2></div></div>
-        <p class="lead">Students use the same game code, and their robots stay in the tournament. Open one on this screen, then press <b>Back to the game board</b> to come back here.</p>
-        <div class="acts">
-          <a class="act" href="/control" data-tip="Mission Control: run today's story mission for the class. You move everyone through the briefing, the lesson, practice, the mission and the reward; every student's game page follows you."><span class="ic" aria-hidden="true">🗺️</span><b>Story mission</b><span class="ad">Run today's mission: briefing, lesson, practice, mission, reward.</span></a>
-          <a class="act" href="/raceday" data-tip="Race Day: a Robot Racer Grand Prix. The whole class races at once on their own devices while the board shows it like TV, with points, a podium and awards."><span class="ic" aria-hidden="true">🏁</span><b>Race Day</b><span class="ad">Robot Racer Grand Prix: the whole class races at once.</span></a>
-          <a class="act" href="/speedrun" data-tip="Speed Run: a class math race on real Flying Car Lab numbers. You open each problem, students answer on their devices, then you show the worked answer and the class's common mistakes. Wrong answers never cost points."><span class="ic" aria-hidden="true">⚡</span><b>Speed Run</b><span class="ad">A math race on real Lab numbers. Show the worked answer after each problem.</span></a>
-          <a class="act" href="/lab?present" data-tip="Flying Car Lab class challenge: pick a mission, students submit designs from their devices, and you replay them on the board, ranked."><span class="ic" aria-hidden="true">🚀</span><b>Flying Car challenge</b><span class="ad">Students design a car for a mission. You replay them, ranked.</span></a>
-          <a class="act" href="/learn?present" data-tip="Show a lesson on the board. Its quiz questions pop up on every student's device as a class poll. Come back here any time."><span class="ic" aria-hidden="true">📖</span><b>Present a lesson</b><span class="ad">Show a lesson here. Its quiz pops up on every device.</span></a>
+    </section>
+  </dialog>
+
+  <!-- LOBBY: get everyone in, then pick today's activity -->
+  <section id="v-lobby" hidden>
+    <div class="rivet">
+      <img src="/assets/characters/rivet/warm.webp" alt="" width="64" height="64">
+      <p><b>Commander Rivet</b><span id="rivetsay">Get everyone in with the code. Then pick what we're doing today.</span></p>
+    </div>
+    <div class="lobby">
+      <div class="panel joinpanel">
+        <h2>Students join here</h2>
+        <p class="step">1. Go to</p>
+        <p class="url" id="joinurl"></p>
+        <p class="step">2. Enter the code</p>
+        <div class="bigcode" id="bigcode">····</div>
+        <p class="step">or scan</p>
+        <div id="qr" aria-label="QR code to join"></div>
+      </div>
+      <div class="lobbymain">
+        <div class="panel pickp">
+          <div id="picks">
+            <h2 class="ptitle">What are we doing today?</h2>
+            <div class="acts">
+              <a class="act rec" href="/control" data-art="story" data-tip="Mission Control: run today's story mission for the class. You move everyone through the briefing, the lesson, practice, the mission and the reward; every student's game page follows you."><span class="pic" aria-hidden="true"><span class="ic">🗺️</span><span class="ribbon">Recommended</span></span><span class="tx"><b>Story mission</b><span class="ad">Run today's mission: briefing, lesson, practice, mission, reward.</span><span class="nx" id="nextup" hidden></span></span></a>
+              <button class="act" type="button" id="picktour" data-art="arena" data-tip="The robot tournament: students' robots battle on the board, one match at a time, while everyone else predicts the winner. Opens its settings and the Start button."><span class="pic" aria-hidden="true"><span class="ic">🤖</span></span><span class="tx"><b>Robot tournament</b><span class="ad">Robots battle on the board while the class predicts each winner.</span></span></button>
+              <a class="act" href="/raceday" data-art="race" data-tip="Race Day: a Robot Racer Grand Prix. The whole class races at once on their own devices while the board shows it like TV, with points, a podium and awards."><span class="pic" aria-hidden="true"><span class="ic">🏁</span></span><span class="tx"><b>Race Day</b><span class="ad">A Robot Racer Grand Prix. The whole class races at once.</span></span></a>
+              <a class="act" href="/lab?present" data-art="lab" data-tip="Flying Car Lab class challenge: pick a mission, students submit designs from their devices, and you replay them on the board, ranked."><span class="pic" aria-hidden="true"><span class="ic">🚀</span></span><span class="tx"><b>Flying Car challenge</b><span class="ad">Everyone designs a car for one mission. You replay them, ranked.</span></span></a>
+              <a class="act" href="/speedrun" data-art="speed" data-tip="Speed Run: a class math race on real Flying Car Lab numbers. You open each problem, students answer on their devices, then you show the worked answer and the class's common mistakes. Wrong answers never cost points."><span class="pic" aria-hidden="true"><span class="ic">⚡</span></span><span class="tx"><b>Speed Run</b><span class="ad">A math race on real Lab numbers, with the worked answer after each problem.</span></span></a>
+              <a class="act" href="/learn?present" data-art="lesson" data-tip="Show a lesson on the board. Its quiz questions pop up on every student's device as a class poll. Come back here any time."><span class="pic" aria-hidden="true"><span class="ic">📖</span></span><span class="tx"><b>Present a lesson</b><span class="ad">Teach a lesson here. Its quiz pops up on every device.</span></span></a>
+            </div>
+            <p class="picknote">Every activity uses the same code, and students keep their robots. When one ends, press <b>Back to the game board</b> to come back here.</p>
+          </div>
+          <div id="tourset" hidden>
+            <button class="backlink" type="button" id="pickback" data-tip="Back to all of today's activities. Nothing is lost.">← All activities</button>
+            <div class="tshead">
+              <span class="pic" data-art="arena" aria-hidden="true"></span>
+              <div>
+                <span class="kicker main">Robot tournament</span>
+                <h2>Battle Bot Tournament</h2>
+                <p class="lead">Students build a robot on their device and press <b>Join the tournament</b>. When everyone's robot is in, press <b>Start tournament</b>.</p>
+              </div>
+            </div>
+            <div class="settings">
+              <label class="switch" data-tip="The weight limit for every robot in this game. Standard (75 kg) is the balanced one. Lightweight (50 kg) rules out Treads and the Hammer, so students need new plans. Open (100 kg) allows a few extra heavy builds. Robots over the limit are marked TOO HEAVY."><span>Weight class</span>
+                <select id="wclass" aria-label="Weight class"></select></label>
+              <label class="switch" data-tip="Big matches as best of 3: the first robot to win 2 fights moves on, so luck matters less. Each fight is played on the board."><span>Best of 3</span>
+                <select id="bo3" aria-label="Best of 3"><option value="0">Off</option><option value="1">Final</option><option value="2">Semifinals + final</option></select></label>
+              <label class="switch" data-tip="How long students get to predict the winner before each fight."><span>Predict time</span>
+                <select id="ptime2" aria-label="Prediction time"><option value="0">Off</option><option value="8">8 s</option><option value="12">12 s</option><option value="20">20 s</option></select></label>
+            </div>
+            <div class="startrow">
+              <button class="btn huge" id="start" type="button" disabled data-tip="Build the bracket and begin. Needs at least 2 robots. New students can't join after this.">Start tournament</button>
+              <p class="starthint" id="starthint" role="status">Waiting for robots: 0 of 2 needed.</p>
+            </div>
+          </div>
         </div>
-<div class="misbox" id="misp" hidden>
+        <div class="panel whop">
+          <div class="whohead"><h2>Who's here</h2><span class="whocount"><b id="pcount">0</b> <span id="pword">students</span></span></div>
+          <div class="grid" id="players"></div>
+          <div class="empty" id="emptymsg">Students join with the code. Each one builds a robot, and it pops up here.</div>
+          <p class="small" style="margin-top:12px">To remove a robot (for example, an inappropriate name), click the × on its card twice. · <a href="/soundtest" style="color:inherit" data-tip="Hear the music and sound effects before class (opens the sound test page).">Sound test</a></p>
+        </div>
+        <div class="panel misbox" id="misp" hidden>
           <div class="mishead"><h3><span class="hastip" tabindex="0" data-tip="Missions students ran in the Racer, the Flying Car Lab and Brain Challenges during this game. Only you see this. Numbers stay on the server until the game ends.">Class missions</span></h3>
             <label class="toggle" data-tip="Shows each student's results. Turn it off before projecting."><input type="checkbox" class="misnames"> Show names</label></div>
           <ul class="mislist"></ul>
           <div class="mistable" hidden></div>
         </div>
-        <div class="racebox" id="racep" hidden><h3 data-tip="The fastest lap on each track that students sent from Robot Racer (/race). The server drives every lap again to check the time.">Robot Racer: fastest laps</h3><ol class="leaders"></ol></div>
-      </div>
+        <div class="panel racebox" id="racep" hidden><h3 data-tip="The fastest lap on each track that students sent from Robot Racer (/race). The server drives every lap again to check the time.">Robot Racer: fastest laps</h3><ol class="leaders"></ol></div>
       </div>
     </div>
   </section>
