@@ -38,9 +38,10 @@
     const k = STEPS.indexOf(step);
     return stepDone(m, step, saved) || STEPS.slice(0, k).every((s) => stepDone(m, s, saved));
   }
-  // an episode opens when every core mission of the one before it is done, or when it's marked open (a pilot)
+  // an episode opens when every core mission of the one before it is done, with no exceptions: an episode whose
+  // previous one isn't built yet stays locked (Duron, Nov 30). Episode 1 is where the season starts.
   function episodeUnlocked(ep, episodes, saved) {
-    if (ep.open || ep.num === 1) return true; // the season starts open
+    if (ep.num === 1) return true;
     const prev = episodes.find((e) => e.num === ep.num - 1);
     return !!prev && prev.missions.filter((m) => m.core).every((m) => missionDone(m, saved));
   }
