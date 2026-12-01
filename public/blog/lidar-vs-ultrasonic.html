@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en" class="hp-html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lidar or ultrasonic: which sensor should a robot use? | Circuit Rebels</title>
+<meta name="description" content="Ultrasonic hears glass but misses couches. Lidar sees couches but looks right through glass. How each sensor works, where it fails, and how to choose.">
+<link rel="canonical" href="https://circuitrebels.org/blog/lidar-vs-ultrasonic">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Circuit Rebels">
+<meta property="og:url" content="https://circuitrebels.org/blog/lidar-vs-ultrasonic">
+<meta property="og:title" content="Lidar or ultrasonic: which sensor should a robot use?">
+<meta property="og:description" content="Ultrasonic hears glass but misses couches. Lidar sees couches but looks right through glass. How each sensor works, where it fails, and how to choose.">
+<meta property="og:image" content="https://circuitrebels.org/img/blog/og/lidar-vs-ultrasonic.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two runs through the security wing in the Circuit Rebels story, seen from above. With lidar, the robot bumps a glass display case because the laser passes through the glass. With ultrasonic, the robot notices every glass case and door and gets through.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1a1e">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:modified_time" content="2026-11-30">
+<meta property="article:section" content="Lessons Explained">
+<meta name="author" content="Duron Epps">
+<link rel="icon" href="/img/logo.svg">
+<link rel="alternate" type="application/rss+xml" title="The Circuit Rebels Blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/blog.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://circuitrebels.org/blog/lidar-vs-ultrasonic#post",
+      "headline": "Lidar or ultrasonic: which sensor should a robot use?",
+      "description": "Ultrasonic hears glass but misses couches. Lidar sees couches but looks right through glass. How each sensor works, where it fails, and how to choose.",
+      "abstract": "It depends on what's in the way. Ultrasonic times an echo of sound: it hears glass but misses soft things, tilted walls and anything past about 4 m. Lidar times a flash of laser light: it measures one exact spot out to 12 m or more, but its light goes straight through clear glass. Many robots carry both.",
+      "image": [
+        "https://circuitrebels.org/img/blog/og/lidar-vs-ultrasonic.jpg"
+      ],
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "en",
+      "articleSection": "Lessons Explained",
+      "wordCount": 822,
+      "author": {
+        "@type": "Person",
+        "name": "Duron Epps",
+        "url": "https://circuitrebels.org/#about",
+        "jobTitle": "Founder of Circuit Rebels"
+      },
+      "publisher": {
+        "@id": "https://circuitrebels.org/#org"
+      },
+      "mainEntityOfPage": "https://circuitrebels.org/blog/lidar-vs-ultrasonic"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://circuitrebels.org/blog/lidar-vs-ultrasonic#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can lidar see glass?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually not. A laser goes straight through clear glass, so a glass door can look like an open doorway to a lidar. Sound bounces off glass, so an ultrasonic sensor hears it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why can't an ultrasonic sensor see a couch?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Soft things like couches and curtains soak up the sound instead of echoing it back. The sensor hears nothing and thinks the path is clear. A lidar's laser bounces off the couch, so lidar sees it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How far can lidar and ultrasonic sensors measure?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A typical classroom ultrasonic sensor reaches about 4 meters. A common low-cost lidar reaches 12 meters or more. In the lessons' simulator they reach 4 m and 12 m."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do robot vacuums use lidar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On many robot vacuums, the round bump on top is a spinning lidar. Spinning sweeps one thin laser beam all the way around, measuring thousands of spots every second, so the vacuum can build a map of the room."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is sensor fusion?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Using different kinds of sensors together, so one catches what another misses. A robot with both ultrasonic and lidar can notice glass doors and couches."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Blog",
+          "item": "https://circuitrebels.org/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lessons Explained",
+          "item": "https://circuitrebels.org/blog/topic/lessons-explained"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Lidar or ultrasonic: which sensor should a robot use?",
+          "item": "https://circuitrebels.org/blog/lidar-vs-ultrasonic"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://circuitrebels.org/#org",
+      "name": "Circuit Rebels",
+      "url": "https://circuitrebels.org/",
+      "logo": "https://circuitrebels.org/img/logo.svg",
+      "email": "hello@circuitrebels.org",
+      "description": "Circuit Rebels is a free, browser-based robotics program for grades 5 to 8, made in New York City by Duron Epps. Students learn how machines sense, think and act through 5-minute lessons and class games. No student accounts are needed to play, and it runs on Chromebooks.",
+      "founder": {
+        "@type": "Person",
+        "name": "Duron Epps"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/company/circuit-rebels/",
+        "https://www.facebook.com/circuitrebels1",
+        "https://www.instagram.com/circuitrebels/"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-page="blog" class="hp">
+<a class="hp-skip" href="#main">Skip to the page</a>
+<header class="hp-nav">
+  <div class="hp-in hp-nav-in">
+    <a class="hp-brand" href="/"><img src="/img/logo.svg" width="36" height="36" alt="">Circuit Rebels</a>
+    <nav class="hp-links" aria-label="Site">
+      <a href="/map" data-tip="The Neo Harbor story map: play the story's missions, episode by episode.">Story</a>
+      <a href="/learn" data-tip="Short lessons you can do on your own. Each one has something to try.">Learn</a>
+      <a href="/#games" data-tip="Bot Arena, Robot Racer and the Flying Car Lab.">Games</a>
+      <a href="/#schools" data-tip="For teachers and program leaders: how it runs in class, hosting a game, and the spring pilot.">For Schools</a>
+      <a href="/blog/" data-tip="Articles for teachers about how robots sense, think and act, and how to teach it.">Blog</a>
+      <a href="/#about" data-tip="Who makes Circuit Rebels, and how to reach us.">About</a>
+    </nav>
+    <a class="btn" href="/#joinform" data-tip="Type the code from your teacher's board to join the class game.">Join a game</a>
+  </div>
+</header>
+<main id="main" class="bl">
+<article class="hp-in bl-post">
+  <nav class="bl-crumb" aria-label="Breadcrumb"><a href="/blog/">Blog</a> <span aria-hidden="true">›</span> <a href="/blog/topic/lessons-explained">Lessons Explained</a></nav>
+  <h1>Lidar or ultrasonic: which sensor should a robot use?</h1>
+  <p class="bl-by">By <a href="#author">Duron Epps</a> · <time datetime="2026-11-30">November 30, 2026</time> · 5 min read</p>
+  <img class="bl-hero-img" src="/img/blog/lidar-vs-ultrasonic.webp" alt="Two runs through the security wing in the Circuit Rebels story, seen from above. With lidar, the robot bumps a glass display case because the laser passes through the glass. With ultrasonic, the robot notices every glass case and door and gets through." width="1200" height="675" decoding="async">
+  <div class="bl-answer"><p class="hp-kicker">Quick answer</p><p>It depends on what's in the way. Ultrasonic times an echo of sound: it hears glass but misses soft things, tilted walls and anything past about 4 m. Lidar times a flash of laser light: it measures one exact spot out to 12 m or more, but its light goes straight through clear glass. Many robots carry both.</p></div>
+  <div class="bl-body">
+<p>Ultrasonic and lidar sensors do the same job: they tell a robot how far away things are. They even use the same idea: send something out and time how long it takes to come back. The difference is what they send. Ultrasonic sends sound and lidar sends light, and that one difference decides what each sensor can and can&#39;t see.</p>
+<h2>How does each one measure distance?</h2>
+<p>Both use the same formula, because the signal goes there <strong>and back</strong>:</p>
+<p><strong>distance = speed × time ÷ 2</strong></p>
+<p>What changes is the speed, and the shape of the signal:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Ultrasonic</th>
+<th>Lidar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sends</td>
+<td>A chirp of sound, too high to hear</td>
+<td>A flash of laser light you can&#39;t see</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>About 343 meters per second</td>
+<td>About 30 cm every nanosecond (a billionth of a second)</td>
+</tr>
+<tr>
+<td>A wall 3 m away answers after</td>
+<td>About 17.5 milliseconds</td>
+<td>About 20 nanoseconds</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td>A wide cone (15° to each side in the simulator)</td>
+<td>One thin beam: one exact spot</td>
+</tr>
+<tr>
+<td>Range</td>
+<td>About 4 m</td>
+<td>12 m or more</td>
+</tr>
+</tbody></table>
+<p>Light is about 870,000 times faster than sound, so a lidar needs a super fast timer. A thin beam measures one spot, so many lidars spin to measure thousands of spots every second. Put the dots together and you get a map called a point cloud.</p>
+<h2>What does each one miss?</h2>
+<p>Every sensor has a blind spot. These come straight from the lessons&#39; sensor simulator:</p>
+<table>
+<thead>
+<tr>
+<th>What&#39;s in the way</th>
+<th>Ultrasonic</th>
+<th>Lidar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A glass door</strong></td>
+<td>✓ Sound echoes off glass like any hard wall</td>
+<td>✗ The laser goes straight through</td>
+</tr>
+<tr>
+<td><strong>A couch or curtain</strong></td>
+<td>✗ Soft fabric soaks up the sound</td>
+<td>✓ The laser bounces back</td>
+</tr>
+<tr>
+<td><strong>A wall turned more than 15°</strong></td>
+<td>✗ The sound bounces off to the side</td>
+<td>✓ Light scatters off the wall, so some comes back</td>
+</tr>
+<tr>
+<td><strong>A wall 6 m away</strong></td>
+<td>✗ Too far: the echo is too weak</td>
+<td>✓ Well inside its range</td>
+</tr>
+</tbody></table>
+<p>Lidar has other weak spots too: mirrors bounce the laser away, and fog or heavy rain scatter it.</p>
+<p>When a sensor misses something, the robot doesn&#39;t know it missed. It hears no echo or sees no reflection, so it decides the path is clear and drives on. That&#39;s the Sense step failing, even though the Think step did exactly what it should.</p>
+<h2>So which should a robot use?</h2>
+<p>Pick for the place the robot will work:</p>
+<ul>
+<li><strong>Ultrasonic</strong> when there&#39;s glass, and when the things to notice are hard and close.</li>
+<li><strong>Lidar</strong> when there are soft things, angled surfaces or long distances, or when the robot needs a map.</li>
+<li><strong>Both</strong> when it has to work everywhere. Using different sensors together is called sensor fusion.</li>
+</ul>
+<p>Real robots do this. Many robot vacuums use lidar to map the room, bump sensors for anything the lidar missed, and infrared cliff sensors underneath so they don&#39;t fall down the stairs.</p>
+<h2>See it in the story</h2>
+<p>In the first episode of the Circuit Rebels story, students guide their robot, Volt, through a dark archive, one sensor at a time. Each area is built on the same simulator, so the right sensor changes from room to room:</p>
+<ul>
+<li><strong>The reading room:</strong> a velvet curtain 1.2 m away, a fallen shelf leaning 35° and a far wall 6 m off. Of Volt&#39;s four sensors, only lidar gets through.</li>
+<li><strong>The security wing:</strong> glass display cases and a glass door. Only ultrasonic gets through. Lidar&#39;s laser passes through the glass, and Volt bumps the case (the picture above).</li>
+<li><strong>The hall at the exit:</strong> glass cases <em>and</em> velvet curtains. No single sensor gets through, but ultrasonic and lidar together do.</li>
+</ul>
+<p>Before each run, students predict whether Volt will make it. After it, they see each checkpoint Volt noticed or missed, and why.</p>
+<h2>Teaching it</h2>
+<p>Ask the class one question before the lesson: <em>&quot;A robot vacuum keeps bumping into a glass door, but its lidar says the way is clear. Which sensor would notice the door?&quot;</em> Let students argue, then test it in the Sensor Showdown. The answer is ultrasonic, because sound bounces off glass.</p>
+<p>The Showdown has three sensors (ultrasonic, lidar and infrared) and five targets, and the goal is to find one thing each sensor can&#39;t see. Have students predict each result before they test it, then compare what they found with the table above.</p>
+<h2>In Bot Arena</h2>
+<p>In Bot Arena the choice is about tactics. The Lidar sensor maps the enemy exactly, so dodging barely works against it, but at 12 kg it&#39;s the heaviest sensor. The Ultrasonic sensor weighs 6 kg; it aims okay and dodges better. Ask students which one fits their robot&#39;s plan, and why.</p>
+
+  </div>
+  <aside class="bl-try" aria-label="Try it free"><p class="hp-kicker">Try it free</p><div class="bl-tries"><a class="bl-tryitem" href="/learn#lesson-lidar" data-tip="Lesson: Lidar: seeing with light"><span class="k">Lesson</span><b>Lidar: seeing with light</b><span class="a">How a spinning laser maps a room, like a robot vacuum or a self-driving car.</span></a><a class="bl-tryitem" href="/learn#lesson-showdown" data-tip="Lesson: Sensor showdown"><span class="k">Lesson</span><b>Sensor showdown</b><span class="a">Ultrasonic vs. lidar vs. infrared: find each sensor's blind spot.</span></a><a class="bl-tryitem" href="/archive?mission=arc-glass" data-tip="Mission: The security wing"><span class="k">Mission</span><b>The security wing</b><span class="a">Will Volt get through without a bump?</span></a></div></aside>
+  <section class="bl-faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions and answers</h2>
+    <h3>Can lidar see glass?</h3>
+    <p>Usually not. A laser goes straight through clear glass, so a glass door can look like an open doorway to a lidar. Sound bounces off glass, so an ultrasonic sensor hears it.</p>
+    <h3>Why can't an ultrasonic sensor see a couch?</h3>
+    <p>Soft things like couches and curtains soak up the sound instead of echoing it back. The sensor hears nothing and thinks the path is clear. A lidar's laser bounces off the couch, so lidar sees it.</p>
+    <h3>How far can lidar and ultrasonic sensors measure?</h3>
+    <p>A typical classroom ultrasonic sensor reaches about 4 meters. A common low-cost lidar reaches 12 meters or more. In the lessons' simulator they reach 4 m and 12 m.</p>
+    <h3>Why do robot vacuums use lidar?</h3>
+    <p>On many robot vacuums, the round bump on top is a spinning lidar. Spinning sweeps one thin laser beam all the way around, measuring thousands of spots every second, so the vacuum can build a map of the room.</p>
+    <h3>What is sensor fusion?</h3>
+    <p>Using different kinds of sensors together, so one catches what another misses. A robot with both ultrasonic and lidar can notice glass doors and couches.</p>
+  </section>
+  <aside class="bl-author" id="author"><img src="/img/logo.svg" width="56" height="56" alt=""><div><b>Duron Epps</b><span>Founder of Circuit Rebels</span><p>Duron Epps made Circuit Rebels. He is a CUNY York College alumnus and a former robotics team software lead, and he teaches robotics on Saturdays in New York City.</p></div></aside>
+</article>
+<section class="hp-in bl-sec" aria-labelledby="more-h"><h2 class="bl-h" id="more-h">Keep reading</h2><div class="bl-three"><article class="bl-card"><a class="bl-pic" href="/blog/how-ultrasonic-sensors-work" tabindex="-1" aria-hidden="true"><img src="/img/blog/ultrasonic-echo.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/how-ultrasonic-sensors-work">How do ultrasonic sensors work, and why can't they see a couch?</a></h3><p class="bl-by">By Duron Epps | November 22, 2026</p></article><article class="bl-card"><a class="bl-pic" href="/blog/what-is-sense-think-act" tabindex="-1" aria-hidden="true"><img src="/img/blog/sense-think-act.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/what-is-sense-think-act">What is Sense-Think-Act? A simple way to teach how robots work</a></h3><p class="bl-by">By Duron Epps | November 22, 2026</p></article><article class="bl-card"><a class="bl-pic" href="/blog/what-is-circuit-rebels" tabindex="-1" aria-hidden="true"><img src="/img/home/hero.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/what-is-circuit-rebels">What is Circuit Rebels?</a></h3><p class="bl-by">By Duron Epps | November 22, 2026</p></article></div></section>
+</main>
+<section class="bl-cta" aria-label="Try Circuit Rebels">
+  <div class="hp-in">
+    <div><p class="hp-kicker">Free for every class</p><h2>Try it with your students</h2><p class="hp-soft">Circuit Rebels is a free, browser-based robotics program for grades 5 to 8, made in New York City by Duron Epps. Students learn how machines sense, think and act through 5-minute lessons and class games. No student accounts are needed to play, and it runs on Chromebooks.</p></div>
+    <div class="bl-ctabtns"><a class="btn big" href="/host" data-tip="Opens the teacher's board with a join code.">Host a class</a><a class="btn big ghost" href="/learn" data-tip="Open the free lessons. Each one takes about 5 minutes.">See the lessons</a></div>
+  </div>
+</section>
+<footer class="hp-foot" id="about">
+  <div class="hp-in">
+    <div class="hp-footcols">
+      <div>
+        <b>Circuit Rebels</b>
+        <p>Circuit Rebels is a free, browser-based robotics program for grades 5 to 8. It is made in New York City by Duron Epps, a CUNY York College alumnus who teaches robotics on Saturdays.</p>
+        <p><a href="mailto:hello@circuitrebels.org" data-tip="Opens an email to hello@circuitrebels.org.">hello@circuitrebels.org</a></p>
+      </div>
+      <div>
+        <h3>Play</h3>
+        <a href="/#joinform">Join a game</a>
+        <a href="/host">Host a game</a>
+        <a href="/practice">Bot Arena</a>
+        <a href="/race">Robot Racer</a>
+        <a href="/lab">Flying Car Lab</a>
+      </div>
+      <div>
+        <h3>Learn</h3>
+        <a href="/learn">Lessons</a>
+        <a href="/blog/">Blog</a>
+        <a href="/map">Story map</a>
+        <a href="/tour">The trailer</a>
+      </div>
+      <div>
+        <h3>Schools</h3>
+        <a href="/#schools">For schools</a>
+        <a href="/#pilot">Founding Programs</a>
+        <a href="/host">Host on the board</a>
+      </div>
+      <div>
+        <h3>Follow</h3>
+        <a href="https://www.linkedin.com/company/circuit-rebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on LinkedIn. Opens in a new tab.">LinkedIn</a>
+        <a href="https://www.facebook.com/circuitrebels1" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Facebook. Opens in a new tab.">Facebook</a>
+        <a href="https://www.instagram.com/circuitrebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Instagram. Opens in a new tab.">Instagram</a>
+        <a href="/blog/feed.xml" data-tip="New posts in your feed reader (RSS).">RSS feed</a>
+      </div>
+    </div>
+    <div class="hp-fine">
+      <span>© 2026 Circuit Rebels. Made in New York City.</span>
+      <span>Story mode and the new labs are in development and may change before launch.</span>
+    </div>
+  </div>
+</footer>
+<script src="/js/tips.js"></script>
+</body>
+</html>

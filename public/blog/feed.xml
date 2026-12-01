@@ -6,7 +6,23 @@
   <atom:link href="https://circuitrebels.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 22 Nov 2026 12:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 30 Nov 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>Lidar or ultrasonic: which sensor should a robot use?</title>
+    <link>https://circuitrebels.org/blog/lidar-vs-ultrasonic</link>
+    <guid isPermaLink="true">https://circuitrebels.org/blog/lidar-vs-ultrasonic</guid>
+    <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+    <category>Lessons Explained</category>
+    <description>It depends on what's in the way. Ultrasonic times an echo of sound: it hears glass but misses soft things, tilted walls and anything past about 4 m. Lidar times a flash of laser light: it measures one exact spot out to 12 m or more, but its light goes straight through clear glass. Many robots carry both.</description>
+  </item>
+  <item>
+    <title>What is a gear ratio? Gear ratios explained with a robot race</title>
+    <link>https://circuitrebels.org/blog/gear-ratios-explained</link>
+    <guid isPermaLink="true">https://circuitrebels.org/blog/gear-ratios-explained</guid>
+    <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+    <category>Lessons Explained</category>
+    <description>A gear ratio says how many times the motor turns for each turn of the wheel. More gearing, like 8:1, makes the wheel turn slower but push harder, so a robot can climb a steep hill. Less gearing, like 4:1, is faster on flat ground but can stall on a hill. The best ratio depends on the track.</description>
+  </item>
   <item>
     <title>What is Sense-Think-Act? A simple way to teach how robots work</title>
     <link>https://circuitrebels.org/blog/what-is-sense-think-act</link>

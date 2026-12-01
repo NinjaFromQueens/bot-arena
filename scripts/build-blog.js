@@ -42,7 +42,7 @@ const GAMES = {
   map: { href: "/map", name: "The story map", about: "Play the story's missions, episode by episode." },
   host: { href: "/host", name: "Host a class game", about: "Put the board on the projector and run a class game with a join code." },
 };
-const MISSION_PAGE = { racer: (id) => `/race?mission=${id}`, lab: (id) => `/lab?mission=${id}`, challenge: (id) => `/practice?mission=${id}#challenges` };
+const MISSION_PAGE = { racer: (id) => `/race?mission=${id}`, lab: (id) => `/lab?mission=${id}`, challenge: (id) => `/practice?mission=${id}#challenges`, archive: (id) => `/archive?mission=${id}` };
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/, DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function check({ config, posts }) {
@@ -68,6 +68,7 @@ function check({ config, posts }) {
     for (const id of [].concat(t.lesson || [])) if (!lessons.has(id)) problems.push(`${at}: no lesson "${id}"`);
     for (const id of [].concat(t.game || [])) if (!GAMES[id]) problems.push(`${at}: no game "${id}" (known: ${Object.keys(GAMES).join(", ")})`);
     for (const id of [].concat(t.mission || [])) if (!missions.has(id)) problems.push(`${at}: no mission "${id}"`);
+    else if (!MISSION_PAGE[missionOf(id).game]) problems.push(`${at}: the mission "${id}" is a ${missionOf(id).game} mission, and the blog has no link for that game yet (MISSION_PAGE)`);
     if (!Array.isArray(p.faq) || p.faq.length < 3 || p.faq.length > 6 || p.faq.some((x) => !x.q || !x.a)) problems.push(`${at}: faq needs 3-6 items, each with q and a`);
     if (!Array.isArray(p.facts)) problems.push(`${at}: "facts" lists each number in the post with its source (an empty list if none)`);
     else for (const f of p.facts) if (!f.claim || !f.source) problems.push(`${at}: each fact needs a claim and a source`);
