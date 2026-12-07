@@ -14,7 +14,6 @@ Last updated: November 30, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| EP1-7 | Episode 1's lessons framed in the story, plus lesson M1 (Measuring and units) | Started Dec 7, 2026. I1 already exists (ECHO-1). Plan first: read lessons 1–5 and Episode 1's scenes, show Duron the plan. Part of F-50 (story as the spine) and F-47 (math track). |
 
 ---
 
@@ -71,6 +70,7 @@ The whole plan is in [docs/racer-plan.md](docs/racer-plan.md): the Nov 15 review
 ## ✅ Recently Completed
 | # | Item | Deployed | Commit |
 |---|---|---|---|
+| EP1-7 | Episode 1's lessons told inside the story: lessons 1–5 and I1 open with a story card that picks up the briefing's question (characters' portraits and lines in all three reading levels; Volt only beeps) and close with a hand-off to the Build; quizzes that pointed outside Episode 1 (Bot Arena, the robot arm) now ask about Volt and the Archive. Lesson M1 Measuring and units is Episode 1's side mission (Glitch's map; numbers from the sensor model; a units matching game; ends on the Archive's sound bench); side lessons never take Up next or Next lesson | Production (circuitrebels.org), Dec 7, 2026; every Episode 1 lesson and M1 walked through at all three levels, desktop and phone, no errors | e02277e, 51ecfd2, 6c08e25 |
 | B-07b | The teacher controls what the class plays (Duron): Mission Control still offers every mission, and once the class has taken a student into one, that mission and its episode are open to the student alone too, so the story bar’s Back to the mission and Scenes you’ve seen work after a class plays Episode 5. Students not in the class still find it locked. Checked locally and live with a real board, game page, mission page and map | Production (circuitrebels.org), Nov 30, 2026 | dfa2815 |
 | B-07 | Episodes unlock strictly in order: Episode 5 showed as ready on the map because its file still had the pilot flag `open`, which skipped the unlock rule. The flag and its rule are gone, so an episode opens only when every core mission of the one before it is done (Episode 5 waits for Episode 4). Checked locally and live: a new student and one who finished Episode 1 both see Episode 5 locked, and its mission page refuses | Production (circuitrebels.org), Nov 30, 2026 | 1c398de |
 | HB-1 | The host lobby redesigned (Duron found it "boring and confusing" and chose "Pick today's activity"): Commander Rivet's welcome, six painted activity cards with Story mission first (Recommended, with the next mission), the tournament's settings and Start opening only when it's picked (Start says what it's waiting for), Who's here with the robots, and reading level, read-along, students' sound and chat in one Class settings panel. Every id and the join flow unchanged. Checked with real joins locally and live (32 checks: code and QR, cards and pictures, next mission, picking, Start waiting for 2, reload, Class settings reaching the server, the tournament starting, Simple graphics, phone) | Production (circuitrebels.org), Nov 30, 2026 | 1f0eb6b |
