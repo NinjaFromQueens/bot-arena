@@ -14,7 +14,7 @@ Last updated: November 30, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| PWR-1 | `power.js`: the Power Lab model and its tests | Plan written Dec 7, 2026: docs/power-lab-plan.md (game card, the rules and numbers, 9 decisions). Waiting on Duron's OK before the model is built. Part of F-30 (Power Lab, Phase 1 item 5). |
+| PWR-1 | `power.js`: the Power Lab model and its tests | Plan approved Dec 7, 2026 (docs/power-lab-plan.md, all nine as recommended). Session 1: circuits; session 2: batteries, solar, the day budget, Gridlock's sense, MISSION. Part of F-30 (Power Lab, Phase 1 item 5). |
 
 ---
 
