@@ -14,6 +14,7 @@ Last updated: November 30, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
+| PWR-1 | `power.js`: the Power Lab model (circuits, series and parallel, resistors and LEDs, batteries, solar, day and night, Gridlock's current sensing) and its tests | Started Dec 7, 2026, from the approved Episode 2 outline. Part of F-30 (Power Lab, Phase 1 item 5). |
 
 ---
 
@@ -70,6 +71,7 @@ The whole plan is in [docs/racer-plan.md](docs/racer-plan.md): the Nov 15 review
 ## ✅ Recently Completed
 | # | Item | Deployed | Commit |
 |---|---|---|---|
+| B-08 | Duron spotted the hero's "Watch the trailer" button floating as a round play button over the hero text. Cause: YT-7's Episode 0 play button reused the class `hp-play`, which the hero link already had. Renamed to `hp-vplay` | Production (circuitrebels.org), Dec 7, 2026; the hero and Episode 0 checked at desktop and phone size | 8edfd54 |
 | YT-7 | The YouTube channel on the site: the home page plays Episode 0, Before the Silence, under the story intro (our own picture until pressed, then YouTube's privacy-enhanced player with captions; a plain link without JavaScript; VideoObject search data); the home page's and blog's footers link @CircuitRebels; the map's opening card links the episode (student pages link, never embed, since schools often block YouTube); the social kit has the links | Production (circuitrebels.org), Dec 7, 2026; no YouTube request before the press, desktop and phone, no errors | 48ada8e |
 | EP1-7 | Episode 1's lessons told inside the story: lessons 1–5 and I1 open with a story card that picks up the briefing's question (characters' portraits and lines in all three reading levels; Volt only beeps) and close with a hand-off to the Build; quizzes that pointed outside Episode 1 (Bot Arena, the robot arm) now ask about Volt and the Archive. Lesson M1 Measuring and units is Episode 1's side mission (Glitch's map; numbers from the sensor model; a units matching game; ends on the Archive's sound bench); side lessons never take Up next or Next lesson | Production (circuitrebels.org), Dec 7, 2026; every Episode 1 lesson and M1 walked through at all three levels, desktop and phone, no errors | e02277e, 51ecfd2, 6c08e25 |
 | B-07b | The teacher controls what the class plays (Duron): Mission Control still offers every mission, and once the class has taken a student into one, that mission and its episode are open to the student alone too, so the story bar’s Back to the mission and Scenes you’ve seen work after a class plays Episode 5. Students not in the class still find it locked. Checked locally and live with a real board, game page, mission page and map | Production (circuitrebels.org), Nov 30, 2026 | dfa2815 |
