@@ -2,6 +2,12 @@
   "id": "rules",
   "title": "Think: if-then rules",
   "about": "How a robot decides what to do, why the order of its rules matters, and your Bot Arena brain.",
+  "page": {
+    "slug": "if-then-rules-for-robots",
+    "title": "If-then rules: how a robot decides what to do",
+    "answer": "A robot's brain can be a list of if-then rules: IF something is true, THEN do something. The IF part checks a sensor, picking a rule is thinking, and the THEN part runs the motors. Order matters: the robot checks from the top, the first true rule wins, so put special cases first and IF always last.",
+    "summary": "How if-then rules work in a robot's brain, why their order matters, and how to program a Bot Arena robot with them. A free lesson with a robot vacuum."
+  },
   "track": "programming",
   "episode": 4,
   "core": true,

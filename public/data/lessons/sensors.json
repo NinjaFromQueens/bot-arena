@@ -2,6 +2,12 @@
   "id": "sensors",
   "title": "Robot senses",
   "about": "Cameras, ultrasonic, touch and gyro sensors, and how they work.",
+  "page": {
+    "slug": "what-is-a-sensor",
+    "title": "What is a sensor? How robots see, hear and feel",
+    "answer": "A sensor is the part of a robot that notices the world, like our senses. A camera sees colors and shapes but needs light. An ultrasonic sensor measures distance with sound, like a bat. A touch sensor feels a bump, and a gyro feels tilting and turning, like your inner ear.",
+    "summary": "Sensors are a robot's senses: cameras, ultrasonic, touch and gyro sensors, what each one notices, and the echo math. A free 5-minute lesson."
+  },
   "track": "robotics",
   "episode": 1,
   "core": true,

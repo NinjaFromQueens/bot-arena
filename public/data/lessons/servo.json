@@ -2,6 +2,12 @@
   "id": "servo",
   "title": "Servo motors",
   "about": "Motors that move to an exact angle, like the joints of a robot arm.",
+  "page": {
+    "slug": "what-is-a-servo-motor",
+    "title": "What is a servo motor? How servos move to an exact angle",
+    "answer": "A servo is a motor that moves to an angle you choose and holds it. Inside are a small DC motor, gears, a position sensor and a control chip. The computer sends a pulse every 20 ms: about 1.0 ms points it to 0°, 1.5 ms to 90° and 2.0 ms to 180°. If pushed, it pushes back.",
+    "summary": "What's inside a servo, how pulse width (PWM) sets its angle, and how feedback holds it on target. A free 5-minute lesson with a servo simulator."
+  },
   "track": "robotics",
   "episode": 3,
   "core": true,

@@ -2,6 +2,12 @@
   "id": "stepper",
   "title": "Stepper motors",
   "about": "Motors that move in tiny exact steps, like the ones in 3D printers.",
+  "page": {
+    "slug": "how-does-a-stepper-motor-work",
+    "title": "How does a stepper motor work? Steps, 3D printers and skips",
+    "answer": "A stepper motor turns in tiny exact steps as its controller switches coils on one after another. Most take 200 steps per turn, 1.8° each, so 50 steps make a quarter turn. It has no sensor: the controller just counts steps. Too heavy a load or steps sent too fast make it skip steps without knowing.",
+    "summary": "How a stepper motor moves in exact steps, why 3D printers use them, what open loop means, and why steppers skip steps. A free lesson with a simulator."
+  },
   "track": "robotics",
   "episode": 3,
   "core": true,

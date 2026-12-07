@@ -10,6 +10,27 @@
   <url><loc>https://circuitrebels.org/echo</loc></url>
   <url><loc>https://circuitrebels.org/repair</loc></url>
   <url><loc>https://circuitrebels.org/archive</loc></url>
+  <!-- lessons: written by npm run blog -->
+  <url><loc>https://circuitrebels.org/lessons/</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/how-do-robots-work</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/what-is-a-sensor</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/ultrasonic-distance-formula</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/how-does-lidar-work</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/infrared-vs-ultrasonic-vs-lidar</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/if-then-rules-for-robots</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/how-does-a-dc-motor-work</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/what-is-a-servo-motor</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/how-does-a-stepper-motor-work</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/servo-vs-stepper-vs-dc-motor</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/how-does-a-robot-arm-work</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/what-is-torque</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/engineering-trade-offs</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/thrust-to-weight-ratio</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/height-and-landing-speed</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/engineering-design-process</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/real-or-altered-photo</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/why-units-matter</loc></url>
+  <!-- /lessons -->
   <!-- blog: written by npm run blog -->
   <url><loc>https://circuitrebels.org/blog/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://circuitrebels.org/blog/topic/lessons-explained</loc></url>

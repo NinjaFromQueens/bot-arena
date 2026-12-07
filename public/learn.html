@@ -239,6 +239,9 @@
   .qopt .pbar2 i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .3s; }
   .qopt .pn { font-family: var(--mono); font-size: 14px; color: var(--muted); }
   .pollmeta { font-family: var(--mono); font-size: 15px; color: var(--muted); margin: 0; }
+  .libnote { margin: 22px 0 0; font-size: 15px; color: var(--muted); text-align: center; }
+  .libnote a { color: var(--orange-hi); }
+  body.present .libnote { display: none; }
 </style>
 </head>
 <body data-page="learn">
@@ -258,6 +261,7 @@
   <section id="v-list">
     <section class="hero" id="hero"><span class="ptext" id="ptext">Loading the lessons...</span></section>
     <div id="lessons"></div>
+    <p class="libnote">Teachers: every lesson is also <a href="/lessons/" data-tip="The lesson library: each lesson's words, quiz answers and key words on one page you can read or share.">a page you can read and share</a>, with its quiz answers.</p>
   </section>
 
   <section id="v-lesson" class="lesson" hidden>

@@ -2,6 +2,12 @@
   "id": "motorpick",
   "title": "Pick the right motor",
   "about": "DC, servo, stepper or brushless: match each job to the best motor.",
+  "page": {
+    "slug": "servo-vs-stepper-vs-dc-motor",
+    "title": "Servo vs stepper vs DC motor: which one should a robot use?",
+    "answer": "Pick the motor for the job. A DC gearmotor spins nonstop with plenty of torque, so it drives wheels. A servo moves to an exact angle and holds it, so it fits arm joints, steering and grippers. A stepper moves in exact steps without a sensor, for 3D printers. Brushless motors are fast and efficient, for drones.",
+    "summary": "DC gearmotors, servos, steppers and brushless motors: what each is best at and where it's used, from robot cars to drones. A free 5-minute lesson."
+  },
   "track": "robotics",
   "episode": 3,
   "core": true,

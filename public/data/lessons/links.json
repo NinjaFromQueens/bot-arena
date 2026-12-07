@@ -2,6 +2,12 @@
   "id": "links",
   "title": "Links and joints",
   "about": "How a robot arm is built, how far it can reach, and how it works out its angles.",
+  "page": {
+    "slug": "how-does-a-robot-arm-work",
+    "title": "How does a robot arm work? Links, joints and reach",
+    "answer": "A robot arm is a chain of links joined by joints, usually turning joints driven by servos. Each joint that moves on its own adds a degree of freedom; reaching any spot in 3D at any angle takes six. An arm can't reach farther than its links laid end to end: 18 cm plus 14 cm makes 32 cm.",
+    "summary": "Links, joints and degrees of freedom: how a robot arm is built, how far it reaches, and forward vs inverse kinematics. A free lesson with an arm simulator."
+  },
   "track": "robotics",
   "episode": 3,
   "core": true,

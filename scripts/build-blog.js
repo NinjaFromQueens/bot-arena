@@ -81,123 +81,15 @@ function check({ config, posts }) {
 }
 
 // ---------------- pieces ----------------
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const { esc, ld, org, page } = require("../lib/siteshell.js"); // the frame shared with the lesson library
+const Lessons = require("../lib/lessonpages.js");
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const nice = (d) => { const [y, m, day] = d.split("-").map(Number); return `${MONTHS[m - 1]} ${day}, ${y}`; };
 const rfc822 = (d) => new Date(d + "T12:00:00Z").toUTCString();
-const ld = (o) => `<script type="application/ld+json">\n${JSON.stringify(o, null, 2).replace(/</g, "\\u003c")}\n</script>`;
 const postUrl = (site, p) => `${site}/blog/${p.slug}`;
 const ogPath = (p) => `/img/blog/og/${p.slug}.jpg`;
 const minutes = (p) => Math.max(1, Math.round((words(p.body) + words(p.answer) + p.faq.reduce((n, x) => n + words(x.q) + words(x.a), 0)) / 200));
 
-function org(config) {
-  return { "@type": "Organization", "@id": `${config.site}/#org`, name: "Circuit Rebels", url: `${config.site}/`, logo: `${config.site}/img/logo.svg`, email: "hello@circuitrebels.org", description: config.facts,
-    founder: { "@type": "Person", name: config.author.name },
-    sameAs: ["https://www.linkedin.com/company/circuit-rebels/", "https://www.facebook.com/circuitrebels1", "https://www.instagram.com/circuitrebels/", "https://www.youtube.com/@CircuitRebels"] };
-}
-function page(config, o) {
-  o.year = o.year || (config.latest || "2026").slice(0, 4); // from the newest post, so the output doesn't change with the clock
-  return `<!doctype html>
-<html lang="en" class="hp-html">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(o.title)}</title>
-<meta name="description" content="${esc(o.description)}">
-<link rel="canonical" href="${o.canonical}">
-<meta property="og:type" content="${o.ogType || "website"}">
-<meta property="og:site_name" content="Circuit Rebels">
-<meta property="og:url" content="${o.canonical}">
-<meta property="og:title" content="${esc(o.ogTitle || o.title)}">
-<meta property="og:description" content="${esc(o.description)}">
-<meta property="og:image" content="${o.ogImage}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(o.ogAlt)}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1b1a1e">
-${o.extraHead || ""}<link rel="icon" href="/img/logo.svg">
-<link rel="alternate" type="application/rss+xml" title="${esc(config.name)}" href="/blog/feed.xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="/css/style.css">
-<link rel="stylesheet" href="/css/home.css">
-<link rel="stylesheet" href="/css/blog.css">
-${ld(o.jsonld)}
-</head>
-<body data-page="blog" class="hp">
-<a class="hp-skip" href="#main">Skip to the page</a>
-<header class="hp-nav">
-  <div class="hp-in hp-nav-in">
-    <a class="hp-brand" href="/"><img src="/img/logo.svg" width="36" height="36" alt="">Circuit Rebels</a>
-    <nav class="hp-links" aria-label="Site">
-      <a href="/map" data-tip="The Neo Harbor story map: play the story's missions, episode by episode.">Story</a>
-      <a href="/learn" data-tip="Short lessons you can do on your own. Each one has something to try.">Learn</a>
-      <a href="/#games" data-tip="Bot Arena, Robot Racer and the Flying Car Lab.">Games</a>
-      <a href="/#schools" data-tip="For teachers and program leaders: how it runs in class, hosting a game, and the spring pilot.">For Schools</a>
-      <a href="/blog/"${o.here === "blog" ? ' aria-current="page"' : ""} data-tip="Articles for teachers about how robots sense, think and act, and how to teach it.">Blog</a>
-      <a href="/#about" data-tip="Who makes Circuit Rebels, and how to reach us.">About</a>
-    </nav>
-    <a class="btn" href="/#joinform" data-tip="Type the code from your teacher's board to join the class game.">Join a game</a>
-  </div>
-</header>
-<main id="main" class="bl">
-${o.body}
-</main>
-<section class="bl-cta" aria-label="Try Circuit Rebels">
-  <div class="hp-in">
-    <div><p class="hp-kicker">Free for every class</p><h2>Try it with your students</h2><p class="hp-soft">${esc(config.facts)}</p></div>
-    <div class="bl-ctabtns"><a class="btn big" href="/host" data-tip="Opens the teacher's board with a join code.">Host a class</a><a class="btn big ghost" href="/learn" data-tip="Open the free lessons. Each one takes about 5 minutes.">See the lessons</a></div>
-  </div>
-</section>
-<footer class="hp-foot" id="about">
-  <div class="hp-in">
-    <div class="hp-footcols">
-      <div>
-        <b>Circuit Rebels</b>
-        <p>Circuit Rebels is a free, browser-based robotics program for grades 5 to 8. It is made in New York City by Duron Epps, a CUNY York College alumnus who teaches robotics on Saturdays.</p>
-        <p><a href="mailto:hello@circuitrebels.org" data-tip="Opens an email to hello@circuitrebels.org.">hello@circuitrebels.org</a></p>
-      </div>
-      <div>
-        <h3>Play</h3>
-        <a href="/#joinform">Join a game</a>
-        <a href="/host">Host a game</a>
-        <a href="/practice">Bot Arena</a>
-        <a href="/race">Robot Racer</a>
-        <a href="/lab">Flying Car Lab</a>
-      </div>
-      <div>
-        <h3>Learn</h3>
-        <a href="/learn">Lessons</a>
-        <a href="/blog/">Blog</a>
-        <a href="/map">Story map</a>
-        <a href="/tour">The trailer</a>
-      </div>
-      <div>
-        <h3>Schools</h3>
-        <a href="/#schools">For schools</a>
-        <a href="/#pilot">Founding Programs</a>
-        <a href="/host">Host on the board</a>
-      </div>
-      <div>
-        <h3>Follow</h3>
-        <a href="https://www.linkedin.com/company/circuit-rebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on LinkedIn. Opens in a new tab.">LinkedIn</a>
-        <a href="https://www.facebook.com/circuitrebels1" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Facebook. Opens in a new tab.">Facebook</a>
-        <a href="https://www.instagram.com/circuitrebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Instagram. Opens in a new tab.">Instagram</a>
-        <a href="https://www.youtube.com/@CircuitRebels" target="_blank" rel="noopener" data-tip="Watch the Circuit Rebels episodes and Shorts on YouTube. Opens in a new tab.">YouTube</a>
-        <a href="/blog/feed.xml" data-tip="New posts in your feed reader (RSS).">RSS feed</a>
-      </div>
-    </div>
-    <div class="hp-fine">
-      <span>© ${o.year} Circuit Rebels. Made in New York City.</span>
-      <span>Story mode and the new labs are in development and may change before launch.</span>
-    </div>
-  </div>
-</footer>
-<script src="/js/tips.js"></script>
-</body>
-</html>
-`;
-}
 const byline = (config, p) => `By ${esc(config.author.name)} | ${nice(p.date)}`;
 function card(config, p, o = {}) {
   const img = `<a class="bl-pic" href="/blog/${p.slug}" tabindex="-1" aria-hidden="true"><img src="${p.image}" alt="" loading="${o.eager ? "eager" : "lazy"}" decoding="async" width="1200" height="675"></a>`;
@@ -303,7 +195,7 @@ ${posts.map((p) => `  <item>
 </rss>
 `;
 }
-function llms(config, posts) {
+function llms(config, posts, lessons = []) {
   const n = lessonIds().length, line = (name, url, about) => `- [${name}](${url}): ${about}`;
   return `# Circuit Rebels
 
@@ -312,21 +204,29 @@ function llms(config, posts) {
 ## Key pages
 
 ${config.pages.map((p) => line(p.name, config.site + p.path, p.about.replace("{lessons}", n))).join("\n")}
-${posts.length ? `\n## Blog\n\n${line(config.name, `${config.site}/blog/`, config.description)}\n${posts.map((p) => line(p.title, postUrl(config.site, p), p.summary)).join("\n")}\n` : ""}
+${lessons.length ? `\n## Lessons\n\n${line(Lessons.INDEX.title, `${config.site}/lessons/`, Lessons.INDEX.summary)}\n${lessons.map((l) => line(l.title, l.url, l.summary)).join("\n")}\n` : ""}${posts.length ? `\n## Blog\n\n${line(config.name, `${config.site}/blog/`, config.description)}\n${posts.map((p) => line(p.title, postUrl(config.site, p), p.summary)).join("\n")}\n` : ""}
 ## Contact
 
 - Email: hello@circuitrebels.org
 `;
 }
+// a block of sitemap.xml between two markers, put back in place (or added before `before`, or at the end)
+const quote = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function withBlock(current, name, lines, before) {
+  const START = `  <!-- ${name}: written by npm run blog -->`, END = `  <!-- /${name} -->`, block = [START, ...lines, END].join("\n");
+  const s = current.replace(/\r\n/g, "\n");
+  if (s.includes(START)) return s.replace(new RegExp(`${quote(START)}[\\s\\S]*?${quote(END)}`), block);
+  return before && s.includes(before) ? s.replace(before, block + "\n" + before) : s.replace("</urlset>", block + "\n</urlset>");
+}
+// the lesson library's addresses (lib/lessonpages.js): the list, then a page per lesson
+function lessonsSitemapWith(config, lessons, current) {
+  return withBlock(current, "lessons", lessons.length ? [`  <url><loc>${config.site}/lessons/</loc></url>`, ...lessons.map((l) => `  <url><loc>${l.url}</loc></url>`)] : [], "  <!-- blog:");
+}
 function sitemapWith(config, posts, current) {
-  const START = "  <!-- blog: written by npm run blog -->", END = "  <!-- /blog -->";
   const lines = posts.length ? [`  <url><loc>${config.site}/blog/</loc><lastmod>${posts.map((p) => p.updated).sort().pop()}</lastmod></url>`,
     ...config.topics.filter((t) => posts.some((p) => p.topic === t.id)).map((t) => `  <url><loc>${config.site}/blog/topic/${t.id}</loc></url>`),
     ...posts.map((p) => `  <url><loc>${postUrl(config.site, p)}</loc><lastmod>${p.updated}</lastmod></url>`)] : [];
-  const block = [START, ...lines, END].join("\n");
-  const s = current.replace(/\r\n/g, "\n");
-  if (s.includes(START)) return s.replace(new RegExp(`${START.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]*?${END.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`), block);
-  return s.replace("</urlset>", block + "\n</urlset>");
+  return withBlock(current, "blog", lines);
 }
 
 // ---------------- building ----------------
@@ -341,8 +241,9 @@ function render({ content = path.join(ROOT, "content/blog"), drafts = false } = 
     for (const t of config.topics) if (posts.some((p) => p.topic === t.id)) files[`blog/topic/${t.id}.html`] = topicPage(config, t, posts);
     files["blog/feed.xml"] = feed(config, posts);
   }
-  files["llms.txt"] = llms(config, problems.length ? [] : posts);
-  return { files, posts, problems, config, pictures: posts.map((p) => ({ from: p.image, to: ogPath(p) })) };
+  const lessons = Lessons.render().list; // the lesson library's pages, for llms.txt and the sitemap
+  files["llms.txt"] = llms(config, problems.length ? [] : posts, lessons);
+  return { files, posts, lessons, problems, config, pictures: posts.map((p) => ({ from: p.image, to: ogPath(p) })) };
 }
 function sharePicture(out, from, to) { // 1200x630, the post's picture cropped to fill, as JPEG (every platform reads it)
   const src = path.join(PUB, from), dst = path.join(out, to);
@@ -361,7 +262,7 @@ function main(argv) {
   fs.rmSync(path.join(out, "blog"), { recursive: true, force: true }); // the build owns /blog
   for (const [rel, text] of Object.entries(r.files)) { const f = path.join(out, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); }
   if (out === PUB) {
-    const sm = path.join(PUB, "sitemap.xml"); fs.writeFileSync(sm, sitemapWith(r.config, r.posts, fs.readFileSync(sm, "utf8")));
+    const sm = path.join(PUB, "sitemap.xml"); fs.writeFileSync(sm, lessonsSitemapWith(r.config, r.lessons, sitemapWith(r.config, r.posts, fs.readFileSync(sm, "utf8"))));
     const keep = new Set(r.pictures.map((p) => path.basename(p.to))), ogDir = path.join(PUB, "img/blog/og");
     if (fs.existsSync(ogDir)) for (const f of fs.readdirSync(ogDir)) if (!keep.has(f)) fs.unlinkSync(path.join(ogDir, f));
     if (fs.existsSync(ogDir) && !fs.readdirSync(ogDir).length) fs.rmdirSync(ogDir); // only the share pictures' folder: post pictures live in img/blog too
@@ -371,4 +272,4 @@ function main(argv) {
   return 0;
 }
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = { load, check, render, sitemapWith, GAMES };
+module.exports = { load, check, render, sitemapWith, lessonsSitemapWith, GAMES };

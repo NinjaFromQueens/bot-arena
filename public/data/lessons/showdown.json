@@ -2,6 +2,12 @@
   "id": "showdown",
   "title": "Sensor showdown",
   "about": "Ultrasonic vs. lidar vs. infrared: find each sensor's blind spot.",
+  "page": {
+    "slug": "infrared-vs-ultrasonic-vs-lidar",
+    "title": "Infrared vs ultrasonic vs lidar: every sensor's blind spot",
+    "answer": "Every sensor has a blind spot. Ultrasonic hears up to about 4 m but misses soft and tilted things. Lidar reaches 12 m or more but is fooled by clear glass and mirrors. Infrared works only up close, often under 1 m, and misses black things and glass. Real robots combine sensors, called sensor fusion, so one catches another's misses.",
+    "summary": "Ultrasonic, lidar, infrared, camera and touch sensors compared: range, what fools each one, and why robots use sensor fusion. A free 5-minute lesson."
+  },
   "track": "robotics",
   "episode": 1,
   "core": true,

@@ -13,6 +13,28 @@
 - [Host a class game](https://circuitrebels.org/host): The teacher's board: a join code, then a robot tournament, story missions, Race Day, Speed Run or a live lesson
 - [The trailer](https://circuitrebels.org/tour): A short voiced tour of the story, the crew and the games
 
+## Lessons
+
+- [Free robotics lessons for middle school](https://circuitrebels.org/lessons/): Free 5-minute robotics lessons for grades 5 to 8: sensors, motors, gears, robot arms, forces and if-then rules, each with a simulator, a quiz and a game.
+- [How do robots work? Sense, Think, Act explained](https://circuitrebels.org/lessons/how-do-robots-work): Every robot does three jobs on its own: it senses the world, thinks about what to do, and acts. A free 5-minute lesson with a Robot or not? game.
+- [What is a sensor? How robots see, hear and feel](https://circuitrebels.org/lessons/what-is-a-sensor): Sensors are a robot's senses: cameras, ultrasonic, touch and gyro sensors, what each one notices, and the echo math. A free 5-minute lesson.
+- [Ultrasonic distance formula: how echoes measure distance](https://circuitrebels.org/lessons/ultrasonic-distance-formula): Distance = 343 × time ÷ 2: how an ultrasonic sensor times echoes, worked examples in milliseconds, and the three things that fool it. A free lesson.
+- [How does lidar work? Seeing with light, explained](https://circuitrebels.org/lessons/how-does-lidar-work): Lidar times laser flashes to measure distance, spins to map a room as a point cloud, and can't see clear glass. A free 5-minute lesson with a mystery room.
+- [Infrared vs ultrasonic vs lidar: every sensor's blind spot](https://circuitrebels.org/lessons/infrared-vs-ultrasonic-vs-lidar): Ultrasonic, lidar, infrared, camera and touch sensors compared: range, what fools each one, and why robots use sensor fusion. A free 5-minute lesson.
+- [If-then rules: how a robot decides what to do](https://circuitrebels.org/lessons/if-then-rules-for-robots): How if-then rules work in a robot's brain, why their order matters, and how to program a Bot Arena robot with them. A free lesson with a robot vacuum.
+- [How does a DC motor work, and why do robots need gears?](https://circuitrebels.org/lessons/how-does-a-dc-motor-work): How a DC motor spins, why it's fast but weak, how a gearbox trades speed for torque, and what a stall is. A free lesson with a gearbox simulator.
+- [What is a servo motor? How servos move to an exact angle](https://circuitrebels.org/lessons/what-is-a-servo-motor): What's inside a servo, how pulse width (PWM) sets its angle, and how feedback holds it on target. A free 5-minute lesson with a servo simulator.
+- [How does a stepper motor work? Steps, 3D printers and skips](https://circuitrebels.org/lessons/how-does-a-stepper-motor-work): How a stepper motor moves in exact steps, why 3D printers use them, what open loop means, and why steppers skip steps. A free lesson with a simulator.
+- [Servo vs stepper vs DC motor: which one should a robot use?](https://circuitrebels.org/lessons/servo-vs-stepper-vs-dc-motor): DC gearmotors, servos, steppers and brushless motors: what each is best at and where it's used, from robot cars to drones. A free 5-minute lesson.
+- [How does a robot arm work? Links, joints and reach](https://circuitrebels.org/lessons/how-does-a-robot-arm-work): Links, joints and degrees of freedom: how a robot arm is built, how far it reaches, and forward vs inverse kinematics. A free lesson with an arm simulator.
+- [What is torque? Levers and robot arm strength, explained](https://circuitrebels.org/lessons/what-is-torque): Torque = weight × sideways distance: why a weight held far out is harder to hold, what kg·cm means, and why the shoulder works hardest. A free lesson.
+- [What is a trade-off in engineering? Weight limits and choices](https://circuitrebels.org/lessons/engineering-trade-offs): What an engineering trade-off is, shown with Bot Arena's 75 kg weight limit: every strong part costs weight. A free 5-minute lesson with a robot to fix.
+- [What is thrust-to-weight ratio? How a flying car lifts off](https://circuitrebels.org/lessons/thrust-to-weight-ratio): Thrust-to-weight ratio explained with a flying car: Newton's 3rd Law, weight as mass × 9.8, and why the ratio must be above 1.0. A free 5-minute lesson.
+- [Why do higher falls land harder? Height and landing speed](https://circuitrebels.org/lessons/height-and-landing-speed): Why falling from higher lands harder: landing speed ≈ √(2 × 9.8 × height), and why 4 times the height means 2 times the speed. A free 5-minute lesson.
+- [The engineering design process: predict, test, explain, improve](https://circuitrebels.org/lessons/engineering-design-process): Predict, test, explain, improve: the engineering design cycle for students, and the fair test rule of changing one thing at a time. A free 5-minute lesson.
+- [How can you tell if a photo is real or altered? Three checks](https://circuitrebels.org/lessons/real-or-altered-photo): Three evidence checks for spotting an altered photo: impossible dates, shadows that don't match, and copies that disagree. A free media literacy lesson.
+- [Why do units matter? Meters, seconds and converting units](https://circuitrebels.org/lessons/why-units-matter): Why every number needs its unit, how to change centimeters to meters and milliseconds to seconds, and the trap of mixing units. A free 5-minute lesson.
+
 ## Blog
 
 - [The Circuit Rebels Blog](https://circuitrebels.org/blog/): Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.

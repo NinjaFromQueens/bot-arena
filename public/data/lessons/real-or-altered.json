@@ -6,6 +6,12 @@
     "recruit": "Three checks that show whether an old photo is real, or was changed later.",
     "operative": "Three checks for altered sources, and how much evidence a verdict needs."
   },
+  "page": {
+    "slug": "real-or-altered-photo",
+    "title": "How can you tell if a photo is real or altered? Three checks",
+    "answer": "Check the evidence before you decide. Look for a date that can't be right: nothing in a photo can be newer than its date. Look at the shadows: they should all point away from the same light. Compare copies: when copies disagree, trust what most of them show. A real photo passes every check.",
+    "summary": "Three evidence checks for spotting an altered photo: impossible dates, shadows that don't match, and copies that disagree. A free media literacy lesson."
+  },
   "track": "info",
   "episode": 1,
   "core": true,

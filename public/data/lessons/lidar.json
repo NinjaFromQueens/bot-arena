@@ -2,6 +2,12 @@
   "id": "lidar",
   "title": "Lidar: seeing with light",
   "about": "How a spinning laser maps a room, like a robot vacuum or a self-driving car.",
+  "page": {
+    "slug": "how-does-lidar-work",
+    "title": "How does lidar work? Seeing with light, explained",
+    "answer": "Lidar measures distance with light. It fires a tiny flash of invisible laser light and times the reflection: distance = speed of light × time ÷ 2. Light travels about 30 cm in a nanosecond, so lidar needs a very fast timer. Many lidars spin to measure thousands of spots a second, building a map called a point cloud.",
+    "summary": "Lidar times laser flashes to measure distance, spins to map a room as a point cloud, and can't see clear glass. A free 5-minute lesson with a mystery room."
+  },
   "track": "robotics",
   "episode": 1,
   "core": true,

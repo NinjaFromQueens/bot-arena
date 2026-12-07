@@ -2,6 +2,12 @@
   "id": "dcmotor",
   "title": "DC motors and gears",
   "about": "Why robots need gearboxes: trading speed for strength.",
+  "page": {
+    "slug": "how-does-a-dc-motor-work",
+    "title": "How does a DC motor work, and why do robots need gears?",
+    "answer": "A DC motor spins when electricity flows through a coil of wire, turning it into a magnet that the motor's magnets push and pull around. Small motors spin thousands of times a minute but have little torque, so robots use a gearbox: with 20:1 gearing the wheel turns 20 times slower and pushes about 20 times harder.",
+    "summary": "How a DC motor spins, why it's fast but weak, how a gearbox trades speed for torque, and what a stall is. A free lesson with a gearbox simulator."
+  },
   "track": "physics",
   "episode": 3,
   "core": true,

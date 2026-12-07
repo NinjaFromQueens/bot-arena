@@ -2,6 +2,12 @@
   "id": "engineer",
   "title": "Think like an engineer",
   "about": "Predict, test, explain, improve. And why you change one thing at a time.",
+  "page": {
+    "slug": "engineering-design-process",
+    "title": "The engineering design process: predict, test, explain, improve",
+    "answer": "Engineers don't guess; they follow a cycle. Predict what will happen and why, test it, explain the result, then improve by changing something and testing again. The fair test rule: change only one thing at a time. Change two things at once and you can't tell which one caused the result.",
+    "summary": "Predict, test, explain, improve: the engineering design cycle for students, and the fair test rule of changing one thing at a time. A free 5-minute lesson."
+  },
   "track": "engineering",
   "episode": 8,
   "core": false,

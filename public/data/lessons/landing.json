@@ -2,6 +2,12 @@
   "id": "landing",
   "title": "Higher isn't always better",
   "about": "Why flying too high makes a crash landing, and the math behind it.",
+  "page": {
+    "slug": "height-and-landing-speed",
+    "title": "Why do higher falls land harder? Height and landing speed",
+    "answer": "The higher something falls, the faster it hits the ground: landing speed ≈ √(2 × 9.8 × height). It isn't simple doubling. Falling from 4 times as high makes it land only 2 times as fast, but that's still a much harder hit. So engineers fly just high enough, not as high as they can.",
+    "summary": "Why falling from higher lands harder: landing speed ≈ √(2 × 9.8 × height), and why 4 times the height means 2 times the speed. A free 5-minute lesson."
+  },
   "track": "physics",
   "episode": 5,
   "core": true,

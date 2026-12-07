@@ -10,6 +10,12 @@
     "recruit": "Meters, seconds, kilograms: a number means nothing without its unit.",
     "operative": "Units, converting between them, and checking a formula by its units."
   },
+  "page": {
+    "slug": "why-units-matter",
+    "title": "Why do units matter? Meters, seconds and converting units",
+    "answer": "A measurement needs a number and a unit: 2 alone means nothing, but 2 m means 2 meters. To compare two readings, give them the same unit first. 1 m = 100 cm, so 150 cm = 1.5 m. Skip that step and 300 cm can look farther than 4 m, though it's only 3 m.",
+    "summary": "Why every number needs its unit, how to change centimeters to meters and milliseconds to seconds, and the trap of mixing units. A free 5-minute lesson."
+  },
   "track": "math",
   "episode": 1,
   "core": false,

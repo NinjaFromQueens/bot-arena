@@ -2,6 +2,12 @@
   "id": "armtorque",
   "title": "Arm strength: levers and torque",
   "about": "Why a weight far out is harder to hold, and how servo strength is measured.",
+  "page": {
+    "slug": "what-is-torque",
+    "title": "What is torque? Levers and robot arm strength, explained",
+    "answer": "Torque is twisting effort. For an arm, torque = weight × sideways distance from the joint, which is why a water bottle feels heavier held straight out. Hobby servos list strength in kg·cm: a 2 kg·cm servo holds 2 kg at 1 cm, 200 g at 10 cm or 100 g at 20 cm. The shoulder works hardest.",
+    "summary": "Torque = weight × sideways distance: why a weight held far out is harder to hold, what kg·cm means, and why the shoulder works hardest. A free lesson."
+  },
   "track": "physics",
   "episode": 3,
   "core": true,

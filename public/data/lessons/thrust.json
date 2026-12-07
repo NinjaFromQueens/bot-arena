@@ -2,6 +2,12 @@
   "id": "thrust",
   "title": "Thrust vs. weight",
   "about": "How a car can fly: Newton's 3rd Law and the thrust-to-weight ratio.",
+  "page": {
+    "slug": "thrust-to-weight-ratio",
+    "title": "What is thrust-to-weight ratio? How a flying car lifts off",
+    "answer": "Thrust-to-weight is thrust divided by weight. Above 1.0, the thrusters can lift a vehicle by themselves; below 1.0, they can only slow its fall. Weight is mass × 9.8, so a 1,000 kg car weighs about 9.8 kN. Thrust comes from Newton's 3rd Law: push air down hard and the air pushes you up.",
+    "summary": "Thrust-to-weight ratio explained with a flying car: Newton's 3rd Law, weight as mass × 9.8, and why the ratio must be above 1.0. A free 5-minute lesson."
+  },
   "track": "physics",
   "episode": 5,
   "core": true,

@@ -2,6 +2,12 @@
   "id": "robot",
   "title": "What makes a robot?",
   "about": "Sense, Think, Act: the three things every robot does.",
+  "page": {
+    "slug": "how-do-robots-work",
+    "title": "How do robots work? Sense, Think, Act explained",
+    "answer": "A robot works by doing three jobs on its own: it senses, thinks and acts. Sensors like a camera or touch whisker notice the world, a small computer decides what to do, and motors act by driving wheels or moving an arm. A machine missing one of the three, or one where a person makes every decision, isn't a robot.",
+    "summary": "Every robot does three jobs on its own: it senses the world, thinks about what to do, and acts. A free 5-minute lesson with a Robot or not? game."
+  },
   "track": "robotics",
   "episode": 1,
   "core": true,

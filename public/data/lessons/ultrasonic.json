@@ -2,6 +2,12 @@
   "id": "ultrasonic",
   "title": "Ultrasonic: seeing with sound",
   "about": "How a robot measures distance with echoes, and what can fool it.",
+  "page": {
+    "slug": "ultrasonic-distance-formula",
+    "title": "Ultrasonic distance formula: how echoes measure distance",
+    "answer": "An ultrasonic sensor chirps a sound too high to hear and times the echo. Sound travels about 343 meters per second and goes there and back, so distance = 343 × time ÷ 2. An echo after 10 milliseconds means about 1.7 m. Soft things, tilted walls and anything past about 4 m send no echo back.",
+    "summary": "Distance = 343 × time ÷ 2: how an ultrasonic sensor times echoes, worked examples in milliseconds, and the three things that fool it. A free lesson."
+  },
   "track": "robotics",
   "episode": 1,
   "core": true,
