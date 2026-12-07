@@ -14,7 +14,6 @@ Last updated: November 30, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| PWR-1 | `power.js`: the Power Lab model and its tests | Plan approved Dec 7, 2026 (docs/power-lab-plan.md, all nine as recommended). Session 1: circuits; session 2: batteries, solar, the day budget, Gridlock's sense, MISSION. Part of F-30 (Power Lab, Phase 1 item 5). |
 
 ---
 
@@ -71,6 +70,7 @@ The whole plan is in [docs/racer-plan.md](docs/racer-plan.md): the Nov 15 review
 ## ✅ Recently Completed
 | # | Item | Deployed | Commit |
 |---|---|---|---|
+| PWR-1 | Power Lab's model, `power.js`, from the approved plan (docs/power-lab-plan.md): circuits (closed loops, series and parallel, Ohm's law, shorts, burning out, LEDs; Volt's eye resistor table), batteries and runtime, Neo Harbor's sun and panel output (angle, low sun, clouds, shade), the day-and-night budget, Gridlock's current sense, and the mission hookup with tiered explain cards. Nothing on the site uses it yet (PWR-2) | On main, Dec 7, 2026; `npm test` passes (every rule, the plan's tables, every Episode 2 claim, 555 sample mission choices at 3 levels) | 0896329, d2c70f0 |
 | B-08 | Duron spotted the hero's "Watch the trailer" button floating as a round play button over the hero text. Cause: YT-7's Episode 0 play button reused the class `hp-play`, which the hero link already had. Renamed to `hp-vplay` | Production (circuitrebels.org), Dec 7, 2026; the hero and Episode 0 checked at desktop and phone size | 8edfd54 |
 | YT-7 | The YouTube channel on the site: the home page plays Episode 0, Before the Silence, under the story intro (our own picture until pressed, then YouTube's privacy-enhanced player with captions; a plain link without JavaScript; VideoObject search data); the home page's and blog's footers link @CircuitRebels; the map's opening card links the episode (student pages link, never embed, since schools often block YouTube); the social kit has the links | Production (circuitrebels.org), Dec 7, 2026; no YouTube request before the press, desktop and phone, no errors | 48ada8e |
 | EP1-7 | Episode 1's lessons told inside the story: lessons 1–5 and I1 open with a story card that picks up the briefing's question (characters' portraits and lines in all three reading levels; Volt only beeps) and close with a hand-off to the Build; quizzes that pointed outside Episode 1 (Bot Arena, the robot arm) now ask about Volt and the Archive. Lesson M1 Measuring and units is Episode 1's side mission (Glitch's map; numbers from the sensor model; a units matching game; ends on the Archive's sound bench); side lessons never take Up next or Next lesson | Production (circuitrebels.org), Dec 7, 2026; every Episode 1 lesson and M1 walked through at all three levels, desktop and phone, no errors | e02277e, 51ecfd2, 6c08e25 |
