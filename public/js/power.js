@@ -145,9 +145,288 @@
   const eyeCircuit = (r) => ({ v: VOLT_BATTERY, net: series(part.res(r, "resistor"), { ...PARTS.voltEye, id: "eye" }) });
   const eye = (r) => { const s = solve(eyeCircuit(r)), e = find(s, "eye"); return { r, i: e.before ? e.before.i : e.i, state: e.state }; };
 
+  // ---------------- batteries and devices (E4) ----------------
+  // watt-hours = volts × amp-hours; a battery runs a load for its watt-hours ÷ the load's watts
+  const BATTERIES = [
+    { id: "small", n: { cadet: "Small battery", recruit: "Small battery", operative: "Small battery (12 V, 7 Ah)" }, v: 12, ah: 7, kg: 2.5 },
+    { id: "bank", n: { cadet: "Big battery", recruit: "Battery bank", operative: "Battery bank (12 V, 50 Ah)" }, v: 12, ah: 50, kg: 15 },
+    { id: "double", n: { cadet: "Two big batteries", recruit: "Two car batteries", operative: "Two car batteries (12 V, 100 Ah)" }, v: 12, ah: 100, kg: 30 },
+  ];
+  const wh = (b) => b.v * b.ah;
+  // the Workshop's devices at 12 V, in watts; max is how many there are
+  const DEVICES = [
+    { id: "lamp", n: { cadet: "Lamp", recruit: "Emergency lamp", operative: "Emergency lamp" }, w: 3, max: 4 },
+    { id: "string", n: { cadet: "String lights", recruit: "String lights", operative: "String lights" }, w: 10, max: 1 },
+    { id: "charger", n: { cadet: "Volt's charger", recruit: "Volt's charger", operative: "Volt's charger" }, w: 20, max: 1 },
+    { id: "radio", n: { cadet: "Radio", recruit: "Battery radio", operative: "Battery radio" }, w: 2, max: 1 },
+    { id: "heater", n: { cadet: "Heater", recruit: "Heater", operative: "Heater" }, w: 100, max: 1 },
+    { id: "computer", n: { cadet: "Glitch's computer", recruit: "Glitch's computer", operative: "Glitch's computer" }, w: 60, max: 1 },
+  ];
+  const runtime = (whr, watts) => (watts > 0 ? whr / watts : Infinity);
+  const loadWatts = (counts) => DEVICES.reduce((t, d) => t + d.w * Math.min(d.max, Math.max(0, Math.floor(counts[d.id] || 0))), 0);
+
+  // ---------------- the sun and solar panels (E5) ----------------
+  // Neo Harbor's sun: New York's latitude on an autumn day. It rises in the east at 6:00, is 49° up in the south at noon
+  // and sets in the west at 18:00. A panel gives its rating × how squarely the light hits it (the cosine of the angle
+  // between its face and the sun) × the low-sun factor (morning and evening light crosses more air: nothing at sunrise,
+  // full once the sun is 15° up) × the clouds × the shade (a hard shadow leaves a tenth).
+  const SUN = { rise: 6, set: 18, noon: 49 }, LOW_SUN = 15, SHADE = 0.1, PANEL_W = 100;
+  const SKIES = [
+    { id: "clear", f: 1, n: { cadet: "Sunny", recruit: "Clear sky", operative: "Clear sky" } },
+    { id: "thin", f: 0.5, n: { cadet: "A few clouds", recruit: "Thin clouds", operative: "Thin clouds (half the light)" } },
+    { id: "thick", f: 0.2, n: { cadet: "Very cloudy", recruit: "Thick clouds", operative: "Thick clouds (a fifth of the light)" } },
+  ];
+  const MAST = [[6, 9]]; // the drone mast's shadow falls on its side of the rooftop from sunrise until 9:00
+  const rad = Math.PI / 180;
+  function sun(hour) {
+    const h = ((hour % 24) + 24) % 24, up = h > SUN.rise && h < SUN.set;
+    return { el: up ? SUN.noon * Math.sin(15 * (h - SUN.rise) * rad) : 0, az: 90 + 15 * (h - SUN.rise), up };
+  }
+  const skyAt = (sky, hour) => SKIES[Array.isArray(sky) ? sky[Math.floor(((hour % 24) + 24) % 24)] || 0 : sky || 0] || SKIES[0];
+  const facing = (p, hour) => { const s = sun(hour); return s.up ? Math.sin(s.el * rad) * Math.cos(p.tilt * rad) + Math.cos(s.el * rad) * Math.sin(p.tilt * rad) * Math.cos((s.az - p.face) * rad) : 0; };
+  // a panel { tilt (degrees from flat), face (degrees: 90 east, 180 south, 270 west), shade: [[from, to] hours], w }
+  function panelPower(p, hour, sky) {
+    const s = sun(hour); if (!s.up) return 0;
+    const shaded = (p.shade || []).some(([a, b]) => hour >= a && hour < b);
+    return (p.w || PANEL_W) * Math.max(0, facing(p, hour)) * Math.min(1, s.el / LOW_SUN) * skyAt(sky, hour).f * (shaded ? SHADE : 1);
+  }
+  const STEP = 0.25; // hours: the day is worked out in 15-minute steps
+  const energy = (panels, from, to, sky) => { let t = 0; for (let h = from; h < to - 1e-9; h += STEP) t += panels.reduce((a, p) => a + panelPower(p, h + STEP / 2, sky), 0) * STEP; return t; };
+
+  // ---------------- day and night (E6) ----------------
+  // o: { cap and start (Wh), from (clock hour), hours, panels, sky, loads (device counts, or a function of the clock) }.
+  // Each step: the panels' power in, the devices' power out, the battery between empty and full. When it's empty the
+  // devices go off until the panels catch up.
+  function day(o) {
+    const { cap, from, hours, panels = [], sky = 0 } = o, loadsAt = typeof o.loads === "function" ? o.loads : () => o.loads || {};
+    let charge = o.start == null ? cap : o.start, emptyAfter = null, dark = 0, wasted = 0, full = charge >= cap, inWh = 0, outWh = 0;
+    const timeline = [];
+    for (let k = 0; k < Math.round(hours / STEP); k++) {
+      const t0 = from + k * STEP, mid = t0 + STEP / 2;
+      const sw = panels.reduce((a, p) => a + panelPower(p, mid % 24, sky), 0), lw = loadWatts(loadsAt(mid % 24));
+      let next = charge + (sw - lw) * STEP;
+      if (next < 0) { // it runs out partway through this step
+        const left = charge / (lw - sw); if (emptyAfter == null) emptyAfter = k * STEP + left;
+        dark += STEP - left; next = 0;
+      } else if (charge <= 0 && lw > sw) dark += STEP;
+      if (next > cap) { wasted += next - cap; next = cap; full = true; }
+      inWh += sw * STEP; outWh += Math.min(lw * STEP, charge + sw * STEP);
+      timeline.push({ t: t0 % 24, solar: sw, load: lw, charge: next });
+      charge = next;
+    }
+    return { cap, start: o.start == null ? cap : o.start, end: charge, lasts: emptyAfter == null, emptyAfter, emptyAt: emptyAfter == null ? null : (from + emptyAfter) % 24, darkHours: dark, full, wasted, inWh, outWh, timeline };
+  }
+
+  // ---------------- Gridlock's sense (GRID-1) ----------------
+  // current on a line = watts ÷ volts; Gridlock feels any current over 3 A on the line it's touching
+  const GRIDLOCK = { amps: 3 };
+  const lineCurrent = (watts, volts = WORKSHOP_VOLTS) => watts / volts;
+  const sensed = (amps, threshold = GRIDLOCK.amps) => amps > threshold;
+
+  // ---------------- missions (missions.js) and explain cards (cards.js) ----------------
+  const T = (v, tier) => (v && typeof v === "object" && !Array.isArray(v) ? (v[tier] != null ? v[tier] : v.recruit) : v);
+  const VISIBLE = ["bright", "dim", "veryDim"];
+  const SLOT = ["wire", "gap", "switchOff", "switchOn", "lamp"];
+  const slotPart = (v, id) => [part.wire(id), part.gap(id), part.sw(false, id), part.sw(true, id), { ...PARTS.lamp, id }][v] || part.wire(id);
+  const slotKeys = (ch) => Object.keys(ch).filter((k) => /^s\d+$/.test(k)).sort((a, b) => a.slice(1) - b.slice(1));
+  const nOf = (setting) => (setting === "string10" ? 10 : 3);
+  const panelsOf = (ch) => [1, 2].filter((k) => ch["t" + k] != null).map((k) => ({ tilt: ch["t" + k], face: ch["f" + k], shade: ch["s" + k] ? MAST : [] }));
+  const band = (x, edges) => edges.filter((e) => x >= e).length;
+  const nearEdge = (x, edges, tol) => edges.some((e) => Math.abs(x - e) < tol);
+  const SUN_BANDS = [10, 50], SUN_TOL = 2, HOUR_BANDS = [2, 12], HOUR_TOL = 0.25;
+  const SETTINGS = ["loop", "string3", "string10", "eye", "sun", "roof", "battery", "night"];
+
+  // each setting's run: the answer to everything its missions ask
+  function loopRun(ch) {
+    const keys = slotKeys(ch), s = solve({ v: WORKSHOP_VOLTS, net: series(...keys.map((k) => slotPart(ch[k], k))) });
+    const lamps = s.parts.filter((q) => q.k === "bulb");
+    return { setting: "loop", solve: s, slots: keys.map((k) => SLOT[ch[k]] || "wire"), lamps: lamps.length, lit: lamps.filter((q) => VISIBLE.includes(q.state)).length, bright: lamps.filter((q) => q.state === "bright").length, short: s.short, closed: s.closed };
+  }
+  function stringNet(n, wiring, crack) {
+    const bulbs = Array.from({ length: n }, (_, k) => ({ ...PARTS.stringBulb, id: "b" + (k + 1), broken: k + 1 === crack }));
+    return wiring ? parallel(...bulbs) : series(...bulbs);
+  }
+  function stringRun(ch, setting) {
+    const n = nOf(setting), wiring = ch.wiring ? 1 : 0, crack = ch.crack || 0, s = solve({ v: WORKSHOP_VOLTS, net: stringNet(n, wiring, crack) });
+    const good = s.parts.filter((q) => q.state !== "broken"), lit = s.parts.filter((q) => VISIBLE.includes(q.state)).length;
+    const robust = Array.from({ length: n }, (_, c) => solve({ v: WORKSHOP_VOLTS, net: stringNet(n, wiring, c + 1) })).every((x) => x.parts.every((q) => q.state === "broken" || q.state === "bright"));
+    return { setting, solve: s, n, wiring, crack, lit, bright: good.filter((q) => q.state === "bright").length, good: good.length, state: s.parts[0] && (crack === 1 ? s.parts[1] : s.parts[0]).state, robust };
+  }
+  const sunRun = (ch) => { const p = { tilt: ch.tilt || 0, face: ch.face || 180, shade: ch.shade ? [[0, 24]] : [] }; return { setting: "sun", panel: p, hour: ch.hour, sky: ch.sky || 0, watts: panelPower(p, ch.hour, ch.sky || 0), sun: sun(ch.hour), facing: Math.max(0, facing(p, ch.hour)) }; };
+  const roofRun = (m, ch) => { const ps = panelsOf(ch), by = m.goal.by, from = m.goal.from == null ? SUN.rise : m.goal.from; return { setting: "roof", panels: ps, wh: energy(ps, from, by, ch.sky || 0), from, by, each: ps.map((p) => energy([p], from, by, ch.sky || 0)) }; };
+  const batteryRun = (ch) => { const b = BATTERIES[ch.battery] || BATTERIES[0], d = DEVICES[ch.load] || DEVICES[0]; return { setting: "battery", battery: b, device: d, wh: wh(b), watts: d.w, hours: runtime(wh(b), d.w) }; };
+  const NIGHT = { from: 18, hours: 12, battery: 1 }; // the night: the bank, full at 18:00, until sunrise
+  function nightRun(ch) {
+    const counts = Object.fromEntries(DEVICES.map((d) => [d.id, Math.min(d.max, ch[d.id] || 0)])), b = BATTERIES[NIGHT.battery];
+    const d = day({ cap: wh(b), from: NIGHT.from, hours: NIGHT.hours, loads: counts });
+    return { setting: "night", counts, watts: loadWatts(counts), wh: wh(b), day: d, lasts: d.lasts, essentials: counts.charger >= 1 && counts.lamp >= 1 };
+  }
+  function run(m, ch) {
+    const s = m.setting;
+    if (s === "loop") return loopRun(ch);
+    if (s === "string3" || s === "string10") return stringRun(ch, s);
+    if (s === "eye") return { setting: s, ...eye(ch.r) };
+    if (s === "sun") return sunRun(ch);
+    if (s === "roof") return roofRun(m, ch);
+    if (s === "battery") return batteryRun(ch);
+    if (s === "night") return nightRun(ch);
+    throw new Error("power.js: no setting " + s);
+  }
+
+  const yesNo = (tier) => [{ value: "yes", label: T({ cadet: "Yes", recruit: "Yes", operative: "Yes" }, tier) }, { value: "no", label: T({ cadet: "No", recruit: "No", operative: "No" }, tier) }];
+  const eyeRank = { burnt: 0, tooDim: 1, dim: 2, bright: 3, off: 1 };
+  // how good a run is, to pick the "Try this" change that helps most (and for the test to prove it does)
+  function score(m, r) {
+    switch (r.setting) {
+      case "loop": return r.short ? -1 : r.bright * 10 + r.lit;
+      case "string3": case "string10": return (r.robust ? 1000 : 0) + r.bright * 10 + r.lit;
+      case "eye": return eyeRank[r.state] * 1000; // safe and bright is the goal; no nudge once it's met
+      case "sun": return r.watts;
+      case "roof": return r.wh;
+      case "battery": return Math.min(r.hours, 1e6);
+      case "night": // met (lasts, with the essentials) is the top; otherwise the essentials first, then lasting longer
+        return r.essentials ? (r.lasts ? 2e6 : 1e6 + r.day.emptyAfter * 100) : r.lasts ? 5e5 : r.day.emptyAfter * 100;
+    }
+    return 0;
+  }
+  // the single allowed change (one choice moved) that improves the run most, or null when nothing helps
+  function bestChange(m, ch) {
+    const base = score(m, run(m, ch));
+    let best = null, bestScore = base;
+    for (const k of Object.keys(m.allow || {})) for (const v of m.allow[k]) {
+      if (v === ch[k]) continue;
+      const s = score(m, run(m, Object.assign({}, ch, { [k]: v })));
+      if (s > bestScore + 1e-9) { bestScore = s; best = { [k]: v }; }
+    }
+    return best;
+  }
+
+  const mA = (i) => (i === Infinity ? "far too much" : i >= 0.1 ? `${Math.round(i * 1000)} mA` : `${(i * 1000).toFixed(1).replace(/\.0$/, "")} mA`);
+  const W = (x) => `${x >= 10 ? Math.round(x) : x.toFixed(1).replace(/\.0$/, "")} W`;
+  const H = (x) => (x === Infinity ? "forever" : `${x >= 10 ? Math.round(x) : x.toFixed(1).replace(/\.0$/, "")} hours`);
+  const clock = (h) => { const m = Math.round(h * 60) % (24 * 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+  const STATE_WORD = { bright: { cadet: "bright", recruit: "bright", operative: "at full brightness" }, dim: "dim", veryDim: "very dim", tooDim: { cadet: "too dim to see", recruit: "too dim to see", operative: "too dim to see" }, off: "off", broken: "broken", burnt: "burnt out" };
+
+  // the explain card: a headline, findings, and one change to try (the one that helps most)
+  function report(m, ch, tier = "recruit") {
+    const r = run(m, ch), items = [];
+    let headline, tip;
+    const say = (tone, title, text, terms = []) => items.push({ tone, title: T(title, tier), text: T(text, tier), terms });
+    if (r.setting === "loop") {
+      if (r.short) {
+        headline = { tone: "bad", text: T({ cadet: "Stop! That's a short circuit.", recruit: "Short circuit!", operative: "Short circuit." }, tier) };
+        say("bad", { cadet: "Nothing in the way", recruit: "No lamp in the loop", operative: "Zero resistance" }, { cadet: "The wire goes from the battery straight back to the battery. It gets hot, and that's dangerous.", recruit: "The wire runs from one end of the battery straight to the other, with nothing to slow the current. The wire gets hot and the battery gets damaged.", operative: "With no resistance in the loop, current = volts ÷ resistance has no limit: the wire overheats and the battery is damaged." }, ["circuit"]);
+      } else {
+        const open = r.slots.map((s, i) => [s, i]).filter(([s]) => s === "gap" || s === "switchOff");
+        for (const [s, i] of open) say("bad", { cadet: `Slot ${i + 1}: a gap`, recruit: `Slot ${i + 1}: ${s === "gap" ? "a gap" : "the switch is open"}`, operative: `Slot ${i + 1}: ${s === "gap" ? "a gap" : "an open switch"}` }, { cadet: "The loop has a gap, so nothing can flow around it.", recruit: "The loop isn't closed, so no current can flow around it.", operative: "An open loop: no path, so no current." }, ["circuit"]);
+        if (!r.lamps) say("bad", "No lamp", { cadet: "There's no lamp to light.", recruit: "There's no lamp in the loop.", operative: "There's no lamp in the loop." });
+        else if (r.lamps > 1 && !open.length) say("info", { cadet: "Two lamps", recruit: `${r.lamps} lamps in a row`, operative: `${r.lamps} lamps in series` }, { cadet: "They share the battery's push, so each one is dim.", recruit: "They share the battery's push, so each gets less and glows dimmer.", operative: `Each lamp gets ${WORKSHOP_VOLTS / r.lamps} V of the 12 V, so a fraction of its rated power.` }, ["series"]);
+        else if (r.bright) say("good", { cadet: "A closed loop", recruit: "A closed loop", operative: "A closed loop" }, { cadet: "The push goes from the battery, through the lamp, and back. The lamp lights!", recruit: "Current flows from the battery, through the lamp, and back to the battery. The lamp lights.", operative: "A complete path: 12 V across a 48 Ω lamp drives 0.25 A, its rated 3 W." }, ["circuit"]);
+        headline = { tone: r.bright ? "good" : "bad", text: r.bright ? T({ cadet: "It lights up!", recruit: "The lamp lights!", operative: "The lamp is on." }, tier) : r.lit ? T({ cadet: "It's dim.", recruit: "It lights, but only dimly.", operative: "It glows, dimly." }, tier) : T({ cadet: "It stays dark.", recruit: "The lamp stays dark.", operative: "No current: the lamp is off." }, tier) };
+      }
+    } else if (r.setting === "string3" || r.setting === "string10") {
+      if (r.wiring) {
+        say("good", { cadet: "Each bulb has its own path", recruit: "Parallel: a branch for each bulb", operative: "Parallel branches" }, { cadet: "Every bulb gets the battery's whole push.", recruit: "Every bulb gets the battery's full 12 V push, so each is bright.", operative: `Each branch has the full 12 V; the battery gives the sum, ${r.good} × 0.083 A.` }, ["parallel"]);
+        if (r.crack) say("info", { cadet: "The cracked bulb", recruit: `Bulb ${r.crack} is cracked`, operative: `Bulb ${r.crack}: open` }, { cadet: "Only the cracked bulb is dark. The rest stay on.", recruit: "Its branch is broken, so only that bulb is dark. The other branches don't need it.", operative: "An open branch stops only its own current." }, ["parallel"]);
+      } else if (r.crack) say("bad", { cadet: "One path for all", recruit: "Series: one path for every bulb", operative: "Series: one path" }, { cadet: "The cracked bulb breaks the only path, so every bulb goes dark.", recruit: `Bulb ${r.crack} is cracked, and it's on the only path, so the current stops and every bulb goes dark.`, operative: "One open part opens the whole series loop: no current anywhere." }, ["series"]);
+      else say("bad", { cadet: "They share the push", recruit: "Series: the bulbs share the push", operative: "Series: the voltage is shared" }, { cadet: "Each bulb gets only a little of the push, so they're very dim.", recruit: `Each bulb gets only 1/${r.n} of the battery's 12 V push, so they're ${T(STATE_WORD[r.state] || "dim", tier)}.`, operative: `Each 12 V bulb gets ${(12 / r.n).toFixed(1)} V: 1/${r.n * r.n} of its rated power.` }, ["series"]);
+      headline = { tone: r.robust ? "good" : "bad", text: T(r.robust ? { cadet: "Every good bulb shines!", recruit: "Every good bulb is bright, whichever one cracks.", operative: "Robust: any one bulb can fail." } : r.lit ? { cadet: "Some light, but not right yet.", recruit: "Some light, but one bulb could still darken the rest.", operative: "Not robust: one failure darkens the string." } : { cadet: "The string stays dark.", recruit: "The string stays dark.", operative: "No usable light." }, tier) };
+    } else if (r.setting === "eye") {
+      const formula = `(6 V − 3 V) ÷ ${r.r} Ω = ${mA(r.i)}`;
+      if (r.state === "burnt") say("bad", { cadet: "Too much!", recruit: `${mA(r.i)}: too much current`, operative: formula }, { cadet: "The little resistor lets too much through, and the eye pops.", recruit: `The eye can take 20 mA at most. ${mA(r.i)} is far over, so it burns out.`, operative: "Over the LED's 20 mA maximum: it burns out, and the loop opens." }, ["resistor", "LED"]);
+      else if (r.state === "bright") say("good", { cadet: "Just right", recruit: `${mA(r.i)}: safe and bright`, operative: formula }, { cadet: "The resistor lets just enough through.", recruit: `That's under the eye's 20 mA limit and enough to shine.`, operative: "Under 20 mA and over 5 mA: safe and bright." }, ["resistor", "LED"]);
+      else say("bad", { cadet: "Too little", recruit: `${mA(r.i)}: safe, but ${T(STATE_WORD[r.state], tier)}`, operative: formula }, { cadet: "The big resistor slows it too much, so the eye is dim.", recruit: "A bigger resistor slows the current more. This one slows it so much the eye can barely glow.", operative: "Safe, but under 5 mA: dim." }, ["resistor", "LED"]);
+      headline = { tone: r.state === "bright" ? "good" : "bad", text: T({ burnt: { cadet: "Pop! The eye burnt out.", recruit: "The eye burnt out.", operative: "The LED burnt out." }, bright: { cadet: "Volt's eye glows!", recruit: "Volt's eye is safe and bright.", operative: "Safe and bright." }, dim: { cadet: "It's too dim.", recruit: "Safe, but dim.", operative: "Safe, but dim." }, tooDim: { cadet: "It's too dim to see.", recruit: "Safe, but too dim to see.", operative: "Too dim to see." } }[r.state], tier) };
+    } else if (r.setting === "sun") {
+      const f = Math.round(r.facing * 100);
+      say(f >= 90 ? "good" : f >= 50 ? "info" : "bad", { cadet: "Which way it faces", recruit: "How squarely the sun hits it", operative: "Angle of incidence" }, { cadet: f >= 90 ? "It faces the sun. Great!" : "It isn't facing the sun, so it catches less light.", recruit: `The sunlight hits it ${f >= 90 ? "almost squarely" : f >= 50 ? "at an angle" : "nearly side-on"}: ${f}% as well as facing the sun.`, operative: `cos(angle) = ${r.facing.toFixed(2)}: ${f}% of the light it would catch facing the sun.` }, ["solar panel"]);
+      if (r.sun.up && r.sun.el < LOW_SUN) say("info", { cadet: "The sun is low", recruit: "Low sun", operative: "Low sun" }, { cadet: "Early light is weaker.", recruit: `The sun is only ${Math.round(r.sun.el)}° up, and its light crosses more air, so it's weaker.`, operative: `At ${Math.round(r.sun.el)}° up, the light crosses more air: ${Math.round((r.sun.el / LOW_SUN) * 100)}% strength.` }, ["solar panel"]);
+      if (r.panel.shade.length) say("bad", "In the shade", { cadet: "A shadow covers it.", recruit: "A hard shadow leaves only a tenth of the power.", operative: "Shaded: about 10% (scattered light only)." }, ["solar panel"]);
+      if (r.sky) say("info", T(SKIES[r.sky].n, tier), { cadet: "Clouds block some light.", recruit: `${SKIES[r.sky].f === 0.5 ? "Half" : "A fifth"} of the light gets through.`, operative: `× ${SKIES[r.sky].f}` }, ["solar panel"]);
+      headline = { tone: r.watts >= 50 ? "good" : r.watts >= 10 ? "info" : "bad", text: T({ cadet: r.watts >= 50 ? "Lots of power!" : r.watts >= 10 ? "Some power." : "Almost no power.", recruit: `${W(r.watts)} from the 100 W panel.`, operative: `${W(r.watts)} of 100 W.` }, tier) };
+    } else if (r.setting === "roof") {
+      r.panels.forEach((p, k) => say(r.each[k] >= r.wh / r.panels.length ? "good" : "info", { cadet: `Panel ${k + 1}`, recruit: `Panel ${k + 1}: ${Math.round(r.each[k])} Wh`, operative: `Panel ${k + 1}: ${Math.round(r.each[k])} Wh` }, { cadet: p.shade.length ? "It sat in the mast's shadow this morning." : "It caught the morning sun.", recruit: `${p.shade.length ? "In the mast's shadow until 9:00. " : ""}Tilted ${p.tilt}°, facing ${p.face === 90 ? "east" : p.face === 180 ? "south" : "west"}.`, operative: `Tilt ${p.tilt}°, azimuth ${p.face}°${p.shade.length ? ", shaded 6:00–9:00" : ""}.` }, ["solar panel"]));
+      const met = r.wh >= m.goal.wh;
+      headline = { tone: met ? "good" : "bad", text: T({ cadet: met ? "Enough charge!" : "Not enough charge yet.", recruit: `${Math.round(r.wh)} Wh by ${clock(r.by)}${met ? ": enough." : `: ${Math.round(m.goal.wh)} Wh needed.`}`, operative: `${Math.round(r.wh)} Wh of ${Math.round(m.goal.wh)} Wh by ${clock(r.by)}.` }, tier) };
+    } else if (r.setting === "battery") {
+      say("info", T(r.battery.n, tier), { cadet: "A bigger battery holds more, and it's heavier.", recruit: `${r.wh} Wh, and it weighs ${r.battery.kg} kg.`, operative: `${r.battery.v} V × ${r.battery.ah} Ah = ${r.wh} Wh; ${r.battery.kg} kg.` }, ["battery"]);
+      say("info", T(r.device.n, tier), { cadet: "Things that use more power empty it faster.", recruit: `It uses ${r.watts} W.`, operative: `${r.watts} W = ${(r.watts / 12).toFixed(2)} A at 12 V.` }, ["watt"]);
+      headline = { tone: "info", text: T({ cadet: r.hours >= 12 ? "It lasts all night!" : "It runs out before morning.", recruit: `${r.wh} Wh ÷ ${r.watts} W = ${H(r.hours)}.`, operative: `${r.wh} Wh ÷ ${r.watts} W = ${H(r.hours)}.` }, tier) };
+    } else if (r.setting === "night") {
+      const on = DEVICES.filter((d) => r.counts[d.id]);
+      say(r.lasts ? "good" : "bad", { cadet: "What's on", recruit: `${r.watts} W all night`, operative: `${r.watts} W × 12 h = ${r.watts * 12} Wh` }, { cadet: on.length ? on.map((d) => T(d.n, tier)).join(", ") : "Nothing is on.", recruit: `${on.map((d) => `${T(d.n, tier)}${r.counts[d.id] > 1 ? ` × ${r.counts[d.id]}` : ""}`).join(", ") || "Nothing"}. The battery holds ${r.wh} Wh: ${r.lasts ? "enough for 12 hours." : `empty at ${clock(r.day.emptyAt)}.`}`, operative: `The bank holds ${r.wh} Wh; at ${r.watts} W it lasts ${H(runtime(r.wh, r.watts))}${r.lasts ? ", past sunrise." : `, so it's empty at ${clock(r.day.emptyAt)}.`}` }, ["watt-hour"]);
+      if (!r.essentials) say("bad", { cadet: "Volt needs its charger", recruit: "The essentials", operative: "The essentials" }, { cadet: "Keep Volt's charger and a lamp on.", recruit: "Volt's charger and at least one lamp have to stay on all night.", operative: "Volt's charger and one lamp are required loads." }, []);
+      headline = { tone: r.lasts && r.essentials ? "good" : "bad", text: T(r.lasts ? (r.essentials ? { cadet: "The lights stay on all night!", recruit: "It lasts until sunrise.", operative: "It lasts the night." } : { cadet: "It lasts, but Volt's charger is off.", recruit: "It lasts, but Volt isn't charging.", operative: "It lasts, without the essentials." }) : { cadet: "The battery runs out in the night.", recruit: `Dark at ${clock(r.day.emptyAt)}: the battery ran out.`, operative: `Empty at ${clock(r.day.emptyAt)}.` }, tier) };
+    }
+    const change = bestChange(m, ch);
+    if (change) {
+      const [k, v] = Object.entries(change)[0];
+      const words = {
+        wiring: { cadet: "Give each bulb its own path.", recruit: "Wire the bulbs in parallel, a branch for each, then test again.", operative: "Rewire as parallel branches and test again." },
+        r: { cadet: "Try a different resistor.", recruit: `Try the ${v} Ω resistor${v < ch.r ? ": smaller lets more current through" : ": bigger slows the current more"}.`, operative: `Try ${v} Ω: (6 − 3) ÷ ${v} = ${mA(3 / v)}.` },
+        heater: { cadet: "Turn off the heater.", recruit: "Turn off the heater: it uses 100 W by itself.", operative: "Drop the 100 W heater." },
+        computer: { cadet: "Turn off Glitch's computer.", recruit: "Turn off Glitch's computer: it uses 60 W.", operative: "Drop the 60 W computer." },
+        charger: { cadet: "Turn on Volt's charger.", recruit: "Turn on Volt's charger.", operative: "Add Volt's charger." },
+        lamp: { cadet: "Change how many lamps are on.", recruit: `Use ${v} lamp${v === 1 ? "" : "s"}.`, operative: `Use ${v} lamp${v === 1 ? "" : "s"}.` },
+        string: { cadet: v ? "Turn on the string lights." : "Turn off the string lights.", recruit: v ? "Turn on the string lights (10 W)." : "Turn off the string lights: 10 W.", operative: v ? "Add the 10 W string." : "Drop the 10 W string." },
+        radio: { cadet: v ? "Turn on the radio." : "Turn off the radio.", recruit: v ? "Turn on the radio (2 W)." : "Turn off the radio: 2 W.", operative: v ? "Add the 2 W radio." : "Drop the 2 W radio." },
+        load: { cadet: "Try something that uses less power.", recruit: `Try the ${T(DEVICES[v] ? DEVICES[v].n : "", tier).toLowerCase()} instead: ${DEVICES[v] ? DEVICES[v].w : 0} W.`, operative: `${DEVICES[v] ? DEVICES[v].w : 0} W instead.` },
+      }[k];
+      tip = { text: T(words || { cadet: "Change one thing, then test again.", recruit: "Change one thing, then test again.", operative: "Change one variable and test again." }, tier), change };
+      if (!words && /^s\d+$/.test(k)) tip.text = T({ cadet: `Put a ${SLOT[v] === "lamp" ? "lamp" : "wire"} in slot ${+k.slice(1) + 1}.`, recruit: `In slot ${+k.slice(1) + 1}, put ${SLOT[v] === "lamp" ? "a lamp" : SLOT[v] === "switchOn" ? "a closed switch" : "a wire"}.`, operative: `Slot ${+k.slice(1) + 1}: ${SLOT[v]}.` }, tier);
+      if (!words && /^[tfs][12]$/.test(k)) tip.text = T({ cadet: "Move or turn a panel to face the sun.", recruit: k[0] === "s" ? `Move panel ${k[1]} ${v ? "next to" : "away from"} the mast.` : k[0] === "t" ? `Tilt panel ${k[1]} to ${v}°.` : `Turn panel ${k[1]} to face ${v === 90 ? "east" : v === 180 ? "south" : "west"}.`, operative: `Panel ${k[1]}: ${k[0] === "t" ? `tilt ${v}°` : k[0] === "f" ? `azimuth ${v}°` : v ? "shaded spot" : "open spot"}.` }, tier);
+      if (!words && (k === "tilt" || k === "face" || k === "shade")) tip.text = T({ cadet: "Turn the panel toward the sun.", recruit: k === "shade" ? "Move the panel out of the shadow." : k === "tilt" ? `Tilt it to ${v}°.` : `Turn it to face ${v === 90 ? "east" : v === 180 ? "south" : "west"}.`, operative: k === "shade" ? "Unshade it." : k === "tilt" ? `Tilt ${v}°.` : `Azimuth ${v}°.` }, tier);
+      if (!words && k === "battery") tip.text = T({ cadet: "Try a bigger battery.", recruit: `Try the ${T(BATTERIES[v].n, tier).toLowerCase()} (${wh(BATTERIES[v])} Wh, ${BATTERIES[v].kg} kg).`, operative: `${wh(BATTERIES[v])} Wh instead.` }, tier);
+    } else tip = { text: T({ cadet: "You got it! Try another setup to see what changes.", recruit: "That's the best here. Change one thing to see what it does.", operative: "Optimal among these choices. Vary one thing to test the model." }, tier), change: null };
+    return { headline, items, tip, result: r };
+  }
+
+  const MISSION = {
+    setting: (id) => (SETTINGS.includes(id) ? id : null),
+    clamp: (c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Math.max(0, Math.floor(Number(v) || 0))])),
+    run,
+    predict: {
+      lights: { options: (m, tier) => yesNo(tier), answer: (m, ch) => (loopRun(ch).lit > 0 ? "yes" : "no") },
+      howManyLit: {
+        options: (m, tier) => { const n = nOf(m.setting); return Array.from({ length: n + 1 }, (_, k) => ({ value: k, label: T(k === 0 ? { cadet: "None", recruit: "None", operative: "0" } : k === n ? { cadet: `All ${n}`, recruit: `All ${n}`, operative: String(n) } : String(k), tier) })); },
+        answer: (m, ch) => stringRun(ch, m.setting).lit,
+      },
+      ledResult: {
+        options: (m, tier) => [{ value: 0, label: T({ cadet: "It pops", recruit: "It burns out", operative: "Burns out (over 20 mA)" }, tier) }, { value: 1, label: T({ cadet: "It's too dim", recruit: "Safe, but dim", operative: "Safe, but under 5 mA" }, tier) }, { value: 2, label: T({ cadet: "It glows just right", recruit: "Safe and bright", operative: "Safe and bright (5–20 mA)" }, tier) }],
+        answer: (m, ch) => ({ burnt: 0, bright: 2 }[eye(ch.r).state] ?? 1),
+      },
+      outputBand: {
+        options: (m, tier) => [{ value: 0, label: T({ cadet: "Almost none", recruit: "Under 10 W", operative: "Under 10 W" }, tier) }, { value: 1, label: T({ cadet: "Some", recruit: "10 to 50 W", operative: "10 to 50 W" }, tier) }, { value: 2, label: T({ cadet: "Lots", recruit: "Over 50 W", operative: "Over 50 W" }, tier) }],
+        answer: (m, ch) => band(sunRun(ch).watts, SUN_BANDS),
+        close: (m, ch) => nearEdge(sunRun(ch).watts, SUN_BANDS, SUN_TOL),
+      },
+      lasts: {
+        options: (m, tier) => [{ value: 0, label: T({ cadet: "Not long", recruit: "Under 2 hours", operative: "Under 2 h" }, tier) }, { value: 1, label: T({ cadet: "A few hours", recruit: "2 to 12 hours", operative: "2 to 12 h" }, tier) }, { value: 2, label: T({ cadet: "All night", recruit: "12 hours or more", operative: "12 h or more" }, tier) }],
+        answer: (m, ch) => band(batteryRun(ch).hours, HOUR_BANDS),
+        close: (m, ch) => nearEdge(batteryRun(ch).hours, HOUR_BANDS, HOUR_TOL),
+      },
+      lastsTillSunrise: { options: (m, tier) => yesNo(tier), answer: (m, ch) => (nightRun(ch).lasts ? "yes" : "no") },
+      chargedBy: { options: (m, tier) => yesNo(tier), answer: (m, ch) => (roofRun(m, ch).wh >= m.goal.wh ? "yes" : "no"), close: (m, ch) => Math.abs(roofRun(m, ch).wh - m.goal.wh) < 5 },
+    },
+    goal: {
+      lit: { met: (m, r) => !r.short && r.bright >= 1 },
+      stringRobust: { met: (m, r) => r.robust },
+      safeBright: { met: (m, r) => r.state === "bright" },
+      powerAtLeast: { met: (m, r) => r.watts >= m.goal.w },
+      chargedBy: { met: (m, r) => r.wh >= m.goal.wh },
+      batteryLasts: { met: (m, r) => r.hours >= m.goal.hours },
+      lastsNight: { met: (m, r) => r.lasts && r.essentials },
+    },
+    explain: report,
+  };
+
   return {
     part, series, parallel, PARTS, RESISTORS, VOLT_BATTERY, WORKSHOP_VOLTS,
     LIMITS: { BRIGHT, DIM, VERY_DIM, BULB_BURNS, LED_BRIGHT, LED_DIM },
     resistance: (n) => R(prepare(n)), solve, find, eyeCircuit, eye,
+    BATTERIES, DEVICES, wh, runtime, loadWatts,
+    SUN, SKIES, MAST, LOW_SUN, SHADE, PANEL_W, STEP, sun, facing, panelPower, energy, day,
+    GRIDLOCK, lineCurrent, sensed,
+    SETTINGS, SLOT, MISSION, report, score, bestChange, T,
   };
 });

@@ -103,4 +103,112 @@ const V = P.WORKSHOP_VOLTS;
   for (const r of P.RESISTORS) assert.deepStrictEqual(P.eye(r), P.eye(r), "the same circuit always gives the same answer");
 }
 
-console.log(`Power tests passed (circuits; Volt's eye: ${P.RESISTORS.map((r) => `${r} Ω ${P.eye(r).state}`).join(", ")})`);
+// ---- E4: batteries, devices and runtime ----
+{
+  assert.deepStrictEqual(P.BATTERIES.map(P.wh), [84, 600, 1200], "watt-hours = volts × amp-hours (the small battery, the bank, two car batteries)");
+  assert(P.BATTERIES.every((b, k) => k === 0 || (P.wh(b) > P.wh(P.BATTERIES[k - 1]) && b.kg > P.BATTERIES[k - 1].kg)), "a bigger battery holds more and weighs more");
+  near(P.runtime(600, 44), 13.64, 0.01, "the bank runs the night's essentials (44 W) for 13.6 hours");
+  near(P.runtime(600, 144), 4.17, 0.01, "with the heater too (144 W), about 4 hours");
+  assert.strictEqual(P.runtime(600, 0), Infinity, "nothing on, nothing used");
+  assert.strictEqual(P.loadWatts({ lamp: 4, string: 1, charger: 1, radio: 1 }), 44, "four lamps, the string lights, Volt's charger and the radio: 44 W");
+  assert.strictEqual(P.loadWatts({ lamp: 9, heater: 3 }), 112, "there are only four lamps and one heater");
+}
+
+// ---- E5: the sun and solar panels: the plan's table ----
+{
+  const flat = { tilt: 0, face: 180 }, south = { tilt: 35, face: 180 }, east = { tilt: 60, face: 90 };
+  const table = [[flat, 19, 75, 591], [south, 27, 99, 814], [east, 78, 38, 432]];
+  for (const [p, seven, noon, all] of table) {
+    near(P.panelPower(p, 7), seven, 1, `panel (tilt ${p.tilt}°, face ${p.face}°) at 7:00`);
+    near(P.panelPower(p, 12), noon, 1, `panel (tilt ${p.tilt}°, face ${p.face}°) at noon`);
+    near(P.energy([p], 6, 18), all, 1, `panel (tilt ${p.tilt}°, face ${p.face}°) all day`);
+  }
+  assert(P.panelPower(east, 7) > P.panelPower(flat, 7) && P.panelPower(east, 7) > P.panelPower(south, 7), "at sunrise, facing the rising sun beats lying flat or facing south");
+  assert(P.energy([south], 6, 18) > P.energy([flat], 6, 18) && P.energy([south], 6, 18) > P.energy([east], 6, 18), "over the whole day, tilted toward the south wins");
+  for (const h of [0, 3, 6, 18, 21]) assert.strictEqual(P.panelPower(south, h), 0, `no sun, no power (${h}:00)`);
+  near(P.panelPower({ ...south, shade: [[0, 24]] }, 12), P.panelPower(south, 12) * P.SHADE, 1e-9, "a hard shadow leaves a tenth");
+  near(P.panelPower(south, 12, 1), P.panelPower(south, 12) / 2, 1e-9, "thin clouds let half the light through");
+  near(P.panelPower(south, 12, 2), P.panelPower(south, 12) / 5, 1e-9, "thick clouds, a fifth");
+  assert(P.panelPower(east, 6.5) < P.panelPower(east, 7.5), "low sun is weaker: the morning grows stronger");
+  near(P.sun(12).el, 49, 1e-9, "the sun is 49° up at noon");
+  assert(P.sun(7).az < 180 && P.sun(17).az > 180, "it rises in the east and sets in the west");
+  const mast = P.energy([{ ...east, shade: P.MAST }], 6, 9), open = P.energy([east], 6, 9);
+  assert(mast < open / 2, "the drone mast's shadow costs a panel most of its morning");
+}
+
+// ---- E6: day and night ----
+{
+  const night = P.day({ cap: 600, from: 18, hours: 12, loads: { lamp: 4, string: 1, charger: 1, radio: 1 } });
+  assert(night.lasts && Math.abs(night.end - (600 - 44 * 12)) < 1e-6, "the essentials last the 12-hour night, with 72 Wh to spare");
+  const cold = P.day({ cap: 600, from: 18, hours: 12, loads: { lamp: 4, string: 1, charger: 1, radio: 1, heater: 1 } });
+  assert(!cold.lasts && Math.abs(cold.emptyAt - (18 + 600 / 144)) < 1e-6, "with the heater the bank is empty at about 22:10, long before sunrise");
+  near(cold.darkHours, 12 - 600 / 144, 1e-6, "and dark for the rest of the night");
+  const south = { tilt: 35, face: 180 };
+  const clear = P.day({ cap: 600, start: 0, from: 6, hours: 12, panels: [south, south] });
+  const thick = P.day({ cap: 600, start: 0, from: 6, hours: 12, panels: [south, south], sky: 2 });
+  assert(clear.full && clear.end === 600 && clear.wasted > 0, "two south-facing panels fill the empty bank on a clear day (with power to spare)");
+  assert(!thick.full && thick.end < 400, "under thick clouds they don't");
+  const whole = P.day({ cap: 600, start: 600, from: 18, hours: 24, panels: [south, south], loads: { lamp: 4, string: 1, charger: 1, radio: 1 } });
+  assert(whole.lasts && whole.full, "solar plus battery: run by night, charge by day, for 24 hours");
+}
+
+// ---- Gridlock's sense ----
+{
+  assert(!P.sensed(P.lineCurrent(34)), "34 W (Volt's charger, four lamps, the radio) is 2.8 A: Gridlock can't feel it");
+  assert(P.sensed(P.lineCurrent(44)) && P.sensed(P.lineCurrent(37)), "add the string lights and it feels the Workshop");
+  assert(!P.sensed(P.lineCurrent(36)), "exactly 3 A isn't over its threshold");
+  near(P.lineCurrent(36), 3, 1e-12, "current on a line = watts ÷ volts");
+}
+
+// ---- missions: every setting, every allowed choice, every tier ----
+{
+  const M = require("../public/js/missions.js");
+  M.register("power", P.MISSION);
+  const tiers = ["cadet", "recruit", "operative"];
+  const range = (n) => Array.from({ length: n }, (_, k) => k);
+  const sample = [
+    { setting: "loop", allow: { s0: range(5), s1: range(5), s2: range(5) }, start: { s0: 0, s1: 1, s2: 4 }, predict: { kind: "lights" }, goal: { kind: "lit" } },
+    { setting: "string3", allow: { wiring: [0, 1], crack: range(4) }, start: { wiring: 0, crack: 2 }, predict: { kind: "howManyLit" }, goal: { kind: "stringRobust" } },
+    { setting: "string10", allow: { wiring: [0, 1], crack: range(11) }, start: { wiring: 0, crack: 7 }, predict: { kind: "howManyLit" }, goal: { kind: "stringRobust" } },
+    { setting: "eye", allow: { r: P.RESISTORS }, start: { r: 47 }, predict: { kind: "ledResult" }, goal: { kind: "safeBright" } },
+    { setting: "sun", allow: { tilt: [0, 35, 60, 90], face: [90, 180, 270], shade: [0, 1], sky: [0, 1, 2] }, start: { tilt: 0, face: 180, shade: 0, sky: 0, hour: 7 }, predict: { kind: "outputBand" }, goal: { kind: "powerAtLeast", w: 50 } },
+    { setting: "roof", allow: { t1: [0, 35, 60], f1: [90, 180], s1: [0, 1], t2: [0, 35, 60], f2: [90, 180], s2: [0, 1] }, start: { t1: 0, f1: 180, s1: 1, t2: 0, f2: 180, s2: 0 }, predict: { kind: "chargedBy" }, goal: { kind: "chargedBy", from: 6, by: 9, wh: 250 } },
+    { setting: "battery", allow: { battery: range(3), load: range(6) }, start: { battery: 0, load: 4 }, predict: { kind: "lasts" }, goal: { kind: "batteryLasts", hours: 12 } },
+    { setting: "night", allow: { lamp: range(5), string: [0, 1], charger: [0, 1], radio: [0, 1], heater: [0, 1], computer: [0, 1] }, start: { lamp: 4, string: 1, charger: 1, radio: 1, heater: 1, computer: 0 }, predict: { kind: "lastsTillSunrise" }, goal: { kind: "lastsNight" } },
+  ].map((m, k) => ({ id: "pwr-sample-" + k, game: "power", lesson: "units", ...m, tiers: { recruit: { brief: "b", question: "q" } } }));
+  let runs = 0;
+  for (const m of sample) {
+    assert.deepStrictEqual(M.check(m, ["units"]), [], `${m.setting}: the sample mission is well formed`);
+    const all = M.allChoices(m), met = all.filter((c) => M.result(m, c).goal);
+    assert(met.length > 0 && met.length < all.length, `${m.setting}: some choices meet the goal and some don't`);
+    for (const c of all) {
+      const ch = M.choice(m, c);
+      for (const tier of tiers) {
+        const values = M.options(m, tier).map((o) => o.value), ans = M.answer(m, c);
+        assert(values.includes(ans), `${m.setting} ${JSON.stringify(c)}: the answer ${ans} is one of the options (${tier})`);
+        const card = P.report(m, ch, tier);
+        assert(card.headline && String(card.headline.text).trim() && card.items.length && card.items.every((it) => String(it.title).trim() && String(it.text).trim()) && String(card.tip.text).trim(), `${m.setting} ${JSON.stringify(c)}: a full explain card (${tier})`);
+        if (card.tip.change) {
+          const [k, v] = Object.entries(card.tip.change)[0];
+          assert(m.allow[k] && m.allow[k].includes(v), `${m.setting}: the tip's change is an allowed choice`);
+          assert(P.score(m, P.MISSION.run(m, M.choice(m, Object.assign({}, ch, card.tip.change)))) > P.score(m, P.MISSION.run(m, ch)), `${m.setting} ${JSON.stringify(c)}: "Try this" makes it better`);
+        } else assert(!all.some((o) => Object.keys(o).filter((k) => o[k] !== ch[k]).length === 1 && P.score(m, P.MISSION.run(m, M.choice(m, o))) > P.score(m, P.MISSION.run(m, ch))), `${m.setting} ${JSON.stringify(c)}: no tip only when no single change helps`);
+      }
+      runs++;
+    }
+  }
+  // the claims the outline and the lessons make, through the missions
+  const [loop, s3, s10, eyeM, sunM, roof, batt, night] = sample;
+  assert(M.allChoices(s10).every((c) => M.result(s10, c).goal === (c.wiring === 1)), "only the parallel string survives any one bulb cracking");
+  assert(M.allChoices(s10).filter((c) => c.wiring === 0).every((c) => M.answer(s10, c) === 0), "the 10-bulb series string never gives visible light (too dim, or cracked)");
+  assert(M.allChoices(s3).filter((c) => c.wiring === 0 && c.crack === 0).every((c) => M.answer(s3, c) === 3), "three bulbs in series do glow (very dim) when none is cracked");
+  assert(M.allChoices(loop).every((c) => M.result(loop, c).goal === (Object.values(c).filter((v) => v === 4).length === 1 && !Object.values(c).some((v) => v === 1 || v === 2))), "a loop lights its lamp brightly when it has exactly one lamp and no gap or open switch");
+  assert(M.allChoices(night).filter((c) => c.heater).every((c) => !M.result(night, c).goal), "with the heater on, the night always fails");
+  assert(M.result(night, { lamp: 4, string: 1, charger: 1, radio: 1, heater: 0, computer: 0 }).goal, "the essentials and the string lights last the night");
+  assert(M.result(roof, { t1: 60, f1: 90, s1: 0, t2: 60, f2: 90, s2: 0 }).goal && !M.result(roof, { t1: 0, f1: 180, s1: 0, t2: 0, f2: 180, s2: 0 }).goal, "by 9:00, panels facing the rising sun charge enough; flat ones don't");
+  assert(!M.result(roof, { t1: 60, f1: 90, s1: 1, t2: 60, f2: 90, s2: 1 }).goal, "in the mast's shadow, even well-aimed panels fall short");
+  assert(M.allChoices(eyeM).filter((c) => M.result(eyeM, c).goal).map((c) => c.r).join() === "180,330", "two resistors meet Volt's eye goal");
+  assert(M.result(sunM, { tilt: 60, face: 90, shade: 0, sky: 0 }).goal && !M.result(sunM, { tilt: 0, face: 180, shade: 0, sky: 0 }).goal, "at 7:00, east and steep makes 50 W; flat doesn't");
+  assert(M.close(batt, { battery: 2, load: 4 }) && M.allChoices(batt).filter((c) => M.close(batt, c)).length === 1, "two car batteries and the heater land exactly on 12 hours: close() flags it (the only one), so a mission can't ask about it");
+  console.log(`Power tests passed (circuits; Volt's eye: ${P.RESISTORS.map((r) => `${r} Ω ${P.eye(r).state}`).join(", ")}; batteries, solar, the day budget, Gridlock's sense; ${sample.length} sample missions, ${runs} choices at 3 levels)`);
+}
