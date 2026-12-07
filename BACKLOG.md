@@ -14,6 +14,7 @@ Last updated: November 30, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
+| EP1-7 | Episode 1's lessons framed in the story, plus lesson M1 (Measuring and units) | Started Dec 7, 2026. I1 already exists (ECHO-1). Plan first: read lessons 1–5 and Episode 1's scenes, show Duron the plan. Part of F-50 (story as the spine) and F-47 (math track). |
 
 ---
 

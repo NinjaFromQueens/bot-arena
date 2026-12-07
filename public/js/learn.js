@@ -12,8 +12,8 @@
 
   // ---------------- lessons ----------------
   // Lessons are data: public/data/lessons/<id>.json, shown in the order of index.json (test/lessons.test.js checks them).
-  // Steps: read {html}, quiz {q, options, answer, explain}, interactive {kind}. Any text can be one value for every
-  // reading level or { cadet, recruit, operative } (Tier.text falls back to recruit).
+  // Steps: read {html}, quiz {q, options, answer, explain}, interactive {kind}, story {where, lines} (below). Any text can
+  // be one value for every reading level or { cadet, recruit, operative } (Tier.text falls back to recruit).
   let LESSONS = [];
   const tier = Tier.current(), T = (v) => Tier.text(v, tier);
   // a lesson's last button opens its first mission (the offline copy links to the offline Racer or Lab instead)
@@ -26,6 +26,7 @@
       steps: d.steps.filter((s) => !s.only || s.only.includes(tier)).map((s) => {
         if (s.type === "read") { const h = T(s.html); return { type: "read", html: Array.isArray(h) ? h.join("\n") : h }; }
         if (s.type === "quiz") return { type: "quiz", q: T(s.q), options: T(s.options), answer: T(s.answer), explain: T(s.explain) };
+        if (s.type === "story") return { type: "story", where: s.where ? T(s.where) : "", lines: s.lines.map((l) => ({ who: l.who, face: l.face, kind: l.kind || "line", note: l.note ? T(l.note) : "", text: T(l.text) })) };
         return { type: s.type, kind: s.kind };
       }),
       next: { label: T(d.next.label), href: d.next.mission ? missionHref(d.next.game, d.next.mission) : d.next.href },
@@ -44,6 +45,46 @@
     if (window.GLOSSARY_DATA) return window.GLOSSARY_DATA;
     const r = await fetch("/data/glossary.json"); if (!r.ok) throw new Error("glossary " + r.status);
     return r.json();
+  }
+  // A story card puts the lesson inside its episode: the characters pick up the briefing's question at the start and hand
+  // off to the Build at the end. Names and faces come from data/characters.json (a face is a path, or an asset ID in the
+  // story's asset list); the offline copy has the names built in and shows no faces.
+  let CAST = null;
+  const castReady = (async () => {
+    const get = async (p) => { const r = await fetch(p); if (!r.ok) throw new Error(p + " " + r.status); return r.json(); };
+    const off = window.CHARACTERS_DATA;
+    const [c, a] = await Promise.all([off || get("/data/characters.json"), off ? {} : get("/assets/story-assets.json").catch(() => ({}))]);
+    return (CAST = { chars: c.characters || c, assets: a.assets || a });
+  })().catch(() => (CAST = { chars: {}, assets: {} }));
+  const faceSrc = (c, face) => {
+    const ref = c && c.faces && c.faces[face];
+    if (!ref || window.OFFLINE_PAGES) return null;
+    if (ref.startsWith("/")) return ref;
+    const a = CAST.assets[ref]; return a && a.made && a.file ? a.file : null;
+  };
+  function renderStory(s, card) {
+    card.classList.add("scard");
+    if (s.where) card.appendChild(el("p", "swhere", s.where));
+    const fill = (row, ln) => {
+      const c = CAST && CAST.chars[ln.who], f = row.querySelector(".sface"), src = c && faceSrc(c, ln.face);
+      row.querySelector(".sname").textContent = c ? c.name : ln.who.charAt(0).toUpperCase() + ln.who.slice(1);
+      if (!src || f.querySelector("img")) return;
+      const im = el("img"); im.alt = ""; im.src = src;
+      im.onerror = () => { im.remove(); f.textContent = ln.who.charAt(0).toUpperCase(); };
+      f.textContent = ""; f.appendChild(im);
+    };
+    const rows = s.lines.map((ln) => {
+      const row = el("div", "sline" + (ln.kind === "beeps" ? " beeps" : "")), f = el("span", "sface", ln.who.charAt(0).toUpperCase());
+      f.setAttribute("aria-hidden", "true");
+      const head = el("div", "shead"), body = el("div", "sbody");
+      head.appendChild(el("b", "sname"));
+      if (ln.note) head.appendChild(el("span", "snote", ln.note));
+      body.append(head, el("p", "stext", ln.text));
+      row.append(f, body); card.appendChild(row); fill(row, ln);
+      return [row, ln];
+    });
+    if (!CAST) castReady.then(() => { if (card.isConnected) rows.forEach(([row, ln]) => fill(row, ln)); });
+    setNext(true);
   }
   function glossTips(card) {
     const used = new Set(); // one tooltip per term per card
@@ -198,6 +239,7 @@
   function readItems(card) {
     const s = cur && LESSONS[cur.i].steps[cur.step]; if (!s) return [];
     if (s.type === "quiz") return [card.querySelector(".big"), ...[...card.querySelectorAll(".qopt")].map((b, i) => ({ el: b, prefix: "ABCDEF"[i] + ". " }))];
+    if (s.type === "story") return [...card.querySelectorAll(".sline:not(.beeps)")].map((r) => ({ el: r.querySelector(".stext"), prefix: r.querySelector(".sname").textContent + ". " })); // Volt's beeps aren't read out
     const all = [...card.querySelectorAll(s.type === "read" ? "h2, h3, h4, p, li, .sta" : ":scope > h3, :scope > p")];
     return all.filter((e) => !all.some((o) => o !== e && o.contains(e)));
   }
@@ -245,6 +287,7 @@
     if (s.type === "read") { card.innerHTML = s.html; glossTips(card); setNext(true); }
     else if (s.type === "quiz") renderQuiz(s, card);
     else if (s.type === "interactive") INTERACTIVES[s.kind](card);
+    else if (s.type === "story") renderStory(s, card);
     present.send();
     readCard();
   }

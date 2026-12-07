@@ -9,6 +9,45 @@
   "standards": [],
   "steps": [
     {
+      "type": "story",
+      "where": {
+        "cadet": "The glass rooms",
+        "recruit": "The Archive · the security wing",
+        "operative": "The Archive · the security wing"
+      },
+      "lines": [
+        {
+          "who": "volt",
+          "face": "stage2",
+          "kind": "beeps",
+          "text": {
+            "cadet": "(Volt beeps, confused. Its ears say wall. Its spinning sensor says go.)",
+            "recruit": "(puzzled beeps. Volt's ears say there's a wall. Its spinning lidar says the way is wide open.)",
+            "operative": "(puzzled beeps. Volt's ears say there's a wall. Its spinning lidar says the way is wide open.)"
+          }
+        },
+        {
+          "who": "rivet",
+          "face": "neutral",
+          "text": {
+            "cadet": "Volt's sensors don't agree! Which one is right?",
+            "recruit": "Your two sensors disagree. One finds a wall. One finds nothing. Which one do you trust, and why?",
+            "operative": "Two sensors, two different answers. Which one do you trust, and why?"
+          },
+          "note": "on the radio"
+        },
+        {
+          "who": "glitch",
+          "face": "focused",
+          "text": {
+            "cadet": "Let's learn how the spinning sensor works.",
+            "recruit": "To answer that, you need to know how the spinning one works.",
+            "operative": "Then you need to know how lidar measures, and what it misses."
+          }
+        }
+      ]
+    },
+    {
       "type": "read",
       "html": [
         "<p class=\"big\">Lidar works like ultrasonic, but it uses a laser instead of sound.</p>",
@@ -75,6 +114,34 @@
       ],
       "answer": 1,
       "explain": "The laser can't go through things, so the back of the shape stays hidden until you look from another side."
+    },
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The glass rooms",
+        "recruit": "The Archive · the security wing",
+        "operative": "The Archive · the security wing"
+      },
+      "lines": [
+        {
+          "who": "glitch",
+          "face": "grin",
+          "text": {
+            "cadet": "Glass doors and glass boxes everywhere! Let's test the spinning sensor on them.",
+            "recruit": "Glass doors, glass cases, glass everything. Test the lidar on the bench before Volt drives into one.",
+            "operative": "Bench-test the lidar against the glass. Then decide which sensor Volt trusts in here."
+          }
+        },
+        {
+          "who": "ezra",
+          "face": "skeptical",
+          "text": {
+            "cadet": "Which thing will fool it? Guess first!",
+            "recruit": "Call it first: which one fools the lidar?",
+            "operative": "Predict what fools it. Then test."
+          }
+        }
+      ]
     }
   ],
   "missions": [

@@ -14,6 +14,8 @@ const logo = "data:image/svg+xml;base64," + Buffer.from(read("img/logo.svg")).to
 const lessons = JSON.parse(read("data/lessons/index.json")).map((id) => JSON.parse(read(`data/lessons/${id}.json`)));
 const glossary = JSON.parse(read("data/glossary.json"));
 const season = JSON.parse(read("data/season.json")); // the lessons page names its story chapters from it
+// story cards (EP1-7) show who is talking; offline there are no faces, so only the names go in
+const cast = JSON.parse(read("data/characters.json")), CHARACTERS = Object.fromEntries(Object.entries(cast.characters || cast).map(([id, c]) => [id, { name: c.name, faces: {} }]));
 const missionIds = JSON.parse(read("data/missions/index.json"));
 const missions = { index: missionIds, missions: Object.fromEntries(missionIds.map((id) => [id, JSON.parse(read(`data/missions/${id}.json`))])) };
 const pages = { learn: "robot-lessons-offline.html", race: "robot-racer-offline.html", lab: "flying-car-lab-offline.html" }; // lesson buttons and mission links between the copies
@@ -40,6 +42,6 @@ function bundle(page, links, data) {
 }
 fs.writeFileSync(path.join(out, "bot-arena-offline.html"), bundle("practice.html", { "/lab": "flying-car-lab-offline.html", "/": "bot-arena-offline.html" }, { MISSION_DATA: missions }));
 fs.writeFileSync(path.join(out, "flying-car-lab-offline.html"), bundle("lab.html", { "/": "bot-arena-offline.html", "/learn": "robot-lessons-offline.html" }, { MISSION_DATA: missions }));
-fs.writeFileSync(path.join(out, "robot-lessons-offline.html"), bundle("learn.html", { "/": "bot-arena-offline.html", "/practice": "bot-arena-offline.html", "/practice#challenges": "bot-arena-offline.html#challenges", "/lab": "flying-car-lab-offline.html", "/race": "robot-racer-offline.html" }, { LESSON_DATA: lessons, GLOSSARY_DATA: glossary, SEASON_DATA: season, OFFLINE_PAGES: pages }));
+fs.writeFileSync(path.join(out, "robot-lessons-offline.html"), bundle("learn.html", { "/": "bot-arena-offline.html", "/practice": "bot-arena-offline.html", "/practice#challenges": "bot-arena-offline.html#challenges", "/lab": "flying-car-lab-offline.html", "/race": "robot-racer-offline.html" }, { LESSON_DATA: lessons, GLOSSARY_DATA: glossary, SEASON_DATA: season, CHARACTERS_DATA: CHARACTERS, OFFLINE_PAGES: pages }));
 fs.writeFileSync(path.join(out, "robot-racer-offline.html"), bundle("race.html", { "/": "bot-arena-offline.html", "/learn": "robot-lessons-offline.html", "/practice": "bot-arena-offline.html", "/race": "robot-racer-offline.html" }, { MISSION_DATA: missions, GLOSSARY_DATA: glossary, OFFLINE_PAGES: pages }));
 console.log("Built offline/bot-arena-offline.html, flying-car-lab-offline.html, robot-lessons-offline.html, robot-racer-offline.html");

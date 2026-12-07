@@ -17,6 +17,11 @@ const learn = fs.readFileSync(path.join(__dirname, "../public/js/learn.js"), "ut
 const KINDS = new Set([...learn.matchAll(/^ {4}(\w+)\(card\) \{/gm)].map((m) => m[1]));
 const TRACKS = ["robotics", "programming", "physics", "engineering", "power", "ai", "math", "info"]; // info: information literacy (I1, I2)
 const filled = (v) => (Array.isArray(v) ? v.length > 0 && v.every((x) => typeof x === "string" && x.trim()) : typeof v === "string" && v.trim().length > 0);
+// story cards: speakers and faces from the story's character file (test/story.test.js checks the faces themselves)
+const CHARS = (() => { const c = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/data/characters.json"), "utf8")); return c.characters || c; })();
+// episodes whose core lessons are told inside the story: they open and close with a story card (EP1-7 did Episode 1;
+// add an episode here when its lessons get framed)
+const FRAMED = new Set([1]);
 
 for (const id of index) {
   const L = read(id + ".json"), at = `lesson ${id}`;
@@ -48,6 +53,7 @@ for (const id of index) {
     assert(filled(T(L.title)) && filled(T(L.about)) && filled(T(L.next.label)), `${where}: title, about and next.label can't be empty`);
     const steps = L.steps.filter((s) => !s.only || s.only.includes(tier));
     assert(steps.some((s) => s.type === "quiz"), `${where}: every lesson ends with at least one quiz`);
+    if (L.core && FRAMED.has(L.episode)) assert(steps[0].type === "story" && steps[steps.length - 1].type === "story", `${where}: Episode ${L.episode}'s lessons open and close with a story card`);
     steps.forEach((s, k) => {
       const here = `${where} step ${k}`;
       if (s.only) assert(s.only.every((t) => Tier.LEVELS.includes(t)), `${here}: unknown tier in only`);
@@ -59,7 +65,18 @@ for (const id of index) {
         assert(Number.isInteger(ans) && ans >= 0 && ans < opts.length, `${here}: the answer must point at one of the options`);
         assert.strictEqual(new Set(opts).size, opts.length, `${here}: options must be different`);
       } else if (s.type === "interactive") assert(KINDS.has(s.kind), `${here}: learn.js has no simulator called ${s.kind}`);
-      else assert.fail(`${here}: unknown step type ${s.type}`);
+      else if (s.type === "story") {
+        assert(!s.where || filled(T(s.where)), `${here}: a story card's where can't be empty`);
+        assert(Array.isArray(s.lines) && s.lines.length >= 1 && s.lines.length <= 4, `${here}: a story card has 1 to 4 lines`);
+        s.lines.forEach((ln, j) => {
+          const c = CHARS[ln.who], kind = ln.kind || "line";
+          assert(c, `${here} line ${j}: no character called ${ln.who}`);
+          assert(c.faces && c.faces[ln.face], `${here} line ${j}: ${ln.who} has no face called ${ln.face}`);
+          assert(["line", "beeps"].includes(kind), `${here} line ${j}: kind is line or beeps`);
+          assert(filled(T(ln.text)) && (!ln.note || filled(T(ln.note))), `${here} line ${j}: a line needs text`);
+          assert((kind === "beeps") === (ln.who === "volt") || (ln.who === "volt" && L.episode > 2), `${here} line ${j}: Volt only beeps until Episode 2's end (the scenes' rule), and only Volt beeps`);
+        });
+      } else assert.fail(`${here}: unknown step type ${s.type}`);
     });
   }
 }

@@ -9,6 +9,45 @@
   "standards": [],
   "steps": [
     {
+      "type": "story",
+      "where": {
+        "cadet": "The way out",
+        "recruit": "The Archive · the only exit",
+        "operative": "The Archive · the only exit"
+      },
+      "lines": [
+        {
+          "who": "rivet",
+          "face": "stern",
+          "text": {
+            "cadet": "We can't fight the Sentinel. But we can be smarter than it.",
+            "recruit": "You don't fight a Sentinel. You out-think it. OMNI only knows what its sensors tell it.",
+            "operative": "You don't fight it. You out-think it. OMNI only knows what its sensors report."
+          },
+          "note": "on the radio"
+        },
+        {
+          "who": "ezra",
+          "face": "thoughtful",
+          "text": {
+            "cadet": "Every sensor misses something. Let's find out what!",
+            "recruit": "Then we need to know what every sensor can't sense. Each one has a blind spot.",
+            "operative": "So we map every sensor's blind spot. Its too."
+          }
+        },
+        {
+          "who": "volt",
+          "face": "stage2",
+          "kind": "beeps",
+          "text": {
+            "cadet": "(brave beeps. Volt stays close to you.)",
+            "recruit": "(brave beeps. Volt stays planted between you and the Sentinel.)",
+            "operative": "(brave beeps. Volt stays planted between you and the Sentinel.)"
+          }
+        }
+      ]
+    },
+    {
       "type": "read",
       "html": [
         "<p class=\"big\">Every sensor has a blind spot. Engineers pick the right one for the job.</p>",
@@ -72,6 +111,65 @@
       ],
       "answer": 1,
       "explain": "No sensor is perfect. A team of different sensors covers each other's blind spots."
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "The Sentinel's little chest eye sees with infrared light. Volt hides close by, under a black cloth. Can the eye see Volt?",
+        "recruit": "The Sentinel's chest eye is infrared. Volt hides close to it, under a black tarp. What does the eye see?",
+        "operative": "The Sentinel's chest eye is an infrared sensor. Volt hides within range, under a black tarp. What does the eye detect?"
+      },
+      "options": {
+        "cadet": [
+          "Yes",
+          "No"
+        ],
+        "recruit": [
+          "Volt, clear as day",
+          "Nothing: the black tarp soaks up the infrared",
+          "Only Volt's antenna"
+        ],
+        "operative": [
+          "Volt",
+          "Nothing: black absorbs the infrared",
+          "Volt's outline through the tarp"
+        ]
+      },
+      "answer": 1,
+      "explain": {
+        "cadet": "Black soaks up infrared light, so nothing bounces back to the eye.",
+        "recruit": "An infrared sensor needs its light to bounce back. Black soaks it up, so the eye sees nothing there.",
+        "operative": "An infrared sensor relies on reflected light. Black absorbs most of it, so nothing returns."
+      }
+    },
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The way out",
+        "recruit": "The Archive · the only exit",
+        "operative": "The Archive · the only exit"
+      },
+      "lines": [
+        {
+          "who": "glitch",
+          "face": "focused",
+          "text": {
+            "cadet": "Let's test two sensors together. Then find a hiding spot the Sentinel's eye can't see.",
+            "recruit": "Two things to test. Which pair of sensors gets Volt through the hall? And where can Volt hide from that chest eye?",
+            "operative": "Test a sensor pair that covers each other's blind spots. Then find what the infrared eye can't see through."
+          }
+        },
+        {
+          "who": "volt",
+          "face": "stage2",
+          "kind": "beeps",
+          "text": {
+            "cadet": "(ready beeps)",
+            "recruit": "(determined beeps)",
+            "operative": "(determined beeps)"
+          }
+        }
+      ]
     }
   ],
   "missions": [

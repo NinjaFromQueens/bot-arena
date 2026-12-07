@@ -9,6 +9,45 @@
   "standards": [],
   "steps": [
     {
+      "type": "story",
+      "where": {
+        "cadet": "The dark Archive",
+        "recruit": "The Archive · the dark stacks",
+        "operative": "The Archive · the dark stacks"
+      },
+      "lines": [
+        {
+          "who": "rivet",
+          "face": "neutral",
+          "text": {
+            "cadet": "Here's my question. What can Volt sense in the dark?",
+            "recruit": "Back to my question, Recruit. What can Volt sense when there's no light at all?",
+            "operative": "Back to my question: what can Volt sense when there's no light at all?"
+          },
+          "note": "on the radio"
+        },
+        {
+          "who": "glitch",
+          "face": "focused",
+          "text": {
+            "cadet": "Volt's eye is a camera. A camera can't see in the dark. So what else can Volt use?",
+            "recruit": "Its round eye is a camera, and a camera needs light. Down here there isn't any. So what else is there?",
+            "operative": "Its eye is a camera, and cameras need light. There's none down here. So what else can a robot sense?"
+          }
+        },
+        {
+          "who": "volt",
+          "face": "stage2",
+          "kind": "beeps",
+          "text": {
+            "cadet": "(Volt beeps and turns its ears toward the dark.)",
+            "recruit": "(thinking beeps. Volt turns its new ears toward the dark.)",
+            "operative": "(thinking beeps. Volt turns its new ears toward the dark.)"
+          }
+        }
+      ]
+    },
+    {
       "type": "read",
       "html": [
         "<p class=\"big\">Sensors are a robot's senses.</p>",
@@ -45,14 +84,50 @@
     },
     {
       "type": "quiz",
-      "q": "In Bot Arena, which sensor gives a robot the best aim?",
+      "q": {
+        "cadet": "It's very dark. Which sensor can find a shelf before Volt bumps into it?",
+        "recruit": "The Archive is pitch dark. Which sensor finds a shelf before Volt bumps into it?",
+        "operative": "In total darkness, which sensor detects a shelf before Volt makes contact?"
+      },
       "options": [
         "Camera",
         "Ultrasonic",
         "Touch"
       ],
-      "answer": 0,
-      "explain": "The camera sees the target clearly. Ultrasonic helps you dodge, and Touch is light but aims poorly."
+      "answer": 1,
+      "explain": {
+        "cadet": "Ultrasonic uses sound, so it works in the dark. A camera needs light. Touch only feels the shelf after a bump.",
+        "recruit": "Ultrasonic listens for echoes, so it works in the dark and from far away. A camera needs light, and a touch sensor only feels the shelf once Volt has hit it.",
+        "operative": "Ultrasonic ranging needs no light and works at a distance. The camera needs light, and the touch sensor only reports contact."
+      }
+    },
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The dark Archive",
+        "recruit": "The Archive · the dark stacks",
+        "operative": "The Archive · the dark stacks"
+      },
+      "lines": [
+        {
+          "who": "glitch",
+          "face": "focused",
+          "text": {
+            "cadet": "Let's test it first! Pick a sensor and try it on one shelf, with the lights off.",
+            "recruit": "Before Volt goes in, we test. Pick a sensor and try it on one shelf, lights off.",
+            "operative": "Test before you trust. Try a sensor on one shelf in the dark, then send Volt in."
+          }
+        },
+        {
+          "who": "ezra",
+          "face": "skeptical",
+          "text": {
+            "cadet": "Guess first! Will it find the shelf?",
+            "recruit": "Make your call first. Then we'll see if you're right.",
+            "operative": "Predict first. Then test."
+          }
+        }
+      ]
     }
   ],
   "missions": [

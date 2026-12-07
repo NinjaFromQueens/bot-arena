@@ -9,6 +9,30 @@
   "standards": [],
   "steps": [
     {
+      "type": "story",
+      "where": "The Workshop",
+      "lines": [
+        {
+          "who": "rivet",
+          "face": "warm",
+          "text": {
+            "cadet": "Every robot does three jobs. It senses, it thinks, and it acts. This little robot can't do any of them yet.",
+            "recruit": "Every robot senses, thinks and acts. This one does none of the three. Fix it, and you're one of us.",
+            "operative": "Every robot senses, thinks and acts. This one does none of the three. Fix it, and you're in."
+          }
+        },
+        {
+          "who": "torque",
+          "face": "grin",
+          "text": {
+            "cadet": "I have lots of parts! First, let's learn what job each part does.",
+            "recruit": "My scrap pile has plenty of parts. First, learn which job each part does. Then Mabel and I will help.",
+            "operative": "Plenty of parts in my scrap pile. Learn which job each one does before you start bolting things on."
+          }
+        }
+      ]
+    },
+    {
       "type": "read",
       "html": [
         "<p class=\"big\">A robot is a machine that can <b>Sense</b>, <b>Think</b>, and <b>Act</b>, all on its own.</p>",
@@ -33,25 +57,57 @@
     },
     {
       "type": "quiz",
-      "q": "A robot's computer (like the Raspberry Pi on our robot arm) is which part?",
+      "q": {
+        "cadet": "This little computer decides what the robot does next. Which job is that?",
+        "recruit": "Torque hands you a teal controller: a tiny computer that decides what a robot does next. Which job is that?",
+        "operative": "The teal controller from the scrap pile decides what the robot does next. Which job does it do?"
+      },
       "options": [
         "Sense",
         "Think",
         "Act"
       ],
       "answer": 1,
-      "explain": "The computer makes the decisions. That's the Think part."
+      "explain": "Deciding what to do is thinking. That's the Think job."
     },
     {
       "type": "quiz",
-      "q": "The robot arm's camera spots a red block. Which part is that?",
+      "q": {
+        "cadet": "A whisker on the robot touches the workbench. Which job is that?",
+        "recruit": "The little robot's touch whisker bumps the edge of Torque's workbench. Which job is that?",
+        "operative": "A touch whisker on the robot registers the edge of the workbench. Which job is that?"
+      },
       "options": [
         "Sense",
         "Think",
         "Act"
       ],
       "answer": 0,
-      "explain": "Seeing the block is sensing. Then the computer thinks, and the servos act."
+      "explain": "Feeling the bench is sensing. Then the computer thinks, and the wheels act."
+    },
+    {
+      "type": "story",
+      "where": "The Workshop",
+      "lines": [
+        {
+          "who": "torque",
+          "face": "focused",
+          "text": {
+            "cadet": "Now let's sort my parts. Each one goes in a bin: Sense, Think, Act, or None.",
+            "recruit": "Sorting time. Every part from my scrap pile goes in a bin: Sense, Think, Act, or none of those.",
+            "operative": "Sort the scrap first: Sense, Think, Act, or none of the three. Then we build."
+          }
+        },
+        {
+          "who": "glitch",
+          "face": "focused",
+          "text": {
+            "cadet": "Look closely. Some parts are broken!",
+            "recruit": "And look closely before you trust a part. Some of that scrap is broken.",
+            "operative": "Inspect every part up close. Not all of that scrap still works."
+          }
+        }
+      ]
     }
   ],
   "missions": [

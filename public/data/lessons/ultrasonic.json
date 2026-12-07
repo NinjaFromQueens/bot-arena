@@ -9,6 +9,45 @@
   "standards": [],
   "steps": [
     {
+      "type": "story",
+      "where": {
+        "cadet": "The reading room",
+        "recruit": "The Archive · the reading room",
+        "operative": "The Archive · the reading room"
+      },
+      "lines": [
+        {
+          "who": "glitch",
+          "face": "worried",
+          "text": {
+            "cadet": "Volt bumped right into the curtain! Its ears didn't hear it.",
+            "recruit": "Volt rolled straight into that velvet curtain. Its ears never heard it coming.",
+            "operative": "Volt drove straight into the curtain. Not a single echo."
+          }
+        },
+        {
+          "who": "volt",
+          "face": "stage2",
+          "kind": "beeps",
+          "text": {
+            "cadet": "(sad little beeps)",
+            "recruit": "(embarrassed beeps)",
+            "operative": "(embarrassed beeps)"
+          }
+        },
+        {
+          "who": "rivet",
+          "face": "neutral",
+          "text": {
+            "cadet": "Why does a wall echo, but a curtain doesn't? Let's find out how Volt's ears work.",
+            "recruit": "So why would a wall echo, and a curtain not? Start with how Volt's ears really work.",
+            "operative": "Then work out why a wall echoes and a curtain doesn't. Start with how the sensor works."
+          },
+          "note": "on the radio"
+        }
+      ]
+    },
+    {
       "type": "read",
       "html": [
         "<p class=\"big\">An ultrasonic sensor finds things the way a bat does: it chirps, then listens for the echo.</p>",
@@ -41,8 +80,8 @@
       "type": "read",
       "html": [
         "<h3>Why some things fool it</h3>",
-        "<ul><li><b>Soft things</b> like pillows, couches, and curtains soak up sound instead of bouncing it back.</li>",
-        "<li><b>Tilted walls</b> can bounce the sound off to the side, like a ball hitting a wall at an angle. Then the echo never reaches the microphone.</li>",
+        "<ul><li><b>Soft things</b> like pillows, couches, and the Archive's velvet curtains soak up sound instead of bouncing it back.</li>",
+        "<li><b>Tilted walls</b>, or a shelf leaning at an angle, can bounce the sound off to the side, like a ball hitting a wall at an angle. Then the echo never reaches the microphone.</li>",
         "<li><b>Far things:</b> sound gets weaker as it spreads out. A typical classroom sensor can't hear echoes from more than about <b>4 m</b> away.</li></ul>",
         "<p>Every time, the robot hears nothing and thinks the path is clear. That's how robots crash!</p>"
       ]
@@ -73,14 +112,61 @@
     },
     {
       "type": "quiz",
-      "q": "In Bot Arena, what does the Ultrasonic sensor help your robot do best?",
-      "options": [
-        "Aim perfectly",
-        "Dodge attacks",
-        "Carry more weight"
-      ],
+      "q": {
+        "cadet": "The big room's far wall is more than 4 meters away. Will Volt's ears hear an echo?",
+        "recruit": "The atrium's far wall is 6 meters away. What will Volt's ears hear?",
+        "operative": "The atrium's far wall is 6 m away. What does the ultrasonic sensor report?"
+      },
+      "options": {
+        "cadet": [
+          "Yes, a clear echo",
+          "No, it's too far away"
+        ],
+        "recruit": [
+          "A clear echo from the wall",
+          "No echo: it's too far for the sensor",
+          "An echo that says 3 meters"
+        ],
+        "operative": [
+          "The wall at 6 m",
+          "Nothing: the wall is past its range",
+          "The wall at 3 m"
+        ]
+      },
       "answer": 1,
-      "explain": "It measures distance, so your robot dodges better. Its aim is okay, but the Camera aims best."
+      "explain": {
+        "cadet": "Sound gets weaker as it goes. From that far, the echo is too quiet to hear.",
+        "recruit": "Sound gets weaker as it spreads out. Past about 4 m the echo is too faint, so Volt hears nothing and thinks the way is clear.",
+        "operative": "The echo weakens as it spreads. Beyond about 4 m it's too faint to detect, so the sensor reports no obstacle."
+      }
+    },
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The reading room",
+        "recruit": "The Archive · the reading room",
+        "operative": "The Archive · the reading room"
+      },
+      "lines": [
+        {
+          "who": "glitch",
+          "face": "focused",
+          "text": {
+            "cadet": "The reading room has curtains, tilted shelves and a far-away wall. Let's test each one!",
+            "recruit": "Curtains, shelves leaning at weird angles, and that huge atrium. Test each one on the bench before Volt tries the room.",
+            "operative": "Curtains, leaning shelves, and a wall past the sensor's range. Bench-test each one before Volt tries the room."
+          }
+        },
+        {
+          "who": "ezra",
+          "face": "thoughtful",
+          "text": {
+            "cadet": "Which ones will fool Volt's ears? Guess first!",
+            "recruit": "My guess: not all of them fool it. Make yours, then test.",
+            "operative": "Predict which ones fool it. Then test."
+          }
+        }
+      ]
     }
   ],
   "missions": [

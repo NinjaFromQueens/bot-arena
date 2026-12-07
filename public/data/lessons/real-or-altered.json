@@ -13,6 +13,31 @@
   "standards": [],
   "steps": [
     {
+      "type": "story",
+      "where": "The Archive",
+      "lines": [
+        {
+          "who": "ezra",
+          "face": "skeptical",
+          "text": {
+            "cadet": "Look! Two copies of the same picture. One banner has a sun. One has OMNI's sign.",
+            "recruit": "Same festival, same night in 2034, two copies. One banner has a painted sun. The other has OMNI's hexagon.",
+            "operative": "Two copies of the same festival, 2034. One banner shows a painted sun. The other shows OMNI's hexagon."
+          }
+        },
+        {
+          "who": "rivet",
+          "face": "stern",
+          "text": {
+            "cadet": "OMNI changes old pictures. Let's learn to check them.",
+            "recruit": "If you carry OMNI's versions home, you carry home OMNI's story. Learn to check every Echo.",
+            "operative": "Carry home OMNI's versions and you carry home OMNI's story. Check every Echo before it leaves."
+          },
+          "note": "on the radio"
+        }
+      ]
+    },
+    {
       "type": "read",
       "html": {
         "cadet": [
@@ -122,6 +147,31 @@
         "recruit": "When copies disagree, trust what most of them agree on. The odd one out is the altered copy.",
         "operative": "Two independent copies agree; the odd one out, edited after the Day of Silence, is the altered one."
       }
+    },
+    {
+      "type": "story",
+      "where": "The Archive",
+      "lines": [
+        {
+          "who": "ezra",
+          "face": "smile",
+          "text": {
+            "cadet": "Your turn! Make a guess, then look for clues.",
+            "recruit": "Your turn. Make your call, then find the proof.",
+            "operative": "Make your call. Then prove it."
+          }
+        },
+        {
+          "who": "volt",
+          "face": "stage2",
+          "kind": "beeps",
+          "text": {
+            "cadet": "(Volt beeps and leans in to look.)",
+            "recruit": "(serious beeps. Volt leans in to look.)",
+            "operative": "(serious beeps. Volt leans in to look.)"
+          }
+        }
+      ]
     }
   ],
   "missions": [
