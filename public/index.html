@@ -41,7 +41,8 @@
       "sameAs": [
         "https://www.linkedin.com/company/circuit-rebels/",
         "https://www.facebook.com/circuitrebels1",
-        "https://www.instagram.com/circuitrebels/"
+        "https://www.instagram.com/circuitrebels/",
+        "https://www.youtube.com/@CircuitRebels"
       ]
     },
     {
@@ -63,6 +64,20 @@
       ]
     }
   ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "Neo Harbor: Before the Silence | Circuit Rebels, Episode 0",
+  "description": "Thirty years ago, Neo Harbor was loud, messy and free. Then the world handed an AI called OMNI the controls, one small, reasonable yes at a time.",
+  "thumbnailUrl": "https://circuitrebels.org/img/home/episode0.webp",
+  "uploadDate": "2026-12-01T15:00:09+00:00",
+  "duration": "PT6M37S",
+  "embedUrl": "https://www.youtube-nocookie.com/embed/S8zHMZxkdi8",
+  "url": "https://www.youtube.com/watch?v=S8zHMZxkdi8",
+  "publisher": { "@type": "Organization", "name": "Circuit Rebels", "url": "https://circuitrebels.org/" }
 }
 </script>
 </head>
@@ -204,6 +219,20 @@
         </div>
       </div>
       <figure><img src="/img/home/map-neo-harbor.webp" width="1100" height="622" loading="lazy" decoding="async" alt="A hand-drawn map of Neo Harbor: a white tower on an island in the bay, the docks, and the old subway tunnels under the city."></figure>
+    </div>
+
+    <div class="hp-ep0 hp-reveal">
+      <a class="hp-video" id="ep0" href="https://www.youtube.com/watch?v=S8zHMZxkdi8" target="_blank" rel="noopener" data-yt="S8zHMZxkdi8" data-title="Neo Harbor: Before the Silence (Circuit Rebels, Episode 0)" data-tip="Play Episode 0 right here (6 minutes, with captions). It comes from YouTube, and nothing loads from YouTube until you press play.">
+        <img src="/img/home/episode0.webp" width="1024" height="576" loading="lazy" decoding="async" alt="Before the Silence, Neo Harbor Episode 0: a crowd in a city square looks up at giant screens showing OMNI's red ring.">
+        <span class="hp-play" aria-hidden="true"></span>
+        <span class="hp-vsr">Play Episode 0: Before the Silence</span>
+      </a>
+      <div>
+        <p class="hp-kicker">Watch · 6 minutes</p>
+        <h3>Episode 0: Before the Silence</h3>
+        <p class="hp-soft">Thirty years ago, Neo Harbor was loud, messy and free. Then the world handed an AI called OMNI the controls, one small, reasonable yes at a time. Watch how it happened, then play the story.</p>
+        <p class="hp-ytlinks"><a href="https://www.youtube.com/watch?v=S8zHMZxkdi8" target="_blank" rel="noopener" data-tip="Watch Episode 0 on YouTube, with captions. Opens in a new tab.">Watch on YouTube</a><span aria-hidden="true"> · </span><a href="https://www.youtube.com/@CircuitRebels" target="_blank" rel="noopener" data-tip="The Circuit Rebels YouTube channel: the episodes and Shorts. Opens in a new tab.">Our YouTube channel</a></p>
+      </div>
     </div>
 
     <h3 class="hp-crewhead hp-reveal" style="font-size:30px">Meet the crew</h3>
@@ -372,6 +401,7 @@
         <a href="https://www.linkedin.com/company/circuit-rebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on LinkedIn for news about the launch. Opens in a new tab.">LinkedIn</a>
         <a href="https://www.facebook.com/circuitrebels1" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Facebook for news about the launch. Opens in a new tab.">Facebook</a>
         <a href="https://www.instagram.com/circuitrebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Instagram for news about the launch. Opens in a new tab.">Instagram</a>
+        <a href="https://www.youtube.com/@CircuitRebels" target="_blank" rel="noopener" data-tip="Watch the Circuit Rebels episodes and Shorts on YouTube. Opens in a new tab.">YouTube</a>
       </div>
     </div>
     <div class="hp-fine">
@@ -407,6 +437,20 @@
     const n = q.getModuleCount(), m = 2, cell = Math.max(2, Math.floor(184 / (n + m * 2))), x = c.getContext("2d");
     c.width = c.height = cell * (n + m * 2); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#141316";
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + m) * cell, (r + m) * cell, cell, cell);
+  })();
+  // Episode 0 plays on the page only when pressed. Until then nothing loads from YouTube, and the player that loads is
+  // YouTube's privacy-enhanced one. Without JavaScript the picture is a plain link to the video on YouTube.
+  (function () {
+    const a = document.getElementById("ep0"); if (!a) return;
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&rel=0&cc_load_policy=1`;
+      f.title = a.dataset.title; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      const box = document.createElement("div"); box.className = "hp-video playing"; box.appendChild(f);
+      a.replaceWith(box); f.focus();
+    });
   })();
   // Sections fade in as they scroll into view (home.css hides them only when motion is allowed)
   (function () {

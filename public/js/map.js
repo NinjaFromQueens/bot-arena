@@ -105,6 +105,11 @@
     b.onclick = watch;
     if (fresh) { const t = el("div", "txt"); t.append(el("b", "", "New here? Start with the opening."), el("span", "", `About ${o.minutes} minutes. Then pick an episode on the map.`)); box.append(t); }
     box.appendChild(b);
+    // the longer backstory, Episode 0, is on YouTube: a plain link (schools often block YouTube on students' devices)
+    const yt = el("a", "ep0", "Episode 0 on YouTube (6 min)");
+    yt.href = "https://www.youtube.com/watch?v=S8zHMZxkdi8"; yt.target = "_blank"; yt.rel = "noopener";
+    yt.setAttribute("data-tip", "The whole backstory as a 6-minute episode, Before the Silence, on the Circuit Rebels YouTube channel. Opens in a new tab.");
+    box.appendChild(yt);
   }
   function watch() {
     const o = season.opening, done = () => { try { localStorage.setItem("cr-opening", "1"); } catch {} opening(); };

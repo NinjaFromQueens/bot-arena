@@ -93,7 +93,7 @@ const minutes = (p) => Math.max(1, Math.round((words(p.body) + words(p.answer) +
 function org(config) {
   return { "@type": "Organization", "@id": `${config.site}/#org`, name: "Circuit Rebels", url: `${config.site}/`, logo: `${config.site}/img/logo.svg`, email: "hello@circuitrebels.org", description: config.facts,
     founder: { "@type": "Person", name: config.author.name },
-    sameAs: ["https://www.linkedin.com/company/circuit-rebels/", "https://www.facebook.com/circuitrebels1", "https://www.instagram.com/circuitrebels/"] };
+    sameAs: ["https://www.linkedin.com/company/circuit-rebels/", "https://www.facebook.com/circuitrebels1", "https://www.instagram.com/circuitrebels/", "https://www.youtube.com/@CircuitRebels"] };
 }
 function page(config, o) {
   o.year = o.year || (config.latest || "2026").slice(0, 4); // from the newest post, so the output doesn't change with the clock
@@ -183,6 +183,7 @@ ${o.body}
         <a href="https://www.linkedin.com/company/circuit-rebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on LinkedIn. Opens in a new tab.">LinkedIn</a>
         <a href="https://www.facebook.com/circuitrebels1" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Facebook. Opens in a new tab.">Facebook</a>
         <a href="https://www.instagram.com/circuitrebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Instagram. Opens in a new tab.">Instagram</a>
+        <a href="https://www.youtube.com/@CircuitRebels" target="_blank" rel="noopener" data-tip="Watch the Circuit Rebels episodes and Shorts on YouTube. Opens in a new tab.">YouTube</a>
         <a href="/blog/feed.xml" data-tip="New posts in your feed reader (RSS).">RSS feed</a>
       </div>
     </div>
