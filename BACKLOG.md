@@ -14,7 +14,7 @@ Last updated: November 30, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| PWR-1 | `power.js`: the Power Lab model (circuits, series and parallel, resistors and LEDs, batteries, solar, day and night, Gridlock's current sensing) and its tests | Started Dec 7, 2026, from the approved Episode 2 outline. Part of F-30 (Power Lab, Phase 1 item 5). |
+| PWR-1 | `power.js`: the Power Lab model and its tests | Plan written Dec 7, 2026: docs/power-lab-plan.md (game card, the rules and numbers, 9 decisions). Waiting on Duron's OK before the model is built. Part of F-30 (Power Lab, Phase 1 item 5). |
 
 ---
 
