@@ -19,10 +19,9 @@
   // a lesson's last button opens its first mission (the offline copy links to the offline Racer or Lab instead)
   const PAGE = { racer: "race", lab: "lab", echo: "echo", repair: "repair", archive: "archive" }; // a mission's game -> the page that plays it
   // offline, a game with no offline copy (Echo Lab) opens on the live site rather than a dead link
-  const missionHref = (game, id) => { const page = PAGE[game] || "race", off = window.OFFLINE_PAGES; return `${off ? off[page] || "https://circuitrebels.org/" + page : "/" + page}?mission=${encodeURIComponent(id)}`; };
-  function fromData(d) {
+  const missionHref = (game, id) => { const page = PAGE[game] || "race", off = window.OFFLINE_PAGES; return `${off ? off[page] || "https://circuitrebels.org/" + page : "/" + page}?mission=${encodeURIComponent(id)}`; };  function fromData(d) {
     return {
-      id: d.id, n: T(d.title), about: T(d.about), episode: d.episode || 0, card: d.card || null,
+      id: d.id, n: T(d.title), about: T(d.about), episode: d.episode || 0, card: d.card || null, core: d.core !== false,
       steps: d.steps.filter((s) => !s.only || s.only.includes(tier)).map((s) => {
         if (s.type === "read") { const h = T(s.html); return { type: "read", html: Array.isArray(h) ? h.join("\n") : h }; }
         if (s.type === "quiz") return { type: "quiz", q: T(s.q), options: T(s.options), answer: T(s.answer), explain: T(s.explain) };
@@ -156,13 +155,14 @@
   function stars(p) { const n = p.total ? Math.max(1, Math.round((3 * p.score) / p.total)) : 3; return "★".repeat(n) + "☆".repeat(3 - n); }
   // the lessons in story order: chapters by episode, the index's order inside each ("Next lesson" follows it too)
   const storyOrder = () => [...new Set(LESSONS.map((L) => L.episode))].sort((a, b) => a - b).flatMap((ep) => LESSONS.map((L, i) => ({ L, i })).filter((x) => x.L.episode === ep));
-  const nextInStory = (i) => { const o = storyOrder(), k = o.findIndex((x) => x.i === i); return k >= 0 && k < o.length - 1 ? o[k + 1].i : -1; };
+  // side lessons (core: false) are extras: "Up next" and "Next lesson" stay on the story's path
+  const nextInStory = (i) => { const o = storyOrder(), k = o.findIndex((x) => x.i === i), n = k >= 0 ? o.slice(k + 1).find((x) => x.L.core) : null; return n ? n.i : -1; };
   function renderList() {
     const box = $("lessons"); box.innerHTML = "";
     const done = LESSONS.filter((L) => progress[L.id] && progress[L.id].done).length;
     renderHero(done);
     const order = storyOrder(), eps = [...new Set(order.map((x) => x.L.episode))];
-    const next = order.find((x) => !(progress[x.L.id] && progress[x.L.id].done));
+    const next = order.find((x) => x.L.core && !(progress[x.L.id] && progress[x.L.id].done));
     for (const ep of eps) {
       const info = (SEASON && SEASON.episodes.find((e) => e.num === ep)) || null, look = CHAPTER[ep] || { bg: "", c: "#f46524" };
       const items = order.filter((x) => x.L.episode === ep), n = items.filter((x) => progress[x.L.id] && progress[x.L.id].done).length;
@@ -179,6 +179,7 @@
         const body = el("div", "lbody");
         body.append(el("h3", "", L.n), el("p", "", L.about));
         const meta = el("span", "meta"); meta.appendChild(el("span", "", "⏱ About 5 min"));
+        if (!L.core) { const sm = el("span", "side", T({ cadet: "Extra", recruit: "Side mission", operative: "Side mission" })); sm.setAttribute("data-tip", "Extra practice. You don't need it to finish the episode."); meta.appendChild(sm); }
         if (isDone) { const s = el("span", "stars", stars(p)); s.setAttribute("aria-label", `${p.score} of ${p.total} questions right the first time`); s.setAttribute("data-tip", `${p.score} of ${p.total} questions right the first time.`); meta.appendChild(s); }
         body.appendChild(meta); b.appendChild(body);
         if (isDone) b.appendChild(el("span", "stamp", "DONE"));
@@ -425,6 +426,40 @@
         const r = document.createElement("div"); r.className = "mrow";
         r.innerHTML = `<span></span><select aria-label="Sensor"><option value="">Pick...</option>${opts.map((o) => `<option>${o}</option>`).join("")}</select>`;
         r.querySelector("span").textContent = job;
+        r.querySelector("select").onchange = () => { E.Sound.play("click"); check(); };
+        box.appendChild(r);
+      });
+      setNext(false);
+    },
+
+    // M1: a measurement is a number and a unit. Match each of the Archive's readings to the unit it needs.
+    units(card) {
+      const rows = T({
+        cadet: [["How far away the shelf is", "meters"], ["How heavy Volt is", "kilograms"], ["How long Glitch waits by the door", "seconds"]],
+        recruit: [["How far away a shelf is", "m"], ["How long an echo takes to come back", "ms"], ["How heavy Volt is", "kg"], ["How fast sound travels", "m/s"], ["How hard a thruster pushes", "N"]],
+        operative: [["Distance to a shelf", "m"], ["An echo's round trip", "ms"], ["Volt's mass", "kg"], ["The speed of sound", "m/s"], ["A thruster's push", "N"], ["A maglev's speed on the city line", "km/h"]],
+      });
+      const NAMES = { m: "m (meters)", ms: "ms (milliseconds)", kg: "kg (kilograms)", "m/s": "m/s (meters per second)", N: "N (newtons)", "km/h": "km/h (kilometers per hour)", meters: "meters", kilograms: "kilograms", seconds: "seconds" };
+      const opts = [...new Set(rows.map((r) => r[1]))].sort();
+      card.innerHTML = `<h3></h3><p></p><div class="match"></div><div class="fb"></div>`;
+      card.querySelector("h3").textContent = T({ cadet: "Pick the right word", recruit: "Give each reading its unit", operative: "Match each quantity to its unit" });
+      card.querySelector("p").textContent = T({ cadet: "Glitch's map needs a word after every number. Which word fits?", recruit: "Glitch's map needs a unit after every number. Which one fits each reading?", operative: "Every number on Glitch's map needs its unit. Pick the one that fits." });
+      const box = card.querySelector(".match"), fb = card.querySelector(".fb");
+      const check = () => {
+        let right = 0, all = true;
+        [...box.children].forEach((r, i) => {
+          const v = r.querySelector("select").value; if (!v) { all = false; r.className = "mrow"; return; }
+          const ok = v === rows[i][1]; right += ok; r.className = "mrow " + (ok ? "right" : "wrong");
+        });
+        const done = all && right === rows.length;
+        const good = T({ cadet: "Every number has its word now.", recruit: "Every number on the map has its unit now.", operative: "Every quantity has its unit. Check the unit before you trust a reading." });
+        fb.innerHTML = all ? `<div class="feedback ${done ? "good" : "bad"}"><b>${done ? "All correct!" : `${right} of ${rows.length} right.`}</b> ${done ? esc(good) : "Fix the red ones."}</div>` : "";
+        setNext(done);
+      };
+      rows.forEach(([thing]) => {
+        const r = document.createElement("div"); r.className = "mrow";
+        r.innerHTML = `<span></span><select aria-label="Unit"><option value="">Pick...</option>${opts.map((o) => `<option value="${esc(o)}">${esc(NAMES[o] || o)}</option>`).join("")}</select>`;
+        r.querySelector("span").textContent = thing;
         r.querySelector("select").onchange = () => { E.Sound.play("click"); check(); };
         box.appendChild(r);
       });

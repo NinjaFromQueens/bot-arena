@@ -19,6 +19,8 @@ const cast = JSON.parse(read("data/characters.json")), CHARACTERS = Object.fromE
 const missionIds = JSON.parse(read("data/missions/index.json"));
 const missions = { index: missionIds, missions: Object.fromEntries(missionIds.map((id) => [id, JSON.parse(read(`data/missions/${id}.json`))])) };
 const pages = { learn: "robot-lessons-offline.html", race: "robot-racer-offline.html", lab: "flying-car-lab-offline.html" }; // lesson buttons and mission links between the copies
+// a lesson whose last button opens a page (next.href, like M1's Archive bench) opens that page's offline copy, or the live site
+for (const L of lessons) if (L.next.href && L.next.href.startsWith("/")) { const [, page, rest] = L.next.href.match(/^\/([\w-]*)(.*)$/); L.next.href = pages[page] ? pages[page] + rest : "https://circuitrebels.org" + L.next.href; }
 
 function bundle(page, links, data) {
   let html = read(page).replace(/<script src="\/socket\.io\/socket\.io\.js"><\/script>\n?/g, ""); // no server offline

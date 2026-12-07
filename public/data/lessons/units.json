@@ -1,0 +1,215 @@
+{
+  "id": "units",
+  "title": {
+    "cadet": "Measuring things",
+    "recruit": "Measuring and units",
+    "operative": "Measuring and units"
+  },
+  "about": {
+    "cadet": "How far, how heavy, how long: the words that go after numbers.",
+    "recruit": "Meters, seconds, kilograms: a number means nothing without its unit.",
+    "operative": "Units, converting between them, and checking a formula by its units."
+  },
+  "track": "math",
+  "episode": 1,
+  "core": false,
+  "minutes": 5,
+  "standards": [],
+  "steps": [
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The Workshop",
+        "recruit": "The Workshop · Glitch's map table",
+        "operative": "The Workshop · Glitch's map table"
+      },
+      "lines": [
+        {
+          "who": "glitch",
+          "face": "focused",
+          "text": {
+            "cadet": "I'm making a map of the Archive. Volt says the shelf is 2 away. 2 what? 2 steps? 2 bananas?",
+            "recruit": "I'm mapping the Archive. Volt says the shelf is 2 away. Two what? Steps? Meters? Bananas?",
+            "operative": "I'm mapping the Archive. Volt's reading says the shelf is 2 away. Two what? Without a unit, that number is useless."
+          }
+        },
+        {
+          "who": "ezra",
+          "face": "smile",
+          "text": {
+            "cadet": "A number needs a word after it. Let's learn the words!",
+            "recruit": "A number without a unit is just a guess. Let's fix that.",
+            "operative": "A measurement is a number and a unit. Lose the unit and you lose the meaning."
+          }
+        }
+      ]
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<p class=\"big\">Every number needs a word after it.</p>",
+          "<p>\"The shelf is 2 away\" doesn't help. 2 what? 2 steps? 2 bananas?</p>",
+          "<ul><li><b>Meters</b> tell how long or how far. A door is about 2 meters tall.</li>",
+          "<li><b>Kilograms</b> tell how heavy something is.</li>",
+          "<li><b>Seconds</b> tell how much time goes by. Count them: one, two, three...</li></ul>",
+          "<p>The word after the number is called the <b>unit</b>.</p>"
+        ],
+        "recruit": [
+          "<p class=\"big\">A measurement has two parts: a number and a <b>unit</b>.</p>",
+          "<p>\"2\" alone means nothing. <b>2 m</b> means 2 <b>meters</b>. The unit says what you counted.</p>",
+          "<ul><li><b>Length:</b> meters (m) and centimeters (cm). 1 m = 100 cm.</li>",
+          "<li><b>Time:</b> seconds (s) and <b>milliseconds</b> (ms). 1 s = 1,000 ms.</li>",
+          "<li><b>Mass:</b> kilograms (kg).</li>",
+          "<li><b>A push or a pull:</b> <b>newtons</b> (N).</li>",
+          "<li><b>Speed:</b> meters per second (m/s) or kilometers per hour (km/h). Sound travels about 343 m/s.</li></ul>"
+        ],
+        "operative": [
+          "<p class=\"big\">A measurement is a number times a <b>unit</b>.</p>",
+          "<p>The unit carries the meaning. \"2\" could be 2 m or 2 ms, and those are very different things.</p>",
+          "<ul><li><b>Length:</b> <b>meters</b>, centimeters, millimeters. 1 m = 100 cm = 1,000 mm.</li>",
+          "<li><b>Time:</b> seconds and <b>milliseconds</b>. 1 ms = 0.001 s.</li>",
+          "<li><b>Mass:</b> kilograms (kg). <b>Force:</b> <b>newtons</b> (N).</li>",
+          "<li><b>Speed:</b> m/s and km/h. 1 m/s = 3.6 km/h.</li></ul>"
+        ]
+      }
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<h3>Same word, then compare</h3>",
+          "<p>The shelf is <b>1 meter</b> away. The far wall is <b>6 meters</b> away. Same word, so just compare the numbers: the far wall is farther.</p>",
+          "<p>Different words can't be compared. <b>6 seconds</b> isn't longer or shorter than <b>6 meters</b>. One is time and one is distance!</p>"
+        ],
+        "recruit": [
+          "<h3>Changing units</h3>",
+          "<p>To compare two readings, give them the same unit first.</p>",
+          "<p><b>Meters and centimeters:</b> 1 m = 100 cm, so 150 cm = 1.5 m.</p>",
+          "<p><b>Seconds and milliseconds:</b> 1 s = 1,000 ms, so 6 ms = 0.006 s. That's the step the ultrasonic lesson takes before it uses 343 m/s.</p>",
+          "<p><b>The trap:</b> Volt's ears hear about 4 m. A shelf 300 cm away looks too far, since 300 is more than 4. But 300 cm is only 3 m, so Volt hears it.</p>"
+        ],
+        "operative": [
+          "<h3>Convert, then check by units</h3>",
+          "<p>To convert, multiply by a fraction that equals 1: 12 ms × (1 s ÷ 1,000 ms) = 0.012 s. The ms cancel.</p>",
+          "<p>A formula has to come out in the right unit. Ultrasonic: distance = speed × time ÷ 2, so (m/s) × s = m. If the units come out as anything else, the formula is wrong.</p>",
+          "<p>Speed: 1 m/s = 3,600 m in an hour = 3.6 km/h. So sound's 343 m/s is about 1,235 km/h.</p>"
+        ]
+      }
+    },
+    {
+      "type": "interactive",
+      "kind": "units"
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "Which is longer?",
+        "recruit": "Volt's ears say a shelf is 150 cm away. How many meters is that?",
+        "operative": "An echo comes back after 12 ms. What is that in seconds?"
+      },
+      "options": {
+        "cadet": ["1 meter", "1 centimeter"],
+        "recruit": ["0.15 m", "1.5 m", "15 m", "150 m"],
+        "operative": ["0.12 s", "0.012 s", "1.2 s", "12 s"]
+      },
+      "answer": {
+        "cadet": 0,
+        "recruit": 1,
+        "operative": 1
+      },
+      "explain": {
+        "cadet": "A meter is about as long as a big step for a grown-up. A centimeter is about as wide as your fingernail.",
+        "recruit": "1 m = 100 cm, so 150 cm ÷ 100 = 1.5 m.",
+        "operative": "1 ms = 0.001 s, so 12 ms = 12 × 0.001 = 0.012 s."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "Sparrow ran for 5 seconds. Torque ran for 3 seconds. Who ran for longer?",
+        "recruit": "An echo comes back after 8 ms. How many seconds is that?",
+        "operative": "Time t is in seconds and 343 is in m/s. Which formula gives a distance in meters?"
+      },
+      "options": {
+        "cadet": ["Sparrow", "Torque"],
+        "recruit": ["0.8 s", "0.08 s", "0.008 s", "8 s"],
+        "operative": ["343 × t ÷ 2", "343 ÷ t", "t ÷ 343 ÷ 2"]
+      },
+      "answer": {
+        "cadet": 0,
+        "recruit": 2,
+        "operative": 0
+      },
+      "explain": {
+        "cadet": "5 seconds is more time than 3 seconds.",
+        "recruit": "1 s = 1,000 ms, so 8 ms = 8 ÷ 1,000 = 0.008 s.",
+        "operative": "(m/s) × s = m. 343 ÷ t comes out in m/s², and t ÷ 343 in s²/m: neither is a distance."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "The shelf is 1 meter away. The far wall is 6 meters away. Which is farther?",
+        "recruit": "Volt's ears hear echoes up to about 4 m away. A shelf is 300 cm away. Will Volt hear it?",
+        "operative": "Sound travels about 343 m/s. About how many km/h is that?"
+      },
+      "options": {
+        "cadet": ["The shelf", "The far wall"],
+        "recruit": ["No: 300 is more than 4", "Yes: 300 cm is 3 m, inside 4 m"],
+        "operative": ["About 95 km/h", "About 343 km/h", "About 1,235 km/h", "About 20,580 km/h"]
+      },
+      "answer": {
+        "cadet": 1,
+        "recruit": 1,
+        "operative": 2
+      },
+      "explain": {
+        "cadet": "Both are in meters, so compare the numbers: 6 is more than 1.",
+        "recruit": "Change to the same unit first. 300 cm = 3 m, and 3 m is less than 4 m.",
+        "operative": "1 m/s = 3.6 km/h, so 343 × 3.6 ≈ 1,235 km/h."
+      }
+    },
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The Workshop",
+        "recruit": "The Workshop · Glitch's map table",
+        "operative": "The Workshop · Glitch's map table"
+      },
+      "lines": [
+        {
+          "who": "glitch",
+          "face": "grin",
+          "text": {
+            "cadet": "Now let's go measure! Look at each number and its word.",
+            "recruit": "Now try it on the Archive's sound bench. Every reading there has a number and a unit. Check both.",
+            "operative": "Take it to the sound bench: distances in meters, echoes in milliseconds. Find the reading that comes back with no echo at all."
+          }
+        },
+        {
+          "who": "volt",
+          "face": "stage2",
+          "kind": "beeps",
+          "text": {
+            "cadet": "(happy beeps)",
+            "recruit": "(excited beeps. Volt's ears ping twice.)",
+            "operative": "(excited beeps. Volt's ears ping twice.)"
+          }
+        }
+      ]
+    }
+  ],
+  "missions": [],
+  "next": {
+    "label": {
+      "cadet": "Measure in the Archive",
+      "recruit": "Measure on the Archive's sound bench",
+      "operative": "Measure on the Archive's sound bench"
+    },
+    "href": "/archive?mission=arc-bench-soft"
+  },
+  "card": {
+    "icon": "📏"
+  }
+}
