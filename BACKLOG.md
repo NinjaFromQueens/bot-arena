@@ -1,6 +1,6 @@
 # Circuit Rebels — Backlog
 
-Last updated: November 30, 2026
+Last updated: December 7, 2026
 
 ---
 
@@ -70,6 +70,8 @@ The whole plan is in [docs/racer-plan.md](docs/racer-plan.md): the Nov 15 review
 ## ✅ Recently Completed
 | # | Item | Deployed | Commit |
 |---|---|---|---|
+| SEO-2 | The lesson library, step 1 of the organic traffic plan (`docs/seo-content-plan.md`, Duron said yes Dec 7): every lesson as a plain page search engines and AI assistants can read, at `/lessons/<slug>`, titled as the question people search, with a 40–60 word answer first, the lesson's words, its quiz with answers, key words, and buttons into the lesson and its game; the list at `/lessons/`; made on the server from the lesson files (a `page` in each), so never out of date; in the sitemap and `llms.txt`; linked from the footers and `/learn`. The blog's frame is now shared (`lib/siteshell.js`) | Production (circuitrebels.org), Dec 7, 2026 | 4df732f |
+| SEO-1 | Organic traffic research (off-plan, on Duron's request): Semrush keyword data and 2026 AI citation studies, written up as `docs/seo-content-plan.md` (private): quick-win searches tied to lessons, bigger ones, calculators, outreach for AI answers, and the order of work | Doc only (private) | — |
 | PWR-1 | Power Lab's model, `power.js`, from the approved plan (docs/power-lab-plan.md): circuits (closed loops, series and parallel, Ohm's law, shorts, burning out, LEDs; Volt's eye resistor table), batteries and runtime, Neo Harbor's sun and panel output (angle, low sun, clouds, shade), the day-and-night budget, Gridlock's current sense, and the mission hookup with tiered explain cards. Nothing on the site uses it yet (PWR-2) | On main, Dec 7, 2026; `npm test` passes (every rule, the plan's tables, every Episode 2 claim, 555 sample mission choices at 3 levels) | 0896329, d2c70f0 |
 | B-08 | Duron spotted the hero's "Watch the trailer" button floating as a round play button over the hero text. Cause: YT-7's Episode 0 play button reused the class `hp-play`, which the hero link already had. Renamed to `hp-vplay` | Production (circuitrebels.org), Dec 7, 2026; the hero and Episode 0 checked at desktop and phone size | 8edfd54 |
 | YT-7 | The YouTube channel on the site: the home page plays Episode 0, Before the Silence, under the story intro (our own picture until pressed, then YouTube's privacy-enhanced player with captions; a plain link without JavaScript; VideoObject search data); the home page's and blog's footers link @CircuitRebels; the map's opening card links the episode (student pages link, never embed, since schools often block YouTube); the social kit has the links | Production (circuitrebels.org), Dec 7, 2026; no YouTube request before the press, desktop and phone, no errors | 48ada8e |
