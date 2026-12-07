@@ -74,6 +74,7 @@
     };
     const rows = s.lines.map((ln) => {
       const row = el("div", "sline" + (ln.kind === "beeps" ? " beeps" : "")), f = el("span", "sface", ln.who.charAt(0).toUpperCase());
+      row.dataset.who = ln.who;
       f.setAttribute("aria-hidden", "true");
       const head = el("div", "shead"), body = el("div", "sbody");
       head.appendChild(el("b", "sname"));
@@ -107,7 +108,7 @@
   }
   // a chapter's banner (a painted place), color and guide (the episode's spotlight character in the bible; the guide
   // only appears and cheers, the lesson text stays the lesson's); the words come from season.json
-  const CREW = (id, name) => ({ name, pic: `/img/home/crew-${id}.webp` });
+  const CREW = (id, name) => ({ id, name, pic: `/img/home/crew-${id}.webp` });
   const CHAPTER = {
     1: { bg: "/assets/scenes/archive.webp", c: "#35c2b0", guide: CREW("glitch", "Glitch") }, 2: { bg: "/assets/scenes/workshop.webp", c: "#f7b733", guide: CREW("torque", "Torque") },
     3: { bg: "/assets/scenes/scrap_pile.webp", c: "#f46524", guide: CREW("torque", "Torque") }, 4: { bg: "/assets/scenes/omni_core.webp", c: "#4cc9f0", guide: CREW("glitch", "Glitch") },
@@ -219,8 +220,9 @@
   };
   function setNext(enabled) { $("next").disabled = !enabled && !present.on; } // presenting: the teacher sets the pace
 
-  // read-along (RA-1): the chapter's guide reads each card aloud (the browser's own voice for now) and the words light
-  // up. On when the student switches it on (cr-readalong) or the teacher turns it on for the class (Tier.classRead).
+  // read-along (RA-1, RA-2): each card is read aloud and the words light up. A story card's lines are said by the
+  // characters speaking them; everything else by the chapter's guide. Recorded voices where they exist, the browser's
+  // voice otherwise. On when the student switches it on (cr-readalong) or the teacher turns it on for the class (Tier.classRead).
   const RA = window.ReadAlong, canRead = !!(RA && RA.supported);
   const readPref = () => { try { return localStorage.getItem("cr-readalong") === "1"; } catch { return false; } };
   const classRead = () => !!(window.Tier && Tier.classRead && Tier.classRead());
@@ -233,22 +235,23 @@
     b.setAttribute("aria-pressed", String(on)); b.classList.toggle("speaking", talking);
     b.innerHTML = `<span class="wave" aria-hidden="true"><i></i><i></i><i></i></span><span></span>`;
     b.lastChild.textContent = cls ? (talking ? "Stop reading" : "Read it again") : on ? `${g} reads to you` : "Read to me";
-    b.setAttribute("data-tip", cls ? `Your teacher turned on read-along: ${g} reads each card aloud. Tap to stop, or to hear it again.`
-      : on ? `${g} reads each card aloud and lights up the words. Tap to turn it off.` : `${g} reads each card aloud and lights up the words.`);
+    b.setAttribute("data-tip", cls ? `Your teacher turned on read-along: ${g} reads each card aloud and the crew say their own lines. Tap to stop, or to hear it again.`
+      : on ? `${g} reads each card aloud, the crew say their own lines, and the words light up. Tap to turn it off.` : `${g} reads each card aloud, the crew say their own lines, and the words light up.`);
   }
   // what a card says: a quiz's question and choices (with their letters), a read card's text, an activity's heading and intro
   function readItems(card) {
     const s = cur && LESSONS[cur.i].steps[cur.step]; if (!s) return [];
     if (s.type === "quiz") return [card.querySelector(".big"), ...[...card.querySelectorAll(".qopt")].map((b, i) => ({ el: b, prefix: "ABCDEF"[i] + ". " }))];
-    if (s.type === "story") return [...card.querySelectorAll(".sline:not(.beeps)")].map((r) => ({ el: r.querySelector(".stext"), prefix: r.querySelector(".sname").textContent + ". " })); // Volt's beeps aren't read out
+    if (s.type === "story") return [...card.querySelectorAll(".sline:not(.beeps)")].map((r) => ({ el: r.querySelector(".stext"), who: r.dataset.who, name: r.querySelector(".sname").textContent })); // each line in its speaker's voice; Volt's beeps aren't read out
     const all = [...card.querySelectorAll(s.type === "read" ? "h2, h3, h4, p, li, .sta" : ":scope > h3, :scope > p")];
     return all.filter((e) => !all.some((o) => o !== e && o.contains(e)));
   }
   function readEls(items) {
     if (!cur || !canRead) return;
-    const L = LESSONS[cur.i], look = chapterOf(L);
-    RA.read(items, {
-      rate: { cadet: 0.88, recruit: 0.98, operative: 1.05 }[Tier.current()] || 1, pitch: look.guide.name === "Rivet" ? 0.95 : 1.12,
+    const L = LESSONS[cur.i], guide = chapterOf(L).guide;
+    const said = items.filter(Boolean).map((it) => (it instanceof Element ? { el: it } : it)).map((it) => (it.who ? it : { ...it, who: guide.id }));
+    RA.read(said, {
+      rate: { cadet: 0.85, recruit: 0.92, operative: 1 }[Tier.current()] || 1, // the browser's voice only; recordings play as made
       onStart: () => { $("lguide").classList.add("talking"); readBtn(L); },
       onEnd: () => { $("lguide").classList.remove("talking"); if (cur) readBtn(LESSONS[cur.i]); },
     });

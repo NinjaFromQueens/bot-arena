@@ -1,0 +1,9 @@
+{
+ "about": "Read-along's recordings (scripts/readalong-voices.js): 1 = <who>/<key>.mp3 here, or the path of a story line's recording with the same words.",
+ "voices": {
+  "rivet": {
+   "15m0r6yjqnv": "/assets/story/ep1/voice/ep1-glass-b05.mp3",
+   "aunzudgzz9": "/assets/story/ep1/voice/ep1-invite-b23.mp3"
+  }
+ }
+}
