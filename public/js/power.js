@@ -35,6 +35,8 @@
   };
   const VOLT_BATTERY = 6, WORKSHOP_VOLTS = 12;
   const RESISTORS = [10, 47, 180, 330, 1000, 10000]; // standard values (Ω): Volt's eye bench and mission
+  // a resistor's color code: two digits and how many zeros follow (0 black, 1 brown … 9 white), for 10 Ω and up
+  const bands = (r) => { const e = Math.floor(Math.log10(r) + 1e-9) - 1, d = Math.round(r / 10 ** e); return [Math.floor(d / 10), d % 10, e]; };
 
   // ---------------- the rules ----------------
   // A bulb's brightness from its share of its rated power; an LED's from its current. Over its limit, a part burns out.
@@ -338,6 +340,7 @@
     return best;
   }
 
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const mA = (i) => (i === Infinity ? "far too much" : i >= 0.1 ? `${Math.round(i * 1000)} mA` : `${(i * 1000).toFixed(1).replace(/\.0$/, "")} mA`);
   const W = (x) => `${x >= 10 ? Math.round(x) : x.toFixed(1).replace(/\.0$/, "")} W`;
   const H = (x) => (x === Infinity ? "forever" : `${x >= 10 ? Math.round(x) : x.toFixed(1).replace(/\.0$/, "")} hours`);
@@ -370,10 +373,11 @@
       headline = { tone: r.robust ? "good" : "bad", text: T(r.robust ? { cadet: "Every good bulb shines!", recruit: "Every good bulb is bright, whichever one cracks.", operative: "Robust: any one bulb can fail." } : r.lit ? { cadet: "Some light, but not right yet.", recruit: "Some light, but one bulb could still darken the rest.", operative: "Not robust: one failure darkens the string." } : { cadet: "The string stays dark.", recruit: "The string stays dark.", operative: "No usable light." }, tier) };
     } else if (r.setting === "eye") {
       const formula = `(6 V − 3 V) ÷ ${r.r} Ω = ${mA(r.i)}`;
-      if (r.state === "burnt") say("bad", { cadet: "Too much!", recruit: `${mA(r.i)}: too much current`, operative: formula }, { cadet: "The little resistor lets too much through, and the eye pops.", recruit: `The eye can take 20 mA at most. ${mA(r.i)} is far over, so it burns out.`, operative: "Over the LED's 20 mA maximum: it burns out, and the loop opens." }, ["resistor", "LED"]);
-      else if (r.state === "bright") say("good", { cadet: "Just right", recruit: `${mA(r.i)}: safe and bright`, operative: formula }, { cadet: "The resistor lets just enough through.", recruit: `That's under the eye's 20 mA limit and enough to shine.`, operative: "Under 20 mA and over 5 mA: safe and bright." }, ["resistor", "LED"]);
-      else say("bad", { cadet: "Too little", recruit: `${mA(r.i)}: safe, but ${T(STATE_WORD[r.state], tier)}`, operative: formula }, { cadet: "The big resistor slows it too much, so the eye is dim.", recruit: "A bigger resistor slows the current more. This one slows it so much the eye can barely glow.", operative: "Safe, but under 5 mA: dim." }, ["resistor", "LED"]);
-      headline = { tone: r.state === "bright" ? "good" : "bad", text: T({ burnt: { cadet: "Pop! The eye burnt out.", recruit: "The eye burnt out.", operative: "The LED burnt out." }, bright: { cadet: "Volt's eye glows!", recruit: "Volt's eye is safe and bright.", operative: "Safe and bright." }, dim: { cadet: "It's too dim.", recruit: "Safe, but dim.", operative: "Safe, but dim." }, tooDim: { cadet: "It's too dim to see.", recruit: "Safe, but too dim to see.", operative: "Too dim to see." } }[r.state], tier) };
+      const it = T(m.spare ? { cadet: "the light", recruit: "the LED", operative: "the LED" } : { cadet: "the eye", recruit: "the eye", operative: "the LED" }, tier); // a bench's spare LED, or Volt's own eye
+      if (r.state === "burnt") say("bad", { cadet: "Too much!", recruit: `${mA(r.i)}: too much current`, operative: formula }, { cadet: `The little resistor lets too much through, and ${it} pops.`, recruit: `${cap(it)} can take 20 mA at most. ${mA(r.i)} is far over, so it burns out.`, operative: "Over the LED's 20 mA maximum: it burns out, and the loop opens." }, ["resistor", "led"]);
+      else if (r.state === "bright") say("good", { cadet: "Just right", recruit: `${mA(r.i)}: safe and bright`, operative: formula }, { cadet: "The resistor lets just enough through.", recruit: `That's under ${it}'s 20 mA limit and enough to shine.`, operative: "Under 20 mA and over 5 mA: safe and bright." }, ["resistor", "led"]);
+      else say("bad", { cadet: "Too little", recruit: `${mA(r.i)}: safe, but ${T(STATE_WORD[r.state], tier)}`, operative: formula }, { cadet: `The big resistor slows it too much, so ${it} is dim.`, recruit: `A bigger resistor slows the current more. This one slows it so much ${it} can barely glow.`, operative: "Safe, but under 5 mA: dim." }, ["resistor", "led"]);
+      headline = { tone: r.state === "bright" ? "good" : "bad", text: T({ burnt: { cadet: `Pop! ${cap(it)} burnt out.`, recruit: `${cap(it)} burnt out.`, operative: "The LED burnt out." }, bright: m.spare ? { cadet: "It glows just right!", recruit: "The LED is safe and bright.", operative: "Safe and bright." } : { cadet: "Volt's eye glows!", recruit: "Volt's eye is safe and bright.", operative: "Safe and bright." }, dim: { cadet: "It's too dim.", recruit: "Safe, but dim.", operative: "Safe, but dim." }, tooDim: { cadet: "It's too dim to see.", recruit: "Safe, but too dim to see.", operative: "Too dim to see." } }[r.state], tier) };
     } else if (r.setting === "sun") {
       const f = Math.round(r.facing * 100);
       say(f >= 90 ? "good" : f >= 50 ? "info" : "bad", { cadet: "Which way it faces", recruit: "How squarely the sun hits it", operative: "Angle of incidence" }, { cadet: f >= 90 ? "It faces the sun. Great!" : "It isn't facing the sun, so it catches less light.", recruit: `The sunlight hits it ${f >= 90 ? "almost squarely" : f >= 50 ? "at an angle" : "nearly side-on"}: ${f}% as well as facing the sun.`, operative: `cos(angle) = ${r.facing.toFixed(2)}: ${f}% of the light it would catch facing the sun.` }, ["solar panel"]);
@@ -401,7 +405,7 @@
       const words = {
         wiring: { cadet: "Give each bulb its own path.", recruit: "Wire the bulbs in parallel, a branch for each, then test again.", operative: "Rewire as parallel branches and test again." },
         crack: v ? { cadet: `Crack bulb ${v} instead.`, recruit: `Try it with bulb ${v} cracked instead.`, operative: `Fail bulb ${v} instead.` } : { cadet: "Swap in a good bulb.", recruit: "Swap the cracked bulb for a good one.", operative: "Replace the failed bulb." },
-        r: { cadet: "Try a different resistor.", recruit: `Try the ${v} Ω resistor${v < ch.r ? ": smaller lets more current through" : ": bigger slows the current more"}.`, operative: `Try ${v} Ω: (6 − 3) ÷ ${v} = ${mA(3 / v)}.` },
+        r: { cadet: v < ch.r ? "Try a smaller resistor." : "Try a bigger resistor.", recruit: `Try the ${v} Ω resistor${v < ch.r ? ": smaller lets more current through" : ": bigger slows the current more"}.`, operative: `Try ${v} Ω: (6 − 3) ÷ ${v} = ${mA(3 / v)}.` },
         heater: { cadet: "Turn off the heater.", recruit: "Turn off the heater: it uses 100 W by itself.", operative: "Drop the 100 W heater." },
         computer: { cadet: "Turn off Glitch's computer.", recruit: "Turn off Glitch's computer: it uses 60 W.", operative: "Drop the 60 W computer." },
         charger: { cadet: "Turn on Volt's charger.", recruit: "Turn on Volt's charger.", operative: "Add Volt's charger." },
@@ -459,7 +463,7 @@
   };
 
   return {
-    part, series, parallel, PARTS, RESISTORS, VOLT_BATTERY, WORKSHOP_VOLTS,
+    part, series, parallel, PARTS, RESISTORS, bands, VOLT_BATTERY, WORKSHOP_VOLTS,
     LIMITS: { BRIGHT, DIM, VERY_DIM, BULB_BURNS, LED_BRIGHT, LED_DIM },
     resistance: (n) => R(prepare(n)), solve, find, eyeCircuit, eye,
     BATTERIES, DEVICES, wh, runtime, loadWatts,

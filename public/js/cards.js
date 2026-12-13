@@ -49,7 +49,7 @@
       const g = glossary && glossary[id]; if (!g) continue;
       for (const f of [g.term, ...(g.forms || [])]) {
         const m = new RegExp(`(?<![A-Za-z])${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z])`, "i").exec(text);
-        if (m && !hits.some((h) => m.index < h.end && h.start < m.index + m[0].length)) { hits.push({ start: m.index, end: m.index + m[0].length, def: g.def }); break; }
+        if (m && !hits.some((h) => m.index < h.end && h.start < m.index + m[0].length)) { hits.push({ start: m.index, end: m.index + m[0].length, def: g.def && typeof g.def === "object" ? (window.Tier ? Tier.text(g.def, Tier.current()) : g.def.recruit) : g.def }); break; } // some definitions come per reading level
       }
     }
     hits.sort((a, b) => a.start - b.start);

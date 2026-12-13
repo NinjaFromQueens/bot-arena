@@ -36,5 +36,7 @@
   "pwr-bench-loop",
   "pwr-lamps",
   "pwr-bench-string",
-  "pwr-string"
+  "pwr-string",
+  "pwr-bench-resistor",
+  "pwr-eye"
 ]

@@ -578,6 +578,60 @@
       draw();
     },
 
+    ohm(card) {
+      const P = window.Power, VOLTS = [3, 6, 12], OHMS = [300, 600, 1200], MAX = 0.04; // the meter's full scale: 12 V ÷ 300 Ω
+      const BAND = ["#1b1b1b", "#7a4a26", "#d0302a", "#f07a1a", "#f2d21b", "#2f9e4a", "#2f6fdc", "#8a4fd0", "#8a8a8a", "#f4f1ea"];
+      let v = 6, r = 600, prev = null, moved = null;
+      const seen = new Set();
+      card.innerHTML = `<h3></h3><p></p><svg viewBox="0 0 360 200" role="img" style="width:100%;max-width:520px;display:block;margin:6px auto;overflow:visible"></svg><div class="lbl"></div><div class="chips" data-row="v"></div><div class="lbl" style="margin-top:8px"></div><div class="chips" data-row="r"></div><div class="fb"></div>`;
+      card.querySelector("h3").textContent = T({ cadet: "Push and slow", recruit: "Volts, amps and ohms", operative: "Ohm's law" });
+      card.querySelector("p").textContent = T({ cadet: "Change the push and the slowing. Watch how much flows!", recruit: "Change the battery's push (volts) and the resistor (ohms). Watch the current (amps) on Torque's meter.", operative: "Vary V and R and read the current on Torque's meter." });
+      const [lv, lr] = card.querySelectorAll(".lbl");
+      lv.textContent = T({ cadet: "Push (the battery)", recruit: "Battery (volts)", operative: "Voltage, V" });
+      lr.textContent = T({ cadet: "Slowing (the resistor)", recruit: "Resistor (ohms)", operative: "Resistance, R" });
+      const svg = card.querySelector("svg"), vRow = card.querySelector('[data-row="v"]'), rRow = card.querySelector('[data-row="r"]'), fb = card.querySelector(".fb");
+      const NS = "http://www.w3.org/2000/svg";
+      const sv = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); (parent || svg).appendChild(e); return e; };
+      const ohms = (x) => `${x.toLocaleString("en-US")} Ω`;
+      const chip = (row, text, tip, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.setAttribute("data-tip", tip); b.onclick = () => { E.Sound.play("click"); fn(); draw(); }; row.appendChild(b); return b; };
+      const vBtns = VOLTS.map((x) => chip(vRow, `${x} V`, `Use a ${x} V battery.`, () => { if (x !== v) { prev = { v, r }; moved = "v"; v = x; seen.add("v"); } }));
+      const rBtns = OHMS.map((x) => chip(rRow, ohms(x), `Use the ${ohms(x)} resistor.`, () => { if (x !== r) { prev = { v, r }; moved = "r"; r = x; seen.add("r"); } }));
+      const cur = (vv, rr) => P.solve({ v: vv, net: P.series(P.part.res(rr, "r")) }).current;
+      const mA = (i) => `${+(i * 1000).toFixed(1)} mA`;
+      function draw() {
+        const i = cur(v, r);
+        vBtns.forEach((b, k) => b.setAttribute("aria-pressed", VOLTS[k] === v)); rBtns.forEach((b, k) => b.setAttribute("aria-pressed", OHMS[k] === r));
+        svg.setAttribute("aria-label", T({ cadet: `A ${v} volt battery and a resistor.`, recruit: `A ${v} V battery and a ${ohms(r)} resistor in a loop: ${mA(i)} flows.`, operative: `${v} V across ${ohms(r)}: I = ${mA(i)}.` }));
+        svg.innerHTML = "";
+        sv("path", { d: "M40 70 V30 H320 V170 H40 V130", stroke: "#c9843a", "stroke-width": 5, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" });
+        sv("rect", { x: 22, y: 70, width: 36, height: 60, rx: 6, fill: "#2e2d34", stroke: "#8a8494", "stroke-width": 2 });
+        sv("rect", { x: 33, y: 64, width: 14, height: 7, rx: 2, fill: "#f46524" });
+        const bt = sv("text", { x: 40, y: 104, fill: "#f2efe8", "font-size": 13, "font-family": "JetBrains Mono, monospace", "font-weight": 700, "text-anchor": "middle" }); bt.textContent = `${v}V`;
+        // the resistor, with its real color bands
+        sv("rect", { x: 148, y: 20, width: 64, height: 20, rx: 8, fill: "#d9c49a", stroke: "#8a7a5a", "stroke-width": 1.5 });
+        P.bands(r).forEach((d, k) => sv("rect", { x: 160 + k * 10, y: 20, width: 6, height: 20, fill: BAND[d] }));
+        sv("rect", { x: 196, y: 20, width: 6, height: 20, fill: "#c9a227" });
+        const rt = sv("text", { x: 180, y: 12, fill: "#f2e6d2", "font-size": 13, "font-family": "JetBrains Mono, monospace", "font-weight": 700, "text-anchor": "middle" }); rt.textContent = ohms(r);
+        // Torque's meter: how much current flows
+        sv("circle", { cx: 320, cy: 100, r: 24, fill: "#1f1d24", stroke: "#f7b733", "stroke-width": 2.5 });
+        const mt = sv("text", { x: 320, y: 104, fill: "#f7b733", "font-size": 11, "font-family": "JetBrains Mono, monospace", "font-weight": 700, "text-anchor": "middle" }); mt.textContent = T({ cadet: "flow", recruit: mA(i), operative: mA(i) });
+        sv("rect", { x: 90, y: 92, width: 180, height: 16, rx: 8, fill: "#2e2d34", stroke: "#5a5462" });
+        sv("rect", { x: 90, y: 92, width: Math.max(8, (180 * i) / MAX), height: 16, rx: 8, fill: "#f7b733" });
+        const bl = sv("text", { x: 180, y: 84, fill: "#b9b3c2", "font-size": 12, "font-family": "JetBrains Mono, monospace", "text-anchor": "middle" }); bl.textContent = T({ cadet: "how much flows", recruit: "current", operative: "I" });
+        // what changed, and what it did
+        const was = prev ? cur(prev.v, prev.r) : null;
+        let say;
+        if (!moved) say = ["", T({ cadet: "A little push and some slowing.", recruit: `${v} V ÷ ${ohms(r)} = ${mA(i)}.`, operative: `I = ${v} V ÷ ${ohms(r)} = ${mA(i)}.` }), ""];
+        else if (moved === "v") { const up = v > prev.v; say = [up ? "good" : "bad", T(up ? { cadet: "More push, more flow!", recruit: "More volts, more current.", operative: "I rises with V." } : { cadet: "Less push, less flow.", recruit: "Fewer volts, less current.", operative: "I falls with V." }), T({ cadet: "The resistor didn't change. Only the push did.", recruit: `${prev.v} V → ${v} V took the current from ${mA(was)} to ${mA(i)}.`, operative: `V × ${+(v / prev.v).toFixed(2)}, so I × ${+(v / prev.v).toFixed(2)}: ${mA(was)} → ${mA(i)}.` })]; }
+        else { const up = r > prev.r; say = [up ? "bad" : "good", T(up ? { cadet: "More slowing, less flow.", recruit: "More ohms, less current.", operative: "I falls as R rises." } : { cadet: "Less slowing, more flow!", recruit: "Fewer ohms, more current.", operative: "I rises as R falls." }), T({ cadet: "The battery didn't change. Only the resistor did.", recruit: `${ohms(prev.r)} → ${ohms(r)} took the current from ${mA(was)} to ${mA(i)}.`, operative: `R × ${+(r / prev.r).toFixed(2)}, so I ÷ ${+(r / prev.r).toFixed(2)}: ${mA(was)} → ${mA(i)}.` })]; }
+        const both = seen.has("v") && seen.has("r");
+        const more = both ? "" : ` <i>${esc(T(!seen.size ? { cadet: "Try a different push or a different resistor.", recruit: "Change the volts or the ohms, one at a time.", operative: "Vary V, then R." } : seen.has("v") ? { cadet: "Now change the resistor!", recruit: "Now change the resistor.", operative: "Now vary R." } : { cadet: "Now change the battery!", recruit: "Now change the battery.", operative: "Now vary V." }))}</i>`;
+        fb.innerHTML = `<div class="feedback ${say[0]}"><b>${esc(say[1])}</b> ${esc(say[2])}${more}</div>`;
+        setNext(both);
+      }
+      draw();
+    },
+
     budget(card) {
       const bot = { name: "MINE", body: 1, sensor: 0, brain: 2, tool: 1, color: 0 };
       let touched = false;

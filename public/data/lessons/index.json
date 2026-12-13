@@ -18,5 +18,6 @@
   "real-or-altered",
   "units",
   "electricity",
-  "series-parallel"
+  "series-parallel",
+  "resistors"
 ]

@@ -78,6 +78,8 @@
     sv("stop", { offset: "0", "stop-color": "#fff1b0", "stop-opacity": ".95" }, g); sv("stop", { offset: ".35", "stop-color": "#ffc65a", "stop-opacity": ".45" }, g); sv("stop", { offset: "1", "stop-color": "#ff9a3a", "stop-opacity": "0" }, g);
     const r = sv("radialGradient", { id: "pl-room", cx: ".5", cy: ".45", r: ".7" }, d);
     sv("stop", { offset: "0", "stop-color": "#ffcf7a", "stop-opacity": ".32" }, r); sv("stop", { offset: "1", "stop-color": "#ffcf7a", "stop-opacity": "0" }, r);
+    const b = sv("radialGradient", { id: "pl-blue" }, d); // an LED's blue light
+    sv("stop", { offset: "0", "stop-color": "#e8f6ff", "stop-opacity": ".95" }, b); sv("stop", { offset: ".3", "stop-color": "#5aa8ff", "stop-opacity": ".5" }, b); sv("stop", { offset: "1", "stop-color": "#2a6cff", "stop-opacity": "0" }, b);
   }
 
   function intro(kick, title, say) {
@@ -163,7 +165,7 @@
       const choice = Missions.choice(m, st.ch), out = Missions.result(m, choice), ans = Missions.answer(m, choice), right = st.pred === ans;
       const r = out.result, e = P.report(m, choice, t0);
       const stamp = await view.play(r);
-      bench.appendChild(el("div", "bigstamp " + stamp.tone, stamp.text));
+      bench.appendChild(el("div", "bigstamp " + stamp.tone + (stamp.low ? " low" : ""), stamp.text));
       st.ran = true; st.last = stamp.keep === false ? null : r;
       // the record: this device, the teacher's board, the one-change line
       const prev = st.tries[st.tries.length - 1]; st.tries.push({ choice, pred: st.pred });
@@ -187,15 +189,15 @@
   // ---- the parts every circuit shares: wide on a big screen, narrower on a phone so what you tap stays big enough ----
   const GEO = { wide: { W: 720, H: 392, l: 110, r: 610, t: 62, b: 330, top: 152, bot: 242 }, narrow: { W: 540, H: 392, l: 100, r: 440, t: 62, b: 330, top: 152, bot: 242 } };
   const geoFor = (bench) => (bench.clientWidth && bench.clientWidth < 620 ? GEO.narrow : GEO.wide);
-  // the board: the room's glow, the 12 V battery on the left (+ at the top), and its clip; returns what a view needs
-  function board(svgEl, G) {
+  // the board: the room's glow, the battery on the left (+ at the top; the Workshop's 12 V unless told), and its clip
+  function board(svgEl, G, volts = P.WORKSHOP_VOLTS) {
     svgEl.innerHTML = ""; svgEl.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`); glowDefs(svgEl);
     const room = sv("rect", { x: 0, y: 0, width: G.W, height: G.H, fill: "url(#pl-room)", class: "room" }, svgEl);
     const wires = sv("g", {}, svgEl), flows = sv("g", {}, svgEl);
     const x = G.l, mid = (G.top + G.bot) / 2, bat = sv("g", {}, svgEl);
     sv("rect", { x: x - 30, y: G.top, width: 60, height: G.bot - G.top, rx: 9, class: "bat" }, bat);
     sv("rect", { x: x - 12, y: G.top - 9, width: 24, height: 10, rx: 3, class: "cap" }, bat);
-    sv("text", { x, y: mid + 4, class: "battx" }, bat).textContent = "12 V";
+    sv("text", { x, y: mid + 4, class: "battx" }, bat).textContent = `${volts} V`;
     sv("text", { x, y: G.top + 15, class: "pm" }, bat).textContent = "+"; sv("text", { x, y: G.bot - 14, class: "pm" }, bat).textContent = "−";
     const clip = sv("circle", { cx: x, cy: G.bot + 2, r: 9, class: "clip" }, bat);
     sv("text", { x: x - 56, y: mid + 4, class: "note", transform: `rotate(-90 ${x - 56} ${mid + 4})` }, bat).textContent = T({ cadet: "battery", recruit: "battery", operative: "battery" });
@@ -405,6 +407,97 @@
     return { render, play, reset() {}, resize: build };
   }
 
+  // ---- Volt's eye: Volt's 6 V battery, one resistor from Torque's drawer, and a blue LED (a spare on the bench, Volt's
+  // own eye on the mission). Torque's meter shows its zones from the start but no reading until the battery is on. ----
+  const BAND = ["#1b1b1b", "#7a4a26", "#d0302a", "#f07a1a", "#f2d21b", "#2f9e4a", "#2f6fdc", "#8a4fd0", "#8a8a8a", "#f4f1ea"]; // the color code: 0 black … 9 white
+  const ohms = (r) => `${r.toLocaleString("en-US")} Ω`;
+  const mA = (i) => `${i >= 0.1 ? Math.round(i * 1000) : +(i * 1000).toFixed(1)} mA`; // as power.js's explain card writes it
+  function drawResistor(g, r, leads) {
+    if (leads) { sv("line", { x1: -48, y1: 0, x2: -30, y2: 0, class: "w" }, g); sv("line", { x1: 30, y1: 0, x2: 48, y2: 0, class: "w" }, g); }
+    sv("rect", { x: -30, y: -12, width: 60, height: 24, rx: 10, class: "rbody" }, g);
+    P.bands(r).forEach((d, k) => sv("rect", { x: -19 + k * 9, y: -12, width: 5, height: 24, fill: BAND[d] }, g));
+    sv("rect", { x: 15, y: -12, width: 5, height: 24, class: "gold" }, g);
+  }
+  const METER = { lo: 0.0002, hi: 0.4, cuts: [0.001, 0.005, 0.02] }; // amps, on a log scale: too dim | dim | safe and bright | burns out
+  function eyeView(ctx) {
+    const { m, st, bench } = ctx, volt = !isBench(m), drawer = (m.allow && m.allow.r) || [st.ch.r];
+    const ctrls = el("div", "ctrls"), box = el("div", "wiring drawer"); box.setAttribute("role", "group"); box.setAttribute("aria-label", "Torque's resistor drawer");
+    const picks = drawer.map((v) => {
+      const b = btn("", `Put the ${ohms(v)} resistor in front of ${volt ? "Volt's eye" : "the LED"}.`, () => { if (st.ch.r !== v && ctx.edit({ r: v })) { sound.place(); render(); } }, "btn ghost");
+      const ic = sv("svg", { class: "pl", viewBox: "-34 -15 68 30", "aria-hidden": "true" }); drawResistor(sv("g", {}, ic), v, false);
+      b.append(ic, document.createTextNode(ohms(v))); box.appendChild(b); return b;
+    });
+    ctrls.append(el("span", "lbl", T({ cadet: "Pick a resistor", recruit: "Torque's drawer", operative: "Resistor" })), box);
+    const svgEl = sv("svg", { class: "circuit pl", role: "img" });
+    bench.append(ctrls, svgEl);
+    let G = null, B, fx;
+    const build = () => { const g = geoFor(bench); if (g === G) return false; G = g; B = board(svgEl, G, P.VOLT_BATTERY); fx = sv("g", {}, svgEl); return true; };
+    build();
+    const loopD = () => `M${G.l} ${G.top} V${G.t} H${G.r} V${G.b} H${G.l} V${G.bot}`;
+    function render(res = st.ran ? st.last : null, surge) {
+      const r = st.ch.r, mid = (G.t + G.b) / 2, state = res ? res.state : null;
+      picks.forEach((b, k) => { b.setAttribute("aria-pressed", drawer[k] === r); b.disabled = st.busy; });
+      svgEl.setAttribute("aria-label", `${T({ cadet: "Volt's battery, a resistor and", recruit: `Volt's 6 V battery, a ${ohms(r)} resistor and`, operative: `6 V, ${ohms(r)} in series with` })} ${volt ? T({ cadet: "Volt's eye.", recruit: "Volt's eye, a blue LED.", operative: "Volt's eye (blue LED, 3 V, 20 mA max)." }) : T({ cadet: "a spare light.", recruit: "a spare blue LED.", operative: "a spare blue LED (3 V, 20 mA max)." })}`);
+      B.wires.innerHTML = ""; B.flows.innerHTML = ""; B.top.innerHTML = ""; B.badges.innerHTML = "";
+      sv("path", { d: loopD(), class: "loop" + (surge || state === "burnt" ? " hot" : "") }, B.wires);
+      B.clip.classList.toggle("on", !!res);
+      if (res && (surge || state !== "burnt") && res.i > 0) flowLine(B.flows, loopD(), res.i * 12); // milliamps, scaled to move like the lamps' amps
+      // the resistor on the top wire, with its value
+      const rx = (G.l + G.r) / 2, rg = sv("g", { transform: `translate(${rx} ${G.t})` }, B.top); rg.setAttribute("data-tip", `The resistor: ${ohms(r)}. Pick another from the drawer.`);
+      drawResistor(rg, r, true);
+      sv("text", { x: rx, y: G.t - 30, class: "bnum" }, B.badges).textContent = ohms(r);
+      // the LED, or Volt with the LED as its eye
+      const lg = sv("g", { class: "led " + (surge ? "bright" : state || ""), transform: `translate(${G.r} ${mid})` }, B.top);
+      sv("circle", { cx: 0, cy: volt ? -4 : 0, r: 86, class: "glow", fill: "url(#pl-blue)" }, lg);
+      if (volt) {
+        sv("line", { x1: -30, y1: -46, x2: -38, y2: -66, class: "ant" }, lg); sv("circle", { cx: -38, cy: -68, r: 6, class: "antball" }, lg);
+        sv("rect", { x: -50, y: -46, width: 100, height: 92, rx: 20, class: "vhead" }, lg);
+        sv("circle", { cx: 0, cy: -4, r: 27, class: "socket" }, lg);
+        [-14, 0, 14].forEach((x) => sv("line", { x1: x, y1: 30, x2: x, y2: 38, class: "grille" }, lg));
+      }
+      sv("circle", { cx: 0, cy: volt ? -4 : 0, r: 19, class: "lens" }, lg);
+      sv("circle", { cx: -6, cy: (volt ? -4 : 0) - 7, r: 5, class: "shine" }, lg);
+      if (state === "burnt" && !surge) sv("path", { d: `M-8 ${(volt ? -4 : 0) - 15} L-1 ${(volt ? -4 : 0) - 3} L-6 ${(volt ? -4 : 0) + 3} L5 ${(volt ? -4 : 0) + 15}`, class: "crack" }, lg);
+      const glow = lg.querySelector(".glow"); glow.style.opacity = surge ? 1 : { bright: 1, dim: 0.42, tooDim: 0.1 }[state] || 0;
+      sv("text", { x: G.r, y: mid + (volt ? 66 : 40), class: "bnum small" }, B.badges).textContent = volt ? T({ cadet: "Volt's eye", recruit: "Volt's eye", operative: "Volt's eye (LED)" }) : T({ cadet: "spare light", recruit: "spare LED", operative: "spare LED" });
+      meter(res && !surge ? res : null, mid);
+    }
+    // Torque's meter: where the current lands among the eye's zones
+    function meter(res, mid) {
+      const x0 = G.l + 50, x1 = G.r - (volt ? 78 : 50), y = mid - 14, h = 22;
+      const X = (a) => x0 + ((x1 - x0) * Math.log(Math.min(METER.hi, Math.max(METER.lo, a)) / METER.lo)) / Math.log(METER.hi / METER.lo);
+      const g = sv("g", { class: "meter" }, B.badges), edges = [METER.lo, ...METER.cuts, METER.hi];
+      const names = [{ cadet: "too dim", recruit: "too dim", operative: "too dim" }, { cadet: "dim", recruit: "dim", operative: "dim" }, { cadet: "just right", recruit: "bright", operative: "bright" }, { cadet: "pop!", recruit: "burns out", operative: "burns out" }];
+      sv("text", { x: x0, y: y - 40, class: "mtitle" }, g).textContent = T({ cadet: "TORQUE'S METER", recruit: "TORQUE'S METER · CURRENT", operative: "TORQUE'S METER · I" });
+      for (let k = 0; k < 4; k++) {
+        sv("rect", { x: X(edges[k]), y, width: X(edges[k + 1]) - X(edges[k]), height: h, class: "mz z" + k }, g);
+        sv("text", { x: (X(edges[k]) + X(edges[k + 1])) / 2, y: k % 2 ? y + h + 16 : y - 18, class: "mzl" }, g).textContent = T(names[k]);
+      }
+      if (tier() !== "cadet") METER.cuts.forEach((c) => sv("text", { x: X(c), y: y + h / 2, class: "mtick" }, g).textContent = String(c * 1000));
+      sv("rect", { x: x0, y, width: x1 - x0, height: h, rx: 4, class: "mframe" }, g);
+      const read = sv("text", { x: (x0 + x1) / 2, y: y + h + 46, class: "mread" }, g);
+      if (!res) { read.textContent = T({ cadet: "?", recruit: "— mA", operative: "— mA" }); return; }
+      const x = X(res.i);
+      sv("path", { d: `M${x} ${y - 4} V${y + h + 4} M${x - 6} ${y - 10} L${x + 6} ${y - 10} L${x} ${y - 2} Z`, class: "needle" }, g);
+      read.textContent = T({ cadet: { burnt: "Way too much!", bright: "Just right!", dim: "A little", tooDim: "Hardly any" }[res.state] || "", recruit: `${mA(res.i)}${res.state === "burnt" ? ": over 20 mA" : ""}`, operative: `(6 − 3) V ÷ ${ohms(res.r)} = ${mA(res.i)}` });
+    }
+    async function play(r) {
+      fx.innerHTML = "";
+      B.clip.classList.add("on"); sound.clip(); await wait(RM ? 80 : 600);
+      if (r.state === "burnt") {
+        render(r, true); sound.hum(); await wait(RM ? 120 : 450);
+        render(r); sound.stop(); sound.bad();
+        if (!RM) { const mid = (G.t + G.b) / 2, sm = sv("g", { class: "smoke", transform: `translate(${G.r} ${mid - (volt ? 24 : 18)})` }, fx); [0, 1, 2].forEach((k) => sv("circle", { cx: (k - 1) * 9, cy: 0, r: 9 + k * 2, style: `animation-delay:${k * 0.15}s` }, sm)); }
+        return { tone: "bad", low: true, text: T({ cadet: "POP!", recruit: "BURNT OUT", operative: "BURNT OUT" }) };
+      }
+      render(r);
+      if (r.state === "bright") { sound.hum(); setTimeout(sound.good, 250); return { tone: "good", low: true, text: T({ cadet: "JUST RIGHT!", recruit: "SAFE AND BRIGHT", operative: "SAFE AND BRIGHT" }) }; }
+      sound.hum();
+      return { tone: "dim", low: true, text: r.state === "dim" ? T({ cadet: "TOO DIM", recruit: "SAFE, BUT DIM", operative: "SAFE, BUT DIM" }) : T({ cadet: "TOO DIM", recruit: "TOO DIM TO SEE", operative: "TOO DIM TO SEE" }) };
+    }
+    return { render, play, reset() { fx.innerHTML = ""; }, resize: build };
+  }
+
   Promise.all([get("/data/missions/index.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
     .then(([mi, assets, gl]) => {
       S.init(assets.assets || {}); glossary = Object.fromEntries(gl.map((g) => [g.id, g]));
@@ -426,6 +519,7 @@
       else if (!m) intro("POWER LAB", "That mission isn't here", "Check the link, or pick one from the Power Lab.");
       else if (m.setting === "loop") mission(m, loopView);
       else if (m.setting === "string3" || m.setting === "string10") mission(m, stringView);
+      else if (m.setting === "eye") mission(m, eyeView);
       else intro("POWER LAB", T(m.title), "This bench is still being built. Pick another from the Power Lab.");
     })
     .catch(() => intro("POWER LAB", "The Power Lab didn't load", "Check your connection and refresh the page."));

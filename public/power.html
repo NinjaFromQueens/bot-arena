@@ -95,10 +95,31 @@
   .stepper > span { font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .stepper b { min-width: 4.5em; text-align: center; font: 700 17px var(--display); }
   .circuit .note { fill: #b9b3c2; font: 500 13px var(--mono); text-anchor: middle; }
+  .ctrls > .lbl { font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .drawer .btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; font-family: var(--mono); }
+  .drawer .btn svg { width: 40px; height: 18px; }
+  .pl .rbody { fill: #d9c49a; stroke: #8a7a5a; stroke-width: 2; } .pl .gold { fill: #c9a227; }
+  .circuit .bnum.small { font-size: 13px; }
+  .circuit .led .lens { fill: #1d2a44; stroke: #9fb6dd; stroke-width: 3; transition: fill .4s; } .circuit .led .shine { fill: rgba(255,255,255,.28); }
+  .circuit .led.bright .lens { fill: #e6f6ff; } .circuit .led.dim .lens { fill: #6f9fe8; } .circuit .led.tooDim .lens { fill: #2f4775; }
+  .circuit .led.burnt .lens { fill: #2a2622; stroke: #5a504a; } .circuit .led.burnt .shine { fill: rgba(255,255,255,.08); }
+  .circuit .vhead { fill: #3a3f4a; stroke: #8a94a6; stroke-width: 3; } .circuit .socket { fill: #14161c; stroke: #5d6473; stroke-width: 2; }
+  .circuit .grille { stroke: #8a94a6; stroke-width: 3; stroke-linecap: round; } .circuit .ant { stroke: #8a94a6; stroke-width: 4; stroke-linecap: round; } .circuit .antball { fill: #f46524; }
+  .circuit .mz.z0 { fill: #34323d; } .circuit .mz.z1 { fill: #344a72; } .circuit .mz.z2 { fill: #2f8f5a; } .circuit .mz.z3 { fill: #8f2f2f; }
+  .circuit .mframe { fill: none; stroke: #8a8494; stroke-width: 2; }
+  .circuit .mzl { fill: #d9d2c4; font: 600 12px var(--mono); text-anchor: middle; dominant-baseline: central; }
+  .circuit .mtick { fill: #fff; font: 700 11px var(--mono); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #14121a; stroke-width: 4px; }
+  .circuit .mtitle { fill: #f7b733; font: 600 12px var(--mono); letter-spacing: .12em; }
+  .circuit .mread { fill: #f2e6d2; font: 700 20px var(--display); text-anchor: middle; dominant-baseline: central; }
+  .circuit .needle { fill: #fff; stroke: #fff; stroke-width: 3; stroke-linejoin: round; }
+  .circuit .smoke circle { fill: rgba(200,195,190,.55); animation: smoke 1.4s ease-out forwards; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  @keyframes smoke { 0% { opacity: .8; transform: translateY(0) scale(.6); } 100% { opacity: 0; transform: translateY(-70px) scale(1.8); } }
 
   .bigstamp { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-10deg); z-index: 8; padding: 10px 24px; border: 8px solid currentColor; border-radius: 14px; font: 700 clamp(28px, 4.6vw, 60px) var(--display); background: rgba(13,12,16,.62); animation: bigin .38s cubic-bezier(.2,1.5,.4,1); white-space: nowrap; pointer-events: none; }
   .bigstamp.good { color: #4fd18b; } .bigstamp.bad { color: #ff6b6b; } .bigstamp.dim { color: #ffc65a; }
   @keyframes bigin { from { transform: translate(-50%, -50%) rotate(-10deg) scale(2.3); opacity: 0; } }
+  .bigstamp.low { top: auto; bottom: 3%; transform: translateX(-50%) rotate(-5deg); font-size: clamp(20px, 3.2vw, 40px); padding: 6px 18px; border-width: 6px; animation-name: biglow; }
+  @keyframes biglow { from { transform: translateX(-50%) rotate(-5deg) scale(2); opacity: 0; } }
   .stop { position: relative; z-index: 9; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(20,16,13,.94); border: 2px solid #ff6b6b; box-shadow: 0 10px 30px rgba(0,0,0,.6); animation: up .3s ease; }
   .stop img { width: 76px; height: 76px; object-fit: cover; object-position: top; border-radius: 10px; background: #2b231b; }
   .stop p { margin: 0; font-size: 17px; color: #f2e6d2; } .stop b { color: #ff9a7a; font-family: var(--display); }

@@ -101,6 +101,20 @@ const V = P.WORKSHOP_VOLTS;
   assert.strictEqual(find(solve({ v: 3, net: series(part.res(10), { ...PARTS.voltEye, id: "eye" }) }), "eye").state, "off", "3 V can't push past the LED's own 3 V: it stays off");
   assert.throws(() => solve({ v: 6, net: parallel(series(part.res(330), { ...PARTS.voltEye }), part.res(330)) }), /single loop/, "an LED in a parallel branch isn't modeled, and says so");
   for (const r of P.RESISTORS) assert.deepStrictEqual(P.eye(r), P.eye(r), "the same circuit always gives the same answer");
+  // lesson E3's read card: 300 Ω leaves 10 mA, safe and bright; its quizzes: 330 Ω about 9 mA, 180 Ω about 17, 1,000 Ω 3
+  near(P.eye(300).i, 0.01, 1e-9, "3 V ÷ 300 Ω = 10 mA"); assert.strictEqual(P.eye(300).state, "bright", "10 mA is safe and bright");
+  near(P.eye(330).i, 0.00909, 1e-5, "about 9 mA through 330 Ω"); near(P.eye(180).i, 0.0167, 1e-4, "about 17 mA through 180 Ω");
+  assert.strictEqual(P.eye(0).state, "burnt", "no resistor at all burns the eye out");
+  // lesson E3's simulator: current = volts ÷ ohms on its grid; twice the volts, twice the current; twice the ohms, half
+  for (const v of [3, 6, 12]) for (const r of [300, 600, 1200]) {
+    const i = solve({ v, net: series(part.res(r, "r")) }).current;
+    near(i, v / r, 1e-12, `${v} V ÷ ${r} Ω`);
+    if (v < 12) near(solve({ v: v * 2, net: series(part.res(r, "r")) }).current, 2 * i, 1e-12, "twice the volts, twice the current");
+    if (r < 1200) near(solve({ v, net: series(part.res(r * 2, "r")) }).current, i / 2, 1e-12, "twice the ohms, half the current");
+  }
+  // the color code drawn on the resistors
+  const code = { 10: [1, 0, 0], 47: [4, 7, 0], 180: [1, 8, 1], 330: [3, 3, 1], 1000: [1, 0, 2], 10000: [1, 0, 3], 300: [3, 0, 1], 600: [6, 0, 1], 1200: [1, 2, 2] };
+  for (const r in code) assert.deepStrictEqual(P.bands(+r), code[r], `${r} Ω's color bands`);
 }
 
 // ---- E4: batteries, devices and runtime ----

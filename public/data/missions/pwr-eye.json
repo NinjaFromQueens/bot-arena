@@ -1,0 +1,38 @@
+{
+  "id": "pwr-eye",
+  "title": "Don't fry Volt",
+  "game": "power",
+  "lesson": "resistors",
+  "episode": 2,
+  "core": true,
+  "predict": {
+    "kind": "ledResult",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "safeBright"
+  },
+  "reward": null,
+  "art": [],
+  "setting": "eye",
+  "allow": {
+    "r": [47, 330, 1000, 10000]
+  },
+  "start": {
+    "r": 10000
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Now Volt's real eye, on Volt's own 6 V battery. Torque put in the biggest resistor, to be safe, and four are left in the drawer. Make your call, connect the battery, and find the resistor that makes Volt's eye safe and bright. You can't un-fry an eye.",
+      "question": "What will Volt's eye do?"
+    },
+    "cadet": {
+      "brief": "Now it's Volt's real eye! Torque put in the biggest resistor, to be safe. Guess, turn it on, and find the resistor that makes the eye glow just right.",
+      "question": "What will Volt's eye do?"
+    },
+    "operative": {
+      "brief": "Volt's eye: a blue LED, 3 V, 20 mA maximum, on Volt's 6 V battery. Torque started with the 10,000 Ω resistor; 47, 330 and 1,000 Ω are left. Predict, connect, and get the eye safe and bright (5 to 20 mA).",
+      "question": "What will Volt's eye do?"
+    }
+  }
+}

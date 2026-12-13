@@ -127,8 +127,11 @@ function client() { // a browser: keeps its cookie, sends this site's Origin on 
   const benLine = r.body.split("\r\n").find((l) => l.startsWith("Ben,"));
   assert(benLine && benLine.startsWith("Ben,1,3/4,") && benLine.includes(String(got["race-bests"][1].time.toFixed(2))), "Ben's row: 1 lesson (3/4) and his race time: " + benLine);
   assert(r.body.includes(`"'-Kai"`), "a cell starting with - can't run as a spreadsheet formula");
-  const head = r.body.replace(/^\uFEFF/, "").split("\r\n")[0].split(","), storyCol = head.indexOf("Story missions done");
-  assert(storyCol > 0 && benLine.split(",")[storyCol] === "1", "spreadsheet: Ben finished 1 story mission");
+  // a CSV row's cells: a lesson title can hold a comma ("Volts, amps and ohms"), so the export quotes it
+  const cells = (line) => { const out = []; let cur = "", q = false; for (const ch of line) { if (q) { if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === ",") { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out; };
+  const head = cells(r.body.replace(/^\uFEFF/, "").split("\r\n")[0]), storyCol = head.indexOf("Story missions done");
+  assert(head.includes("Volts, amps and ohms"), "a title with a comma stays one column");
+  assert(storyCol > 0 && cells(benLine)[storyCol] === "1", "spreadsheet: Ben finished 1 story mission");
 
   // other teachers can't see or change this class
   await other("/dev", "POST", { name: "Mr Lee" });

@@ -1,0 +1,39 @@
+{
+  "id": "pwr-bench-resistor",
+  "title": "Torque's spare LED",
+  "game": "power",
+  "lesson": "resistors",
+  "episode": 2,
+  "core": true,
+  "predict": {
+    "kind": "ledResult",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "safeBright"
+  },
+  "reward": null,
+  "art": [],
+  "setting": "eye",
+  "spare": true,
+  "allow": {
+    "r": [10, 47, 180, 330, 1000, 10000]
+  },
+  "start": {
+    "r": 10
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "A spare blue LED, the same kind as Volt's eye, on Torque's bench with Volt's 6 V battery. It can take 20 mA at most. Pick a resistor from the drawer, make your call, then connect the battery. Find a resistor that keeps the LED safe and bright.",
+      "question": "What will happen to the LED?"
+    },
+    "cadet": {
+      "brief": "A spare light, just like Volt's eye. Pick a resistor, guess, then turn it on. Find one that makes it glow without popping!",
+      "question": "What will the light do?"
+    },
+    "operative": {
+      "brief": "A spare blue LED (3 V, 20 mA maximum) on Volt's 6 V battery. Choose the resistor in series with it, predict, then connect. Find a resistor that keeps the current between 5 and 20 mA.",
+      "question": "What will the LED do?"
+    }
+  }
+}

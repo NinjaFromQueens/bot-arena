@@ -1,0 +1,201 @@
+{
+  "id": "resistors",
+  "title": "Volts, amps and ohms",
+  "about": {
+    "cadet": "Push, flow and slowing: how a resistor keeps a tiny light from popping.",
+    "recruit": "Volts, amps and ohms, Ohm's law, and how a resistor keeps an LED safe and bright.",
+    "operative": "Voltage, current and resistance, Ohm's law, and sizing the resistor that limits an LED's current."
+  },
+  "page": {
+    "slug": "volts-amps-ohms",
+    "title": "Volts, amps and ohms: what does a resistor do?",
+    "answer": "Volts are the push a battery gives, amps are how much current flows, and ohms are how much a part slows it. Ohm's law ties them together: current equals volts divided by ohms. A resistor adds ohms on purpose, so a part like an LED gets enough current to shine but not enough to burn out.",
+    "summary": "Volts, amps and ohms for kids: Ohm's law, what a resistor does, and how to pick one so an LED is bright but safe. A free 5-minute lesson."
+  },
+  "track": "power",
+  "episode": 2,
+  "core": true,
+  "minutes": 5,
+  "standards": [],
+  "steps": [
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The Workshop",
+        "recruit": "The Workshop · Torque's bench",
+        "operative": "The Workshop · Torque's bench"
+      },
+      "lines": [
+        {
+          "who": "torque",
+          "face": "worried",
+          "text": {
+            "cadet": "I want to test Volt's eye first. If I get it wrong, the eye burns out!",
+            "recruit": "Before we try anything else, I'm testing Volt's eye circuit. If I get it wrong, I burn out the only eye it has.",
+            "operative": "I'm testing Volt's eye circuit first. Get the resistor wrong and the only eye it has burns out."
+          }
+        },
+        {
+          "who": "glitch",
+          "face": "grin",
+          "text": {
+            "cadet": "In my computer games, you can just start over.",
+            "recruit": "This is why I like software. You can always hit undo.",
+            "operative": "Hardware. No undo button."
+          }
+        },
+        {
+          "who": "torque",
+          "face": "focused",
+          "text": {
+            "cadet": "You can't un-burn a light. So we figure it out first.",
+            "recruit": "You can't un-fry something. So we work it out first.",
+            "operative": "You can't un-fry something. So we do the math first."
+          }
+        }
+      ]
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<p class=\"big\">Three words for one circuit.</p>",
+          "<h3>Push, flow and slowing</h3>",
+          "<ul><li><b>Volts</b> are the push. A bigger battery number means a bigger push.</li><li><b>Amps</b> are the flow: how much electricity moves around the loop.</li><li><b>Ohms</b> are the slowing. A <b>resistor</b> is a part made just to slow the flow.</li></ul>",
+          "<p>More push, more flow. More slowing, less flow.</p>"
+        ],
+        "recruit": [
+          "<p class=\"big\">Three words for one circuit.</p>",
+          "<h3>Volts, amps and ohms</h3>",
+          "<ul><li><b>Volts</b> are the push. Volt's battery gives 6 volts (6 V); the Workshop's gives 12 V.</li><li><b>Amps</b> are how much current flows. Small parts use milliamps (mA): a thousandth of an amp.</li><li><b>Ohms</b> (Ω) are how much a part slows the current. A <b>resistor</b> is a part made just to slow it.</li></ul>",
+          "<h3>Ohm's law</h3>",
+          "<p>current = volts ÷ ohms. More push, more current. More ohms, less current.</p>"
+        ],
+        "operative": [
+          "<p class=\"big\">Three quantities, one rule.</p>",
+          "<h3>Voltage, current, resistance</h3>",
+          "<ul><li><b>Volts</b> (V) measure the push: the voltage that drives current around the loop.</li><li><b>Amps</b> (A) measure the current. 1 mA = 0.001 A.</li><li><b>Ohms</b> (Ω) measure resistance. A <b>resistor</b> is a part with a fixed resistance.</li></ul>",
+          "<h3>Ohm's law</h3>",
+          "<p>I = V ÷ R. Double the voltage and the current doubles; double the resistance and it halves.</p>"
+        ]
+      }
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<h3>Volt's eye needs a resistor</h3>",
+          "<ul><li>Volt's eye is an <b>LED</b>: a tiny light that needs only a little electricity.</li><li>Too little slowing, and too much flows: the eye pops.</li><li>Too much slowing, and the eye is too dim to see.</li><li>Torque's job: find a resistor that's just right.</li></ul>"
+        ],
+        "recruit": [
+          "<h3>Why an LED needs a resistor</h3>",
+          "<ul><li>An <b>LED</b> is a small light that uses very little power. Volt's eye is a blue LED.</li><li>The LED takes 3 V of the push for itself. On Volt's 6 V battery, that leaves 3 V to push current through the resistor.</li><li>So the current = 3 V ÷ the resistor's ohms. With a 300 Ω resistor: 3 ÷ 300 = 0.01 A, which is 10 mA.</li><li>Volt's eye can take 20 mA at most: more than that burns it out. From 5 to 20 mA it's safe and bright. Under 5 mA it's dim, and under 1 mA it's too dim to see.</li></ul>"
+        ],
+        "operative": [
+          "<h3>Limiting an LED's current</h3>",
+          "<ul><li>An <b>LED</b> drops a fixed forward voltage instead of acting like a resistance. Volt's eye: a blue LED, 3 V, 20 mA maximum.</li><li>On Volt's 6 V battery the resistor gets the other 3 V, so I = (6 − 3) ÷ R. Example: R = 300 Ω gives 10 mA.</li><li>Over 20 mA the LED burns out (and the loop opens). 5 to 20 mA: safe and bright. 1 to 5 mA: dim. Under 1 mA: too dim to see.</li><li>Our model keeps resistances fixed as parts warm up; real ones drift a little.</li></ul>"
+        ]
+      }
+    },
+    {
+      "type": "interactive",
+      "kind": "ohm"
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "What does a resistor do?",
+        "recruit": "Volt's battery gives 6 V and the eye LED takes 3 V. How many volts are left to push current through the resistor?",
+        "operative": "6 V battery, 3 V LED, 330 Ω resistor. About what current flows?"
+      },
+      "options": {
+        "cadet": ["Makes more electricity", "Slows the flow", "Stores electricity"],
+        "recruit": ["6 V", "3 V", "9 V"],
+        "operative": ["18 mA", "9 mA", "27 mA"]
+      },
+      "answer": 1,
+      "explain": {
+        "cadet": "A resistor slows the flow, so a tiny light gets just enough.",
+        "recruit": "6 V − 3 V = 3 V. The LED keeps 3 V; the other 3 V pushes current through the resistor.",
+        "operative": "(6 − 3) V ÷ 330 Ω = 0.0091 A, about 9 mA: safe and bright."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "Which resistor lets more electricity flow to the eye?",
+        "recruit": "Which resistor lets more current through to Volt's eye?",
+        "operative": "Which resistor gives Volt's eye more current?"
+      },
+      "options": {
+        "cadet": ["The small one (180 Ω)", "The big one (1,000 Ω)", "They're the same"],
+        "recruit": ["180 Ω", "1,000 Ω", "They're the same"],
+        "operative": ["180 Ω", "1,000 Ω", "Equal: the LED sets it"]
+      },
+      "answer": 0,
+      "explain": {
+        "cadet": "A smaller resistor slows the flow less, so more gets through.",
+        "recruit": "A smaller resistor slows the current less. 180 Ω lets about 17 mA through; 1,000 Ω only 3 mA.",
+        "operative": "3 V ÷ 180 Ω ≈ 16.7 mA; 3 V ÷ 1,000 Ω = 3 mA."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "What happens to Volt's eye with no resistor at all?",
+        "recruit": "What happens to Volt's eye with no resistor at all?",
+        "operative": "Volt's eye straight across its 6 V battery, no resistor. What happens?"
+      },
+      "options": {
+        "cadet": ["It glows its brightest", "It pops", "It doesn't light"],
+        "recruit": ["It's as bright as it can be", "It burns out", "It doesn't light"],
+        "operative": ["Maximum safe brightness", "It burns out", "No current flows"]
+      },
+      "answer": 1,
+      "explain": {
+        "cadet": "Nothing slows the flow, so too much goes through and the eye pops.",
+        "recruit": "Nothing limits the current, so far more than 20 mA flows and the LED burns out. That's why an LED always needs a resistor.",
+        "operative": "With no resistance, nothing limits the current: it blows far past 20 mA and the LED burns out."
+      }
+    },
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The Workshop",
+        "recruit": "The Workshop · Torque's bench",
+        "operative": "The Workshop · Torque's bench"
+      },
+      "lines": [
+        {
+          "who": "torque",
+          "face": "neutral",
+          "text": {
+            "cadet": "We test a spare light first. If it pops on my bench, it isn't Volt's eye.",
+            "recruit": "We test a spare LED first. If one pops on my bench, at least it isn't Volt's eye.",
+            "operative": "Spare LED on the bench first. If something pops, better it than Volt's eye."
+          }
+        },
+        {
+          "who": "june",
+          "face": "smile",
+          "text": {
+            "cadet": "Guess first: will it pop, be too dim, or glow just right?",
+            "recruit": "Make your call first: will it burn out, glow dim, or be safe and bright?",
+            "operative": "Predict first: burnt, dim, or safe and bright?"
+          }
+        }
+      ]
+    }
+  ],
+  "missions": ["pwr-bench-resistor", "pwr-eye"],
+  "next": {
+    "label": {
+      "cadet": "Test a spare light on Torque's bench",
+      "recruit": "Test a spare LED on Torque's bench",
+      "operative": "Test the LED circuit on Torque's bench"
+    },
+    "mission": "pwr-bench-resistor",
+    "game": "power"
+  },
+  "card": { "icon": "🔵" }
+}
