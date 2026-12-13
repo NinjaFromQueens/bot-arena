@@ -101,7 +101,7 @@ const led = pages["led-resistor-calculator"], bat = pages["battery-life-calculat
 assert(led.includes(Calcs.ledHtml(Calcs.LED_DEFAULTS)), "the LED page's first answer is the calculator's");
 assert(bat.includes(Calcs.batteryHtml(Calcs.BAT_DEFAULTS)), "the battery page's first answer is the calculator's");
 for (const c of Calcs.COLORS) for (const v of [3.3, 5, 9, 12]) assert(led.includes(Calcs.ohms(L(v, c.vf, 20).r)), "the chart's values come from the model");
-assert(text(led).includes("10 Ω and 47 Ω let too much current through and burn the eye out. 180 Ω and 330 Ω keep it safe and bright. 1 kΩ makes it dim, and 10 kΩ makes it too dim to see."), "Volt's bench, as the model says");
+assert(text(led).includes("10 Ω and 47 Ω let too much current through and burn the LED out. 180 Ω and 330 Ω keep it safe and bright. 1 kΩ makes it dim, and 10 kΩ makes it too dim to see."), "Volt's bench, as the model says");
 assert(led.includes("https://www.electronics-notes.com/"), "the forward voltages name their source");
 for (const b of Power.BATTERIES) for (const d of Power.DEVICES) assert(bat.includes(`<td>${Calcs.duration(Power.runtime(Power.wh(b), d.w))}</td>`), "the Workshop chart comes from the model");
 assert(pages[""].includes('href="/tools/led-resistor-calculator"') && pages[""].includes('href="/tools/battery-life-calculator"'), "the list links both");
