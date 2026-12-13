@@ -7,6 +7,7 @@
 <link rel="icon" href="/img/logo.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/sunsky.css">
 <style>
   /* Layout: lesson list (cards with progress) <-> one lesson at a time, stepped like a book: one card per screen with Back/Next. */
   .wrap { max-width: 1080px; }
@@ -192,6 +193,27 @@
   .tasks li.done { color: var(--fg); }
   .tasks li.done::before { content: "✓ "; color: var(--good); }
   .chips button:disabled { opacity: .45; cursor: default; }
+  /* E5: Follow the sun (sunsky.js draws the sky and the roof) */
+  .solsim { width: 100%; max-width: 620px; height: auto; display: block; margin: 6px auto 10px; border-radius: 10px; }
+  .solgrid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; align-items: start; }
+  @media (max-width: 680px) { .solgrid { grid-template-columns: minmax(0, 1fr); } }
+  .solday { width: 100%; height: auto; display: block; }
+  .solread rect { fill: rgba(20,17,15,.86); stroke: #6b573d; stroke-width: 1.5; }
+  .solread .t { fill: #f7b733; font: 600 10px var(--mono); letter-spacing: .12em; text-anchor: middle; }
+  .solread .v { fill: #f2e6d2; font: 700 22px var(--display); text-anchor: middle; }
+  .solday .gbg { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+  .solday .ggrid { stroke: rgba(255,255,255,.08); stroke-width: 1; }
+  .solday .gy { fill: var(--muted); font: 500 10px var(--mono); text-anchor: end; }
+  .solday .gx { fill: var(--muted); font: 500 11px var(--mono); text-anchor: middle; }
+  .solday .gt { fill: #f2e6d2; font: 600 13px var(--display); } .solday .gt.end { text-anchor: end; fill: #ffc24a; }
+  .solday .gnow { fill: none; stroke: #ffc24a; stroke-width: 3; stroke-linejoin: round; }
+  .solday .garea { fill: rgba(255,194,74,.22); }
+  .solday .ghost { fill: none; stroke-width: 2; stroke-dasharray: 5 4; opacity: .85; }
+  .solday .ghost.g0, .solday .gl.g0 { stroke: #63e6d4; fill: #63e6d4; } .solday .ghost.g1, .solday .gl.g1 { stroke: #b48cff; fill: #b48cff; } .solday .ghost.g2, .solday .gl.g2 { stroke: #8a8494; fill: #8a8494; }
+  .solday .ghost { fill: none !important; }
+  .solday .gl { font: 600 11px var(--mono); fill: #ffc24a; } .solday .gl.now { fill: #ffc24a; }
+  .solday .gmark { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .6; }
+  .solday .gdot { fill: #fff; stroke: #ffc24a; stroke-width: 3; }
   .chips button.right { border-color: var(--good); background: #4fd18b1f; }
   .chips button.wrong { border-color: var(--bad); background: #ff5d5d1a; }
   .card .hint { font-size: 15px; color: var(--muted); margin: 0; }
@@ -284,6 +306,7 @@
 <script src="/js/arm.js"></script>
 <script src="/js/rulebot.js"></script>
 <script src="/js/power.js"></script>
+<script src="/js/sunsky.js"></script>
 <script src="/js/tips.js"></script>
 <script src="/js/runbar.js"></script>
 <script src="/socket.io/socket.io.js"></script>

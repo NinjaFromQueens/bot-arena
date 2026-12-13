@@ -19,5 +19,6 @@
   "units",
   "electricity",
   "series-parallel",
-  "resistors"
+  "resistors",
+  "solar"
 ]

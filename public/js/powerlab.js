@@ -25,6 +25,12 @@
   let M = {}, ORDER = [], glossary = {}, LESSON = {};
   const link = (mid) => `/power?mission=${encodeURIComponent(mid)}${RUN ? "&run=" + encodeURIComponent(RUN) : ""}`;
   const isBench = (m) => /-bench-/.test(m.id);
+  const onRoof = (m) => m.setting === "sun" || m.setting === "roof"; // the hidden rooftop (lesson E5); everything else is in the Workshop
+  const kicker = (m, inList) => (isBench(m) ? (onRoof(m) ? T({ cadet: "TEST PANEL", recruit: "BUILD · ROOFTOP BENCH", operative: "BUILD · TEST BENCH" }) : inList ? T({ cadet: "TEST BENCH", recruit: "BUILD · TEST BENCH", operative: "BUILD · TEST BENCH" }) : T({ cadet: "TORQUE'S BENCH", recruit: "BUILD · TORQUE'S BENCH", operative: "BUILD · TEST BENCH" })) : onRoof(m) ? T({ cadet: "MISSION", recruit: "MISSION · THE HIDDEN ROOFTOP", operative: "MISSION · THE HIDDEN ROOFTOP" }) : T({ cadet: "MISSION", recruit: "MISSION · THE WORKSHOP", operative: "MISSION · THE WORKSHOP" }));
+  const GO = {
+    sun: [{ cadet: "Test it!", recruit: "Read the meter", operative: "Read the meter" }, "Read Torque's meter and see how many watts the panel makes. Make your prediction first."],
+    roof: [{ cadet: "Start the morning!", recruit: "Run the morning", operative: "Run 6:00 to 9:00" }, "Watch the sun come up from 6:00 to 9:00 and see how much the battery charges. Make your prediction first."],
+  };
   const sound = {
     place: () => S.play("sfx_rep_clunk", { synth: "thud", vol: 0.5 }),
     flip: () => S.synth("click"),
@@ -72,6 +78,22 @@
   function icon(v) {
     const s = sv("svg", { class: "pl", viewBox: "-52 -32 104 64", "aria-hidden": "true" }); const g = sv("g", {}, s); drawPart(g, v); return s;
   }
+  // a print's picture: the mission's own rooftop, drawn small by the same code (Torque's bench at 7:00, the hidden rooftop at dawn)
+  function sunIcon(m) {
+    const SK = window.SunSky, bench = isBench(m), W = 320, H = 180, band = 78, pitch = bench ? 36 : 33;
+    const win = bench ? { e0: -4.2, e1: 3.4, n0: SK.ROOF.n0, n1: -1 } : { e0: -6.6, e1: 6.6, n0: SK.ROOF.n0, n1: 0 };
+    const V0 = SK.view({ x: 0, y: 0, w: W, ...win, pitch }), nearY = band + SK.WALL * Math.cos((pitch * Math.PI) / 180) * V0.s + V0.height;
+    const s = sv("svg", { class: "pl sunicon", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "xMidYMin slice", "aria-hidden": "true" });
+    sv("rect", { x: 0, y: band, width: W, height: H, fill: "#16131a" }, s);
+    const b = SK.band(s, { x: 0, y: 0, w: W, h: band, labels: "few", pad: 14, bare: true });
+    const r = SK.roof(s, { x: 0, y: nearY, w: W, window: win, pitch, mast: !bench, hood: bench });
+    s.appendChild(b.aimLayer);
+    const st = m.start || {}, hour = bench ? st.hour || 7 : 6.6;
+    const ps = bench ? [{ e: SK.BENCH.open[0], n: SK.BENCH.open[1], tilt: st.tilt || 0, face: st.face || 180, lit: 0.6, glint: true }]
+      : [1, 2].map((k) => { const sp = (st["s" + k] ? SK.SPOTS.mast : SK.SPOTS.open)[k - 1]; return { e: sp[0], n: sp[1], tilt: st["t" + k] || 0, face: st["f" + k] || 180, cls: "p" + k, lit: 0.35 }; });
+    b.set(hour, 0); r.set(hour, 0, ps);
+    return s;
+  }
   function glowDefs(svgEl) {
     const d = sv("defs", {}, svgEl);
     const g = sv("radialGradient", { id: "pl-glow" }, d);
@@ -100,8 +122,8 @@
       ORDER.filter((mid) => M[mid].lesson === lid).forEach((mid) => {
         const m = M[mid], done = !!(prog[mid] && prog[mid].goal);
         const card = el("a", "print"); card.href = link(mid); card.setAttribute("data-tip", `Open ${T(m.title)}.`);
-        const pc = el("div", "pic"); pc.appendChild(icon(isBench(m) ? 0 : 4));
-        card.append(pc, el("span", "kick", isBench(m) ? T({ cadet: "TEST BENCH", recruit: "BUILD · TEST BENCH", operative: "BUILD · TEST BENCH" }) : T({ cadet: "MISSION", recruit: "MISSION · THE WORKSHOP", operative: "MISSION · THE WORKSHOP" })), el("h3", "", T(m.title)), el("p", "", Missions.text(m, "brief", tier())), el("span", "st", done ? "✓ Done" : prog[mid] ? `${prog[mid].tries} ${prog[mid].tries === 1 ? "try" : "tries"}` : "Not tried yet"), el("span", "btn go" + (done ? " ghost" : ""), done ? "Do it again" : "Start"));
+        const pc = el("div", "pic"); pc.appendChild(onRoof(m) ? sunIcon(m) : icon(isBench(m) ? 0 : 4));
+        card.append(pc, el("span", "kick", kicker(m, true)), el("h3", "", T(m.title)), el("p", "", Missions.text(m, "brief", tier())), el("span", "st", done ? "✓ Done" : prog[mid] ? `${prog[mid].tries} ${prog[mid].tries === 1 ? "try" : "tries"}` : "Not tried yet"), el("span", "btn go" + (done ? " ghost" : ""), done ? "Do it again" : "Start"));
         if (done) card.appendChild(el("span", "solved", "DONE"));
         grid.appendChild(card);
       });
@@ -116,7 +138,7 @@
     const main = $("main"); main.innerHTML = "";
     const desk = el("div", "desk"), bench = el("div", "bench"), side = el("aside", "side"), result = el("div"); result.id = "result";
     const who = el("div", "who"), face = el("img"); face.src = "/assets/characters/june/smile.webp"; face.alt = "June";
-    const tx = el("div"); tx.append(el("span", "kick", isBench(m) ? T({ cadet: "TORQUE'S BENCH", recruit: "BUILD · TORQUE'S BENCH", operative: "BUILD · TEST BENCH" }) : T({ cadet: "MISSION", recruit: "MISSION · THE WORKSHOP", operative: "MISSION · THE WORKSHOP" })), el("h2", "", T(m.title)));
+    const tx = el("div"); tx.append(el("span", "kick", kicker(m)), el("h2", "", T(m.title)));
     const p = el("p"); p.append(el("b", "", "June: "), document.createTextNode(Missions.text(m, "brief", tier()))); tx.appendChild(p);
     who.append(face, tx);
     side.appendChild(who); desk.append(bench, side); main.append(desk, result);
@@ -140,7 +162,7 @@
   function mission(m, makeView) {
     const { bench, side, result } = frame(m), t0 = tier();
     const st = { ch: Missions.choice(m, {}), tries: [], busy: false, ran: false, last: null, pc: null, pred: null };
-    const pbox = el("div"), go = btn(T({ cadet: "Turn it on!", recruit: "Connect the battery", operative: "Connect the battery" }), "Clip the battery on and see what happens. Make your prediction first.", () => run(), "btn big");
+    const pbox = el("div"), go = btn(T(GO[m.setting] ? GO[m.setting][0] : { cadet: "Turn it on!", recruit: "Connect the battery", operative: "Connect the battery" }), GO[m.setting] ? GO[m.setting][1] : "Clip the battery on and see what happens. Make your prediction first.", () => run(), "btn big");
     const hint = el("p", "hint"); hint.setAttribute("aria-live", "polite");
     const change = el("div", "changeline");
     side.append(pbox, go, hint, change);
@@ -165,7 +187,9 @@
       const choice = Missions.choice(m, st.ch), out = Missions.result(m, choice), ans = Missions.answer(m, choice), right = st.pred === ans;
       const r = out.result, e = P.report(m, choice, t0);
       const stamp = await view.play(r);
-      bench.appendChild(el("div", "bigstamp " + stamp.tone + (stamp.low ? " low" : ""), stamp.text));
+      const sd = el("div", "bigstamp " + stamp.tone + (stamp.low ? " low" : stamp.high ? " high" : ""), stamp.text);
+      if (stamp.at) { sd.style.top = stamp.at.top + "px"; sd.style.left = stamp.at.left == null ? "auto" : stamp.at.left + "px"; sd.style.right = stamp.at.right == null ? "auto" : stamp.at.right + "px"; } // on the picture, not the controls above it
+      bench.appendChild(sd);
       st.ran = true; st.last = stamp.keep === false ? null : r;
       // the record: this device, the teacher's board, the one-change line
       const prev = st.tries[st.tries.length - 1]; st.tries.push({ choice, pred: st.pred });
@@ -498,6 +522,209 @@
     return { render, play, reset() { fx.innerHTML = ""; }, resize: build };
   }
 
+  // ---- the sun: the sky looking south and the hidden rooftop below it (sunsky.js draws them; power.js decides) ----
+  const SKY = window.SunSky;
+  const SCENE = { wide: { W: 720, band: 150 }, narrow: { W: 480, band: 136 } };
+  const sceneFor = (bench) => (bench.clientWidth && bench.clientWidth < 620 ? "narrow" : "wide");
+  // the stamp goes on the roof just below the parapet, on the sunrise side: the sky above has the sun and where the panels point
+  // (sky: the sky's top right instead, for the rooftop on a phone, where the roof's corner holds panel 2's open spot)
+  const stampAt = (bench, svgEl, sc, sky) => { const b = bench.getBoundingClientRect(), v = svgEl.getBoundingClientRect(), k = v.width / sc.W; return sky ? { top: Math.round(v.top - b.top + 8 * k), right: Math.round(b.right - v.right + 8 * k) } : { top: Math.round(v.top - b.top + (sc.nearY - sc.roof.V.height + 12) * k), left: Math.round(v.left - b.left + 16 * k) }; }; // (an <svg> has no offsetTop)
+  const FACE = { 90: { cadet: "East", recruit: "East", operative: "East 90°" }, 180: { cadet: "South", recruit: "South", operative: "South 180°" }, 270: { cadet: "West", recruit: "West", operative: "West 270°" } };
+  const TILT = (v) => (v === 0 ? { cadet: "Flat", recruit: "Flat 0°", operative: "0°" } : v === 90 ? { cadet: "Straight up", recruit: "Upright 90°", operative: "90°" } : { cadet: "Tilted", recruit: `${v}°`, operative: `${v}°` });
+  const faceTip = (v, who) => `Turn ${who} to face ${{ 90: "east, toward the sunrise", 180: "south", 270: "west, toward the sunset" }[v] || v + "°"}.`;
+  const tiltTip = (v, who) => (v === 0 ? `Lay ${who} flat, facing straight up.` : v === 90 ? `Stand ${who} straight up (90°).` : `Tilt ${who} up ${v}° from flat.`);
+  // one row of choices: a label and its buttons; sync(current, busy) marks the picked one
+  function choiceRow(label, values, word, tipOf, onPick) {
+    const g = el("div", "grp"), box = el("div", "wiring"); box.setAttribute("role", "group"); box.setAttribute("aria-label", T(label));
+    g.append(el("span", "lbl", T(label)), box);
+    const bs = values.map((v) => { const b = btn(T(word(v)), tipOf(v), () => onPick(v), "btn ghost"); box.appendChild(b); return b; });
+    return { el: g, sync(cur, busy) { bs.forEach((b, k) => { b.setAttribute("aria-pressed", values[k] === cur); b.disabled = busy; }); } };
+  }
+  const FLAT_NOTE = { cadet: "Flat panels face straight up, so turning them changes nothing.", recruit: "Lying flat, a panel faces straight up, so turning it changes nothing.", operative: "Flat: the normal is vertical, so azimuth doesn't matter." };
+  // Torque's watt meter: a dial from 0 to 100 W, in three zones (the prediction's bands)
+  function wattMeter(parent, x, y, r) {
+    const g = sv("g", { class: "wmeter" }, parent), cadet = tier() === "cadet";
+    sv("rect", { x: x - r - 22, y: y - r - 44, width: 2 * r + 44, height: r + 84, rx: 12, class: "wcase" }, g);
+    sv("text", { x, y: y - r - 28, class: "mtitle mid" }, g).textContent = T({ cadet: "TORQUE'S METER", recruit: "TORQUE'S METER · W", operative: "METER · WATTS" });
+    const at = (w, rr = r) => { const a = Math.PI * (1 - Math.min(100, Math.max(0, w)) / 100); return [x + rr * Math.cos(a), y - rr * Math.sin(a)]; };
+    [[0, 10, "z0"], [10, 50, "z1"], [50, 100, "z2"]].forEach(([a, b, c], k) => {
+      const [x0, y0] = at(a), [x1, y1] = at(b);
+      sv("path", { d: `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`, class: "warc " + c }, g);
+      if (cadet) { const [lx, ly] = at((a + b) / 2, r - 20); sv("text", { x: lx, y: ly, class: "wtick" }, g).textContent = ["none", "some", "lots"][k]; }
+    });
+    if (!cadet) [0, 10, 50, 100].forEach((w) => { const [lx, ly] = at(w, r + 14); sv("text", { x: lx, y: ly + 3, class: "wtick" }, g).textContent = String(w); });
+    const needle = sv("g", { class: "wneedle" }, g);
+    sv("path", { d: `M${x} ${y - 3} L${x - r + 10} ${y} L${x} ${y + 3} Z` }, needle); sv("circle", { cx: x, cy: y, r: 5 }, g);
+    const read = sv("text", { x, y: y + 28, class: "mread" }, g);
+    let shown = 0;
+    function set(w, animate) {
+      const to = w == null ? 0 : w, from = shown, t0 = performance.now(), dur = animate && !RM ? 1100 : 0;
+      read.textContent = w == null ? T({ cadet: "?", recruit: "— W", operative: "— W" }) : T({ cadet: w >= 50 ? "Lots!" : w >= 10 ? "Some" : "Almost none", recruit: `${w >= 10 ? Math.round(w) : +w.toFixed(1)} W`, operative: `${w >= 10 ? Math.round(w) : +w.toFixed(1)} W` });
+      const step = (now) => { const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e; needle.setAttribute("transform", `rotate(${((180 * v) / 100).toFixed(2)} ${x} ${y})`); shown = v; if (k < 1) requestAnimationFrame(step); };
+      step(t0);
+    }
+    return { set };
+  }
+  // the scene every solar view shares: the rooftop first, the sky band over its far edge
+  function solarScene(svgEl, mode, o) {
+    const S = { W: SCENE[mode].W, band: (o.band || {})[mode] || SCENE[mode].band }, win = o.window[mode], V0 = SKY.view({ x: 0, y: 0, w: S.W, e0: win.e0, e1: win.e1, n0: SKY.ROOF.n0, n1: win.n1, pitch: o.pitch });
+    const nearY = S.band + SKY.WALL * Math.cos((o.pitch * Math.PI) / 180) * V0.s + V0.height, H = Math.round(nearY + (o.below || 0) + 6); // the parapet's top on the horizon
+    svgEl.innerHTML = ""; svgEl.setAttribute("viewBox", `0 0 ${S.W} ${H}`);
+    const clip = sv("clipPath", { id: "scene-clip" }, sv("defs", {}, svgEl)); sv("rect", { x: 0, y: 0, width: S.W, height: H, rx: 10 }, clip);
+    const root = sv("g", { "clip-path": "url(#scene-clip)" }, svgEl); // the roof runs past the view's edges; a wide page shouldn't show it
+    const band = SKY.band(root, { x: 0, y: 0, w: S.W, h: S.band, words: T, labels: mode === "narrow" ? "few" : "full" }); // the sky first: the mast stands in front of it
+    sv("rect", { x: 0, y: S.band, width: S.W, height: H - S.band, class: "scenebg" }, root);
+    const roof = SKY.roof(root, { x: 0, y: nearY, w: S.W, window: { e0: win.e0, e1: win.e1, n0: SKY.ROOF.n0, n1: win.n1 }, pitch: o.pitch, mast: o.mast, hood: o.hood });
+    root.appendChild(band.aimLayer);
+    const fx = sv("g", { class: "fx" }, root);
+    return { W: S.W, H, nearY, roof, band, fx };
+  }
+
+  function sunView(ctx) {
+    const { m, st, bench } = ctx, A = m.allow || {};
+    const pick = (k) => (v) => { if (st.ch[k] !== v && ctx.edit({ [k]: v })) { sound.place(); render(); } };
+    const rows = [];
+    if (A.tilt) rows.push(["tilt", choiceRow({ cadet: "Tilt", recruit: "Tilt", operative: "Tilt" }, A.tilt, TILT, (v) => tiltTip(v, "the panel"), pick("tilt"))]);
+    if (A.face) rows.push(["face", choiceRow({ cadet: "Point it", recruit: "Faces", operative: "Azimuth" }, A.face, (v) => FACE[v], (v) => faceTip(v, "the panel"), pick("face"))]);
+    if (A.shade) rows.push(["shade", choiceRow({ cadet: "Where", recruit: "Spot", operative: "Spot" }, A.shade, (v) => (v ? { cadet: "In the shadow", recruit: "Vent's shadow", operative: "Shaded" } : { cadet: "In the sun", recruit: "Open roof", operative: "Open" }), (v) => (v ? "Stand the panel in the vent hood's shadow." : "Stand the panel out on the open roof."), pick("shade"))]);
+    if (A.sky) rows.push(["sky", choiceRow({ cadet: "Sky", recruit: "Sky", operative: "Sky" }, A.sky, (v) => P.SKIES[v].n, (v) => `Test it under ${["a clear sky", "thin clouds (half the light gets through)", "thick clouds (a fifth of the light gets through)"][v]}.`, pick("sky"))]);
+    const ctrls = el("div", "ctrls sunctl"); rows.forEach(([, r]) => ctrls.appendChild(r.el));
+    const note = el("p", "flatnote");
+    const svgEl = sv("svg", { class: "scene", role: "img" });
+    bench.append(ctrls, note, svgEl);
+    let mode = null, sc, meter;
+    const WIN = { wide: { e0: -4.2, e1: 3.4, n1: -1 }, narrow: { e0: -3.4, e1: 2.8, n1: -1 } };
+    function build() {
+      const md = sceneFor(bench); if (md === mode) return false; mode = md;
+      sc = solarScene(svgEl, md, { window: WIN, pitch: 36, hood: true });
+      meter = wattMeter(svgEl, sc.W - (md === "wide" ? 104 : 86), sc.H - 44, md === "wide" ? 62 : 52); // bottom right: the vent hood and its shadow are on the left
+      return true;
+    }
+    build();
+    const panelOf = (lit, glint) => { const sp = st.ch.shade ? SKY.BENCH.shade : SKY.BENCH.open; return { e: sp[0], n: sp[1], tilt: st.ch.tilt, face: st.ch.face, lit, glint }; };
+    function render(res = st.ran ? st.last : null, keepMeter) {
+      const ch = st.ch, sky = ch.sky || 0;
+      rows.forEach(([k, r]) => r.sync(ch[k], st.busy));
+      note.textContent = ch.tilt === 0 && A.face ? T(FLAT_NOTE) : "";
+      svgEl.setAttribute("aria-label", `${T({ cadet: "A solar panel on the roof at", recruit: "Torque's test panel on the roof at", operative: "A 100 W panel at" })} ${SKY.clock(ch.hour)}: ${T(TILT(ch.tilt)).toLowerCase()}, ${ch.tilt ? T(FACE[ch.face]).toLowerCase() : ""}${ch.shade ? ", in a shadow" : ""}${sky ? ", " + T(P.SKIES[sky].n).toLowerCase() : ""}.`);
+      sc.band.set(ch.hour, sky);
+      sc.band.aims([{ tilt: ch.tilt, face: ch.face, label: T({ cadet: "panel", recruit: "the panel faces here", operative: "panel normal" }) }], !!res);
+      sc.roof.set(ch.hour, sky, [res ? panelOf(res.watts / 100, res.facing >= 0.9 && !ch.shade && !sky) : panelOf(0.28, false)]);
+      if (!keepMeter) meter.set(res ? res.watts : null, false);
+    }
+    async function play(r) {
+      svgEl.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
+      sound.clip(); await wait(RM ? 60 : 450);
+      if (!RM && r.sun.up) { // sunlight reaching the panel
+        const s = sc.band.sunAt(st.ch.hour), sp = st.ch.shade ? SKY.BENCH.shade : SKY.BENCH.open, [px, py] = sc.roof.V.pr(sp[0], sp[1], 0.6);
+        const nx = -(py - s.y), ny = px - s.x, nl = Math.hypot(nx, ny) || 1, w0 = 5, w1 = 30;
+        sv("polygon", { points: [[s.x + (nx / nl) * w0, s.y + (ny / nl) * w0], [px + (nx / nl) * w1, py + (ny / nl) * w1], [px - (nx / nl) * w1, py - (ny / nl) * w1], [s.x - (nx / nl) * w0, s.y - (ny / nl) * w0]].map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" "), class: "ss-beam" }, sc.fx);
+        [-12, 0, 12].forEach((d, k) => sv("line", { x1: s.x, y1: s.y, x2: px + (nx / nl) * d, y2: py + (ny / nl) * d, class: "ss-ray", style: `animation-delay:${k * 0.08}s` }, sc.fx));
+        await wait(700);
+      }
+      sc.fx.innerHTML = "";
+      render(r, true); meter.set(r.watts, true);
+      if (r.watts >= 50) { sound.hum(); setTimeout(sound.good, 250); } else if (r.watts >= 10) sound.hum(); else sound.bad();
+      await wait(RM ? 0 : 900);
+      const W = `${r.watts >= 10 ? Math.round(r.watts) : +r.watts.toFixed(1)} W`;
+      return { tone: r.watts >= 50 ? "good" : r.watts >= 10 ? "dim" : "bad", high: true, at: stampAt(bench, svgEl, sc), text: T({ cadet: r.watts >= 50 ? "LOTS!" : r.watts >= 10 ? "SOME" : "ALMOST NONE", recruit: W, operative: W }) };
+    }
+    return { render, play, reset() { sc.fx.innerHTML = ""; }, resize: build };
+  }
+
+  // the battery's charge on the rooftop: each panel's watt-hours stacked, against the mission's target
+  function chargeMeter(parent, x, y, w, goal, max) {
+    const g = sv("g", { class: "cmeter" }, parent), X = (wh) => x + (w * Math.min(max, wh)) / max, cadet = tier() === "cadet";
+    sv("text", { x, y: y - 10, class: "mtitle" }, g).textContent = T({ cadet: "THE BATTERY", recruit: `THE BATTERY · BY ${SKY.clock(goal.by)}`, operative: `ENERGY IN · ${SKY.clock(goal.from)}–${SKY.clock(goal.by)}` });
+    sv("rect", { x, y, width: w, height: 20, rx: 5, class: "cbg" }, g);
+    const f1 = sv("rect", { x, y, width: 0, height: 20, class: "cf p1" }, g), f2 = sv("rect", { x, y, width: 0, height: 20, class: "cf p2" }, g);
+    if (!cadet) for (let v = 0; v <= max; v += 100) sv("text", { x: X(v), y: y + 34, class: "ctick" }, g).textContent = String(v);
+    sv("line", { x1: X(goal.wh), y1: y - 6, x2: X(goal.wh), y2: y + 26, class: "cgoal" }, g);
+    sv("text", { x: X(goal.wh), y: y - 10, class: "cgoalt" }, g).textContent = T({ cadet: "enough!", recruit: `target ${goal.wh} Wh`, operative: `target ${goal.wh} Wh` });
+    sv("rect", { x, y, width: w, height: 20, rx: 5, class: "cframe" }, g);
+    const read = sv("text", { x: x + w, y: y - 10, class: "cread" }, g);
+    return {
+      set(a, b) {
+        f1.setAttribute("width", Math.max(0, X(a) - x).toFixed(1)); f2.setAttribute("x", X(a).toFixed(1)); f2.setAttribute("width", Math.max(0, X(a + b) - X(a)).toFixed(1));
+        read.textContent = a == null ? T({ cadet: "", recruit: "— Wh", operative: "— Wh" }) : T({ cadet: a + b >= goal.wh ? "Charged!" : "", recruit: `${Math.round(a + b)} Wh`, operative: `${Math.round(a + b)} Wh` });
+      },
+    };
+  }
+  function roofView(ctx) {
+    const { m, st, bench } = ctx, A = m.allow || {}, goal = m.goal;
+    const pick = (k) => (v) => { if (st.ch[k] !== v && ctx.edit({ [k]: v })) { sound.place(); render(); } };
+    const cards = el("div", "panelcards"), rows = [], notes = [];
+    [1, 2].forEach((k) => {
+      const card = el("div", "panelcard p" + k), head = el("div", "phead"), who = `panel ${k}`;
+      head.append(el("i", "dot"), el("b", "", `${T({ cadet: "Panel", recruit: "Panel", operative: "Panel" })} ${k}`));
+      card.appendChild(head);
+      const r = [];
+      if (A["s" + k]) r.push(["s" + k, choiceRow({ cadet: "Where", recruit: "Spot", operative: "Spot" }, A["s" + k], (v) => (v ? { cadet: "By the mast", recruit: "By the mast", operative: "Mast side" } : { cadet: "Open roof", recruit: "Open roof", operative: "Open" }), (v) => (v ? `Put ${who} next to the drone mast.` : `Put ${who} out on the open roof.`), pick("s" + k))]);
+      if (A["t" + k]) r.push(["t" + k, choiceRow({ cadet: "Tilt", recruit: "Tilt", operative: "Tilt" }, A["t" + k], TILT, (v) => tiltTip(v, who), pick("t" + k))]);
+      if (A["f" + k]) r.push(["f" + k, choiceRow({ cadet: "Point it", recruit: "Faces", operative: "Azimuth" }, A["f" + k], (v) => FACE[v], (v) => faceTip(v, who), pick("f" + k))]);
+      r.forEach(([, row]) => card.appendChild(row.el));
+      const note = el("span", "flatnote"); head.appendChild(note); notes.push(note); // short here: two cards side by side
+      rows.push(...r); cards.appendChild(card);
+    });
+    const svgEl = sv("svg", { class: "scene", role: "img" });
+    bench.append(cards, svgEl);
+    let mode = null, sc, meter;
+    const WIN = { wide: { e0: -6.6, e1: 6.6, n1: 0 }, narrow: { e0: -6.6, e1: 6.6, n1: 0 } };
+    const spotOf = (k, s) => (s ? SKY.SPOTS.mast : SKY.SPOTS.open)[k - 1];
+    function build() {
+      const md = sceneFor(bench); if (md === mode) return false; mode = md;
+      sc = solarScene(svgEl, md, { window: WIN, pitch: 33, mast: true, below: 58, band: { wide: 128, narrow: 124 } });
+      meter = chargeMeter(svgEl, md === "wide" ? 150 : 20, sc.H - 44, sc.W - (md === "wide" ? 176 : 46), goal, 400);
+      // a chalk spot moves its panel there; each spot is marked with the panel it's for
+      sc.roof.spots.forEach((sp) => {
+        const k = +sp.label.slice(-1) + 1, s = sp.label.startsWith("mast") ? 1 : 0, key = "s" + k;
+        if (!A[key] || !A[key].includes(s)) return;
+        const [cx, cy] = sc.roof.V.pr(sp.e, sp.n, 0);
+        const num = sv("text", { x: cx, y: cy, class: "spotnum p" + k }); num.textContent = String(k); sp.el.after(num); // hidden under a panel (CSS: .used + .spotnum)
+        sp.el.setAttribute("tabindex", "0"); sp.el.setAttribute("role", "button"); sp.el.classList.add("tap");
+        sp.el.setAttribute("aria-label", `Put panel ${k} ${s ? "by the mast" : "on the open roof"}`); sp.el.setAttribute("data-tip", `Put panel ${k} here${s ? ", next to the drone mast" : ", on the open roof"}.`);
+        const go = () => pick(key)(s);
+        sp.el.addEventListener("click", go); sp.el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      });
+      return true;
+    }
+    build();
+    const sky = () => st.ch.sky || 0;
+    const model = (k) => ({ tilt: st.ch["t" + k], face: st.ch["f" + k], shade: st.ch["s" + k] ? P.MAST : [] });
+    const sofar = (p, h) => { const h0 = goal.from + Math.floor((h - goal.from) / P.STEP + 1e-9) * P.STEP; return P.energy([p], goal.from, h0, sky()) + (h - h0) * P.panelPower(p, h0 + P.STEP / 2, sky()); };
+    function draw(h, lit) {
+      const ps = [1, 2].map((k) => { const sp = spotOf(k, st.ch["s" + k]), p = model(k), w = P.panelPower(p, h, sky()); return { e: sp[0], n: sp[1], tilt: p.tilt, face: p.face, label: String(k), cls: "p" + k, lit: lit ? w / 100 : 0.28, glint: lit && P.facing(p, h) >= 0.9 && !(p.shade.length && h < 9) && !sky() }; });
+      sc.band.set(h, sky());
+      sc.band.aims([1, 2].map((k) => ({ tilt: st.ch["t" + k], face: st.ch["f" + k], label: String(k), cls: "p" + k, note: false })), lit && h > goal.from);
+      sc.roof.set(h, sky(), ps);
+      if (lit) meter.set(sofar(model(1), h), sofar(model(2), h)); else meter.set(null, null);
+    }
+    function render(res = st.ran ? st.last : null) {
+      rows.forEach(([k, r]) => r.sync(st.ch[k], st.busy));
+      notes.forEach((n, i) => (n.textContent = st.ch["t" + (i + 1)] === 0 && A["f" + (i + 1)] ? T({ cadet: "Flat: turning it changes nothing.", recruit: "Flat: turning it changes nothing.", operative: "Flat: azimuth doesn't matter." }) : ""));
+      svgEl.setAttribute("aria-label", [1, 2].map((k) => `Panel ${k}: ${st.ch["s" + k] ? "by the drone mast" : "on the open roof"}, ${T(TILT(st.ch["t" + k])).toLowerCase()}${st.ch["t" + k] ? ", facing " + T(FACE[st.ch["f" + k]]).toLowerCase() : ""}.`).join(" "));
+      draw(res ? goal.by : goal.from, !!res);
+    }
+    async function play(r) {
+      svgEl.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
+      sound.clip(); await wait(RM ? 60 : 400);
+      const dur = RM ? 0 : 7500, t0 = performance.now(); let half = 0;
+      await new Promise((done) => {
+        const tick = (now) => {
+          const k = dur ? Math.min(1, (now - t0) / dur) : 1, h = goal.from + (goal.by - goal.from) * k;
+          draw(h, true);
+          if (Math.floor((h - goal.from) * 2) > half) { half = Math.floor((h - goal.from) * 2); S.synth("tick"); }
+          if (k < 1) requestAnimationFrame(tick); else done();
+        };
+        requestAnimationFrame(tick);
+      });
+      const met = r.wh >= goal.wh;
+      if (met) { sound.hum(); setTimeout(sound.good, 250); } else sound.bad();
+      return { tone: met ? "good" : "bad", high: true, at: stampAt(bench, svgEl, sc, mode === "narrow"), text: T({ cadet: met ? "CHARGED!" : "NOT ENOUGH", recruit: met ? `${Math.round(r.wh)} Wh ✓` : `${Math.round(r.wh)} Wh`, operative: met ? `${Math.round(r.wh)} Wh ✓` : `${Math.round(r.wh)} Wh` }) };
+    }
+    return { render, play, reset() { sc.fx.innerHTML = ""; }, resize: build };
+  }
+
   Promise.all([get("/data/missions/index.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
     .then(([mi, assets, gl]) => {
       S.init(assets.assets || {}); glossary = Object.fromEntries(gl.map((g) => [g.id, g]));
@@ -509,17 +736,20 @@
     })
     .then(() => {
       let simple = false; try { const v = localStorage.getItem("cr-simple"); simple = v === "1" || (v == null && !!(navigator.connection && navigator.connection.saveData)); } catch {}
-      if (!simple) { const im = new Image(); im.onload = () => document.body.classList.add("painted"); im.src = "/assets/scenes/workshop.webp"; }
+      const m = M[MID], roof = !!(m && onRoof(m));
+      if (roof) document.body.classList.add("roof");
+      if (!simple) { const im = new Image(); im.onload = () => document.body.classList.add("painted"); im.src = roof ? "/assets/scenes/the_grid.webp" : "/assets/scenes/workshop.webp"; }
       S.button($("snd"));
-      S.loop("music", "/assets/audio/music/workshop.mp3", { kind: "music" }); // the Workshop's music (S2: a story mission)
-      S.loop("ambience", "/assets/audio/ambient/workshop.mp3", { kind: "ambience" });
+      if (roof) { S.loop("music", "music_rooftop", { kind: "music" }); S.loop("ambience", "sfx_rooftop_wind", { kind: "ambience", vol: 0.8 }); } // the hidden rooftop's theme and its wind
+      else { S.loop("music", "/assets/audio/music/workshop.mp3", { kind: "music" }); S.loop("ambience", "/assets/audio/ambient/workshop.mp3", { kind: "ambience" }); } // the Workshop's (S2: a story mission)
       window.__power = { M, ORDER };
-      const m = M[MID];
       if (!MID) list();
       else if (!m) intro("POWER LAB", "That mission isn't here", "Check the link, or pick one from the Power Lab.");
       else if (m.setting === "loop") mission(m, loopView);
       else if (m.setting === "string3" || m.setting === "string10") mission(m, stringView);
       else if (m.setting === "eye") mission(m, eyeView);
+      else if (m.setting === "sun") mission(m, sunView);
+      else if (m.setting === "roof") mission(m, roofView);
       else intro("POWER LAB", T(m.title), "This bench is still being built. Pick another from the Power Lab.");
     })
     .catch(() => intro("POWER LAB", "The Power Lab didn't load", "Check your connection and refresh the page."));

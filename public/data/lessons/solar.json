@@ -1,0 +1,269 @@
+{
+  "id": "solar",
+  "title": "Solar panels",
+  "about": {
+    "cadet": "Where the sun goes, and how to point a solar panel at it.",
+    "recruit": "How angle, shade and clouds change a solar panel's power, and why the best aim depends on the time of day.",
+    "operative": "Panel output with the angle of incidence, low sun, clouds and shade; watts and watt-hours; aiming for a time window."
+  },
+  "page": {
+    "slug": "solar-panel-angle",
+    "title": "Which way should a solar panel face? Angle, sun and shade",
+    "answer": "A solar panel makes the most power when sunlight hits it squarely, with no shade or clouds. North of the equator, the sun rises in the east, swings through the southern sky and sets in the west. So face the rising sun for morning power, or tilt toward the south for the most over a whole day.",
+    "summary": "How a solar panel's angle, the sun's path, shade and clouds change its power, and why the best aim depends on the time of day. A free 5-minute lesson."
+  },
+  "track": "power",
+  "episode": 2,
+  "core": true,
+  "minutes": 5,
+  "standards": [],
+  "steps": [
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The hidden rooftop",
+        "recruit": "The hidden rooftop · before dawn",
+        "operative": "The hidden rooftop · before dawn"
+      },
+      "lines": [
+        {
+          "who": "torque",
+          "face": "focused",
+          "text": {
+            "cadet": "We got two solar panels up here. They turn sunlight into power for Volt!",
+            "recruit": "Two salvaged solar panels, 100 watts each in full sun. That's Volt's way back.",
+            "operative": "Two salvaged 100 W solar panels. Aim them right, and that's Volt's charge."
+          }
+        },
+        {
+          "who": "sparrow",
+          "face": "grin",
+          "text": {
+            "cadet": "Easy! Lay them flat. The sun is up there!",
+            "recruit": "Easy. Lay them flat. The sun's up there, right?",
+            "operative": "Lay them flat and we're done. The sun's overhead."
+          }
+        },
+        {
+          "who": "june",
+          "face": "smile",
+          "text": {
+            "cadet": "But the sun moves across the sky! Let's find out where it will be.",
+            "recruit": "Up where, though? The sun moves all day. Let's work out where it'll be when we need it.",
+            "operative": "Overhead when? The sun moves. Let's work out where it'll be when we need the power."
+          }
+        }
+      ]
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<p class=\"big\">Sunlight in, electricity out.</p>",
+          "<h3>What a solar panel likes</h3>",
+          "<ul><li>A <b>solar panel</b> turns sunlight into electricity.</li><li>It makes the most when the sun hits it straight on.</li><li>When the sun hits it at a slant, it makes less.</li><li>Clouds and shadows block the light, so it makes much less.</li></ul>",
+          "<p>We count power in <b>watts</b>. Our panels make 100 watts in full sun.</p>"
+        ],
+        "recruit": [
+          "<p class=\"big\">Sunlight in, electricity out.</p>",
+          "<h3>How much power?</h3>",
+          "<ul><li>A <b>solar panel</b> turns sunlight into electricity. Ours are rated 100 <b>watts</b> (100 W): what they make when full sunlight hits them squarely.</li><li><b>The angle.</b> Light that comes in at a slant spreads over more of the panel, so it makes less. Side-on, it makes nothing.</li><li><b>Low sun.</b> Just after sunrise the light crosses much more air, so it's weaker. It's full strength once the sun is 15° up.</li><li><b>Clouds.</b> Thin clouds let about half the light through; thick clouds, about a fifth.</li><li><b>Shade.</b> A hard shadow leaves only about a tenth.</li></ul>"
+        ],
+        "operative": [
+          "<p class=\"big\">Power in proportion to the light on its face.</p>",
+          "<h3>The panel model</h3>",
+          "<ul><li>A <b>solar panel</b> rated 100 W makes 100 <b>watts</b> when full sunlight hits it squarely.</li><li>Output = 100 W × cos θ, where θ is the angle between the panel's face and the sun. At θ = 60°, cos θ = 0.5: half power. At 90° or more, nothing direct.</li><li>Low sun: the light crosses more air, scaling from 0 at sunrise to full at 15° elevation.</li><li>Clouds: × 0.5 (thin) or × 0.2 (thick). A hard shadow: × 0.1 (scattered light only).</li></ul>"
+        ]
+      }
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<h3>The sun moves across the sky</h3>",
+          "<ul><li>In the morning the sun comes up in the east, low in the sky.</li><li>At noon it's highest, over in the south.</li><li>In the evening it goes down in the west.</li><li>So point the panel where the sun will be!</li></ul>",
+          "<p>Power that piles up over time is counted in <b>watt-hours</b>. More hours of sun, more stored up.</p>"
+        ],
+        "recruit": [
+          "<h3>The sun's path in Neo Harbor</h3>",
+          "<ul><li>In autumn the sun rises in the east at 6:00, climbs through the southern sky to 49° above the horizon at noon, and sets in the west at 18:00.</li><li>Lying flat, a panel faces straight up, but the sun is never straight overhead here. That's why panels are tilted toward the sun.</li><li>The best aim depends on when you need the power: early in the morning the sun is low in the east, but over a whole day it spends most of its time in the south.</li></ul>",
+          "<h3>Watts and watt-hours</h3>",
+          "<p>Watts are how fast power flows right now. <b>Watt-hours</b> (Wh) are how much energy piles up: watts × hours. A panel making 100 W for 3 hours collects 300 Wh.</p>"
+        ],
+        "operative": [
+          "<h3>The sun's path</h3>",
+          "<ul><li>Neo Harbor sits at New York's latitude. On our autumn day the sun rises due east at 6:00, crosses the south at 49° elevation at noon, and sets due west at 18:00.</li><li>A flat panel faces straight up, where the sun never gets here; tilting the panel toward the sun shrinks θ.</li><li>The best aim depends on the time window: the morning sun is low in the east, but the daily total favors a south-facing tilt.</li></ul>",
+          "<h3>Energy</h3>",
+          "<p><b>Watt-hours</b>: energy = power × time. 100 W for 3 h = 300 Wh. Our model adds up each panel's power in 15-minute steps.</p>"
+        ]
+      }
+    },
+    {
+      "type": "interactive",
+      "kind": "solar"
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "Early in the morning, the sun is low in the east. Which panel makes the most power?",
+        "recruit": "At 7:00 the sun is low in the east. Which panel makes the most power?",
+        "operative": "At 7:00 (the sun 13° up, a little south of east), which panel makes the most power?"
+      },
+      "options": {
+        "cadet": [
+          "Lying flat",
+          "Tilted up, facing east",
+          "Tilted up, facing south"
+        ],
+        "recruit": [
+          "Lying flat",
+          "Facing east, tilted 60°",
+          "Facing south, tilted 35°"
+        ],
+        "operative": [
+          "Flat",
+          "East, tilted 60°",
+          "South, tilted 35°"
+        ]
+      },
+      "answer": 1,
+      "explain": {
+        "cadet": "It points right at the low morning sun, so the light hits it straight on.",
+        "recruit": "At 7:00 a steep panel facing east points almost straight at the sun: about 78 W, against 27 W facing south and 19 W lying flat.",
+        "operative": "Facing east at 60°, θ is small and cos θ is close to 1: about 78 W. South at 35°: 27 W. Flat: 19 W."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "Over a whole sunny day, which panel makes the most?",
+        "recruit": "Over a whole clear day, which panel collects the most energy?",
+        "operative": "Over a whole clear day, 6:00 to 18:00, which panel collects the most energy?"
+      },
+      "options": {
+        "cadet": [
+          "Lying flat",
+          "Tilted up, facing east",
+          "Tilted up, facing south"
+        ],
+        "recruit": [
+          "Lying flat",
+          "Facing east, tilted 60°",
+          "Facing south, tilted 35°"
+        ],
+        "operative": [
+          "Flat",
+          "East, tilted 60°",
+          "South, tilted 35°"
+        ]
+      },
+      "answer": 2,
+      "explain": {
+        "cadet": "The sun spends most of the day in the south, so a panel that faces south catches the most.",
+        "recruit": "The sun spends most of the day in the southern sky, so a panel tilted toward the south catches it well from morning to evening: about 814 Wh, against 591 Wh lying flat and 432 Wh facing east.",
+        "operative": "Added up over the day: 814 Wh facing south at 35°, 591 Wh flat, 432 Wh facing east at 60°. The morning's winner loses all afternoon."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "A shadow covers the panel. What happens?",
+        "recruit": "A panel sits in a hard shadow. About how much of its power is left?",
+        "operative": "A panel in hard shade. Its output is multiplied by about…"
+      },
+      "options": {
+        "cadet": [
+          "It makes the same",
+          "It makes only a little",
+          "It makes more"
+        ],
+        "recruit": [
+          "About half",
+          "About a tenth",
+          "All of it"
+        ],
+        "operative": [
+          "0.5",
+          "0.1",
+          "1"
+        ]
+      },
+      "answer": 1,
+      "explain": {
+        "cadet": "The shadow blocks the sunlight, so only a little light reaches it.",
+        "recruit": "The shadow blocks the direct sunlight. Only light scattered from the sky reaches it: about a tenth of the power.",
+        "operative": "The direct beam is blocked; only scattered light remains: about 10%."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "More hours of sunshine on a panel means…",
+        "recruit": "A panel makes 100 W for 3 hours. How much energy does it collect?",
+        "operative": "Two panels average 45 W each from 6:00 to 9:00. How much energy do they collect?"
+      },
+      "options": {
+        "cadet": [
+          "Less stored up",
+          "More stored up",
+          "The same"
+        ],
+        "recruit": [
+          "100 Wh",
+          "300 Wh",
+          "33 Wh"
+        ],
+        "operative": [
+          "90 Wh",
+          "270 Wh",
+          "135 Wh"
+        ]
+      },
+      "answer": 1,
+      "explain": {
+        "cadet": "Every hour of sun adds more. More hours, more stored up.",
+        "recruit": "Watt-hours = watts × hours: 100 W × 3 h = 300 Wh.",
+        "operative": "2 × 45 W × 3 h = 270 Wh."
+      }
+    },
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The hidden rooftop",
+        "recruit": "The hidden rooftop · before dawn",
+        "operative": "The hidden rooftop · before dawn"
+      },
+      "lines": [
+        {
+          "who": "torque",
+          "face": "neutral",
+          "text": {
+            "cadet": "First, my test panel. It's 7 in the morning. Let's see what tilting and turning do.",
+            "recruit": "First, my test panel. Seven in the morning, a meter on it. We'll see what the angle really does.",
+            "operative": "Test panel first, at 7:00, with a meter on it. Measure what the angle does before we set up the real ones."
+          }
+        },
+        {
+          "who": "june",
+          "face": "smile",
+          "text": {
+            "cadet": "Guess first: almost none, some, or lots?",
+            "recruit": "Make your call first: under 10 watts, 10 to 50, or over 50?",
+            "operative": "Predict the band first: under 10, 10 to 50, or over 50 W."
+          }
+        }
+      ]
+    }
+  ],
+  "missions": ["pwr-bench-sun", "pwr-roof"],
+  "next": {
+    "label": {
+      "cadet": "Test Torque's panel on the roof",
+      "recruit": "Test Torque's panel on the rooftop",
+      "operative": "Test the panel on the rooftop bench"
+    },
+    "mission": "pwr-bench-sun",
+    "game": "power"
+  },
+  "card": { "icon": "☀️" }
+}

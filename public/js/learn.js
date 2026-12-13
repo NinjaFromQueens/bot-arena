@@ -632,6 +632,124 @@
       draw();
     },
 
+    // E5 (solar panels): one panel on the hidden rooftop through a whole autumn day. Every number is power.js's
+    // panelPower and energy (the Power Lab's rooftop model), and sunsky.js draws the sky and the roof.
+    solar(card) {
+      const P = window.Power, SK = window.SunSky, TILTS = [0, 35, 60, 90], FACES = [90, 180, 270], rad = Math.PI / 180;
+      const FW = { 90: { cadet: "east", recruit: "east", operative: "E" }, 180: { cadet: "south", recruit: "south", operative: "S" }, 270: { cadet: "west", recruit: "west", operative: "W" } };
+      const name = (t, f) => (t === 0 ? "Flat" : T({ cadet: `${t}°, ${FW[f].cadet}`, recruit: `${t}°, ${FW[f].recruit}`, operative: `${FW[f].operative} ${t}°` }));
+      const fmtW = (w) => `${w >= 10 ? Math.round(w) : +w.toFixed(1)} W`;
+      let tilt = 0, face = 180, hour = 7, timeMoved = false, anim = 0;
+      const seen = new Set(), ghosts = [];
+      card.innerHTML = `<h3></h3><p></p><svg class="solsim" role="img"></svg>
+        <div class="solgrid"><div>
+          <div class="slider"><div class="row"><span></span><b></b></div><input type="range" min="6" max="18" step="0.25"></div>
+          <div class="chips" data-row="play" style="margin-top:6px"></div>
+          <div class="lbl"></div><div class="chips" data-row="tilt"></div>
+          <div class="lbl"></div><div class="chips" data-row="face"></div>
+        </div><svg class="solday" viewBox="0 0 480 192" role="img"></svg></div><div class="fb"><div class="feedback"></div></div>`;
+      card.querySelector("h3").textContent = T({ cadet: "Follow the sun", recruit: "Follow the sun", operative: "A panel through the day" });
+      card.querySelector("p").textContent = T({ cadet: "Tilt the panel, turn it, and move the clock. Watch how much power it makes!", recruit: "Tilt and turn Torque's test panel, then move the clock from sunrise to sunset. Watch its watts, and the day's total in watt-hours.", operative: "Set the tilt and azimuth, then sweep the day: power now, and energy over 6:00–18:00." });
+      const svg = card.querySelector(".solsim"), day = card.querySelector(".solday"), range = card.querySelector("input"), fb = card.querySelector(".fb .feedback"); // one box, updated in place: it would pop on every frame of the day otherwise
+      const [timeName, timeVal] = card.querySelectorAll(".slider .row > *"), [lt, lf] = card.querySelectorAll(".solgrid .lbl");
+      timeName.textContent = T({ cadet: "Time of day", recruit: "Time of day", operative: "Time" });
+      lt.textContent = T({ cadet: "Tilt", recruit: "Tilt (from flat)", operative: "Tilt" }); lf.textContent = T({ cadet: "Point it", recruit: "Faces", operative: "Azimuth" });
+      range.setAttribute("aria-label", "Time of day"); range.setAttribute("data-tip", "Drag to move the sun across the sky, from sunrise at 6:00 to sunset at 18:00.");
+      day.setAttribute("aria-label", T({ cadet: "A graph of the panel's power through the day.", recruit: "A graph of the panel's watts from 6:00 to 18:00.", operative: "Power against time, 6:00 to 18:00." }));
+      const NS = "http://www.w3.org/2000/svg";
+      const sv = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
+      // the scene: the sky looking south, and the panel alone on the hidden rooftop
+      const W = 480, BAND = 118, PITCH = 30, WIN = { e0: -3.2, e1: 3.2, n0: SK.ROOF.n0, n1: -2.6 }, SPOT = [0, -4.6];
+      const V0 = SK.view({ x: 0, y: 0, w: W, ...WIN, pitch: PITCH }), nearY = BAND + SK.WALL * Math.cos(PITCH * rad) * V0.s + V0.height, H = Math.round(nearY + 8);
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const clip = sv("clipPath", { id: "solsim-clip" }, sv("defs", {}, svg)); sv("rect", { x: 0, y: 0, width: W, height: H, rx: 10 }, clip);
+      const root = sv("g", { "clip-path": "url(#solsim-clip)" }, svg);
+      const band = SK.band(root, { x: 0, y: 0, w: W, h: BAND, words: T, labels: "few" });
+      sv("rect", { x: 0, y: BAND, width: W, height: H - BAND, fill: "#16131a" }, root);
+      const roof = SK.roof(root, { x: 0, y: nearY, w: W, window: WIN, pitch: PITCH });
+      root.appendChild(band.aimLayer);
+      const box = sv("g", { class: "solread" }, root); // Torque's meter, small, in the roof's corner
+      sv("rect", { x: 10, y: H - 58, width: 112, height: 48, rx: 9 }, box);
+      sv("text", { x: 66, y: H - 44, class: "t" }, box).textContent = T({ cadet: "POWER NOW", recruit: "POWER NOW", operative: "P" });
+      const big = sv("text", { x: 66, y: H - 22, class: "v" }, box);
+      // chips
+      const chip = (row, text, tip, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.setAttribute("data-tip", tip); b.onclick = () => { E.Sound.play("click"); fn(); draw(); }; card.querySelector(`[data-row="${row}"]`).appendChild(b); return b; };
+      const remember = () => { const k = `${tilt}-${tilt ? face : 0}`; if (!ghosts.some((g) => g.k === k)) ghosts.unshift({ k, tilt, face }); ghosts.length = Math.min(ghosts.length, 3); };
+      const tBtns = TILTS.map((t) => chip("tilt", T(t === 0 ? { cadet: "Flat", recruit: "Flat 0°", operative: "0°" } : t === 90 ? { cadet: "Straight up", recruit: "Upright 90°", operative: "90°" } : { cadet: `${t}°`, recruit: `${t}°`, operative: `${t}°` }), t === 0 ? "Lay the panel flat, facing straight up." : t === 90 ? "Stand the panel straight up (90°)." : `Tilt the panel up ${t}° from flat.`, () => { if (t !== tilt) { remember(); tilt = t; } }));
+      const fBtns = FACES.map((f) => chip("face", T({ cadet: { 90: "East", 180: "South", 270: "West" }[f], recruit: { 90: "East", 180: "South", 270: "West" }[f], operative: { 90: "East 90°", 180: "South 180°", 270: "West 270°" }[f] }), `Turn the panel to face ${{ 90: "east, toward the sunrise", 180: "south", 270: "west, toward the sunset" }[f]}.`, () => { if (f !== face) { if (tilt) remember(); face = f; } }));
+      const play = chip("play", "", "Play the whole day, from sunrise to sunset.", () => {
+        if (anim) { cancelAnimationFrame(anim); anim = 0; return; }
+        if (hour >= 18) hour = 6;
+        timeMoved = true;
+        const from = hour, secs = ((18 - from) / 12) * 9, t0 = performance.now(); let last = -1;
+        const tick = (now) => {
+          if (!card.isConnected) return;
+          const k = Math.min(1, (now - t0) / 1000 / secs), h = from + (18 - from) * k, shown = E.RM ? Math.floor(h) : Math.round(h * 4) / 4;
+          if (shown !== last) { last = shown; hour = Math.min(18, shown); draw(); }
+          if (k < 1) anim = requestAnimationFrame(tick); else { anim = 0; hour = 18; draw(); }
+        };
+        anim = requestAnimationFrame(tick);
+      });
+      range.oninput = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; } hour = +range.value; timeMoved = true; draw(); };
+      // the day graph: this panel's watts from sunrise to sunset, and up to three earlier setups to compare
+      const X = (h) => 46 + ((h - 6) / 12) * 418, Y = (w) => 124 - (w / 100) * 88;
+      const curve = (p) => { const pts = []; for (let h = 6; h <= 18.001; h += 0.125) pts.push([X(h), Y(P.panelPower(p, h, 0))]); return pts; };
+      const line = (pts) => pts.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" ");
+      function graph(p, w, total) {
+        day.innerHTML = "";
+        sv("rect", { x: 0, y: 0, width: 480, height: 192, rx: 10, class: "gbg" }, day);
+        [0, 50, 100].forEach((v) => { sv("line", { x1: X(6), y1: Y(v), x2: X(18), y2: Y(v), class: "ggrid" }, day); if (tier !== "cadet") sv("text", { x: X(6) - 6, y: Y(v) + 4, class: "gy" }, day).textContent = v + (v === 100 ? " W" : ""); });
+        [6, 9, 12, 15, 18].forEach((h) => (sv("text", { x: Math.min(X(h), 452), y: 142, class: "gx" }, day).textContent = h === 12 ? "noon" : `${h}:00`));
+        sv("text", { x: 14, y: 18, class: "gt" }, day).textContent = T({ cadet: "Power all day", recruit: "Watts through the day", operative: "P(t), 6:00–18:00" });
+        ghosts.forEach((g, i) => sv("path", { d: line(curve({ tilt: g.tilt, face: g.face })), class: "ghost g" + i }, day));
+        const c = curve(p), upTo = c.filter((q) => q[0] <= X(hour) + 0.01);
+        if (upTo.length > 1) sv("path", { d: line(upTo) + ` L${upTo[upTo.length - 1][0].toFixed(1)} ${Y(0)} L${X(6)} ${Y(0)} Z`, class: "garea" }, day);
+        sv("path", { d: line(c), class: "gnow" }, day);
+        sv("line", { x1: X(hour), y1: Y(0), x2: X(hour), y2: Y(100) - 4, class: "gmark" }, day);
+        sv("circle", { cx: X(hour), cy: Y(w), r: 5, class: "gdot" }, day);
+        // the legend: this setup's day total first, then the earlier ones
+        const items = [[name(tilt, face), total, "now"], ...ghosts.map((g, i) => [name(g.tilt, g.face), P.energy([{ tilt: g.tilt, face: g.face }], 6, 18, 0), "g" + i])];
+        let x = 14, y = 164;
+        items.forEach(([n, wh, cls]) => {
+          const text = `${n}: ${Math.round(wh)} Wh`, wide = text.length * 6.6; // 11 px mono: about 6.6 px a letter (the card may not be laid out yet)
+          if (x + wide > 468) { x = 14; y += 18; }
+          sv("text", { x, y, class: "gl " + cls }, day).textContent = text;
+          x += wide + 16;
+        });
+        sv("text", { x: 466, y: 18, class: "gt end" }, day).textContent = T({ cadet: `All day: ${Math.round(total)} watt-hours`, recruit: `Whole day: ${Math.round(total)} Wh`, operative: `E = ${Math.round(total)} Wh` });
+      }
+      function draw() {
+        const p = { tilt, face }, w = P.panelPower(p, hour, 0), s = P.sun(hour), total = P.energy([p], 6, 18, 0);
+        if (tilt) seen.add(face);
+        tBtns.forEach((b, k) => b.setAttribute("aria-pressed", TILTS[k] === tilt)); fBtns.forEach((b, k) => b.setAttribute("aria-pressed", FACES[k] === face));
+        play.textContent = anim ? T({ cadet: "❚❚ Stop", recruit: "❚❚ Pause", operative: "❚❚ Pause" }) : T({ cadet: "▶ Play the day", recruit: "▶ Play the day", operative: "▶ Sweep the day" });
+        range.value = hour; timeVal.textContent = SK.clock(hour);
+        band.set(hour, 0);
+        band.aims([{ tilt, face, label: T({ cadet: "panel", recruit: "the panel faces here", operative: "normal" }) }], true);
+        roof.set(hour, 0, [{ e: SPOT[0], n: SPOT[1], tilt, face, lit: w / 100, glint: s.up && P.facing(p, hour) >= 0.9 }]);
+        big.textContent = T({ cadet: w >= 50 ? "Lots!" : w >= 10 ? "Some" : w > 0 ? "A little" : "None", recruit: fmtW(w), operative: fmtW(w) });
+        svg.setAttribute("aria-label", `${SK.clock(hour)}: ${name(tilt, face).toLowerCase()}, ${fmtW(w)}.`);
+        graph(p, w, total);
+        // what's happening now
+        const f = P.facing(p, hour), deg = Math.round(Math.acos(Math.max(-1, Math.min(1, f))) / rad), el = Math.round(s.el), where = { 90: "east", 135: "southeast", 180: "south", 225: "southwest", 270: "west" }[Math.round(s.az / 45) * 45] || "south";
+        const now = !s.up
+          ? T(hour < 12 ? { cadet: `At ${SK.clock(hour)} the sun is just coming up, so there is no power yet.`, recruit: `At ${SK.clock(hour)} the sun is just rising: no power yet.`, operative: `t = ${SK.clock(hour)}: sunrise, el 0°, P = 0.` } : { cadet: `At ${SK.clock(hour)} the sun has gone down, so there is no more power today.`, recruit: `At ${SK.clock(hour)} the sun has set: no more power today.`, operative: `t = ${SK.clock(hour)}: sunset, el 0°, P = 0.` })
+          : T({
+              cadet: `At ${SK.clock(hour)} the sun is ${el < 20 ? "low" : "high"} in the ${where}. ${deg >= 90 ? "The sun is behind the panel, so it makes 0 watts." : `The panel makes ${Math.round(w)} watts.`}`,
+              recruit: `At ${SK.clock(hour)} the sun is ${el}° up in the ${where}. ${tilt === 0 ? "Lying flat, the panel faces straight up" : `The panel faces ${T(FW[face])}, tilted ${tilt}°`}: ${deg >= 90 ? "the sun is behind it" : `${deg}° away from the sun`}, so it makes ${fmtW(w)}.${el < P.LOW_SUN ? " The sun is low, so its light is weaker too." : ""}`,
+              operative: `t = ${SK.clock(hour)}: sun az ${Math.round(s.az)}°, el ${el}°. θ = ${deg}°, cos θ = ${f.toFixed(2)}${f <= 0 ? " (the sun is behind it)" : ""}${el < P.LOW_SUN ? `, low-sun factor ${(s.el / P.LOW_SUN).toFixed(2)}` : ""}: P = ${fmtW(w)}.`,
+            });
+        const missing = FACES.filter((x) => !seen.has(x));
+        const more = tilt === 0 && !seen.size ? T({ cadet: "Tilt it up, then point it different ways!", recruit: "Lying flat, turning it changes nothing. Tilt it up, then try east, south and west.", operative: "Flat, azimuth doesn't matter. Tilt it, then compare E, S and W." })
+          : missing.length ? T({ cadet: `Now point it ${missing.map((x) => FW[x].cadet).join(" and ")}.`, recruit: `Now try facing ${missing.map((x) => FW[x].recruit).join(" and ")}.`, operative: `Now try ${missing.map((x) => FW[x].operative).join(" and ")}.` })
+          : !timeMoved ? T({ cadet: "Now move the clock, or play the day!", recruit: "Now drag the time, or play the whole day.", operative: "Now sweep the time." })
+          : T({ cadet: "Which way gets the most all day? Look at the totals.", recruit: "Compare the day totals under the graph: which setup collects the most?", operative: "Compare E across the setups under the graph." });
+        fb.className = "feedback" + (w >= 50 ? " good" : ""); fb.innerHTML = `<b>${esc(fmtW(w))}</b> ${esc(now)} <i>${esc(more)}</i>`;
+        setNext(seen.size === 3 && timeMoved);
+      }
+      draw();
+    },
+
     budget(card) {
       const bot = { name: "MINE", body: 1, sensor: 0, brain: 2, tool: 1, color: 0 };
       let touched = false;

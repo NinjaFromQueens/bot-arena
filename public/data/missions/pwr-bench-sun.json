@@ -1,0 +1,46 @@
+{
+  "id": "pwr-bench-sun",
+  "title": "Torque's test panel",
+  "game": "power",
+  "lesson": "solar",
+  "episode": 2,
+  "core": true,
+  "predict": {
+    "kind": "outputBand",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "powerAtLeast",
+    "w": 50
+  },
+  "reward": null,
+  "art": [],
+  "setting": "sun",
+  "allow": {
+    "tilt": [0, 45, 90],
+    "face": [90, 180, 270],
+    "shade": [0, 1],
+    "sky": [0, 2]
+  },
+  "start": {
+    "tilt": 0,
+    "face": 180,
+    "shade": 0,
+    "sky": 0,
+    "hour": 7
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Torque's test panel stands on the rooftop at 7:00 in the morning, with a meter that reads its watts. Tilt it, turn it, put it in the vent's shadow or out in the open, and pick the sky. Make your call, then read the meter. Find a setup that makes 50 W or more.",
+      "question": "About how much power will the panel make?"
+    },
+    "cadet": {
+      "brief": "Torque's test panel is on the roof. It's early in the morning. Tilt it, turn it, and guess how much power it makes. Can you get lots?",
+      "question": "How much power will it make?"
+    },
+    "operative": {
+      "brief": "A 100 W test panel on the roof at 7:00, with the sun low in the east. Choose its tilt, its azimuth, open or shaded, and the sky. Predict the output band, then read the meter. Reach 50 W.",
+      "question": "What will the meter read?"
+    }
+  }
+}

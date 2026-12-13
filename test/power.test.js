@@ -148,6 +148,41 @@ const V = P.WORKSHOP_VOLTS;
   assert(P.sun(7).az < 180 && P.sun(17).az > 180, "it rises in the east and sets in the west");
   const mast = P.energy([{ ...east, shade: P.MAST }], 6, 9), open = P.energy([east], 6, 9);
   assert(mast < open / 2, "the drone mast's shadow costs a panel most of its morning");
+
+  // lesson E5's quizzes: the options are flat, east 60° and south 35°, in that order
+  const L = require("../public/data/lessons/solar.json"), quiz = L.steps.filter((s) => s.type === "quiz");
+  const setups = [flat, east, south], best = (f) => setups.map(f).reduce((b, v, i, a) => (v > a[b] ? i : b), 0);
+  for (const q of quiz.slice(0, 2)) for (const t of ["cadet", "recruit", "operative"]) {
+    const o = q.options[t] || q.options.recruit;
+    assert(/flat/i.test(o[0]) && /east/i.test(o[1]) && /south/i.test(o[2]), `E5: the panel quiz options stay flat, east, south (${t})`);
+    if (t !== "cadet") assert(/60/.test(o[1]) && /35/.test(o[2]), `E5: the panel quiz says 60° east and 35° south (${t})`);
+  }
+  assert.strictEqual(quiz[0].answer, best((p) => P.panelPower(p, 7)), "E5: at 7:00 the east-facing panel wins");
+  assert.strictEqual(quiz[1].answer, best((p) => P.energy([p], 6, 18)), "E5: over the day the south-facing panel wins");
+  for (const [p, n] of [[south, 814], [flat, 591], [east, 432]]) {
+    assert.strictEqual(Math.round(P.energy([p], 6, 18)), n, `E5: the day total ${n} Wh`);
+    assert(quiz[1].explain.recruit.includes(n + " Wh") && quiz[1].explain.operative.includes(n + " Wh"), `E5: the quiz explanation says ${n} Wh`);
+  }
+  assert.strictEqual(quiz[2].answer, 1, "E5: a hard shadow leaves about a tenth");
+  assert.strictEqual(P.SHADE, 0.1, "E5: the shade factor is a tenth");
+  assert(/2 × 45 W × 3 h = 270 Wh/.test(quiz[3].explain.operative), "E5: the watt-hours quiz shows its working");
+
+  // the rooftop as drawn (sunsky.js): the shed's shadow falls on the mast-side spots all morning and never on the open
+  // ones, matching power.js's MAST for every way a panel can stand there; Torque's bench: the vent hood's shadow at 7:00
+  const SK = require("../public/js/sunsky.js"), roofM = require("../public/data/missions/pwr-roof.json"), benchM = require("../public/data/missions/pwr-bench-sun.json");
+  const corners = (spot, allowT, allowF) => allowT.flatMap((t) => allowF.map((f) => SK.panelCorners(spot[0], spot[1], t, f).c)).flat();
+  for (const [k, spot] of SK.SPOTS.mast.entries()) {
+    const cs = corners(spot, roofM.allow["t" + (k + 1)], roofM.allow["f" + (k + 1)]);
+    for (let h = 6.25; h < 9; h += 0.25) assert(cs.every((c) => SK.shaded(c, SK.SHED, h)), `the shed shades panel ${k + 1}'s mast spot at ${h} h, every corner, every tilt and facing`);
+    assert(cs.every((c) => c[0] < SK.SHED.e0 - 0.02), `panel ${k + 1}'s mast spot stands clear of the shed`);
+  }
+  for (const [k, spot] of SK.SPOTS.open.entries()) {
+    const cs = corners(spot, roofM.allow["t" + (k + 1)], roofM.allow["f" + (k + 1)]);
+    for (let h = 6.25; h <= 9; h += 0.25) assert(!cs.some((c) => SK.shaded(c, SK.SHED, h)), `nothing shades panel ${k + 1}'s open spot at ${h} h`);
+  }
+  const hour = benchM.start.hour;
+  assert(corners(SK.BENCH.shade, benchM.allow.tilt, benchM.allow.face).every((c) => SK.shaded(c, SK.HOOD, hour)), "the vent hood shades the bench's shade spot at 7:00");
+  assert(!corners(SK.BENCH.open, benchM.allow.tilt, benchM.allow.face).some((c) => SK.shaded(c, SK.HOOD, hour)), "and not the open spot");
 }
 
 // ---- E6: day and night ----
@@ -190,9 +225,11 @@ const V = P.WORKSHOP_VOLTS;
     { setting: "battery", allow: { battery: range(3), load: range(6) }, start: { battery: 0, load: 4 }, predict: { kind: "lasts" }, goal: { kind: "batteryLasts", hours: 12 } },
     { setting: "night", allow: { lamp: range(5), string: [0, 1], charger: [0, 1], radio: [0, 1], heater: [0, 1], computer: [0, 1] }, start: { lamp: 4, string: 1, charger: 1, radio: 1, heater: 1, computer: 0 }, predict: { kind: "lastsTillSunrise" }, goal: { kind: "lastsNight" } },
   ].map((m, k) => ({ id: "pwr-sample-" + k, game: "power", lesson: "units", ...m, tiers: { recruit: { brief: "b", question: "q" } } }));
+  // and every real Power Lab mission, with its own choices
+  const real = require("../public/data/missions/index.json").map((id) => require(`../public/data/missions/${id}.json`)).filter((m) => m.game === "power");
   let runs = 0;
-  for (const m of sample) {
-    assert.deepStrictEqual(M.check(m, ["units"]), [], `${m.setting}: the sample mission is well formed`);
+  for (const m of [...sample, ...real]) {
+    if (m.id.startsWith("pwr-sample-")) assert.deepStrictEqual(M.check(m, ["units"]), [], `${m.setting}: the sample mission is well formed`);
     const all = M.allChoices(m), met = all.filter((c) => M.result(m, c).goal);
     assert(met.length > 0 && met.length < all.length, `${m.setting}: some choices meet the goal and some don't`);
     for (const c of all) {
@@ -226,5 +263,5 @@ const V = P.WORKSHOP_VOLTS;
   assert(M.allChoices(eyeM).filter((c) => M.result(eyeM, c).goal).map((c) => c.r).join() === "180,330", "two resistors meet Volt's eye goal");
   assert(M.result(sunM, { tilt: 60, face: 90, shade: 0, sky: 0 }).goal && !M.result(sunM, { tilt: 0, face: 180, shade: 0, sky: 0 }).goal, "at 7:00, east and steep makes 50 W; flat doesn't");
   assert(M.close(batt, { battery: 2, load: 4 }) && M.allChoices(batt).filter((c) => M.close(batt, c)).length === 1, "two car batteries and the heater land exactly on 12 hours: close() flags it (the only one), so a mission can't ask about it");
-  console.log(`Power tests passed (circuits; Volt's eye: ${P.RESISTORS.map((r) => `${r} Ω ${P.eye(r).state}`).join(", ")}; batteries, solar, the day budget, Gridlock's sense; ${sample.length} sample missions, ${runs} choices at 3 levels)`);
+  console.log(`Power tests passed (circuits; Volt's eye: ${P.RESISTORS.map((r) => `${r} Ω ${P.eye(r).state}`).join(", ")}; batteries, solar and the rooftop's shadows, the day budget, Gridlock's sense; ${sample.length} sample and ${real.length} real missions, ${runs} choices at 3 levels)`);
 }

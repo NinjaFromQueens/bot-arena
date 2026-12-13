@@ -1,0 +1,51 @@
+{
+  "id": "pwr-roof",
+  "title": "The hidden rooftop",
+  "game": "power",
+  "lesson": "solar",
+  "episode": 2,
+  "core": true,
+  "predict": {
+    "kind": "chargedBy",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "chargedBy",
+    "from": 6,
+    "by": 9,
+    "wh": 270
+  },
+  "reward": null,
+  "art": [],
+  "setting": "roof",
+  "allow": {
+    "t1": [0, 45, 90],
+    "f1": [90, 180, 270],
+    "s1": [0, 1],
+    "t2": [0, 45, 90],
+    "f2": [90, 180, 270],
+    "s2": [0, 1]
+  },
+  "start": {
+    "t1": 0,
+    "f1": 180,
+    "s1": 1,
+    "t2": 0,
+    "f2": 180,
+    "s2": 0
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Two salvaged panels on the hidden rooftop, just before sunrise. The Grid wakes at 9:00, and by then the battery needs 270 Wh. Sparrow laid both panels flat, and one is by the drone mast. For each panel, pick a spot, a tilt and a direction. Make your call, then run the morning.",
+      "question": "Will the battery have 270 Wh by 9:00?"
+    },
+    "cadet": {
+      "brief": "Two solar panels on the secret rooftop. Put each one in a sunny spot and point it the right way, so the battery charges up before 9:00. Guess, then watch the morning!",
+      "question": "Will the battery charge up enough by 9:00?"
+    },
+    "operative": {
+      "brief": "Two 100 W panels on the hidden rooftop. Goal: 270 Wh into the battery from 6:00 to 9:00, before the Grid wakes. Each panel gets a spot (open, or by the mast and shaded until 9:00), a tilt and an azimuth. Predict, then run the morning.",
+      "question": "Will they collect 270 Wh by 9:00?"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+/* The sky and the hidden rooftop (sunsky.js): lesson E5's simulator and the Power Lab's solar bench and rooftop mission.
+   Colors that change with the sun (the sky, the city, the roof, sunlit faces) are set by sunsky.js. */
+.ss-path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .5; }
+.ss-marks circle { fill: #fff; opacity: .65; }
+.ss-hour { fill: #fff; font: 600 11px var(--mono, monospace); text-anchor: middle; opacity: .85; paint-order: stroke; stroke: rgba(10,14,30,.55); stroke-width: 3px; }
+.ss-disk { fill: #fff8df; }
+.ss-wins rect { fill: #ffd27a; }
+.ss-lights circle { fill: #6fd6ff; }
+.ss-dir { fill: #fff; font: 700 12px var(--mono, monospace); letter-spacing: .14em; text-anchor: middle; paint-order: stroke; stroke: rgba(10,10,20,.7); stroke-width: 4px; }
+.ss-clock { fill: #fff; font: 700 22px var(--display, sans-serif); paint-order: stroke; stroke: rgba(10,10,20,.45); stroke-width: 4px; }
+.ss-part { fill: #ffe7b0; font: 600 11px var(--mono, monospace); letter-spacing: .16em; paint-order: stroke; stroke: rgba(10,10,20,.45); stroke-width: 3px; }
+.ss-bare .ss-hour, .ss-bare .ss-dir, .ss-bare .ss-clock, .ss-bare .ss-part, .ss-bare .ss-frame { display: none; }
+.ss-frame { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 2; }
+.ss-aim { --ac: #8af3ff; }
+.ss-aim.p1 { --ac: #ffc24a; } .ss-aim.p2 { --ac: #63e6d4; }
+.ss-aim circle { fill: rgba(0,0,0,.18); stroke: var(--ac); stroke-width: 2.5; }
+.ss-aim path { stroke: var(--ac); stroke-width: 2.5; stroke-linecap: round; }
+.ss-off { stroke: var(--ac); stroke-width: 2; stroke-dasharray: 5 5; opacity: .9; }
+.ss-offt { fill: #fff; font: 600 12px var(--mono, monospace); text-anchor: middle; paint-order: stroke; stroke: rgba(10,10,20,.75); stroke-width: 4px; }
+.ss-aimt { fill: var(--ac); font: 700 13px var(--display, sans-serif); paint-order: stroke; stroke: rgba(10,10,20,.75); stroke-width: 4px; }
+.ss-aimt.end { text-anchor: end; }
+
+.ss-slab { stroke: #1d1a18; stroke-width: 2; transition: fill .4s; }
+.ss-wall { fill: #4a423c; stroke: #1d1a18; stroke-width: 1.5; }
+.ss-coping { stroke: #8c8075; stroke-width: 2; stroke-linecap: round; }
+.ss-edge { fill: #241f1c; }
+.ss-seams line { stroke: rgba(0,0,0,.28); stroke-width: 1.4; }
+.ss-light { fill: #ffd9a0; pointer-events: none; }
+.ss-shade polygon { fill: #05060a; } .ss-poleshadow { stroke: #05060a; stroke-width: 3; }
+.ss-spot { fill: rgba(255,255,255,.03); stroke: rgba(255,250,235,.42); stroke-width: 2; stroke-dasharray: 7 6; }
+.ss-spot.used { stroke-opacity: .14; }
+.ss-top, .ss-front, .ss-side { stroke: #191716; stroke-width: 1.5; stroke-linejoin: round; }
+.ss-door { fill: #3d4652; stroke: #15171b; stroke-width: 1.5; } .ss-knob { stroke: #c9ced6; stroke-width: 2.5; stroke-linecap: round; }
+.ss-sign { fill: #d9a43a; stroke: #15171b; stroke-width: 1; }
+.ss-louver { stroke: rgba(0,0,0,.45); stroke-width: 1.6; stroke-linecap: round; }
+.ss-cap { fill: rgba(0,0,0,.35); stroke: rgba(0,0,0,.4); stroke-width: 1; }
+.ss-leg { stroke: #a2a8b1; stroke-width: 2.5; stroke-linecap: round; }
+.ss-pframe { fill: #c9ced6; stroke: #7f858e; stroke-width: 1.5; stroke-linejoin: round; }
+.ss-cells polygon { stroke: rgba(170,205,255,.22); stroke-width: .8; transition: fill .5s; }
+.ss-glint { fill: #fff; opacity: .5; pointer-events: none; }
+.ss-back { fill: #535861; stroke: #33363c; stroke-width: 1.5; }
+.ss-strut { stroke: #383b42; stroke-width: 2; fill: none; }
+.ss-badge circle { fill: #ffc24a; stroke: #241b14; stroke-width: 2; }
+.ss-panel.p2 .ss-badge circle { fill: #63e6d4; }
+.ss-badge text { fill: #1d1712; font: 700 13px var(--display, sans-serif); text-anchor: middle; dominant-baseline: central; }
+.ss-pole { stroke: #8a919c; stroke-width: 4; stroke-linecap: round; }
+.ss-truss { stroke: #6d747e; stroke-width: 1.5; }
+.ss-dock { fill: #3b4049; stroke: #1d1f24; stroke-width: 1.5; }
+.ss-drone { fill: #22252b; stroke: #5b616b; stroke-width: 1.5; }
+.ss-omni { fill: #ff4a4a; animation: ss-blink 2.4s ease-in-out infinite; }
+@keyframes ss-blink { 0%, 60%, 100% { opacity: 1; } 75% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .ss-omni { animation: none; } .ss-slab, .ss-cells polygon { transition: none; } }

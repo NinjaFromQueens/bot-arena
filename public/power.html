@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Power Lab · Circuit Rebels</title>
-<meta name="description" content="The Workshop's Power Lab: build circuits on Torque's bench, predict whether the lamp lights, test it, and find out why.">
+<meta name="description" content="The Workshop's Power Lab: build circuits on Torque's bench, aim solar panels on the hidden rooftop, predict what happens, test it, and find out why.">
 <link rel="icon" href="/img/logo.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/cards.css">
+<link rel="stylesheet" href="/css/sunsky.css">
 <style>
   /* The Power Lab (PWR-2, docs/power-lab-plan.md): Torque's bench in the dark Workshop. The circuit, its parts and the
      current are code (SVG), in the UI colors; June guides, Torque steps in for the hardware. */
   body { background: #0f0d0c; }
+  body.painted.roof { background: linear-gradient(rgba(8,10,20,.84), rgba(8,9,16,.95)), #0c0e16 url("/assets/scenes/the_grid.webp") center / cover fixed no-repeat; }
   body.painted { background: linear-gradient(rgba(10,8,7,.88), rgba(10,8,7,.95)), #0f0d0c url("/assets/scenes/workshop.webp") center / cover fixed no-repeat; }
   .wrap { max-width: 1400px; }
   .top { margin-bottom: 10px; }
@@ -118,6 +120,9 @@
   .bigstamp { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-10deg); z-index: 8; padding: 10px 24px; border: 8px solid currentColor; border-radius: 14px; font: 700 clamp(28px, 4.6vw, 60px) var(--display); background: rgba(13,12,16,.62); animation: bigin .38s cubic-bezier(.2,1.5,.4,1); white-space: nowrap; pointer-events: none; }
   .bigstamp.good { color: #4fd18b; } .bigstamp.bad { color: #ff6b6b; } .bigstamp.dim { color: #ffc65a; }
   @keyframes bigin { from { transform: translate(-50%, -50%) rotate(-10deg) scale(2.3); opacity: 0; } }
+  .bigstamp.high { top: 5%; left: auto; right: 4%; transform: rotate(-6deg); transform-origin: left center; font-size: clamp(22px, 3.4vw, 44px); padding: 6px 18px; border-width: 6px; animation-name: bighigh; }
+  @media (max-width: 620px) { .bigstamp.high { font-size: 19px; padding: 3px 12px; border-width: 4px; } }
+  @keyframes bighigh { from { transform: rotate(-6deg) scale(2); opacity: 0; } }
   .bigstamp.low { top: auto; bottom: 3%; transform: translateX(-50%) rotate(-5deg); font-size: clamp(20px, 3.2vw, 40px); padding: 6px 18px; border-width: 6px; animation-name: biglow; }
   @keyframes biglow { from { transform: translateX(-50%) rotate(-5deg) scale(2); opacity: 0; } }
   .stop { position: relative; z-index: 9; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(20,16,13,.94); border: 2px solid #ff6b6b; box-shadow: 0 10px 30px rgba(0,0,0,.6); animation: up .3s ease; }
@@ -125,6 +130,42 @@
   .stop p { margin: 0; font-size: 17px; color: #f2e6d2; } .stop b { color: #ff9a7a; font-family: var(--display); }
   @keyframes up { from { transform: translateY(16px); opacity: 0; } }
 
+  /* the hidden rooftop (lesson E5): the sky, the roof and its panels are sunsky.js; these are the controls and meters */
+  .scene { width: 100%; height: auto; display: block; max-height: 66vh; border-radius: 10px; user-select: none; -webkit-user-select: none; }
+  .scene .scenebg { fill: #16131a; }
+  .sunctl { justify-content: flex-start; gap: 10px 22px; }
+  .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .grp > .lbl { font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); min-width: 4.5em; }
+  .flatnote { margin: -4px 0 0; font-size: 14px; color: #ffd38a; min-height: 0; } .flatnote:empty { display: none; }
+  .panelcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .panelcards { grid-template-columns: minmax(0, 1fr); } }
+  .panelcard { display: grid; gap: 6px; padding: 8px 12px 10px; border-radius: 12px; background: rgba(0,0,0,.25); border: 2px solid rgba(255,194,74,.45); }
+  .panelcard.p2 { border-color: rgba(99,230,212,.45); }
+  .panelcard .phead { display: flex; align-items: center; gap: 8px; font: 700 17px var(--display); color: #f2e6d2; }
+  .panelcard .phead .flatnote { margin: 0 0 0 auto; font: 400 13px var(--body, inherit); text-align: right; }
+  .panelcard .dot { width: 14px; height: 14px; border-radius: 50%; background: #ffc24a; } .panelcard.p2 .dot { background: #63e6d4; }
+  .panelcard .wiring .btn { padding: 5px 10px; font-size: 14px; }
+  .panelcard .grp > .lbl { min-width: 3.6em; }
+  .scene .ss-spot.used + .spotnum { display: none; }
+  .scene .spotnum { fill: rgba(255,250,235,.55); font: 700 14px var(--display); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .scene .ss-spot.tap { cursor: pointer; outline: none; } .scene .ss-spot.tap:hover, .scene .ss-spot.tap:focus-visible { stroke: #f7b733; stroke-opacity: 1; fill: rgba(247,183,51,.12); }
+  .scene .wcase { fill: rgba(20,17,15,.88); stroke: #6b573d; stroke-width: 2; }
+  .scene .mtitle { fill: #f7b733; font: 600 11px var(--mono); letter-spacing: .12em; } .scene .mtitle.mid { text-anchor: middle; }
+  .scene .warc { fill: none; stroke-width: 12; } .scene .warc.z0 { stroke: #44414c; } .scene .warc.z1 { stroke: #c48a22; } .scene .warc.z2 { stroke: #2f9a5e; }
+  .scene .wtick { fill: #d9d2c4; font: 600 11px var(--mono); text-anchor: middle; dominant-baseline: central; }
+  .scene .wneedle path { fill: #fff; } .scene .wmeter circle { fill: #fff; }
+  .scene .mread { fill: #f2e6d2; font: 700 20px var(--display); text-anchor: middle; dominant-baseline: central; }
+  .scene .cmeter .cbg { fill: rgba(20,17,15,.85); } .scene .cmeter .cframe { fill: none; stroke: #8a8494; stroke-width: 2; }
+  .scene .cf.p1 { fill: #ffc24a; } .scene .cf.p2 { fill: #63e6d4; }
+  .scene .ctick { fill: #b9b3c2; font: 500 11px var(--mono); text-anchor: middle; }
+  .scene .cgoal { stroke: #fff; stroke-width: 3; stroke-dasharray: 4 3; }
+  .scene .cgoalt { fill: #fff; font: 700 12px var(--mono); text-anchor: middle; paint-order: stroke; stroke: #16131a; stroke-width: 4px; }
+  .scene .cread { fill: #f2e6d2; font: 700 18px var(--display); text-anchor: end; }
+  .scene .ss-ray { stroke: #fff3c4; stroke-width: 2; stroke-dasharray: 10 14; stroke-linecap: round; opacity: 0; animation: ray .7s ease-out forwards; }
+  .scene .ss-beam { fill: #fff1b8; opacity: 0; animation: beam .7s ease-out forwards; mix-blend-mode: screen; }
+  @keyframes beam { 0% { opacity: 0; } 35% { opacity: .42; } 100% { opacity: .22; } }
+  @keyframes ray { 0% { opacity: 0; stroke-dashoffset: 48; } 30% { opacity: .9; } 100% { opacity: .7; stroke-dashoffset: 0; } }
+  .print .pic svg.sunicon { width: 100%; height: 100%; }
   .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; position: sticky; top: 10px; }
   @media (max-width: 920px) { .side { position: static; } }
   .who { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: start; }
@@ -165,6 +206,7 @@
 <script src="/js/tiers.js"></script>
 <script src="/js/missions.js"></script>
 <script src="/js/power.js"></script>
+<script src="/js/sunsky.js"></script>
 <script src="/js/cards.js"></script>
 <script src="/js/storysound.js"></script>
 <script src="/socket.io/socket.io.js"></script>

@@ -183,6 +183,15 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   await sleep(150);
   d = host.last("room:missions");
   assert.deepStrictEqual(row(ben.id, "pwr-eye").slice(2, 4), [0, 3], "Ben's eye: wrong first, 3 tries");
+  await sleep(1050);
+  r = await benP.send({ m: "pwr-roof", p: "yes", c: { t1: 0, f1: 180, s1: 1, t2: 0, f2: 180, s2: 0 } });
+  assert(r.ok && !r.correct && !r.goal, "the Power Lab: Sparrow's flat panels, one in the mast's shadow, don't charge the battery by 9:00");
+  await sleep(1050);
+  r = await benP.send({ m: "pwr-roof", p: "yes", c: { t1: 45, f1: 90, s1: 0, t2: 0, f2: 180, s2: 0 } });
+  assert(r.ok && r.correct && r.goal, "the Power Lab: out of the shadow and tilted toward the sunrise, panel 1 makes the difference");
+  await sleep(150);
+  d = host.last("room:missions");
+  assert.deepStrictEqual(row(ben.id, "pwr-roof").slice(2), [0, 2, 0, 1, 1], "Ben's rooftop: wrong first, 2 tries, three changes at once, charged");
 
   // the Archive run: the server works out where Volt gets stuck (ultrasonic is fooled by the reading room's curtain)
   await sleep(1050);
