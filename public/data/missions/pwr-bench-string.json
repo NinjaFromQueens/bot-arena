@@ -1,0 +1,48 @@
+{
+  "id": "pwr-bench-string",
+  "title": "June's test bulbs",
+  "game": "power",
+  "lesson": "series-parallel",
+  "episode": 2,
+  "core": true,
+  "predict": {
+    "kind": "howManyLit",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "stringRobust"
+  },
+  "reward": null,
+  "art": [],
+  "setting": "string3",
+  "allow": {
+    "wiring": [
+      0,
+      1
+    ],
+    "crack": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "start": {
+    "wiring": 0,
+    "crack": 0
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Three bulbs from June's string on Torque's bench. Wire them in a row (series) or give each its own path (parallel), crack one if you like, make your call, then connect the battery. Find the wiring where one cracked bulb can't darken the others.",
+      "question": "How many bulbs will light?"
+    },
+    "cadet": {
+      "brief": "Three bulbs on the bench. Put them in a row, or give each its own path. Crack one if you want! Guess, then turn it on.",
+      "question": "How many bulbs will light up?"
+    },
+    "operative": {
+      "brief": "Three 12 V, 1 W bulbs on a 12 V battery. Choose series or parallel, optionally fail one bulb, predict, then connect. Find the wiring that survives any single failure.",
+      "question": "How many bulbs will light?"
+    }
+  }
+}

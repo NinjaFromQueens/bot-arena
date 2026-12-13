@@ -316,7 +316,7 @@
   function score(m, r) {
     switch (r.setting) {
       case "loop": return r.short ? -1 : r.bright * 10 + r.lit;
-      case "string3": case "string10": return (r.robust ? 1000 : 0) + r.bright * 10 + r.lit;
+      case "string3": case "string10": return r.robust ? 1000 : r.bright * 10 + r.lit; // robust is the goal; no nudge to swap the crack out once it's met
       case "eye": return eyeRank[r.state] * 1000; // safe and bright is the goal; no nudge once it's met
       case "sun": return r.watts;
       case "roof": return r.wh;
@@ -400,6 +400,7 @@
       const [k, v] = Object.entries(change)[0];
       const words = {
         wiring: { cadet: "Give each bulb its own path.", recruit: "Wire the bulbs in parallel, a branch for each, then test again.", operative: "Rewire as parallel branches and test again." },
+        crack: v ? { cadet: `Crack bulb ${v} instead.`, recruit: `Try it with bulb ${v} cracked instead.`, operative: `Fail bulb ${v} instead.` } : { cadet: "Swap in a good bulb.", recruit: "Swap the cracked bulb for a good one.", operative: "Replace the failed bulb." },
         r: { cadet: "Try a different resistor.", recruit: `Try the ${v} Ω resistor${v < ch.r ? ": smaller lets more current through" : ": bigger slows the current more"}.`, operative: `Try ${v} Ω: (6 − 3) ÷ ${v} = ${mA(3 / v)}.` },
         heater: { cadet: "Turn off the heater.", recruit: "Turn off the heater: it uses 100 W by itself.", operative: "Drop the 100 W heater." },
         computer: { cadet: "Turn off Glitch's computer.", recruit: "Turn off Glitch's computer: it uses 60 W.", operative: "Drop the 60 W computer." },

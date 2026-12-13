@@ -1,0 +1,215 @@
+{
+  "id": "series-parallel",
+  "title": "Series and parallel",
+  "about": {
+    "cadet": "Bulbs in a row or each on its own path: why one bad bulb can turn them all off.",
+    "recruit": "Series and parallel circuits: why one cracked bulb can darken a whole string, and how to wire it so it can't.",
+    "operative": "Series and parallel circuits: shared voltage, shared current, and why one open part can darken a whole string."
+  },
+  "page": {
+    "slug": "series-vs-parallel-circuits",
+    "title": "Series vs parallel circuits: what's the difference?",
+    "answer": "In a series circuit the parts sit one after another on a single path, so they share the battery's push and one break stops them all. In a parallel circuit each part has its own branch, so each gets the full push and a break stops only its own branch.",
+    "summary": "Series vs parallel circuits: why bulbs in a row are dim, why one broken bulb darkens them all, and how parallel fixes it. A free 5-minute lesson."
+  },
+  "track": "power",
+  "episode": 2,
+  "core": true,
+  "minutes": 5,
+  "standards": [],
+  "steps": [
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The Workshop",
+        "recruit": "The Workshop · the string lights",
+        "operative": "The Workshop · the string lights"
+      },
+      "lines": [
+        {
+          "who": "june",
+          "face": "sad",
+          "text": {
+            "cadet": "My string lights won't turn on. Not even one bulb.",
+            "recruit": "These string lights were the first thing I hung up in the Workshop. Now not one bulb will light.",
+            "operative": "The string lights are dead. Every bulb, not just one."
+          }
+        },
+        {
+          "who": "torque",
+          "face": "focused",
+          "text": {
+            "cadet": "One bulb near the end is cracked. In a string like this, one goes and they all go.",
+            "recruit": "One cracked bulb near the end. That's the problem with a string like this: one goes, they all go.",
+            "operative": "One cracked bulb near the end. Wired like this, one failure takes out the whole string."
+          }
+        },
+        {
+          "who": "june",
+          "face": "neutral",
+          "text": {
+            "cadet": "Then let's find a way so one bad bulb can't do that!",
+            "recruit": "Then there has to be a way to wire them so one bad bulb can't do that.",
+            "operative": "Then we wire them so one failure can't do that."
+          }
+        }
+      ]
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<p class=\"big\">Two ways to hook up more than one bulb.</p>",
+          "<h3>In a row (series)</h3>",
+          "<ul><li><b>Series</b> means the bulbs are in a row, on one loop.</li><li><b>They share the push.</b> Three bulbs in a row share the battery's push, so each one is very dim.</li><li><b>One break stops them all.</b> If one bulb cracks, the loop has a gap, so every bulb goes dark.</li></ul>"
+        ],
+        "recruit": [
+          "<p class=\"big\">Two ways to wire more than one part.</p>",
+          "<h3>Series: one path</h3>",
+          "<ul><li><b>Series</b> means the parts are joined one after another, on a single path. The same current goes through every one.</li><li><b>They share the push.</b> Three bulbs in a row share the battery's 12 V, so each gets only 4 V and glows very dim.</li><li><b>One break stops them all.</b> If one bulb cracks, the only path is broken, so the current stops everywhere and every bulb goes dark.</li></ul>"
+        ],
+        "operative": [
+          "<p class=\"big\">Two ways to connect more than one load.</p>",
+          "<h3>Series: one path</h3>",
+          "<ul><li><b>Series:</b> the parts form a single path, so the same current flows through each one.</li><li><b>The voltage is shared.</b> Three identical 12 V bulbs on 12 V get 4 V each: a third of the volts, so a ninth of their rated power. Very dim.</li><li><b>One open part opens the whole loop.</b> A cracked bulb stops the current everywhere in the string.</li></ul>"
+        ]
+      }
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<h3>Each its own path (parallel)</h3>",
+          "<ul><li><b>Parallel</b> means each bulb has its own path from the battery and back.</li><li><b>Each gets the whole push,</b> so every bulb is bright.</li><li><b>A break stops only one.</b> If one bulb cracks, only that bulb goes dark. The others keep shining.</li><li><b>But:</b> the battery has to feed every path, so it runs out sooner.</li></ul>"
+        ],
+        "recruit": [
+          "<h3>Parallel: a path for each</h3>",
+          "<ul><li><b>Parallel</b> means each part has its own branch, from one side of the battery to the other.</li><li><b>Each gets the full push.</b> Every branch gets the battery's whole 12 V, so every bulb is bright.</li><li><b>A break stops only its own branch.</b> If one bulb cracks, the others still have their own paths and stay on.</li><li><b>The cost:</b> the battery has to give every branch its own current, so it runs down faster.</li></ul>"
+        ],
+        "operative": [
+          "<h3>Parallel: a branch for each</h3>",
+          "<ul><li><b>Parallel:</b> each load has its own branch across the battery, so each gets the full 12 V and its rated power.</li><li><b>Branches are independent.</b> An open branch stops only its own current.</li><li><b>The battery supplies the sum.</b> Three 1 W bulbs draw 0.083 A each, so the battery gives 0.25 A: three times the current of one bulb, and it empties three times as fast.</li></ul>"
+        ]
+      }
+    },
+    {
+      "type": "interactive",
+      "kind": "strings"
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "Three bulbs in a row. Bulb 2 cracks. How many still light?",
+        "recruit": "Three bulbs in series. Bulb 2 cracks. How many stay lit?",
+        "operative": "Three bulbs in series; bulb 2 fails open. How many stay lit?"
+      },
+      "options": [
+        "None",
+        "1",
+        "2",
+        "All 3"
+      ],
+      "answer": 0,
+      "explain": {
+        "cadet": "In a row, the crack breaks the only loop. Every bulb goes dark.",
+        "recruit": "In series there's only one path. The crack breaks it, so the current stops and every bulb goes dark.",
+        "operative": "One open part in a series loop means zero current through every part."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "Now each bulb has its own path. Bulb 2 cracks. How many still light?",
+        "recruit": "The same three bulbs, wired in parallel. Bulb 2 cracks. How many stay lit?",
+        "operative": "The same three bulbs in parallel; bulb 2 fails open. How many stay lit?"
+      },
+      "options": [
+        "None",
+        "1",
+        "2",
+        "All 3"
+      ],
+      "answer": 2,
+      "explain": {
+        "cadet": "Only bulb 2 goes dark. The other two still have their own paths.",
+        "recruit": "Only bulb 2's branch is broken. Bulbs 1 and 3 have their own paths, so they stay bright.",
+        "operative": "Only the open branch stops; the other two still get the full 12 V."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "Why are three bulbs in a row dimmer than one bulb?",
+        "recruit": "Why are three bulbs in series dimmer than one bulb on the same battery?",
+        "operative": "Why are three identical bulbs in series dimmer than one alone on the same battery?"
+      },
+      "options": {
+        "cadet": [
+          "The battery gets tired",
+          "They share the battery's push",
+          "The wire is too long"
+        ],
+        "recruit": [
+          "The battery gets weaker",
+          "They share the battery's push",
+          "The longer wire slows the current"
+        ],
+        "operative": [
+          "The battery's voltage drops",
+          "The 12 V is divided among them",
+          "The wire's resistance dominates"
+        ]
+      },
+      "answer": 1,
+      "explain": {
+        "cadet": "The three bulbs share the push, so each gets only a little.",
+        "recruit": "Each bulb gets only a third of the 12 V push, so each glows very dim.",
+        "operative": "Each gets 4 V: a third of the voltage, so a ninth of its rated power."
+      }
+    },
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The Workshop",
+        "recruit": "The Workshop · Torque's bench",
+        "operative": "The Workshop · Torque's bench"
+      },
+      "lines": [
+        {
+          "who": "torque",
+          "face": "neutral",
+          "text": {
+            "cadet": "Let's try three bulbs on my bench first. Then the whole string.",
+            "recruit": "Three bulbs on my bench first. Then we rewire the whole string.",
+            "operative": "Three bulbs on the bench first, then the full string."
+          }
+        },
+        {
+          "who": "june",
+          "face": "smile",
+          "text": {
+            "cadet": "Guess first: how many will light?",
+            "recruit": "Make your call first: how many bulbs will light?",
+            "operative": "Predict first: how many stay lit?"
+          }
+        }
+      ]
+    }
+  ],
+  "missions": [
+    "pwr-bench-string",
+    "pwr-string"
+  ],
+  "next": {
+    "label": {
+      "cadet": "Test the bulbs on Torque's bench",
+      "recruit": "Test the string on Torque's bench",
+      "operative": "Test the string on Torque's bench"
+    },
+    "mission": "pwr-bench-string",
+    "game": "power"
+  },
+  "card": {
+    "icon": "🎄"
+  }
+}

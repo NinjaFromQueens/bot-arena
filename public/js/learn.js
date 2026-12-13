@@ -526,6 +526,58 @@
       draw();
     },
 
+    // E2 (series and parallel): three of June's bulbs, in a row or each on its own branch, with one cracked or none.
+    // What lights comes from power.js's solve, so the simulator can't say anything the model doesn't.
+    strings(card) {
+      const P = window.Power, VIS = ["bright", "dim", "veryDim"], WORD = { bright: "bright", dim: "dim", veryDim: "very dim", tooDim: "too dim to see", off: "dark", broken: "cracked" };
+      let par = false, crack = 0;
+      const seen = new Set();
+      card.innerHTML = `<h3></h3><p></p><svg viewBox="0 0 360 210" role="img" style="width:100%;max-width:520px;display:block;margin:6px auto;overflow:visible"></svg><div class="chips" data-row="wiring"></div><div class="chips" data-row="crack" style="margin-top:6px"></div><div class="fb"></div>`;
+      card.querySelector("h3").textContent = T({ cadet: "In a row, or each its own path?", recruit: "Series or parallel?", operative: "Series or parallel?" });
+      card.querySelector("p").textContent = T({ cadet: "Hook up three bulbs two ways. Crack one each way and see what happens!", recruit: "Wire three of June's bulbs in series, then in parallel. Crack a bulb each way and watch the others.", operative: "Compare a series string and parallel branches, each with one bulb failed open." });
+      const svg = card.querySelector("svg"), wiringRow = card.querySelector('[data-row="wiring"]'), crackRow = card.querySelector('[data-row="crack"]'), fb = card.querySelector(".fb");
+      svg.setAttribute("aria-label", T({ cadet: "A battery and three bulbs.", recruit: "A battery and three bulbs, wired in series or in parallel.", operative: "A 12 V battery and three 12 V, 1 W bulbs." }));
+      const NS = "http://www.w3.org/2000/svg";
+      const sv = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); (parent || svg).appendChild(e); return e; };
+      const chip = (row, text, tip, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.setAttribute("data-tip", tip); b.onclick = () => { E.Sound.play("click"); fn(); draw(); }; row.appendChild(b); return b; };
+      const ser = chip(wiringRow, T({ cadet: "In a row", recruit: "Series (one path)", operative: "Series" }), "Put the three bulbs one after another on a single path.", () => (par = false));
+      const pal = chip(wiringRow, T({ cadet: "Each its own path", recruit: "Parallel (a path each)", operative: "Parallel" }), "Give each bulb its own branch from the battery and back.", () => (par = true));
+      const cracks = [0, 1, 2, 3].map((k) => chip(crackRow, k ? `${T({ cadet: "Crack bulb", recruit: "Crack bulb", operative: "Fail bulb" })} ${k}` : T({ cadet: "No crack", recruit: "No cracked bulb", operative: "No failure" }), k ? `Crack bulb ${k} and see which bulbs stay on.` : "Use three good bulbs.", () => (crack = k)));
+      function bulb(x, y, state, n) {
+        const on = VIS.includes(state), g = sv("g", {});
+        if (on) sv("circle", { cx: x, cy: y, r: 40, fill: "#ffd36b", opacity: { bright: 0.55, dim: 0.3, veryDim: 0.14 }[state], style: "filter:blur(10px)" }, g);
+        sv("circle", { cx: x, cy: y, r: 16, fill: state === "bright" ? "#fff3c4" : state === "dim" ? "rgba(255,214,120,.6)" : state === "veryDim" ? "rgba(255,170,90,.35)" : state === "broken" ? "#3a3530" : "rgba(255,248,230,.12)", stroke: "#d8cdb8", "stroke-width": 2.5 }, g);
+        sv("path", { d: state === "broken" ? `M${x - 16} ${y} H${x - 7} C${x - 7} ${y - 9} ${x - 2} ${y - 10} ${x - 1} ${y - 8} M${x + 3} ${y - 9} C${x + 6} ${y - 9} ${x + 7} ${y - 5} ${x + 7} ${y} H${x + 16}` : `M${x - 16} ${y} H${x - 7} C${x - 7} ${y - 11} ${x + 7} ${y - 11} ${x + 7} ${y} H${x + 16}`, stroke: state === "bright" ? "#fff" : on ? "#ffd36b" : "#9c8c72", "stroke-width": 2, fill: "none" }, g);
+        if (state === "broken") sv("path", { d: `M${x - 9} ${y - 12} L${x - 2} ${y - 3} L${x - 6} ${y + 3} L${x + 4} ${y + 12}`, stroke: "#ff6b6b", "stroke-width": 2.5, fill: "none" }, g);
+        const t = sv("text", { x, y: y + 34, fill: "#b9b3c2", "font-size": 12, "font-family": "JetBrains Mono, monospace", "text-anchor": "middle" }, g); t.textContent = String(n);
+      }
+      function draw() {
+        const bulbs = [1, 2, 3].map((k) => ({ ...P.PARTS.stringBulb, id: "b" + k, broken: k === crack }));
+        const s = P.solve({ v: 12, net: par ? P.parallel(...bulbs) : P.series(...bulbs) }), st = s.parts.map((q) => q.state);
+        const lit = st.filter((x) => VIS.includes(x)).length;
+        seen.add((par ? "p" : "s") + (crack ? "c" : ""));
+        ser.setAttribute("aria-pressed", !par); pal.setAttribute("aria-pressed", par); cracks.forEach((b, k) => b.setAttribute("aria-pressed", k === crack));
+        svg.innerHTML = "";
+        const wire = (d) => sv("path", { d, stroke: "#c9843a", "stroke-width": 5, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" });
+        const xs = par ? [130, 220, 310] : [110, 180, 250];
+        if (par) { wire("M40 80 V30 H310 M40 140 V180 H310"); xs.forEach((x) => wire(`M${x} 30 V180`)); } else wire("M40 80 V30 H320 V180 H40 V140");
+        sv("rect", { x: 22, y: 80, width: 36, height: 60, rx: 6, fill: "#2e2d34", stroke: "#8a8494", "stroke-width": 2 });
+        sv("rect", { x: 33, y: 74, width: 14, height: 7, rx: 2, fill: "#f46524" });
+        const bt = sv("text", { x: 40, y: 114, fill: "#f2efe8", "font-size": 13, "font-family": "JetBrains Mono, monospace", "font-weight": 700, "text-anchor": "middle" }); bt.textContent = "12V";
+        xs.forEach((x, i) => bulb(x, par ? 105 : 30, st[i], i + 1));
+        const word = WORD[st.find((x) => x !== "broken")] || "dark";
+        const say = !par
+          ? crack ? ["bad", T({ cadet: "All dark!", recruit: "All 3 are dark.", operative: "Zero current." }), T({ cadet: `Bulb ${crack} breaks the only loop, so nothing can flow.`, recruit: `Bulb ${crack} is on the only path. Cracked, it breaks the loop, so the current stops and every bulb goes dark.`, operative: `Bulb ${crack} opens the only path, so no current flows anywhere.` })]
+            : ["bad", T({ cadet: `All 3 glow, but ${word}.`, recruit: `All 3 light, but ${word}.`, operative: `All 3 lit, ${word}.` }), T({ cadet: "They share the battery's push, so each gets a little.", recruit: `They share the battery's 12 V push: ${s.parts[0].v.toFixed(0)} V each.`, operative: `${s.parts[0].v.toFixed(0)} V each, ${s.current.toFixed(3)} A through all three: 1/9 of each bulb's rated power.` })]
+          : crack ? ["good", T({ cadet: "Only one is dark!", recruit: `${lit} of 3 stay bright.`, operative: `${lit} of 3 at full power.` }), T({ cadet: `Bulb ${crack} is dark, but the others have their own paths.`, recruit: `Only bulb ${crack}'s branch is broken. The others have their own paths and still get the full 12 V.`, operative: `Only bulb ${crack}'s branch is open. The battery now gives ${s.current.toFixed(3)} A for the two good branches.` })]
+            : ["good", T({ cadet: "All 3 are bright!", recruit: "All 3 are bright.", operative: "All 3 at full power." }), T({ cadet: "Each bulb gets the battery's whole push.", recruit: "Each bulb has its own path and gets the full 12 V push.", operative: `Each branch gets 12 V. The battery gives the sum: ${s.current.toFixed(2)} A, three times one bulb's current.` })];
+        const more = seen.has("sc") && seen.has("pc") ? "" : ` <i>${esc(T({ cadet: "Now crack a bulb the other way!", recruit: "Try a cracked bulb both ways.", operative: "Test a failure in both layouts." }))}</i>`;
+        fb.innerHTML = `<div class="feedback ${say[0]}"><b>${esc(say[1])}</b> ${esc(say[2])}${more}</div>`;
+        setNext(seen.has("sc") && seen.has("pc"));
+      }
+      draw();
+    },
+
     budget(card) {
       const bot = { name: "MINE", body: 1, sensor: 0, brain: 2, tool: 1, color: 0 };
       let touched = false;

@@ -73,6 +73,7 @@
   .pl .glow { opacity: 0; transition: opacity .7s; pointer-events: none; }
   .pl .lamp.bright .bulb { fill: #fff3c4; } .pl .lamp.bright .fil { stroke: #fff; }
   .pl .lamp.dim .bulb { fill: rgba(255,214,120,.55); } .pl .lamp.dim .fil { stroke: #ffd36b; }
+  .pl .lamp.broken .bulb { fill: #3a3530; } .pl .crack { stroke: #ff6b6b; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .pl .lamp.veryDim .bulb { fill: rgba(255,170,90,.3); } .pl .lamp.veryDim .fil { stroke: #e0945a; }
   .circuit .badge circle { fill: #f7b733; stroke: #241b14; stroke-width: 2; }
   .circuit .badge text, .circuit .lock { fill: #241d14; font: 700 15px var(--display); text-anchor: middle; dominant-baseline: central; }
@@ -83,6 +84,16 @@
   .circuit .pm { fill: #b9b3c2; font: 700 15px var(--mono); text-anchor: middle; dominant-baseline: central; }
   .circuit .clip { fill: #4d4a55; stroke: #8a8494; stroke-width: 2; transition: fill .2s; } .circuit .clip.on { fill: #3fbf7f; }
   .circuit .room { opacity: 0; transition: opacity .9s; pointer-events: none; }
+  .circuit .bulbspot { cursor: pointer; outline: none; } .circuit .bulbspot .hit { fill: transparent; stroke: transparent; stroke-width: 3; }
+  .circuit .bulbspot:hover .hit, .circuit .bulbspot:focus-visible .hit { stroke: #f7b733; }
+  .circuit .bnum { fill: #f2e6d2; font: 700 15px var(--mono); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #1f1712; stroke-width: 6px; stroke-linejoin: round; }
+  .ctrls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+  .wiring { display: flex; gap: 6px; flex-wrap: wrap; }
+  .wiring .btn, .stepper .btn { padding: 8px 14px; }
+  .wiring .btn[aria-pressed="true"] { border-color: #f7b733; background: rgba(247,183,51,.18); color: #fff; box-shadow: 0 0 0 2px rgba(247,183,51,.35); }
+  .stepper { display: flex; align-items: center; gap: 8px; color: #f2e6d2; }
+  .stepper > span { font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .stepper b { min-width: 4.5em; text-align: center; font: 700 17px var(--display); }
   .circuit .note { fill: #b9b3c2; font: 500 13px var(--mono); text-anchor: middle; }
 
   .bigstamp { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-10deg); z-index: 8; padding: 10px 24px; border: 8px solid currentColor; border-radius: 14px; font: 700 clamp(28px, 4.6vw, 60px) var(--display); background: rgba(13,12,16,.62); animation: bigin .38s cubic-bezier(.2,1.5,.4,1); white-space: nowrap; pointer-events: none; }

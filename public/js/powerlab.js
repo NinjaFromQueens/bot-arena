@@ -132,8 +132,80 @@
     result.appendChild(acts);
   }
 
-  // ---- a loop: the battery and its slots ----
+  // ---- every mission: June's side (the prediction, Connect, a hint, the one-change line), the run, the record and the
+  // explain card. A view draws the bench: render(res) shows the circuit (lit by a run's result), play(r) animates a run
+  // and returns its stamp, reset() clears what play left behind.
+  function mission(m, makeView) {
+    const { bench, side, result } = frame(m), t0 = tier();
+    const st = { ch: Missions.choice(m, {}), tries: [], busy: false, ran: false, last: null, pc: null, pred: null };
+    const pbox = el("div"), go = btn(T({ cadet: "Turn it on!", recruit: "Connect the battery", operative: "Connect the battery" }), "Clip the battery on and see what happens. Make your prediction first.", () => run(), "btn big");
+    const hint = el("p", "hint"); hint.setAttribute("aria-live", "polite");
+    const change = el("div", "changeline");
+    side.append(pbox, go, hint, change);
+    const ctx = { m, t0, st, bench, say: (t) => { hint.textContent = t; } };
+    // a change to the setup: after a run it starts a fresh try first
+    ctx.edit = (patch) => { if (st.busy) return false; if (st.ran) fresh(); Object.assign(st.ch, patch); ctx.say(""); return true; };
+    const view = makeView(ctx);
+    function newPrediction() {
+      st.pred = null;
+      st.pc = Cards.predict(pbox, { ...LOOK, question: Missions.text(m, "question", t0), options: Missions.options(m, t0), go: go.textContent, kicker: st.tries.length ? T({ cadet: "Guess again", recruit: "Predict this try", operative: "Predict this try" }) : "Your first call", onPick: (v) => (st.pred = v) });
+    }
+    // a new try after a run: the lights go out, the stamps come off, and there's a fresh prediction
+    function fresh() {
+      st.ran = false; st.last = null; result.innerHTML = ""; go.disabled = false; ctx.say("");
+      bench.querySelectorAll(".bigstamp, .stop").forEach((x) => x.remove());
+      view.reset(); newPrediction(); view.render();
+    }
+    async function run() {
+      if (st.busy) return;
+      if (st.pred == null) { const c = st.pc.card; c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge"); st.pc.say(T({ cadet: "Make your guess first!", recruit: "Make your prediction first.", operative: "Commit to a prediction first." })); return; }
+      st.busy = true; st.pc.lock(); go.disabled = true; ctx.say(""); view.render();
+      const choice = Missions.choice(m, st.ch), out = Missions.result(m, choice), ans = Missions.answer(m, choice), right = st.pred === ans;
+      const r = out.result, e = P.report(m, choice, t0);
+      const stamp = await view.play(r);
+      bench.appendChild(el("div", "bigstamp " + stamp.tone, stamp.text));
+      st.ran = true; st.last = stamp.keep === false ? null : r;
+      // the record: this device, the teacher's board, the one-change line
+      const prev = st.tries[st.tries.length - 1]; st.tries.push({ choice, pred: st.pred });
+      save(m, right, out.goal); Missions.send(m, st.pred, choice);
+      const ch = prev ? Missions.changes(m, prev.choice, choice) : null;
+      change.textContent = ch ? (ch.n === 1 ? T({ cadet: "You changed one thing. Good!", recruit: "You changed one thing: a fair test.", operative: "One change: a controlled test." }) : ch.n === 0 ? T({ cadet: "Same as last time.", recruit: "Nothing changed since the last try.", operative: "No change since the last test." }) : `${T({ cadet: "You changed", recruit: "You changed", operative: "Changed" })} ${ch.n} ${T({ cadet: "things. Try one at a time!", recruit: "things. Change one at a time to know which one mattered.", operative: "variables: change one at a time to isolate the cause." })}`) : "";
+      result.innerHTML = "";
+      result.appendChild(el("div", "verdict " + (right ? "good" : "bad"), right ? T({ cadet: "Your guess was right!", recruit: "Your prediction was right.", operative: "Prediction confirmed." }) : T({ cadet: "Not what you guessed. Here's why.", recruit: "Not what you predicted. Here's why.", operative: "Prediction refuted. Here's why." })));
+      const box = el("div");
+      Cards.explain(box, { headline: e.headline, items: e.items, tip: e.tip }, { guide: LOOK.guide, glossary, onTry: (c) => { fresh(); Object.assign(st.ch, c); sound.place(); view.render(); ctx.say(T({ cadet: "Changed it! Now guess again.", recruit: "Done: one change. Now predict again.", operative: "Change applied. Predict again." })); } });
+      result.appendChild(box);
+      nextLinks(result, m, out.goal, () => fresh());
+      st.busy = false; view.render();
+      result.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
+    }
+    addEventListener("resize", () => { if (!st.busy && view.resize()) { if (st.ran) fresh(); else view.render(); } });
+    newPrediction(); view.render();
+    window.__power.st = st;
+  }
+
+  // ---- the parts every circuit shares: wide on a big screen, narrower on a phone so what you tap stays big enough ----
   const GEO = { wide: { W: 720, H: 392, l: 110, r: 610, t: 62, b: 330, top: 152, bot: 242 }, narrow: { W: 540, H: 392, l: 100, r: 440, t: 62, b: 330, top: 152, bot: 242 } };
+  const geoFor = (bench) => (bench.clientWidth && bench.clientWidth < 620 ? GEO.narrow : GEO.wide);
+  // the board: the room's glow, the 12 V battery on the left (+ at the top), and its clip; returns what a view needs
+  function board(svgEl, G) {
+    svgEl.innerHTML = ""; svgEl.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`); glowDefs(svgEl);
+    const room = sv("rect", { x: 0, y: 0, width: G.W, height: G.H, fill: "url(#pl-room)", class: "room" }, svgEl);
+    const wires = sv("g", {}, svgEl), flows = sv("g", {}, svgEl);
+    const x = G.l, mid = (G.top + G.bot) / 2, bat = sv("g", {}, svgEl);
+    sv("rect", { x: x - 30, y: G.top, width: 60, height: G.bot - G.top, rx: 9, class: "bat" }, bat);
+    sv("rect", { x: x - 12, y: G.top - 9, width: 24, height: 10, rx: 3, class: "cap" }, bat);
+    sv("text", { x, y: mid + 4, class: "battx" }, bat).textContent = "12 V";
+    sv("text", { x, y: G.top + 15, class: "pm" }, bat).textContent = "+"; sv("text", { x, y: G.bot - 14, class: "pm" }, bat).textContent = "−";
+    const clip = sv("circle", { cx: x, cy: G.bot + 2, r: 9, class: "clip" }, bat);
+    sv("text", { x: x - 56, y: mid + 4, class: "note", transform: `rotate(-90 ${x - 56} ${mid + 4})` }, bat).textContent = T({ cadet: "battery", recruit: "battery", operative: "battery" });
+    const top = sv("g", {}, svgEl), badges = sv("g", {}, svgEl);
+    return { room, wires, flows, clip, top, badges };
+  }
+  // moving dots along a wire: slower for less current (they stand still with reduced motion)
+  const flowLine = (parent, d, amps) => { const f = sv("path", { d, class: "flow on" }, parent); f.style.setProperty("--flow", (0.6 * (0.25 / Math.max(0.02, amps))).toFixed(2) + "s"); return f; };
+
+  // ---- a loop: the battery and its slots ----
   function spots(n, G) { // clockwise from the battery's + end: the top, the right side, then the bottom from right to left
     const top = n <= 3 ? 1 : 2, bottom = Math.max(0, n - top - 1), out = [];
     const xs = (k) => Array.from({ length: k }, (_, i) => G.l + ((G.r - G.l) * (i + 1)) / (k + 1));
@@ -142,67 +214,35 @@
     xs(bottom).reverse().forEach((x) => out.push({ x, y: G.b, rot: 0 }));
     return out;
   }
-  function loopMission(m) {
-    const { bench, side, result } = frame(m), t0 = tier();
-    const keys = Object.keys(Missions.choice(m, {})).filter((k) => /^s\d+$/.test(k)).sort((a, b) => a.slice(1) - b.slice(1));
-    const st = { ch: Missions.choice(m, {}), sel: null, tries: [], busy: false, ran: false, pc: null, pred: null };
+  function loopView(ctx) {
+    const { m, st, bench, say } = ctx;
+    const keys = Object.keys(st.ch).filter((k) => /^s\d+$/.test(k)).sort((a, b) => a.slice(1) - b.slice(1));
     const allowed = (k, v) => !!m.allow[k] && m.allow[k].includes(v);
     const fits = (k, v) => (v === 2 ? allowed(k, 2) || allowed(k, 3) : allowed(k, v));
     const label = (k) => `${T({ cadet: "Spot", recruit: "Slot", operative: "Slot" })} ${keys.indexOf(k) + 1}`;
-
-    // the side: June's brief (from frame), the prediction, Connect, a hint line and the one-change line
-    const pbox = el("div"), go = btn(T({ cadet: "Turn it on!", recruit: "Connect the battery", operative: "Connect the battery" }), "Clip the battery on and see what happens. Make your prediction first.", () => run(), "btn big");
-    const hint = el("p", "hint"); hint.setAttribute("aria-live", "polite");
-    const change = el("div", "changeline");
-    side.append(pbox, go, hint, change);
-    const say = (t) => { hint.textContent = t; };
-
-    // the bench: the circuit, then the parts box
+    st.sel = null;
     const svgEl = sv("svg", { class: "circuit pl", role: "img" });
     svgEl.setAttribute("aria-label", T({ cadet: "A loop with a battery and spots for parts.", recruit: "A circuit: the battery on the left and numbered slots around the loop.", operative: "A series loop: the battery and numbered slots." }));
-    let G = null, loop, flow, clip, slotsG, badges;
+    let G = null, B, loop;
     function build() { // the still parts, drawn again only when the bench changes between wide and narrow
-      const g = bench.clientWidth && bench.clientWidth < 620 ? GEO.narrow : GEO.wide;
+      const g = geoFor(bench);
       if (g === G) return false;
-      G = g; svgEl.innerHTML = ""; svgEl.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`); glowDefs(svgEl);
-      sv("rect", { x: 0, y: 0, width: G.W, height: G.H, fill: "url(#pl-room)", class: "room" }, svgEl);
-      const x = G.l, mid = (G.top + G.bot) / 2, path = `M${x} ${G.top} V${G.t} H${G.r} V${G.b} H${x} V${G.bot}`;
-      loop = sv("path", { d: path, class: "loop" }, svgEl); flow = sv("path", { d: path, class: "flow" }, svgEl);
-      const bat = sv("g", {}, svgEl);
-      sv("rect", { x: x - 30, y: G.top, width: 60, height: G.bot - G.top, rx: 9, class: "bat" }, bat);
-      sv("rect", { x: x - 12, y: G.top - 9, width: 24, height: 10, rx: 3, class: "cap" }, bat);
-      sv("text", { x, y: mid + 4, class: "battx" }, bat).textContent = "12 V";
-      sv("text", { x, y: G.top + 15, class: "pm" }, bat).textContent = "+"; sv("text", { x, y: G.bot - 14, class: "pm" }, bat).textContent = "−";
-      clip = sv("circle", { cx: x, cy: G.bot + 2, r: 9, class: "clip" }, bat);
-      sv("text", { x: x - 56, y: mid + 4, class: "note", transform: `rotate(-90 ${x - 56} ${mid + 4})` }, bat).textContent = T({ cadet: "battery", recruit: "battery", operative: "battery" });
-      slotsG = sv("g", {}, svgEl); badges = sv("g", {}, svgEl);
+      G = g; B = board(svgEl, G);
+      loop = sv("path", { d: `M${G.l} ${G.top} V${G.t} H${G.r} V${G.b} H${G.l} V${G.bot}`, class: "loop" }, B.wires);
       return true;
     }
     const trayHead = el("div", "trayhead"); trayHead.append(el("b", "", T({ cadet: "Parts box", recruit: "Torque's scrap box", operative: "Parts" })), el("span", "", T({ cadet: "tap, then tap a spot", recruit: "pick one, then tap a slot", operative: "select, then tap a slot" })));
     const tray = el("div", "tray");
     bench.append(svgEl, trayHead, tray);
     build();
-    addEventListener("resize", () => { if (!st.busy && build()) { if (st.ran) fresh(); else render(); } });
 
-    function newPrediction() {
-      st.pred = null;
-      st.pc = Cards.predict(pbox, { ...LOOK, question: Missions.text(m, "question", t0), options: Missions.options(m, t0), go: go.textContent, kicker: st.tries.length ? T({ cadet: "Guess again", recruit: "Predict this try", operative: "Predict this try" }) : "Your first call", onPick: (v) => (st.pred = v) });
-    }
-    // a new try after a run: the lights go out, the stamps come off, and there's a fresh prediction
-    function fresh() {
-      st.ran = false; result.innerHTML = ""; go.disabled = false; say("");
-      flow.classList.remove("on"); loop.classList.remove("hot"); clip.classList.remove("on"); svgEl.querySelector(".room").style.opacity = 0;
-      bench.querySelectorAll(".bigstamp, .stop").forEach((x) => x.remove());
-      newPrediction(); render();
-    }
     function place(k, v, flip) {
       if (st.busy) return;
       if (!m.allow[k]) { say(T({ cadet: "Torque fixed this part. Leave it!", recruit: "Torque wired this part in for good. Change the other slots.", operative: "That part is fixed for this test." })); return; }
       if (!fits(k, v)) { say(`${T({ cadet: "That part doesn't fit in", recruit: "That part can't go in", operative: "Not allowed in" })} ${label(k).toLowerCase()}.`); return; }
-      if (st.ran) fresh();
-      st.ch[k] = flip ? (st.ch[k] === 2 ? 3 : 2) : v === 2 ? (allowed(k, 2) ? 2 : 3) : v; st.sel = null; say("");
       const kb = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest(".circuit")); // a keyboard user stays on the slot
-      flip ? sound.flip() : sound.place(); render(); if (kb) { const g = slotsG.querySelector(`[data-drop="${k}"]`); if (g) g.focus(); }
+      ctx.edit({ [k]: flip ? (st.ch[k] === 2 ? 3 : 2) : v === 2 ? (allowed(k, 2) ? 2 : 3) : v }); st.sel = null;
+      flip ? sound.flip() : sound.place(); render(); if (kb) { const g = B.top.querySelector(`[data-drop="${k}"]`); if (g) g.focus(); }
     }
     function tapSlot(k) {
       if (st.busy) return;
@@ -215,21 +255,23 @@
 
     // the loop as it stands; `res` lights it after a run
     function render(res = st.ran ? st.last : null) {
-      slotsG.innerHTML = ""; badges.innerHTML = "";
+      B.top.innerHTML = ""; B.badges.innerHTML = ""; B.flows.innerHTML = "";
+      B.clip.classList.toggle("on", !!res); B.room.style.opacity = res ? (res.bright ? 1 : res.lit ? 0.45 : 0) : 0;
+      if (res && res.closed) flowLine(B.flows, loop.getAttribute("d"), res.solve.current);
       const at = spots(keys.length, G), state = {};
       if (res && res.solve) for (const q of res.solve.parts) if (q.k === "bulb") state[q.id] = q.state;
       keys.forEach((k, i) => {
         const p = at[i], v = st.ch[k], fixed = !m.allow[k];
-        const g = sv("g", { class: "slot" + (fixed ? " fixed" : "") + (res && !res.short && (v === 1 || v === 2) ? " open" : ""), transform: `translate(${p.x} ${p.y}) rotate(${p.rot})`, "data-drop": k, tabindex: "0", role: "button" }, slotsG);
+        const g = sv("g", { class: "slot" + (fixed ? " fixed" : "") + (res && (v === 1 || v === 2) ? " open" : ""), transform: `translate(${p.x} ${p.y}) rotate(${p.rot})`, "data-drop": k, tabindex: "0", role: "button" }, B.top);
         const word = T(WORD[v]);
         g.setAttribute("aria-label", `${label(k)}: ${word}${fixed ? ". " + T({ cadet: "Torque fixed it.", recruit: "Fixed by Torque.", operative: "Fixed." }) : ""}`);
         g.setAttribute("data-tip", fixed ? `${label(k)}: ${word}. Torque fixed this part in place.` : (v === 2 || v === 3) && allowed(k, 2) && allowed(k, 3) ? `${label(k)}: ${word}. Tap it to flip the switch, or pick a part from the box to swap it.` : `${label(k)}: ${word}. Pick a part from the box, then tap here to swap it.`);
         sv("rect", { x: -50, y: -42, width: 100, height: 84, rx: 12, class: "sbox" }, g);
         const lamp = drawPart(g, v, state[k]);
-        if (lamp && state[k]) { const o = { bright: 1, dim: 0.5, veryDim: 0.22, tooDim: 0.06 }[state[k]] || 0; lamp.querySelector(".glow").style.opacity = o; }
+        if (lamp && state[k]) lamp.querySelector(".glow").style.opacity = { bright: 1, dim: 0.5, veryDim: 0.22, tooDim: 0.06 }[state[k]] || 0;
         g.addEventListener("click", () => tapSlot(k));
         g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapSlot(k); } });
-        const bx = p.rot ? p.x - 42 : p.x - 50, by = p.rot ? p.y - 50 : p.y - 42, b = sv("g", { class: "badge", "aria-hidden": "true" }, badges);
+        const bx = p.rot ? p.x - 42 : p.x - 50, by = p.rot ? p.y - 50 : p.y - 42, b = sv("g", { class: "badge", "aria-hidden": "true" }, B.badges);
         sv("circle", { cx: bx, cy: by, r: 13 }, b); sv("text", { x: bx, y: by }, b).textContent = String(i + 1);
         if (fixed) { sv("circle", { cx: bx + 30, cy: by, r: 11 }, b); sv("text", { x: bx + 30, y: by, class: "lock" }, b).textContent = "🔒"; }
       });
@@ -263,47 +305,104 @@
       });
       return b;
     }
-
-    async function run() {
-      if (st.busy) return;
-      if (st.pred == null) { const c = st.pc.card; c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge"); st.pc.say(T({ cadet: "Make your guess first!", recruit: "Predict first: will the lamp light?", operative: "Commit to a prediction first." })); return; }
-      st.busy = true; st.pc.lock(); go.disabled = true; st.sel = null; say(""); render();
-      const choice = Missions.choice(m, st.ch), out = Missions.result(m, choice), ans = Missions.answer(m, choice), right = st.pred === ans;
-      const r = out.result, e = P.report(m, choice, t0);
-      clip.classList.add("on"); sound.clip(); await wait(RM ? 80 : 600);
-      let stamp;
+    async function play(r) {
+      st.sel = null;
+      B.clip.classList.add("on"); sound.clip(); await wait(RM ? 80 : 600);
       if (r.short) { // Torque unclips it before the wire gets hot: nothing burns on screen
-        loop.classList.add("hot"); sound.stop(); await wait(RM ? 60 : 350); clip.classList.remove("on");
+        loop.classList.add("hot"); sound.stop(); await wait(RM ? 60 : 350); B.clip.classList.remove("on");
         const box = el("div", "stop"), face = el("img"), p = el("p"); face.src = "/assets/characters/torque/surprised.webp"; face.alt = "Torque";
         p.append(el("b", "", "Torque: "), document.createTextNode(T({ cadet: "Stop! That's a short circuit. I took the clip off before the wire got hot.", recruit: "Whoa, stop! That's a short circuit: there's nothing to slow the current down. I pulled the clip off before the wire got hot.", operative: "Short! Nothing in that loop limits the current. I pulled the clip before the wire heated up." })));
         box.append(face, p); bench.insertBefore(box, trayHead);
-        stamp = el("div", "bigstamp bad", T({ cadet: "STOP!", recruit: "STOP!", operative: "SHORT" }));
         sound.bad();
-      } else {
-        render(r);
-        if (r.closed) { flow.style.setProperty("--flow", (0.6 * (0.25 / Math.max(0.02, r.solve.current))).toFixed(2) + "s"); flow.classList.add("on"); } // slower dots for less current
-        const best = r.bright ? 1 : r.lit ? 0.45 : 0; svgEl.querySelector(".room").style.opacity = best;
-        stamp = el("div", "bigstamp " + (r.bright ? "good" : r.lit ? "dim" : "bad"), r.bright ? T({ cadet: "IT LIGHTS!", recruit: "IT LIGHTS!", operative: "LAMP ON" }) : r.lit ? "DIM" : T({ cadet: "DARK", recruit: "STILL DARK", operative: "NO CURRENT" }));
-        if (r.bright) { sound.hum(); setTimeout(sound.good, 250); } else sound.bad();
+        return { tone: "bad", text: T({ cadet: "STOP!", recruit: "STOP!", operative: "SHORT" }), keep: false };
       }
-      bench.appendChild(stamp);
-      st.ran = true; st.last = r.short ? null : r;
-      // the record: this device, the teacher's board, the one-change line
-      const prev = st.tries[st.tries.length - 1]; st.tries.push({ choice, pred: st.pred });
-      save(m, right, out.goal); Missions.send(m, st.pred, choice);
-      const ch = prev ? Missions.changes(m, prev.choice, choice) : null;
-      change.textContent = ch ? (ch.n === 1 ? T({ cadet: "You changed one thing. Good!", recruit: "You changed one thing: a fair test.", operative: "One change: a controlled test." }) : ch.n === 0 ? T({ cadet: "Same loop as last time.", recruit: "Nothing changed since the last try.", operative: "No change since the last test." }) : `${T({ cadet: "You changed", recruit: "You changed", operative: "Changed" })} ${ch.n} ${T({ cadet: "things. Try one at a time!", recruit: "things. Change one at a time to know which one mattered.", operative: "variables: change one at a time to isolate the cause." })}`) : "";
-      result.innerHTML = "";
-      result.appendChild(el("div", "verdict " + (right ? "good" : "bad"), right ? T({ cadet: "Your guess was right!", recruit: "Your prediction was right.", operative: "Prediction confirmed." }) : T({ cadet: "Not what you guessed. Here's why.", recruit: "Not what you predicted. Here's why.", operative: "Prediction refuted. Here's why." })));
-      const box = el("div");
-      Cards.explain(box, { headline: e.headline, items: e.items, tip: e.tip }, { guide: LOOK.guide, glossary, onTry: (c) => { fresh(); Object.assign(st.ch, c); sound.place(); render(); say(T({ cadet: "Changed it! Now guess again.", recruit: "Done: one change. Now predict again.", operative: "Change applied. Predict again." })); } });
-      result.appendChild(box);
-      nextLinks(result, m, out.goal, () => fresh());
-      st.busy = false; render();
-      result.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
+      render(r);
+      if (r.bright) { sound.hum(); setTimeout(sound.good, 250); } else sound.bad();
+      return { tone: r.bright ? "good" : r.lit ? "dim" : "bad", text: r.bright ? T({ cadet: "IT LIGHTS!", recruit: "IT LIGHTS!", operative: "LAMP ON" }) : r.lit ? "DIM" : T({ cadet: "DARK", recruit: "STILL DARK", operative: "NO CURRENT" }) };
     }
-    newPrediction(); render();
-    window.__power.st = st;
+    return { render, play, reset: () => loop.classList.remove("hot"), resize: build };
+  }
+
+  // ---- a string of bulbs: in a row (series) or each on its own branch (parallel), with one cracked or none ----
+  function stringView(ctx) {
+    const { m, st, bench, say } = ctx, n = m.setting === "string10" ? 10 : 3;
+    const cracks = (m.allow && m.allow.crack) || [st.ch.crack];
+    const ctrls = el("div", "ctrls");
+    const seg = el("div", "wiring"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Wiring");
+    const wireBtn = (v, text, tip) => { const b = btn(text, tip, () => { if (st.ch.wiring !== v && ctx.edit({ wiring: v })) { sound.place(); render(); } }, "btn ghost"); seg.appendChild(b); return b; };
+    const ser = wireBtn(0, T({ cadet: "In a row", recruit: "Series: one path", operative: "Series" }), "Put the bulbs one after another on a single path.");
+    const par = wireBtn(1, T({ cadet: "Each its own path", recruit: "Parallel: a path each", operative: "Parallel" }), "Give each bulb its own branch from the battery and back.");
+    const crackBox = el("div", "stepper"), crackTxt = el("b", "");
+    const step = (d) => { const i = cracks.indexOf(st.ch.crack), v = cracks[Math.min(cracks.length - 1, Math.max(0, i + d))]; if (v !== st.ch.crack) setCrack(v); };
+    const less = btn("◀", "Move the crack to the bulb before.", () => step(-1), "btn ghost"), more = btn("▶", "Move the crack to the next bulb.", () => step(1), "btn ghost");
+    less.setAttribute("aria-label", "Crack the bulb before"); more.setAttribute("aria-label", "Crack the next bulb");
+    crackBox.append(el("span", "", T({ cadet: "Cracked bulb", recruit: "Cracked bulb", operative: "Failed bulb" })), less, crackTxt, more);
+    if (cracks.length > 1) ctrls.append(seg, crackBox); else ctrls.append(seg);
+    const svgEl = sv("svg", { class: "circuit pl", role: "img" });
+    bench.append(ctrls, svgEl);
+    let G = null, B;
+    const build = () => { const g = geoFor(bench); if (g === G) return false; G = g; B = board(svgEl, G); return true; };
+    build();
+    function setCrack(v) {
+      if (!cracks.includes(v)) { say(T({ cadet: "That bulb has to stay good for this test.", recruit: "That choice isn't part of this test.", operative: "Not allowed in this test." })); return; }
+      if (ctx.edit({ crack: v })) { sound.flip(); render(); }
+    }
+    function tapBulb(k) {
+      if (st.busy) return;
+      if (st.ch.crack === k) { if (cracks.includes(0)) setCrack(0); else say(T({ cadet: "Tap another bulb to crack that one instead.", recruit: "One bulb is always cracked here. Tap another bulb to move the crack.", operative: "One bulb stays failed; tap another to move it." })); }
+      else setCrack(k);
+    }
+    // where the bulbs go: in a row around the loop, or on rungs of a ladder between two rails
+    function layout(parallel) {
+      if (parallel) {
+        const x0 = G.l + (G.r - G.l) * 0.14, xs = Array.from({ length: n }, (_, i) => x0 + ((G.r - x0) * i) / (n - 1)), sp = xs[1] - xs[0], mid = (G.t + G.b) / 2; // clear of the battery
+        return { R: Math.min(26, sp * 0.46), spots: xs.map((x) => ({ x, y: mid, rot: 90 })), rails: [`M${G.l} ${G.top} V${G.t} H${xs[n - 1]}`, `M${xs[n - 1]} ${G.b} H${G.l} V${G.bot}`], rungs: xs.map((x) => `M${x} ${G.t} V${G.b}`) };
+      }
+      const top = n <= 4 ? n : Math.ceil(n / 2), bottom = n - top, row = (k) => Array.from({ length: k }, (_, i) => G.l + ((G.r - G.l) * (i + 1)) / (k + 1));
+      const sp = (G.r - G.l) / (Math.max(top, bottom) + 1);
+      return { R: Math.min(26, sp * 0.36), spots: [...row(top).map((x) => ({ x, y: G.t, rot: 0, under: 1 })), ...row(bottom).reverse().map((x) => ({ x, y: G.b, rot: 0, under: -1 }))], loop: `M${G.l} ${G.top} V${G.t} H${G.r} V${G.b} H${G.l} V${G.bot}` };
+    }
+    function render(res = st.ran ? st.last : null) {
+      const parallel = !!st.ch.wiring, L = layout(parallel);
+      ser.setAttribute("aria-pressed", !parallel); par.setAttribute("aria-pressed", parallel);
+      crackTxt.textContent = st.ch.crack ? `${T({ cadet: "Bulb", recruit: "Bulb", operative: "Bulb" })} ${st.ch.crack}` : T({ cadet: "None", recruit: "None", operative: "None" });
+      less.disabled = st.busy || cracks.indexOf(st.ch.crack) <= 0; more.disabled = st.busy || cracks.indexOf(st.ch.crack) >= cracks.length - 1;
+      ser.disabled = par.disabled = st.busy;
+      svgEl.setAttribute("aria-label", parallel ? T({ cadet: `${n} bulbs, each with its own path.`, recruit: `${n} bulbs in parallel: each on its own branch.`, operative: `${n} bulbs in parallel.` }) : T({ cadet: `${n} bulbs in a row.`, recruit: `${n} bulbs in series: one path through all of them.`, operative: `${n} bulbs in series.` }));
+      B.wires.innerHTML = ""; B.flows.innerHTML = ""; B.top.innerHTML = ""; B.badges.innerHTML = "";
+      (parallel ? [...L.rails, ...L.rungs] : [L.loop]).forEach((d) => sv("path", { d, class: "loop" }, B.wires));
+      const state = {}, amps = {};
+      if (res) for (const q of res.solve.parts) { state[q.id] = q.state; amps[q.id] = q.i; }
+      B.clip.classList.toggle("on", !!res);
+      B.room.style.opacity = res ? Math.min(1, (res.bright + 0.4 * (res.lit - res.bright)) / n) : 0;
+      if (res && res.solve.current > 0) {
+        if (parallel) { L.rails.forEach((d) => flowLine(B.flows, d, res.solve.current)); L.rungs.forEach((d, i) => { if (amps["b" + (i + 1)] > 0) flowLine(B.flows, d, amps["b" + (i + 1)]); }); }
+        else flowLine(B.flows, L.loop, res.solve.current);
+      }
+      L.spots.forEach((p, i) => {
+        const k = i + 1, broken = st.ch.crack === k, s = res ? state["b" + k] : broken ? "broken" : null;
+        const g = sv("g", { class: "bulbspot", transform: `translate(${p.x} ${p.y})`, tabindex: "0", role: "button" }, B.top);
+        g.setAttribute("aria-label", `${T({ cadet: "Bulb", recruit: "Bulb", operative: "Bulb" })} ${k}${broken ? ": " + T({ cadet: "cracked", recruit: "cracked", operative: "failed" }) : ""}`);
+        g.setAttribute("data-tip", broken ? `Bulb ${k} is cracked.${cracks.includes(0) ? " Tap it to swap in a good bulb." : " Tap another bulb to move the crack."}` : `Bulb ${k}. Tap it to crack it instead.`);
+        sv("circle", { cx: 0, cy: 0, r: L.R + 6, class: "hit" }, g);
+        const lamp = drawPart(sv("g", { transform: `rotate(${p.rot}) scale(${(L.R / 25).toFixed(3)})` }, g), 4, s === "broken" ? "broken" : s);
+        if (s && s !== "broken") lamp.querySelector(".glow").style.opacity = { bright: 1, dim: 0.5, veryDim: 0.22, tooDim: 0.06 }[s] || 0;
+        if (broken) sv("path", { d: `M${-L.R * 0.45} ${-L.R * 0.6} L${-L.R * 0.08} ${-L.R * 0.12} L${-L.R * 0.3} ${L.R * 0.15} L${L.R * 0.2} ${L.R * 0.6}`, class: "crack" }, g);
+        sv("text", { x: p.x, y: p.y + (parallel ? -(L.R + 16) : p.under * (L.R + 16)), class: "bnum" }, B.badges).textContent = String(k); // over a rung's wire, so it's outlined
+        g.addEventListener("click", () => tapBulb(k));
+        g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapBulb(k); } });
+      });
+    }
+    async function play(r) {
+      B.clip.classList.add("on"); sound.clip(); await wait(RM ? 80 : 600);
+      render(r);
+      const all = r.good > 0 && r.bright === r.good;
+      if (all) { sound.hum(); setTimeout(sound.good, 250); } else if (r.lit) sound.hum(); else sound.bad();
+      return all ? { tone: "good", text: r.crack ? `${r.bright} ${T({ cadet: "OF", recruit: "OF", operative: "OF" })} ${r.n} ${T({ cadet: "LIT!", recruit: "LIT", operative: "LIT" })}` : T({ cadet: "ALL BRIGHT!", recruit: "ALL BRIGHT", operative: "ALL BRIGHT" }) }
+        : r.lit ? { tone: "dim", text: `${r.lit} ${T({ cadet: "LIT, DIM", recruit: "LIT, DIM", operative: "DIM" })}` }
+        : { tone: "bad", text: T({ cadet: "ALL DARK", recruit: "ALL DARK", operative: "NO CURRENT" }) };
+    }
+    return { render, play, reset() {}, resize: build };
   }
 
   Promise.all([get("/data/missions/index.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
@@ -325,7 +424,8 @@
       const m = M[MID];
       if (!MID) list();
       else if (!m) intro("POWER LAB", "That mission isn't here", "Check the link, or pick one from the Power Lab.");
-      else if (m.setting === "loop") loopMission(m);
+      else if (m.setting === "loop") mission(m, loopView);
+      else if (m.setting === "string3" || m.setting === "string10") mission(m, stringView);
       else intro("POWER LAB", T(m.title), "This bench is still being built. Pick another from the Power Lab.");
     })
     .catch(() => intro("POWER LAB", "The Power Lab didn't load", "Check your connection and refresh the page."));

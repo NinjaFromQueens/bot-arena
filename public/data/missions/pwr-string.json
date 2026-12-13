@@ -1,0 +1,54 @@
+{
+  "id": "pwr-string",
+  "title": "Rewire the string lights",
+  "game": "power",
+  "lesson": "series-parallel",
+  "episode": 2,
+  "core": true,
+  "predict": {
+    "kind": "howManyLit",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "stringRobust"
+  },
+  "reward": null,
+  "art": [],
+  "setting": "string10",
+  "allow": {
+    "wiring": [
+      0,
+      1
+    ],
+    "crack": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "start": {
+    "wiring": 0,
+    "crack": 7
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "June's ten string lights are wired in a row, and bulb 7 is cracked, so the whole string is dark. Rewire it so every good bulb shines bright, whichever bulb cracks next.",
+      "question": "How many bulbs will light?"
+    },
+    "cadet": {
+      "brief": "June's string lights are all off because bulb 7 is cracked. Fix the wiring so the good bulbs shine!",
+      "question": "How many bulbs will light up?"
+    },
+    "operative": {
+      "brief": "Ten 12 V, 1 W bulbs in series on 12 V, with bulb 7 open: the string is dark. Rewire it so any single failure leaves every other bulb at full brightness.",
+      "question": "How many bulbs will light?"
+    }
+  }
+}

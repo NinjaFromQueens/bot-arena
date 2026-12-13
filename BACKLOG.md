@@ -14,7 +14,7 @@ Last updated: December 12, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| PWR-2 | Power Lab screens at /power, built a lesson at a time with its lesson file (PWR-3) | Dec 12: slice 1 (lesson E1 What is electricity?, its Close the loop simulator, the circuit bench and the emergency lamp mission). Next: E2 series and parallel with the string lights |
+| PWR-2 | Power Lab screens at /power, built a lesson at a time with its lesson file (PWR-3) | Dec 12: slice 1 (lesson E1 What is electricity?, its Close the loop simulator, the circuit bench and the emergency lamp mission, f340661); slice 2 (lesson E2 Series and parallel, its simulator, June's test bulbs and the string lights mission). Next: E3 Volt's eye |
 | SEO-4 | A blog post a week from the organic traffic plan's quick-win list, each ending in a free lesson or game | Ongoing. Dec 12: what is mechanical advantage and how do robots work in factories, live (3196808), every number from the game models. The motor searches are already answered by the lesson library's pages; the power posts (what is a watt, series vs parallel, solar panel angle) wait for the Power Lab (PWR-2) so they can end in it |
 
 ---
