@@ -1,6 +1,6 @@
 # Circuit Rebels — Backlog
 
-Last updated: December 7, 2026
+Last updated: December 12, 2026
 
 ---
 
@@ -14,7 +14,6 @@ Last updated: December 7, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
-| SEO-3 | The teacher page: "Free robotics curriculum for middle school (no kits needed)", step 2 of the organic traffic plan | Started Dec 12. One page for the teacher searches (free robotics curriculum, robotics lesson plans, robotics for middle school, virtual robotics), made on the server from the lesson files like the lesson library; it's the link the pilot and roundup emails will send teachers to |
 
 ---
 
@@ -72,6 +71,7 @@ The whole plan is in [docs/racer-plan.md](docs/racer-plan.md): the Nov 15 review
 ## ✅ Recently Completed
 | # | Item | Deployed | Commit |
 |---|---|---|---|
+| SEO-3 | The teacher page, step 2 of the organic traffic plan: "Free robotics curriculum for middle school (no kits needed)" at `/curriculum`, for the teacher searches and as the link the pilot emails send. Made on the server from the lesson and episode files: the quick answer and counts, a table per track (each lesson, what it teaches, its game), how a class period runs, six ways to run a class, the learning loop and what teachers see, reading levels, the standards table, what you need and privacy, questions and answers; Course and FAQ markup. Lessons now list their standards (`public/data/standards.json`: NGSS MS-PS2-2, MS-PS4-2, MS-ETS1-1, MS-ETS1-4, CSTA 2-AP-12, 2-AP-17) and each lesson page shows them; the home page's standards fact links to the table. Linked from the home page, both footers, the lesson library, the sitemap and `llms.txt` | Production (circuitrebels.org), Dec 12, 2026 | 870968e |
 | SEO-2 | The lesson library, step 1 of the organic traffic plan (`docs/seo-content-plan.md`, Duron said yes Dec 7): every lesson as a plain page search engines and AI assistants can read, at `/lessons/<slug>`, titled as the question people search, with a 40–60 word answer first, the lesson's words, its quiz with answers, key words, and buttons into the lesson and its game; the list at `/lessons/`; made on the server from the lesson files (a `page` in each), so never out of date; in the sitemap and `llms.txt`; linked from the footers and `/learn`. The blog's frame is now shared (`lib/siteshell.js`) | Production (circuitrebels.org), Dec 7, 2026 | 4df732f |
 | SEO-1 | Organic traffic research (off-plan, on Duron's request): Semrush keyword data and 2026 AI citation studies, written up as `docs/seo-content-plan.md` (private): quick-win searches tied to lessons, bigger ones, calculators, outreach for AI answers, and the order of work | Doc only (private) | — |
 | PWR-1 | Power Lab's model, `power.js`, from the approved plan (docs/power-lab-plan.md): circuits (closed loops, series and parallel, Ohm's law, shorts, burning out, LEDs; Volt's eye resistor table), batteries and runtime, Neo Harbor's sun and panel output (angle, low sun, clouds, shade), the day-and-night budget, Gridlock's current sense, and the mission hookup with tiered explain cards. Nothing on the site uses it yet (PWR-2) | On main, Dec 7, 2026; `npm test` passes (every rule, the plan's tables, every Episode 2 claim, 555 sample mission choices at 3 levels) | 0896329, d2c70f0 |
