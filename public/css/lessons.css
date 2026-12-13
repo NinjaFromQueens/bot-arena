@@ -78,3 +78,29 @@
 .ls-item .k { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-hi); }
 .ls-item b { font-family: var(--display); font-size: 20px; line-height: 1.2; color: var(--fg); }
 .ls-item .a { font-size: 16px; color: var(--soft); }
+
+/* the teacher page, /curriculum (lib/curriculum.js): tables of lessons and standards, a note, the six ways to run a class */
+.cu h3 { margin: 18px 0 8px; font-size: 22px; text-transform: none; letter-spacing: 0; color: var(--fg); }
+.cu .bl-body table { margin-bottom: 8px; }
+.cu td small { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); }
+.cu td b + small + b { margin-top: 8px; }
+.cu td b { display: block; }
+.cu-note { padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 16px; color: var(--soft); }
+.cu .ls-item { cursor: default; }
+.cu .ls-item:hover { border-color: var(--line); }
+.ls-teacher { margin: 0; font-size: 17px; color: var(--soft); }
+.ls-teacher a { color: var(--orange-hi); }
+.cu .bl-body table { display: table; table-layout: fixed; }
+.cu-t3 th:first-child, .cu-t3 th:last-child { width: 28%; }
+.cu-t2 th:first-child { width: 48%; }
+/* on a phone each row stacks into a small card, with the column's name before the game and the lessons */
+@media (max-width: 640px) {
+  .cu .bl-body table, .cu .bl-body tbody, .cu .bl-body tr, .cu .bl-body td { display: block; width: auto; }
+  .cu .bl-body thead { display: none; }
+  .cu .bl-body tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .cu .bl-body td { padding: 2px 0; border: 0; }
+  .cu-t3 td:first-child a { font-family: var(--display); font-weight: 700; font-size: 19px; }
+  .cu-t3 td:last-child::before { content: "Then students play: "; color: var(--muted); }
+  .cu-t2 td:last-child::before { content: "Lessons: "; color: var(--muted); }
+}
+.cu .ls-group > p { margin: 0 0 14px; }

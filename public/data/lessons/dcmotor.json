@@ -12,7 +12,7 @@
   "episode": 3,
   "core": true,
   "minutes": 5,
-  "standards": [],
+  "standards": ["MS-PS2-2"],
   "steps": [
     {
       "type": "read",

@@ -6,6 +6,7 @@
 
 - [Home](https://circuitrebels.org/): What Circuit Rebels is, the doors for students and teachers, and how it runs in class
 - [Robot lessons](https://circuitrebels.org/learn): 18 five-minute lessons on sensors, motors, robot arms, forces and if-then rules, each ending in a game challenge
+- [Free robotics curriculum for middle school (for teachers)](https://circuitrebels.org/curriculum): The free curriculum for grades 5 to 8 with no kits needed: every lesson and its game, how a class period runs, what teachers see, reading levels, the standards each lesson connects to, and student privacy
 - [The story map](https://circuitrebels.org/map): Neo Harbor, the story's world: each episode's missions, played alone or with a class
 - [Bot Arena practice](https://circuitrebels.org/practice): Build a robot from parts that sense, think and act, battle it, and solve Brain Challenges with if-then rules
 - [Robot Racer](https://circuitrebels.org/race): A racing game about motors and gears: pick the gear ratio and tires for each track's hills and corners

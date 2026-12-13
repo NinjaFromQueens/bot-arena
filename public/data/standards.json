@@ -1,0 +1,11 @@
+{
+  "about": "The standards lessons connect to, by code. A lesson file's \"standards\" lists codes from here; the lesson library and the curriculum page (/curriculum) show them. Each text is a plain summary of the standard, not its official wording.",
+  "codes": {
+    "MS-PS2-2": { "set": "NGSS", "text": "A change in an object's motion depends on the forces on it and its mass" },
+    "MS-PS4-2": { "set": "NGSS", "text": "Waves are reflected, absorbed or passed through by different materials" },
+    "MS-ETS1-1": { "set": "NGSS", "text": "Define a design problem's criteria and constraints" },
+    "MS-ETS1-4": { "set": "NGSS", "text": "Use a model to test a design again and again, and improve it" },
+    "2-AP-12": { "set": "CSTA", "text": "Design programs that use control structures, including compound conditionals, and keep improving them" },
+    "2-AP-17": { "set": "CSTA", "text": "Test and refine programs systematically" }
+  }
+}

@@ -14,6 +14,7 @@ Last updated: December 7, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
+| SEO-3 | The teacher page: "Free robotics curriculum for middle school (no kits needed)", step 2 of the organic traffic plan | Started Dec 12. One page for the teacher searches (free robotics curriculum, robotics lesson plans, robotics for middle school, virtual robotics), made on the server from the lesson files like the lesson library; it's the link the pilot and roundup emails will send teachers to |
 
 ---
 

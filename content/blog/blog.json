@@ -52,6 +52,11 @@
       "about": "{lessons} five-minute lessons on sensors, motors, robot arms, forces and if-then rules, each ending in a game challenge"
     },
     {
+      "name": "Free robotics curriculum for middle school (for teachers)",
+      "path": "/curriculum",
+      "about": "The free curriculum for grades 5 to 8 with no kits needed: every lesson and its game, how a class period runs, what teachers see, reading levels, the standards each lesson connects to, and student privacy"
+    },
+    {
       "name": "The story map",
       "path": "/map",
       "about": "Neo Harbor, the story's world: each episode's missions, played alone or with a class"

@@ -12,7 +12,7 @@
   "episode": 3,
   "core": false,
   "minutes": 5,
-  "standards": [],
+  "standards": ["MS-ETS1-1"],
   "steps": [
     {
       "type": "read",

@@ -29,6 +29,8 @@ const pub = path.join(__dirname, "public");
 const site = require("./lib/pages")({ app, pub, version: process.env.RENDER_GIT_COMMIT || Date.now().toString(36), keep: !!process.env.RENDER });
 // the lesson library (/lessons/): each lesson as a plain page search engines can read, made from the lesson files
 require("./lib/lessonpages").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
+// the teacher page (/curriculum): the free curriculum for teachers, its lesson tables made from the same files
+require("./lib/curriculum").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
 app.use(express.static(pub, { extensions: ["html"] }));
 // the mission files, read once (they only change with a deploy); the games' models work out every answer
 Missions.register("racer", Race.MISSION); Missions.register("lab", Flight.MISSION); Missions.register("challenge", Challenges.MISSION);

@@ -12,7 +12,7 @@
   "episode": 1,
   "core": true,
   "minutes": 5,
-  "standards": [],
+  "standards": ["MS-PS4-2"],
   "steps": [
     {
       "type": "story",

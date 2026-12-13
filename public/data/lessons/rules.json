@@ -12,7 +12,7 @@
   "episode": 4,
   "core": true,
   "minutes": 5,
-  "standards": [],
+  "standards": ["2-AP-12", "2-AP-17"],
   "steps": [
     {
       "type": "read",
