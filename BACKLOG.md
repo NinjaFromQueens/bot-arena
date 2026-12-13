@@ -14,6 +14,7 @@ Last updated: December 12, 2026
 ## 🟡 In Progress
 | # | Feature | Notes |
 |---|---|---|
+| SEO-4 | A blog post a week from the organic traffic plan's quick-win list, each ending in a free lesson or game | Ongoing. Dec 12: what is mechanical advantage and how do robots work in factories, live (3196808), every number from the game models. The motor searches are already answered by the lesson library's pages; the power posts (what is a watt, series vs parallel, solar panel angle) wait for the Power Lab (PWR-2) so they can end in it |
 
 ---
 
