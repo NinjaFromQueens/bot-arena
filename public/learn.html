@@ -236,7 +236,18 @@
   .batleg .g0 { color: #63e6d4; } .batleg .g1 { color: #b58cff; } .batleg .g2 { color: #9a948a; }
   .batgrid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 14px; align-items: start; }
   @media (max-width: 680px) { .batgrid { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
-  @media (prefers-reduced-motion: reduce) { .batsim .lightsout { transition: none; } }
+  .daysim { max-width: 660px; }
+  .daysim .blab.start { text-anchor: start; } .daysim .blab.wh { font: 700 15px var(--mono); fill: #d9d2c4; }
+  .daysim .rt { fill: #f7b733; }
+  .daysim .dpanel { fill: #1d2a3a; stroke: #8a8494; stroke-width: 1.5; }
+  .daysim .dcell { fill: #3a5f8f; fill-opacity: calc(.25 + .75 * var(--lit, 0)); stroke: #9fc4ff; stroke-opacity: calc(.15 + .6 * var(--lit, 0)); stroke-width: 1; }
+  .daysim .solarcable { stroke: #4a3a2a; stroke-width: 4; fill: none; stroke-linecap: round; }
+  .daysim .solarcable.on { stroke: #ffc24a; stroke-dasharray: 9 7; animation: dayflow .8s linear infinite; }
+  @keyframes dayflow { to { stroke-dashoffset: -16; } }
+  .daysim .bl-lead { fill: none; stroke-width: 4; stroke-linecap: round; } .daysim .bl-lead.minus { stroke: #7a7784; }
+  .daygrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 5fr); gap: 14px; align-items: start; }
+  @media (max-width: 680px) { .daygrid { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+  @media (prefers-reduced-motion: reduce) { .batsim .lightsout { transition: none; } .daysim .solarcable.on { animation: none; } }
   .card .hint { font-size: 15px; color: var(--muted); margin: 0; }
   .card .formula { font-family: var(--mono); font-size: 18px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; width: fit-content; max-width: 100%; margin: 0; }
   .part { width: min(100%, 360px); height: auto; display: block; }

@@ -1,8 +1,9 @@
 /*
- * Batteries and the night (lesson E4, and the Power Lab's battery bench and night mission): the Workshop's batteries
- * and devices as code-drawn pictures, and June's battery log, a chalk graph of the battery's charge from 18:00 to
- * sunrise on the side of a train car. power.js decides every number; this file draws them. `night` and `at` are pure
- * (tested in Node); everything else needs a browser (window.BatteryLog). Styles: public/css/batterylog.css.
+ * Batteries, the night and the whole day (lessons E4 and E6, and the Power Lab's battery bench, night and day bench):
+ * the Workshop's batteries and devices as code-drawn pictures, and June's battery log, a chalk graph of the battery's
+ * charge on the side of a train car, from 18:00 to sunrise or for a whole day from sunrise. power.js decides every
+ * number; this file draws them. `trace`, `night`, `day` and `at` are pure (tested in Node); everything else needs a
+ * browser (window.BatteryLog). Styles: public/css/batterylog.css.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./power.js"));
@@ -10,28 +11,42 @@
 })(typeof self !== "undefined" ? self : this, function (P) {
   const FROM = 18, HOURS = 12; // the night: dusk at 18:00 to sunrise at 6:00
 
-  // the battery's charge through the night, as the model works it out: [hours since 18:00, Wh] points, with the exact
-  // moment it runs out added, so a straight line between points is the truth
+  // a P.day() result as [hours since it began, Wh] points, with the exact moment it empties or fills inside a step
+  // added, so a straight line between points is the truth
+  function trace(d) {
+    const pts = [[0, d.start]];
+    let c = d.start;
+    d.timeline.forEach((s, k) => {
+      const t0 = k * P.STEP, t1 = t0 + P.STEP, rate = s.solar - s.load;
+      const kink = rate < 0 && c > 1e-9 && s.charge <= 1e-9 ? t0 + c / -rate : rate > 0 && c < d.cap - 1e-9 && s.charge >= d.cap - 1e-9 ? t0 + (d.cap - c) / rate : null;
+      if (kink != null && kink < t1 - 1e-9) pts.push([kink, rate < 0 ? 0 : d.cap]);
+      pts.push([t1, s.charge]);
+      c = s.charge;
+    });
+    return pts;
+  }
+  // the night: the battery full at 18:00, nothing charging it (dark = the stretches with the lights out)
   function night(o) {
     const cap = o.wh, d = P.day({ cap, from: FROM, hours: HOURS, loads: o.loads });
-    const pts = [[0, cap]];
-    d.timeline.forEach((s, k) => {
-      const t = (k + 1) * P.STEP;
-      if (d.emptyAfter != null && d.emptyAfter > t - P.STEP + 1e-9 && d.emptyAfter < t - 1e-9) pts.push([d.emptyAfter, 0]);
-      pts.push([t, s.charge]);
-    });
-    return { cap, pts, watts: P.loadWatts(o.loads), lasts: d.lasts, emptyAfter: d.emptyAfter, emptyAt: d.emptyAt, left: d.end };
+    return { cap, from: FROM, hours: HOURS, pts: trace(d), watts: P.loadWatts(o.loads), lasts: d.lasts, emptyAfter: d.emptyAfter, emptyAt: d.emptyAt, dark: d.emptyAfter == null ? [] : [[d.emptyAfter, HOURS]], left: d.end };
   }
-  // the charge at t hours after 18:00
+  // a whole day from sunrise with the panels (power.js's solarDay; o: { panels, tilt, face, sky, battery }), plus each
+  // 15-minute step's power in and out for the log's strip: [hours since sunrise, sun W, used W, Wh at its end]
+  function day(o) {
+    const r = P.solarDay(o), d = r.day, from = P.DAY.from;
+    return { cap: r.wh, from, hours: P.DAY.hours, pts: trace(d), flow: d.timeline.map((s, k) => [k * P.STEP, s.solar, s.load, s.charge]), watts: r.watts, lasts: r.lasts, emptyAfter: d.emptyAfter, emptyAt: d.emptyAt,
+      dark: r.dark, fullAfter: r.fullAt == null ? null : (r.fullAt - from + 24) % 24, wasted: r.wasted, inWh: r.inWh, left: r.end, run: r };
+  }
+  // the charge at t hours after the log begins
   function at(n, t) {
     const p = n.pts;
     if (t <= 0) return p[0][1];
     for (let k = 1; k < p.length; k++) if (t <= p[k][0] + 1e-9) { const [t0, c0] = p[k - 1], [t1, c1] = p[k]; return t1 === t0 ? c1 : c0 + ((c1 - c0) * (t - t0)) / (t1 - t0); }
     return p[p.length - 1][1];
   }
-  const clock = (t) => { const m = Math.round(((FROM + t) % 24) * 60) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+  const clock = (t, from = FROM) => { const m = Math.round(((from + t) % 24) * 60) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
 
-  if (typeof document === "undefined") return { FROM, HOURS, night, at, clock };
+  if (typeof document === "undefined") return { FROM, HOURS, trace, night, day, at, clock };
 
   // ---------------- drawing (browser only) ----------------
   const NS = "http://www.w3.org/2000/svg";
@@ -143,22 +158,35 @@
     return { el: g, set(on) { g.classList.toggle("on", !!on); } };
   }
 
-  // June's battery log: a chalk graph of the charge from 18:00 (full) to 6:00 (sunrise), on a train car's side.
-  // o: { x, y, w, h, cap (the axis's top), words (a tier's T), cadet, numbers (Wh on the axis even for Cadets: a lesson
-  // comparing batteries draws them all on the biggest one's axis, so "full" would be wrong), title }. draw(n, upTo)
-  // traces a night up to a time; ghosts(list) keeps earlier nights faint.
+  // June's battery log: a chalk graph of the charge on a train car's side, from 18:00 (full) to 6:00 (sunrise), or for a
+  // whole day from sunrise (from: 6, hours: 24) with the daylight and the night marked behind it. o: { x, y, w, h, cap
+  // (the axis's top), words (a tier's T), cadet, numbers (Wh on the axis even for Cadets: a lesson comparing batteries
+  // draws them all on the biggest one's axis, so "full" would be wrong), title, top (room above the graph), from, hours, strip (a whole day: the
+  // height of a strip under it with the power in and out), stripMax (its top, in W) }. draw(n, upTo) traces a night or a
+  // day up to a time; ghosts(list) keeps earlier ones faint.
   function log(parent, o) {
     const T = o.words || ((v) => (v && typeof v === "object" ? v.recruit : v)), g = sv("g", { class: "bl-log" }, parent);
-    const { x, y, w, h, cap } = o, px0 = x + (o.cadet ? 64 : 60), px1 = x + w - 28, py0 = y + 58, py1 = y + h - 40;
-    const X = (t) => px0 + ((px1 - px0) * Math.max(0, Math.min(HOURS, t))) / HOURS, Y = (wh) => py1 - ((py1 - py0) * Math.max(0, wh)) / cap;
+    const from = o.from == null ? FROM : o.from, hours = o.hours || HOURS, whole = hours > 12, ck = (t) => clock(t, from), strip = whole ? o.strip || 0 : 0;
+    const { x, y, w, h, cap } = o, px0 = x + (o.cadet ? 64 : 60), px1 = x + w - 28, py0 = y + (o.top != null ? o.top : whole ? 76 : 58), py1 = y + h - (strip ? strip + 64 : 40);
+    const X = (t) => px0 + ((px1 - px0) * Math.max(0, Math.min(hours, t))) / hours, Y = (wh) => py1 - ((py1 - py0) * Math.max(0, wh)) / cap;
     sv("rect", { x, y, width: w, height: h, rx: 10, class: "bl-board" }, g);
     for (let k = 0; k < 3; k++) sv("path", { d: `M${x + 30 + k * w * 0.3} ${y + h * (0.3 + 0.2 * k)} q${w * 0.12} -${h * 0.1} ${w * 0.24} ${h * 0.02}`, class: "bl-smudge" }, g);
     for (let rx = x + 14; rx < x + w - 6; rx += 34) { sv("circle", { cx: rx, cy: y + 8, r: 2.4, class: "bl-rivet" }, g); sv("circle", { cx: rx, cy: y + h - 8, r: 2.4, class: "bl-rivet" }, g); }
-    sv("text", { x: x + 20, y: y + 32, class: "bl-chalk bl-title" }, g).textContent = o.title || T({ cadet: "JUNE'S BATTERY LOG", recruit: "JUNE'S BATTERY LOG · TONIGHT", operative: "BATTERY LOG · 18:00–6:00" });
-    // the moon over the night, the sun at sunrise
-    const mx = x + w - 52, my = y + 30;
-    sv("path", { d: `M${mx + 6} ${my - 13} a14 14 0 1 0 0 26 a11 11 0 1 1 0 -26 Z`, class: "bl-chalkfill" }, g);
-    const sun = sv("g", { class: "bl-sunrise" }, g), sx = X(HOURS), sy = py1;
+    sv("text", { x: x + 20, y: y + 32, class: "bl-chalk bl-title" }, g).textContent = o.title || T(whole ? { cadet: "JUNE'S BATTERY LOG", recruit: "JUNE'S BATTERY LOG · A WHOLE DAY", operative: `BATTERY LOG · ${ck(0)}–${ck(hours)}` } : { cadet: "JUNE'S BATTERY LOG", recruit: "JUNE'S BATTERY LOG · TONIGHT", operative: "BATTERY LOG · 18:00–6:00" });
+    const moon = (mx, my, k = 1) => sv("path", { d: `M${mx + 6 * k} ${my - 13 * k} a${14 * k} ${14 * k} 0 1 0 0 ${26 * k} a${11 * k} ${11 * k} 0 1 1 0 -${26 * k} Z`, class: "bl-chalkfill" }, g);
+    if (whole) { // daylight and night behind the graph, each marked with a chalk sun or moon
+      const up = (((P.SUN.rise - from) % 24) + 24) % 24, down = up + (P.SUN.set - P.SUN.rise);
+      const spans = [[0, up, "night"], [up, Math.min(hours, down), "day"], [down, hours, "night"]].filter(([a, b]) => b - a > 1e-9);
+      spans.forEach(([a, b, kind]) => {
+        sv("rect", { x: X(a), y: py0 - 10, width: X(b) - X(a), height: py1 - py0 + 10, class: "bl-band " + kind }, g);
+        if (b - a < 4 || py1 - py0 < 90) return; // no room for a label on a small print
+        const cx = (X(a) + X(b)) / 2, cy = py0 + 18, lab = sv("g", { class: "bl-bandlab" }, g);
+        if (kind === "day") { sv("circle", { cx: cx - 30, cy: cy - 4, r: 6, class: "bl-chalkline" }, lab); [0, 60, 120, 180, 240, 300].forEach((a) => { const r = (a * Math.PI) / 180; sv("line", { x1: cx - 30 + 9 * Math.cos(r), y1: cy - 4 + 9 * Math.sin(r), x2: cx - 30 + 12 * Math.cos(r), y2: cy - 4 + 12 * Math.sin(r), class: "bl-chalkline" }, lab); }); }
+        else lab.appendChild(moon(cx - 34, cy - 4, 0.5));
+        sv("text", { x: cx - 16, y: cy + 1, class: "bl-chalk bl-bandt" }, lab).textContent = T(kind === "day" ? { cadet: "DAY", recruit: "DAYLIGHT", operative: "SUN UP" } : { cadet: "NIGHT", recruit: "NIGHT", operative: "NIGHT" });
+      });
+    } else moon(x + w - 52, y + 30); // the moon over the night, the sun at sunrise
+    const sun = sv("g", { class: "bl-sunrise" }, g), sx = X(hours), sy = py1;
     sv("path", { d: `M${sx - 15} ${sy} a15 15 0 0 1 30 0`, class: "bl-chalkline" }, sun);
     [-60, -30, 0, 30, 60].forEach((a) => { const r = (a * Math.PI) / 180; sv("line", { x1: sx + 20 * Math.sin(r), y1: sy - 20 * Math.cos(r), x2: sx + 27 * Math.sin(r), y2: sy - 27 * Math.cos(r), class: "bl-chalkline" }, sun); });
     // axes and grid
@@ -168,37 +196,88 @@
       if (lab) sv("text", { x: px0 - 8, y: Y(v) + 4, class: "bl-chalk bl-ylab" }, g).textContent = lab;
     });
     sv("line", { x1: px0, y1: py0 - 8, x2: px0, y2: py1, class: "bl-axis" }, g);
-    const every = w < 520 ? 4 : 2;
-    for (let t = 0; t <= HOURS; t += every) {
+    const every = whole ? (w < 520 ? 6 : 3) : w < 520 ? 4 : 2, CADET_T = whole ? { 0: "sunrise", 6: "noon", 12: "sunset", 18: "midnight", 24: "sunrise" } : { 0: "evening", 12: "sunrise" };
+    for (let t = 0; t <= hours; t += every) {
+      if (o.cadet && whole && CADET_T[t] == null) continue;
       sv("line", { x1: X(t), y1: py1, x2: X(t), y2: py1 + 5, class: "bl-axis" }, g);
-      sv("text", { x: X(t), y: py1 + 20, class: "bl-chalk bl-xlab" }, g).textContent = o.cadet && t === HOURS ? "sunrise" : o.cadet && t === 0 ? "evening" : clock(t);
+      sv("text", { x: X(t), y: py1 + 20, class: "bl-chalk bl-xlab" }, g).textContent = o.cadet && CADET_T[t] ? CADET_T[t] : ck(t);
     }
-    const ghostL = sv("g", {}, g), area = sv("path", { class: "bl-area" }, g), line = sv("path", { class: "bl-line" }, g), darkL = sv("path", { class: "bl-darkline" }, g);
+    // the strip under a whole day: the sun's power in (gold), what the Workshop uses (the line), the part the battery
+    // makes up (rose) and sunshine with nowhere to go once the battery is full (gray)
+    let flow = null;
+    if (strip) {
+      const sy0 = py1 + 30, sy1 = sy0 + strip, max = o.stripMax || 200, Y2 = (wt) => sy1 - ((sy1 - sy0) * Math.max(0, Math.min(max, wt))) / max;
+      const cid = "blc" + ++uid, clipR = sv("rect", { x: px0 - 2, y: sy0 - 6, width: 0, height: strip + 10 }, sv("clipPath", { id: cid }, sv("defs", {}, g)));
+      sv("line", { x1: px0, y1: sy1, x2: px1, y2: sy1, class: "bl-axis thin" }, g);
+      const fg = sv("g", { "clip-path": `url(#${cid})` }, g), lab = sv("g", {}, g);
+      const sw = [["bl-sunin", { cadet: "sunshine in", recruit: "sun in", operative: "P in" }], ["bl-frombat", { cadet: "from the battery", recruit: "from the battery", operative: "from storage" }], ["bl-waste", { cadet: "wasted", recruit: "wasted", operative: "can't store" }]];
+      let lx = x + 18;
+      sw.forEach(([cls, word]) => { sv("rect", { x: lx, y: sy1 + 9, width: 12, height: 10, rx: 2, class: cls }, g); const t = sv("text", { x: lx + 17, y: sy1 + 18, class: "bl-chalk bl-leg" }, g); t.textContent = T(word); lx += 17 + (t.getComputedTextLength() || t.textContent.length * 6.4) + 16; });
+      sv("line", { x1: lx, y1: sy1 + 14, x2: lx + 14, y2: sy1 + 14, class: "bl-load" }, g);
+      const lineT = sv("text", { x: lx + 19, y: sy1 + 18, class: "bl-chalk bl-leg" }, g);
+      let built = null;
+      flow = {
+        draw(n, t) {
+          if (built !== n) { // the polygons, made once per run
+            built = n; fg.innerHTML = ""; lab.innerHTML = "";
+            const f = n.flow || [], mid = (s) => X(s[0] + P.STEP / 2), run = (test) => { const out = []; let cur = null; f.forEach((s) => { if (test(s)) { if (!cur) out.push((cur = [])); cur.push(s); } else cur = null; }); return out; };
+            const poly = (steps, up, lo, cls) => { if (!steps.length) return; const a = steps.map((s) => `${mid(s).toFixed(1)},${up(s).toFixed(1)}`), b = steps.slice().reverse().map((s) => `${mid(s).toFixed(1)},${lo(s).toFixed(1)}`); sv("polygon", { points: a.concat(b).join(" "), class: cls }, fg); };
+            run((s) => s[1] > 0.05).forEach((r) => poly(r, (s) => Y2(s[1]), () => Y2(0), "bl-sunin"));
+            run((s) => s[1] < s[2] && s[3] > 1e-9).forEach((r) => poly(r, (s) => Y2(s[2]), (s) => Y2(s[1]), "bl-frombat"));
+            run((s) => s[1] > s[2] && s[3] >= n.cap - 1e-9).forEach((r) => poly(r, (s) => Y2(s[1]), (s) => Y2(s[2]), "bl-waste"));
+            const segs = run(() => true)[0] || [], lit = (s) => !(s[3] <= 1e-9 && s[1] < s[2]);
+            let dd = "", dk = "";
+            segs.forEach((s, k) => { const x0 = X(s[0]), x1 = X(s[0] + P.STEP), yy = Y2(s[2]).toFixed(1), part = `M${x0.toFixed(1)} ${yy} H${x1.toFixed(1)} `; if (lit(s)) dd += part; else dk += part; });
+            sv("path", { d: dd, class: "bl-load" }, fg); sv("path", { d: dk, class: "bl-load off" }, fg);
+            lineT.textContent = T({ cadet: "used", recruit: `used: ${n.watts} W`, operative: `load ${n.watts} W` });
+            sv("text", { x: px0 - 8, y: sy0 + 8, class: "bl-chalk bl-ylab" }, lab).textContent = o.cadet && !o.numbers ? "" : `${max} W`;
+            sv("text", { x: px0 - 8, y: sy1 + 4, class: "bl-chalk bl-ylab" }, lab).textContent = o.cadet && !o.numbers ? "" : "0";
+          }
+          clipR.setAttribute("width", Math.max(0, X(t) - px0 + 2).toFixed(1));
+        },
+        clear() { clipR.setAttribute("width", 0); },
+      };
+    }
+    const ghostL = sv("g", {}, g), area = sv("path", { class: "bl-area" }, g), fullL = sv("path", { class: "bl-fullline" }, g), line = sv("path", { class: "bl-line" }, g), darkL = sv("path", { class: "bl-darkline" }, g);
     const marks = sv("g", {}, g), head = sv("circle", { r: 6, class: "bl-head" }, g);
     head.style.display = "none";
     const path = (n, upTo) => { const pts = n.pts.filter((p) => p[0] <= upTo + 1e-9); if (pts[pts.length - 1][0] < upTo) pts.push([upTo, at(n, upTo)]); return pts; };
     const d = (pts) => pts.map((p, k) => (k ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+    const inDark = (n, t) => (n.dark || []).some(([a, b]) => t > a + 1e-9 && t < b - 1e-9);
+    // the chalk line, lifted off the board while the lights are out (a dashed red line runs along empty instead)
+    const lit = (n, pts) => { let out = "", pen = false; pts.forEach((p) => { if (inDark(n, p[0])) { pen = false; return; } out += (pen ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); pen = true; }); return out; };
     return {
       X, Y, px0, px1, py0, py1, el: g,
-      clear() { area.setAttribute("d", ""); line.setAttribute("d", ""); darkL.setAttribute("d", ""); marks.innerHTML = ""; head.style.display = "none"; sun.classList.remove("on"); },
-      // trace a night up to upTo hours after 18:00 (the line stops where the battery is empty; a dashed line runs on in the dark)
+      clear() { area.setAttribute("d", ""); line.setAttribute("d", ""); fullL.setAttribute("d", ""); darkL.setAttribute("d", ""); marks.innerHTML = ""; head.style.display = "none"; sun.classList.remove("on"); if (flow) flow.clear(); },
+      // trace up to upTo hours after the log begins
       draw(n, upTo, done) {
-        const t = Math.max(0, Math.min(HOURS, upTo)), pts = path(n, n.emptyAfter != null ? Math.min(t, n.emptyAfter) : t);
-        line.setAttribute("d", d(pts));
+        const t = Math.max(0, Math.min(hours, upTo)), pts = path(n, t), dark = (n.dark || []).filter(([a]) => a <= t + 1e-9);
+        line.setAttribute("d", lit(n, pts));
         area.setAttribute("d", d(pts) + ` L${X(pts[pts.length - 1][0]).toFixed(1)} ${Y(0)} L${X(0)} ${Y(0)} Z`);
-        darkL.setAttribute("d", n.emptyAfter != null && t > n.emptyAfter ? `M${X(n.emptyAfter).toFixed(1)} ${Y(0)} L${X(t).toFixed(1)} ${Y(0)}` : "");
+        darkL.setAttribute("d", dark.map(([a, b]) => `M${X(a).toFixed(1)} ${Y(0)} L${X(Math.min(b, t)).toFixed(1)} ${Y(0)}`).join(" "));
+        // full: the gold stretch along the top, where the sun had nowhere to go
+        let fd = ""; for (let k = 1; k < pts.length; k++) if (pts[k - 1][1] >= n.cap - 1e-6 && pts[k][1] >= n.cap - 1e-6) fd += `M${X(pts[k - 1][0]).toFixed(1)} ${Y(n.cap).toFixed(1)} L${X(pts[k][0]).toFixed(1)} ${Y(n.cap).toFixed(1)} `;
+        fullL.setAttribute("d", whole ? fd : "");
         const last = pts[pts.length - 1];
         head.style.display = done ? "none" : ""; head.setAttribute("cx", X(last[0]).toFixed(1)); head.setAttribute("cy", Y(last[1]).toFixed(1));
         marks.innerHTML = "";
-        if (n.emptyAfter != null && t >= n.emptyAfter) {
-          const ex = X(n.emptyAfter), ey = Y(0);
+        dark.forEach(([a, b], k) => {
+          const ex = X(a), ey = Y(0);
           sv("path", { d: `M${ex - 7} ${ey - 7} L${ex + 7} ${ey + 7} M${ex + 7} ${ey - 7} L${ex - 7} ${ey + 7}`, class: "bl-x" }, marks);
-          sv("text", { x: Math.min(ex, px1 - 60), y: ey - 14, class: "bl-chalk bl-mark bad" }, marks).textContent = T({ cadet: "dark!", recruit: `dark at ${clock(n.emptyAfter)}`, operative: `empty ${clock(n.emptyAfter)}` });
+          if (k) return;
+          const back = whole && b < hours - 1e-9 && t >= b;
+          sv("text", { x: Math.min(ex, px1 - (back ? 110 : 60)), y: ey - 14, class: "bl-chalk bl-mark bad" }, marks).textContent = T(back ? { cadet: "dark!", recruit: `dark ${ck(a)}–${ck(b)}`, operative: `empty ${ck(a)}–${ck(b)}` } : { cadet: "dark!", recruit: `dark at ${ck(a)}`, operative: `empty ${ck(a)}` });
+        });
+        if (whole && n.fullAfter != null && t >= n.fullAfter) {
+          const fx = X(n.fullAfter), fy = Y(n.cap), waste = n.wasted >= 20 && done;
+          sv("circle", { cx: fx, cy: fy, r: 4.5, class: "bl-fulldot" }, marks);
+          sv("text", { x: Math.min(fx, px1 - (waste ? 200 : 90)), y: fy - 8, class: "bl-chalk bl-mark full" }, marks).textContent = T(waste ? { cadet: "full! the rest is wasted", recruit: `full at ${ck(n.fullAfter)} · ${Math.round(n.wasted).toLocaleString("en-US")} Wh wasted`, operative: `full ${ck(n.fullAfter)} · ${Math.round(n.wasted).toLocaleString("en-US")} Wh lost` } : { cadet: "full!", recruit: `full at ${ck(n.fullAfter)}`, operative: `full ${ck(n.fullAfter)}` });
         }
         if (done && n.lasts) {
           sun.classList.add("on");
-          sv("text", { x: X(HOURS) - 32, y: Math.min(Y(at(n, HOURS - 1.4)) + 24, py1 - 8), class: "bl-chalk bl-mark good end" }, marks).textContent = T({ cadet: "made it!", recruit: `${Math.round(n.left).toLocaleString("en-US")} Wh left`, operative: `${Math.round(n.left).toLocaleString("en-US")} Wh left` });
+          sv("text", { x: X(hours) - 32, y: Math.min(Y(at(n, hours - 1.4)) + 24, py1 - 8), class: "bl-chalk bl-mark good end" }, marks).textContent = T({ cadet: "made it!", recruit: `${Math.round(n.left).toLocaleString("en-US")} Wh left`, operative: `${Math.round(n.left).toLocaleString("en-US")} Wh left` });
         } else sun.classList.remove("on");
+        if (flow && n.flow) flow.draw(n, t);
       },
       // earlier nights, faint and dashed (up to three)
       ghosts(list) {
@@ -208,5 +287,5 @@
     };
   }
 
-  return { FROM, HOURS, night, at, clock, glows, device, battery, strand, log };
+  return { FROM, HOURS, trace, night, day, at, clock, glows, device, battery, strand, log };
 });

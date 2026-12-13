@@ -200,6 +200,13 @@
   .nighttotal { margin: 0; font: 600 16px var(--display); color: #f2e6d2; } .nighttotal:empty { display: none; }
   .bench.lightsout .dic .bl-glow { opacity: 0 !important; } .bench.lightsout .dic .bl-dev.on .bl-bulb { fill: rgba(255,248,230,.1); } .bench.lightsout .dic svg { opacity: .55; }
   .bench .scene .bl-board { transition: fill .6s; } .bench.lightsout .scene .bl-board { fill: #121915; }
+  /* a whole day (lesson E6): the sky, the Workshop's lamps on the battery, June's log for 24 hours */
+  .scene .devlbl.start, .scene .mread.small.start { text-anchor: start; }
+  .scene .solarcable { stroke: #4a3a2a; stroke-width: 4; fill: none; stroke-linecap: round; transition: stroke .3s; }
+  .scene .solarcable.on { stroke: #ffc24a; stroke-dasharray: 9 7; animation: dayflow .8s linear infinite; }
+  @keyframes dayflow { to { stroke-dashoffset: -16; } }
+  .bench.lightsout .dayscene .bl-dev .bl-glow { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .scene .solarcable.on { animation: none; } }
   .scene .bl-clock { font: 700 22px var(--display); }
   .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; position: sticky; top: 10px; }
   @media (max-width: 920px) { .side { position: static; } }

@@ -1,4 +1,4 @@
-// Power Lab's model (public/js/power.js): every rule lessons E1–E5, Episode 2 and Gridlock state, and the plan's
+// Power Lab's model (public/js/power.js): every rule lessons E1–E6, Episode 2 and Gridlock state, and the plan's
 // tables (docs/power-lab-plan.md). Change a number in power.js and this says which claim broke.
 const assert = require("assert");
 const P = require("../public/js/power.js");
@@ -163,7 +163,7 @@ const V = P.WORKSHOP_VOLTS;
   assert.strictEqual(BL.clock(BL.night({ wh: bank, loads: { computer: 1 } }).emptyAfter), "4:00", "Glitch's computer alone empties the bank at 4:00");
   const edge = BL.night({ wh: double, loads: { heater: 1 } });
   assert(edge.lasts && Math.abs(edge.left) < 1e-9, "two car batteries run the heater exactly 12 hours: it lasts, with nothing left");
-  assert.deepStrictEqual([0, 6, 12, 4 + 1 / 6].map(BL.clock), ["18:00", "0:00", "6:00", "22:10"], "the log's clock");
+  assert.deepStrictEqual([0, 6, 12, 4 + 1 / 6].map((t) => BL.clock(t)), ["18:00", "0:00", "6:00", "22:10"], "the log's clock");
 }
 
 // ---- E5: the sun and solar panels: the plan's table ----
@@ -237,6 +237,48 @@ const V = P.WORKSHOP_VOLTS;
   assert(!thick.full && thick.end < 400, "under thick clouds they don't");
   const whole = P.day({ cap: 600, start: 600, from: 18, hours: 24, panels: [south, south], loads: { lamp: 4, string: 1, charger: 1, radio: 1 } });
   assert(whole.lasts && whole.full, "solar plus battery: run by night, charge by day, for 24 hours");
+
+  // the whole day (lesson E6 and the day bench): from sunrise with what last night left, the Workshop's 44 W all day
+  const D = P.DAY, clk = (h) => { const m = Math.round(h * 60) % 1440; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+  assert.strictEqual(P.loadWatts(D.loads), 44, "the day runs last night's 44 W");
+  near(D.start, night.end, 1e-6, "the day starts with what last night left the bank: 72 Wh");
+  const day = (o) => P.solarDay(o);
+  const r0 = day({});
+  assert.strictEqual(r0.out, 1056, "44 W × 24 h = 1,056 Wh a day"); assert.strictEqual(r0.night, 528, "44 W × 12 night hours = 528 Wh");
+  const one = day({ panels: 1 }), tiny = day({ battery: 0, sky: 0 }), cloudy = day({ sky: 2 }), thin = day({ sky: 1 }), thin3 = day({ panels: 3, sky: 1 });
+  near(one.inWh, 814, 0.5, "E6: one south-facing panel makes 814 Wh on a clear day");
+  assert(!one.lasts && clk(one.day.emptyAt) === "2:08", "E6: one panel and the bank: dark at 2:08");
+  assert(r0.lasts && Math.round(r0.inWh) === 1628, "E6: two panels (south, 35°, clear) make 1,628 Wh and last with the bank");
+  assert(!tiny.lasts && clk(tiny.fullAt) === "7:51" && clk(tiny.day.emptyAt) === "19:20" && Math.round(tiny.wasted) === 1114, "E6: the small battery is full at 7:51, wastes 1,114 Wh and is dark at 19:20");
+  near(cloudy.inWh, r0.inWh / 5, 1e-6, "E6: thick clouds leave a fifth: 1,628 ÷ 5"); assert.strictEqual(Math.round(cloudy.inWh), 326, "E6: about 326 Wh under thick clouds");
+  assert(!thin.lasts && Math.round(thin.inWh) === 814 && thin3.lasts && Math.round(thin3.inWh) === 1221, "E6: under thin clouds two panels (814 Wh) fail; three (1,221 Wh) last with the bank");
+  for (const b of [0, 1, 2]) assert(!day({ panels: 1, battery: b }).lasts && !day({ battery: b, sky: 2 }).lasts, `E6: no battery fixes an energy deficit (battery ${b})`);
+  for (const sky of [0, 1, 2]) for (const n of [1, 2, 3]) assert(!day({ panels: n, battery: 0, sky }).lasts, "E6: the small battery never lasts the night: 84 Wh < 528");
+  // the bench's claims
+  const east60 = day({ tilt: 60, face: 90 }), east35 = day({ tilt: 35, face: 90 }), west35 = day({ tilt: 35, face: 270 });
+  assert(!east60.lasts && clk(east60.day.emptyAt) === "3:11" && east60.inWh < east60.out, "the bench's start (east, 60°): 863 Wh, dark at 3:11");
+  assert(!day({ tilt: 60, face: 90, battery: 2 }).lasts, "a bigger battery can't save a day that's short of sun");
+  assert(east35.inWh > east35.out && !east35.lasts && clk(east35.day.emptyAt) === "4:44" && Math.round(east35.wasted) === 130, "east at 35°: more in than out, but 130 Wh wasted while full, so dark at 4:44");
+  assert(day({ tilt: 35, face: 90, battery: 2 }).lasts, "two car batteries keep east 35°'s extra, and it lasts");
+  assert(!west35.lasts && west35.dark.length === 1 && clk(west35.day.emptyAt) === "7:38" && clk(west35.relit) === "9:30" && west35.end > 0, "west at 35°: dark from 7:38 to 9:30 (the morning gap), then fine all night");
+  for (const r of [one, tiny, cloudy, east60, east35, west35]) near(r.dark.reduce((a, [x, y]) => a + y - x, 0), r.day.darkHours, 1e-9, "the dark stretches add up to the model's dark hours");
+  // lesson E6's words and quizzes
+  const L6 = require("../public/data/lessons/solar-battery.json"), q6 = L6.steps.filter((x) => x.type === "quiz"), r6 = L6.steps.filter((x) => x.type === "read");
+  const pick6 = (q, t) => (q.options[t] || q.options.recruit)[typeof q.answer === "object" ? (q.answer[t] != null ? q.answer[t] : q.answer.recruit) : q.answer];
+  const ex6 = (q, t) => q.explain[t] || q.explain.recruit, html6 = (t) => r6.map((x) => [].concat(x.html[t] || x.html.recruit).join(" ")).join(" ");
+  assert(html6("recruit").includes("44 × 24 = 1,056") && html6("recruit").includes("814 Wh") && html6("recruit").includes("1,628 Wh") && html6("recruit").includes("528 Wh"), "E6: the read cards' budget is the model's");
+  assert(html6("recruit").includes("before 8:00") && html6("recruit").includes("19:20") && html6("operative").includes("7:51") && html6("operative").includes("242 Wh"), "E6: the small battery's day and the one-panel deficit");
+  assert.strictEqual(pick6(q6[0], "recruit"), "1,056 Wh", "E6 quiz 1: 1,056 Wh a day"); assert(pick6(q6[0], "operative").startsWith("1,056 Wh; 528 Wh"), "E6 quiz 1 (Operative): 1,056 and 528");
+  assert(pick6(q6[1], "recruit").includes(`${r0.out - Math.round(one.inWh)} Wh short`) && ex6(q6[1], "recruit").includes("2:08") && pick6(q6[1], "operative").startsWith("−242"), "E6 quiz 2: one panel is 242 Wh short, dark at 2:08");
+  assert(pick6(q6[2], "recruit").includes("528") && ex6(q6[2], "recruit").includes("7:51") && ex6(q6[2], "recruit").includes("1,114"), "E6 quiz 3: the small battery, full at 7:51, 1,114 Wh wasted");
+  assert.strictEqual(pick6(q6[3], "recruit"), "326 Wh", "E6 quiz 4: thick clouds, about 326 Wh"); assert.strictEqual(pick6(q6[3], "operative"), "3", "E6 quiz 4 (Operative): three panels under thin clouds");
+  assert(!day({ panels: 2, sky: 1 }).lasts && Math.round(P.solarDay({ panels: 1, sky: 1 }).inWh) === 407, "E6 quiz 4 (Operative): 407 Wh a panel under thin clouds");
+  // June's log for a whole day (batterylog.js): the exact moment it fills, every dark stretch
+  const BL = require("../public/js/batterylog.js"), w = BL.day({ tilt: 35, face: 270 }), s2 = BL.day({ battery: 0 });
+  assert(s2.pts.some((p) => Math.abs(p[0] - (tiny.fullAt - 6)) < 1e-9 && p[1] === 84), "the day's log has the exact moment the battery is full");
+  assert(w.pts.every((p, k) => k === 0 || p[0] > w.pts[k - 1][0]) && w.pts[0][0] === 0 && w.pts[w.pts.length - 1][0] === 24, "the day's log runs forward from sunrise to sunrise");
+  assert(w.flow.length === 96 && w.dark.length === 1 && BL.clock(w.dark[0][0], 6) === "7:38" && BL.clock(w.dark[0][1], 6) === "9:30", "the log knows the morning's dark stretch, 7:38 to 9:30");
+  near(BL.at(w, 24), west35.end, 1e-9, "the log ends at the model's charge at sunrise");
 }
 
 // ---- Gridlock's sense ----
@@ -262,6 +304,7 @@ const V = P.WORKSHOP_VOLTS;
     { setting: "roof", allow: { t1: [0, 35, 60], f1: [90, 180], s1: [0, 1], t2: [0, 35, 60], f2: [90, 180], s2: [0, 1] }, start: { t1: 0, f1: 180, s1: 1, t2: 0, f2: 180, s2: 0 }, predict: { kind: "chargedBy" }, goal: { kind: "chargedBy", from: 6, by: 9, wh: 250 } },
     { setting: "battery", allow: { battery: range(3), load: range(6) }, start: { battery: 0, load: 4 }, predict: { kind: "lasts" }, goal: { kind: "batteryLasts", hours: 12 } },
     { setting: "night", allow: { lamp: range(5), string: [0, 1], charger: [0, 1], radio: [0, 1], heater: [0, 1], computer: [0, 1] }, start: { lamp: 4, string: 1, charger: 1, radio: 1, heater: 1, computer: 0 }, predict: { kind: "lastsTillSunrise" }, goal: { kind: "lastsNight" } },
+    { setting: "day", allow: { battery: range(3), face: [90, 180, 270], tilt: [0, 35, 60, 90], sky: [0, 1, 2] }, start: { battery: 1, face: 90, tilt: 60, sky: 0 }, predict: { kind: "lastsDay" }, goal: { kind: "lastsDay" } },
   ].map((m, k) => ({ id: "pwr-sample-" + k, game: "power", lesson: "units", ...m, tiers: { recruit: { brief: "b", question: "q" } } }));
   // and every real Power Lab mission, with its own choices
   const real = require("../public/data/missions/index.json").map((id) => require(`../public/data/missions/${id}.json`)).filter((m) => m.game === "power");

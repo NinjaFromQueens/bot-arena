@@ -256,6 +256,35 @@
     return { cap, start: o.start == null ? cap : o.start, end: charge, lasts: emptyAfter == null, emptyAfter, emptyAt: emptyAfter == null ? null : (from + emptyAfter) % 24, darkHours: dark, full, wasted, inWh, outWh, timeline };
   }
 
+  // ---------------- solar plus battery: a whole day (E6) ----------------
+  // The day after the night: from sunrise, 24 hours, with last night's 44 W still on (four lamps, the string lights, Volt's
+  // charger and the radio) and the battery down to what that night left the bank (600 − 44 × 12 = 72 Wh). Panels all
+  // aimed the same way. o: { panels (how many), tilt, face, sky, battery (a place in BATTERIES) }.
+  const DAY = { from: 6, hours: 24, start: 72, panels: 2, loads: { lamp: 4, string: 1, charger: 1, radio: 1 } };
+  function solarDay(o = {}) {
+    const b = BATTERIES[o.battery == null ? 1 : o.battery] || BATTERIES[1], cap = wh(b), n = o.panels == null ? DAY.panels : o.panels;
+    const p = { tilt: o.tilt == null ? 35 : o.tilt, face: o.face == null ? 180 : o.face }, sky = o.sky || 0;
+    const d = day({ cap, start: Math.min(DAY.start, cap), from: DAY.from, hours: DAY.hours, panels: Array.from({ length: n }, () => p), sky, loads: DAY.loads });
+    const watts = loadWatts(DAY.loads), tl = d.timeline;
+    // the first moment it's full, and every dark stretch [from, to] in hours after sunrise (each starts partway through a
+    // step, when the charge reaches 0, and ends when the panels alone cover the load again)
+    let fullAt = null, c = d.start, span = null;
+    const dark = [];
+    tl.forEach((s, k) => {
+      const t0 = k * STEP, rate = s.solar - s.load;
+      if (fullAt == null && s.charge >= cap - 1e-9 && rate > 0) fullAt = DAY.from + t0 + Math.max(0, (cap - c) / rate);
+      if (!span && rate < 0 && c + rate * STEP < 1e-9) { span = [t0 + c / -rate, null]; dark.push(span); }
+      else if (span && rate >= 0) { span[1] = t0; span = null; }
+      c = s.charge;
+    });
+    if (span) span[1] = DAY.hours;
+    const relit = dark.length && dark[0][1] < DAY.hours ? DAY.from + dark[0][1] : null;
+    const sunset = tl[Math.round((SUN.set - DAY.from) / STEP) - 1].charge;
+    return { setting: "day", battery: b, panel: p, n, sky, wh: cap, watts, out: watts * DAY.hours, night: watts * (24 - (SUN.set - SUN.rise)),
+      day: d, lasts: d.lasts, inWh: d.inWh, wasted: d.wasted, fullAt: fullAt == null ? null : fullAt % 24, dark, relit: relit == null ? null : relit % 24, sunset, end: d.end,
+      low: Math.min(d.start, ...tl.map((x) => x.charge)) };
+  }
+
   // ---------------- Gridlock's sense (GRID-1) ----------------
   // current on a line = watts ÷ volts; Gridlock feels any current over 3 A on the line it's touching
   const GRIDLOCK = { amps: 3 };
@@ -273,7 +302,7 @@
   const band = (x, edges) => edges.filter((e) => x >= e).length;
   const nearEdge = (x, edges, tol) => edges.some((e) => Math.abs(x - e) < tol);
   const SUN_BANDS = [10, 50], SUN_TOL = 2, HOUR_BANDS = [2, 12], HOUR_TOL = 0.25;
-  const SETTINGS = ["loop", "string3", "string10", "eye", "sun", "roof", "battery", "night"];
+  const SETTINGS = ["loop", "string3", "string10", "eye", "sun", "roof", "battery", "night", "day"];
 
   // each setting's run: the answer to everything its missions ask
   function loopRun(ch) {
@@ -309,6 +338,7 @@
     if (s === "roof") return roofRun(m, ch);
     if (s === "battery") return batteryRun(ch);
     if (s === "night") return nightRun(ch);
+    if (s === "day") return solarDay(ch);
     throw new Error("power.js: no setting " + s);
   }
 
@@ -325,6 +355,7 @@
       case "battery": return Math.min(r.hours, (m.goal && m.goal.hours) || 1e6); // lasting the night is the goal; no nudge past it
       case "night": // met (lasts, with the essentials) is the top; otherwise the essentials first, then lasting longer
         return r.essentials ? (r.lasts ? 2e6 : 1e6 + r.day.emptyAfter * 100) : r.lasts ? 5e5 : r.day.emptyAfter * 100;
+      case "day": return r.lasts ? 1e6 : 24 - r.day.darkHours; // lasting until sunrise is the goal; otherwise fewer dark hours
     }
     return 0;
   }
@@ -437,6 +468,44 @@
       }
       if (!r.essentials) say("bad", { cadet: "Volt needs its charger", recruit: "The essentials", operative: "The essentials" }, { cadet: r.counts.charger ? "Keep a lamp on too." : "Keep Volt's charger and a lamp on.", recruit: `Volt's charger and at least one lamp have to stay on all night.${!r.counts.charger ? " Volt's charger is off." : " No lamp is on."}`, operative: `Required loads: Volt's charger and one lamp (${r.counts.charger ? "no lamp" : "the charger is off"}).` }, []);
       headline = { tone: r.lasts && r.essentials ? "good" : "bad", text: T(r.lasts ? (r.essentials ? { cadet: "The lights stay on all night!", recruit: "It lasts until sunrise.", operative: "It lasts the night." } : r.counts.charger ? { cadet: "It lasts, but it's dark in here.", recruit: "It lasts, but no lamp is on.", operative: "It lasts, without a lamp." } : { cadet: "It lasts, but Volt's charger is off.", recruit: "It lasts, but Volt isn't charging.", operative: "It lasts, without the charger." }) : { cadet: "The battery runs out in the night.", recruit: `Dark at ${clock(r.day.emptyAt)}: the battery ran out.`, operative: `Empty at ${clock(r.day.emptyAt)}.` }, tier) };
+    } else if (r.setting === "day") {
+      const d = r.day, more = r.inWh >= r.out, sky = SKIES[r.sky], flat = r.panel.tilt === 0, they = r.n === 1 ? "The panel" : r.n === 2 ? "The two panels" : `The ${r.n} panels`;
+      const aim = flat ? "lying flat" : `tilted ${r.panel.tilt}°, facing ${dirWord(r.panel.face)}`;
+      say(more ? "good" : "bad", { cadet: "Sunshine in", recruit: `In: ${num(r.inWh)} Wh of sun`, operative: `E in = ${num(r.inWh)} Wh` }, {
+        cadet: more ? "The panels caught more than the Workshop uses in a whole day." : "The panels didn't catch enough for a whole day.",
+        recruit: `${they} made ${num(r.inWh)} Wh today, ${aim}${r.sky ? ` under ${low(T(sky.n, "recruit"))}` : ""}. The Workshop uses ${r.watts} W × 24 hours = ${num(r.out)} Wh, so that's ${more ? `${num(r.inWh - r.out)} Wh more than it needs` : `${num(r.out - r.inWh)} Wh short`}.`,
+        operative: `${r.n} × 100 W, tilt ${r.panel.tilt}°, azimuth ${r.panel.face}°${r.sky ? `, sky × ${sky.f}` : ""}: ${num(r.inWh)} Wh in, against E out = ${r.watts} W × 24 h = ${num(r.out)} Wh${more ? "." : `: ${num(r.out - r.inWh)} Wh short.`}`,
+      }, ["solar-panel", "watt-hour"]);
+      const at = d.emptyAt, when = r.lasts ? null : at >= DAY.from && at < 12 ? "morning" : at >= 12 && at < SUN.set ? "afternoon" : "night", nightShort = when === "night";
+      if (r.wasted >= 20) say(nightShort ? "bad" : "info", { cadet: "Full!", recruit: `Full at ${clock(r.fullAt)}: ${num(r.wasted)} Wh wasted`, operative: `Full at ${clock(r.fullAt)}: ${num(r.wasted)} Wh lost` }, {
+        cadet: "The battery filled up, and the extra sunshine had nowhere to go.",
+        recruit: `${The(T(r.battery.n, "recruit"))} holds ${num(r.wh)} Wh. Once it was full, the panels' extra power had nowhere to go${nightShort ? ": energy the night needed." : "."}`,
+        operative: `At ${num(r.wh)} Wh capacity, surplus power after ${clock(r.fullAt)} can't be stored${nightShort ? ", so the night runs short." : "."}`,
+      }, ["battery"]);
+      else if (more && r.wh > 600) say("good", { cadet: "Room for it all", recruit: "Room for every watt-hour", operative: "No curtailment" }, { cadet: "The big batteries never filled up, so they saved all the sunshine.", recruit: `${The(T(r.battery.n, "recruit"))} never filled up, so none of the sun was wasted.`, operative: `${num(r.wh)} Wh never saturates: every watt-hour in is stored.` }, ["battery"]);
+      if (r.sky) say("info", T(sky.n, tier), { cadet: "Clouds block a lot of the sunshine.", recruit: `Only ${sky.f === 0.5 ? "half" : "a fifth"} of the light got through, so the panels made ${sky.f === 0.5 ? "half" : "a fifth"} as much.`, operative: `× ${sky.f} on every hour of sun.` });
+      if (!r.lasts) {
+        const night = r.dark.length === 1 && r.end > 0; // dark only in the morning: the rest of the day and the night were fine
+        const back = r.relit != null ? { cadet: ` The lights came back on when the sun got higher${night ? ", and stayed on all night" : ""}.`, recruit: ` The lights came back at ${clock(r.relit)}${night ? ` and stayed on all night (${num(r.end)} Wh left at sunrise)` : ""}.`, operative: ` Back on at ${clock(r.relit)}${night ? `; the night is covered (${num(r.end)} Wh at 6:00)` : ""}.` } : { cadet: "", recruit: "", operative: "" };
+        say("bad", { cadet: when === "night" ? "A dark night" : "Dark in the day", recruit: `Dark at ${clock(at)}`, operative: `Empty at ${clock(at)}` }, when === "morning" ? {
+          cadet: "The battery ran out in the morning, before the panels caught enough sun." + back.cadet,
+          recruit: `The day started with only ${DAY.start} Wh in the battery. It ran out before the panels made ${r.watts} W.${back.recruit}`,
+          operative: `${DAY.start} Wh covers ${H(DAY.start / r.watts).replace(" hours", " h")} at ${r.watts} W; the panels hadn't reached ${r.watts} W by then.${back.operative}`,
+        } : when === "afternoon" ? {
+          cadet: "The panels couldn't keep up, and the battery ran out before sunset.",
+          recruit: `The panels made less than ${r.watts} W, and the battery had nothing left before the sun even set.`,
+          operative: `P in < ${r.watts} W with nothing stored: empty before sunset.`,
+        } : {
+          cadet: "There wasn't enough saved up for the whole night.",
+          recruit: `The night needs ${r.watts} W × 12 hours = ${num(r.night)} Wh, saved up before sunset. At 18:00 the battery had ${num(r.sunset)} Wh.`,
+          operative: `The night needs ${r.watts} W × 12 h = ${num(r.night)} Wh; at 18:00 the battery held ${num(r.sunset)} Wh.`,
+        }, ["battery", "watt-hour"]);
+      } else say("good", { cadet: "Morning again!", recruit: `Sunrise: ${num(r.end)} Wh left`, operative: `${num(r.end)} Wh at 6:00` }, {
+        cadet: "The battery saved enough sunshine for the whole night.",
+        recruit: `At sunset the battery had ${num(r.sunset)} Wh, enough for the ${num(r.night)} Wh the night needs. Tomorrow starts with ${num(r.end)} Wh${Math.round(r.end) < DAY.start ? `, a little less than today's ${DAY.start}` : Math.round(r.end) > DAY.start ? `, more than today's ${DAY.start}` : ""}.`,
+        operative: `${num(r.sunset)} Wh at 18:00 ≥ ${num(r.night)} Wh for the night; tomorrow starts at ${num(r.end)} Wh (today: ${DAY.start}).`,
+      }, ["battery"]);
+      headline = { tone: r.lasts ? "good" : "bad", text: T(r.lasts ? { cadet: "The lights stayed on all day and all night!", recruit: `Lit until sunrise, with ${num(r.end)} Wh left.`, operative: `It lasts 24 h: ${num(r.end)} Wh at sunrise.` } : { cadet: d.emptyAt >= DAY.from && d.emptyAt < SUN.set ? "The lights went out in the day." : "The lights went out in the night.", recruit: `Dark at ${clock(d.emptyAt)}: the battery ran out.`, operative: `Empty at ${clock(d.emptyAt)}.` }, tier) };
     }
     const change = bestChange(m, ch);
     if (change) {
@@ -462,7 +531,8 @@
         tip.text = T(k[0] === "s" ? { cadet: `Move ${it} out of the mast's shadow.`, recruit: `Move ${it} away from the mast, out of its shadow.`, operative: `${cap(it)}: the open spot.` } : k[0] === "t" ? tiltTo(v, ch[k], it) : { cadet: `Turn ${it} ${T(turn(v), "cadet")}.`, recruit: `Turn ${it} to ${T(turn(v), "recruit")}.`, operative: `${cap(it)}: ${T(turn(v), "operative")}.` }, tier);
       }
       if (!words && r.setting === "sun") tip.text = T(k === "shade" ? { cadet: "Move it out of the shadow.", recruit: "Move the panel out of the shadow.", operative: "Unshade it." } : k === "sky" ? { cadet: "Test it on a sunny day.", recruit: "Test it under a clear sky.", operative: "Clear sky (× 1)." } : k === "tilt" ? tiltTo(v, ch.tilt, "it") : { cadet: `Turn it ${T(turn(v), "cadet")}.`, recruit: `Turn it to ${T(turn(v), "recruit")}.`, operative: `Turn it to ${T(turn(v), "operative")}.` }, tier);
-      if (!words && k === "battery") tip.text = T({ cadet: wh(BATTERIES[v]) > r.wh ? "Try a bigger battery." : "Try a smaller battery.", recruit: `Try the ${low(T(BATTERIES[v].n, tier))} (${wh(BATTERIES[v])} Wh, ${BATTERIES[v].kg} kg).`, operative: `${wh(BATTERIES[v])} Wh instead (${BATTERIES[v].kg} kg).` }, tier);
+      if (!words && r.setting === "day") tip.text = T(k === "battery" ? (wh(BATTERIES[v]) > r.wh ? { cadet: "Try the bigger batteries.", recruit: `Try ${low(T(BATTERIES[v].n, "recruit"))}: ${num(wh(BATTERIES[v]))} Wh, room to save more of the sun.`, operative: `${num(wh(BATTERIES[v]))} Wh of storage instead of ${num(r.wh)}.` } : { cadet: "Try the smaller battery.", recruit: `Try ${low(T(BATTERIES[v].n, "recruit"))}.`, operative: `${num(wh(BATTERIES[v]))} Wh instead.` }) : k === "sky" ? { cadet: "Try it on a sunny day.", recruit: "Try a clear day: clouds cut what the panels make.", operative: "Clear sky (× 1)." } : k === "tilt" ? tiltTo(v, ch.tilt, "the panels") : k === "face" ? { cadet: `Turn the panels ${T(turn(v), "cadet")}.`, recruit: `Turn the panels to ${T(turn(v), "recruit")}.`, operative: `The panels: ${T(turn(v), "operative")}.` } : { cadet: "Change one thing, then test again.", recruit: "Change one thing, then test again.", operative: "Change one variable and test again." }, tier);
+      else if (!words && k === "battery") tip.text = T({ cadet: wh(BATTERIES[v]) > r.wh ? "Try a bigger battery." : "Try a smaller battery.", recruit: `Try the ${low(T(BATTERIES[v].n, tier))} (${wh(BATTERIES[v])} Wh, ${BATTERIES[v].kg} kg).`, operative: `${wh(BATTERIES[v])} Wh instead (${BATTERIES[v].kg} kg).` }, tier);
     } else tip = { text: T({ cadet: "You got it! Try another setup to see what changes.", recruit: "That's the best here. Change one thing to see what it does.", operative: "Optimal among these choices. Vary one thing to test the model." }, tier), change: null };
     return { headline, items, tip, result: r };
   }
@@ -493,6 +563,7 @@
       },
       lastsTillSunrise: { options: (m, tier) => yesNo(tier), answer: (m, ch) => (nightRun(ch).lasts ? "yes" : "no") },
       chargedBy: { options: (m, tier) => yesNo(tier), answer: (m, ch) => (roofRun(m, ch).wh >= m.goal.wh ? "yes" : "no"), close: (m, ch) => Math.abs(roofRun(m, ch).wh - m.goal.wh) < 5 },
+      lastsDay: { options: (m, tier) => yesNo(tier), answer: (m, ch) => (solarDay(ch).lasts ? "yes" : "no"), close: (m, ch) => { const r = solarDay(ch); return r.lasts ? r.low < 5 : r.day.darkHours < 0.25; } },
     },
     goal: {
       lit: { met: (m, r) => !r.short && r.bright >= 1 },
@@ -502,6 +573,7 @@
       chargedBy: { met: (m, r) => r.wh >= m.goal.wh },
       batteryLasts: { met: (m, r) => r.hours >= m.goal.hours },
       lastsNight: { met: (m, r) => r.lasts && r.essentials },
+      lastsDay: { met: (m, r) => r.lasts },
     },
     explain: report,
   };
@@ -512,7 +584,7 @@
     resistance: (n) => R(prepare(n)), solve, find, eyeCircuit, eye,
     BATTERIES, DEVICES, wh, runtime, loadWatts,
     E12, STANDARD, RATINGS, ledResistor, batteryLife,
-    SUN, SKIES, MAST, LOW_SUN, SHADE, PANEL_W, STEP, sun, facing, panelPower, energy, day,
+    SUN, SKIES, MAST, LOW_SUN, SHADE, PANEL_W, STEP, sun, facing, panelPower, energy, day, DAY, solarDay,
     GRIDLOCK, lineCurrent, sensed,
     SETTINGS, SLOT, MISSION, report, score, bestChange, T,
   };

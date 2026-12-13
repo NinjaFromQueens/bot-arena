@@ -33,6 +33,7 @@
     roof: [{ cadet: "Start the morning!", recruit: "Run the morning", operative: "Run 6:00 to 9:00" }, "Watch the sun come up from 6:00 to 9:00 and see how much the battery charges. Make your prediction first."],
     battery: [{ cadet: "Hook it up!", recruit: "Hook it up", operative: "Start the timer" }, "Clip the battery on and start Torque's timer. Make your prediction first."],
     night: [{ cadet: "Start the night!", recruit: "Run the night", operative: "Run 18:00 to 6:00" }, "Run the night from 18:00 to sunrise and watch June's battery log. Make your prediction first."],
+    day: [{ cadet: "Start the day!", recruit: "Run the day", operative: "Run 6:00 to 6:00" }, "Run a whole day, from sunrise to the next sunrise, and watch June's battery log. Make your prediction first."],
   };
   const sound = {
     place: () => S.play("sfx_rep_clunk", { synth: "thud", vol: 0.5 }),
@@ -125,7 +126,7 @@
       ORDER.filter((mid) => M[mid].lesson === lid).forEach((mid) => {
         const m = M[mid], done = !!(prog[mid] && prog[mid].goal);
         const card = el("a", "print"); card.href = link(mid); card.setAttribute("data-tip", `Open ${T(m.title)}.`);
-        const pc = el("div", "pic"); pc.appendChild(onRoof(m) ? sunIcon(m) : m.setting === "battery" || m.setting === "night" ? nightIcon(m) : icon(isBench(m) ? 0 : 4));
+        const pc = el("div", "pic"); pc.appendChild(onRoof(m) ? sunIcon(m) : m.setting === "battery" || m.setting === "night" ? nightIcon(m) : m.setting === "day" ? dayIcon(m) : icon(isBench(m) ? 0 : 4));
         card.append(pc, el("span", "kick", kicker(m, true)), el("h3", "", T(m.title)), el("p", "", Missions.text(m, "brief", tier())), el("span", "st", done ? "✓ Done" : prog[mid] ? `${prog[mid].tries} ${prog[mid].tries === 1 ? "try" : "tries"}` : "Not tried yet"), el("span", "btn go" + (done ? " ghost" : ""), done ? "Do it again" : "Start"));
         if (done) card.appendChild(el("span", "solved", "DONE"));
         grid.appendChild(card);
@@ -533,7 +534,7 @@
   // (sky: the sky's top right instead, for the rooftop on a phone, where the roof's corner holds panel 2's open spot)
   const stampAt = (bench, svgEl, sc, sky) => { const b = bench.getBoundingClientRect(), v = svgEl.getBoundingClientRect(), k = v.width / sc.W; return sky ? { top: Math.round(v.top - b.top + 8 * k), right: Math.round(b.right - v.right + 8 * k) } : { top: Math.round(v.top - b.top + (sc.nearY - sc.roof.V.height + 12) * k), left: Math.round(v.left - b.left + 16 * k) }; }; // (an <svg> has no offsetTop)
   const FACE = { 90: { cadet: "East", recruit: "East", operative: "East 90°" }, 180: { cadet: "South", recruit: "South", operative: "South 180°" }, 270: { cadet: "West", recruit: "West", operative: "West 270°" } };
-  const TILT = (v) => (v === 0 ? { cadet: "Flat", recruit: "Flat 0°", operative: "0°" } : v === 90 ? { cadet: "Straight up", recruit: "Upright 90°", operative: "90°" } : { cadet: "Tilted", recruit: `${v}°`, operative: `${v}°` });
+  const TILT = (v) => (v === 0 ? { cadet: "Flat", recruit: "Flat 0°", operative: "0°" } : v === 90 ? { cadet: "Straight up", recruit: "Upright 90°", operative: "90°" } : { cadet: v < 45 ? "A little tilted" : v > 45 ? "Very tilted" : "Tilted", recruit: `${v}°`, operative: `${v}°` }); // the day bench has two in-between tilts
   const faceTip = (v, who) => `Turn ${who} to face ${{ 90: "east, toward the sunrise", 180: "south", 270: "west, toward the sunset" }[v] || v + "°"}.`;
   const tiltTip = (v, who) => (v === 0 ? `Lay ${who} flat, facing straight up.` : v === 90 ? `Stand ${who} straight up (90°).` : `Tilt ${who} up ${v}° from flat.`);
   // one row of choices: a label and its buttons; sync(current, busy) marks the picked one
@@ -959,6 +960,137 @@
     return { render, play, reset() { bench.classList.remove("lightsout"); }, resize: build };
   }
 
+  // ---- a whole day (lesson E6): the sky over the rooftop, the Workshop's lamps on the battery, and June's log from
+  // sunrise to the next sunrise, with the power in and out under it (sunsky.js and batterylog.js draw; power.js decides) ----
+  const DAYSC = { wide: { W: 720, band: 120, side: 140, log: 360 }, narrow: { W: 480, band: 108, row: 112, log: 386 } };
+  const DAY_TICK = 3, DAY_MS = 10000; // a tick every 3 hours; the whole day in 10 s
+  function dayView(ctx) {
+    const { m, st, bench } = ctx, A = m.allow || {}, cadet = tier() === "cadet", D = P.DAY;
+    const pick = (k) => (v) => { if (st.ch[k] !== v && ctx.edit({ [k]: v })) { sound.place(); render(); } };
+    const ctrls = el("div", "batctl");
+    let bBtns = [];
+    const bats = A.battery || [];
+    if (bats.length) {
+      const bRow = el("div", "grp"), bBox = el("div", "wiring choices"); bBox.setAttribute("role", "group"); bBox.setAttribute("aria-label", "Battery");
+      bRow.append(el("span", "lbl", T({ cadet: "Battery", recruit: "Battery", operative: "Storage" })), bBox);
+      bBtns = bats.map((i) => {
+        const b = P.BATTERIES[i], bt = btn("", `Use the ${b.n.recruit.toLowerCase()}: it holds ${P.wh(b).toLocaleString("en-US")} Wh and weighs ${b.kg} kg. Either way the day starts with ${D.start} Wh in it.`, () => pick("battery")(i), "btn ghost bpick");
+        const tx = el("span", "ct"); tx.append(el("b", "", T(b.n).replace(/ \(.*\)$/, "")), el("small", "", cadet ? (P.wh(b) > 600 ? "holds more" : "holds less") : `${P.wh(b).toLocaleString("en-US")} Wh · ${b.kg} kg`));
+        bt.append(batIcon(i), tx); bBox.appendChild(bt); return bt;
+      });
+      ctrls.appendChild(bRow);
+    }
+    const rows = [];
+    if (A.face) rows.push(["face", choiceRow({ cadet: "Point them", recruit: "Panels face", operative: "Azimuth" }, A.face, (v) => FACE[v], (v) => faceTip(v, "both panels"), pick("face"))]);
+    if (A.tilt) rows.push(["tilt", choiceRow({ cadet: "Tilt", recruit: "Tilt", operative: "Tilt" }, A.tilt, TILT, (v) => tiltTip(v, "both panels"), pick("tilt"))]);
+    if (A.sky) rows.push(["sky", choiceRow({ cadet: "Sky", recruit: "Sky", operative: "Sky" }, A.sky, (v) => P.SKIES[v].n, (v) => `Run the day under ${["a clear sky", "thin clouds (half the light gets through)", "thick clouds (a fifth of the light gets through)"][v]}.`, pick("sky"))]);
+    const rowBox = el("div", "ctrls sunctl"); rows.forEach(([, r]) => rowBox.appendChild(r.el)); ctrls.appendChild(rowBox);
+    const note = el("p", "flatnote");
+    const svgEl = sv("svg", { class: "scene dayscene", role: "img" });
+    bench.append(ctrls, note, svgEl);
+    let mode = null, L, logY, band, lg = null, axisNow = 0, sideG, lamps, bat, batName, batWh, cable, lead;
+    const past = []; // earlier days, newest first
+    const choiceNow = () => Missions.choice(m, st.ch);
+    const axisFor = (n) => Math.max(n.cap, ...past.slice(0, 4).map((p) => p.cap));
+    function makeLog(axis) {
+      if (lg) lg.el.remove();
+      axisNow = axis;
+      const wide = mode === "wide", x = wide ? L.side : 8;
+      lg = BL.log(svgEl, { x, y: logY, w: L.W - x - 8, h: L.log, cap: axis, words: T, cadet, numbers: true, from: D.from, hours: D.hours, strip: 58, stripMax: 200, title: wide ? null : T({ cadet: "JUNE'S LOG", recruit: "JUNE'S LOG · A WHOLE DAY", operative: "LOG · 6:00–6:00" }) });
+    }
+    function build() {
+      const md = sceneFor(bench); if (md === mode) return false; mode = md;
+      L = DAYSC[md]; const wide = md === "wide";
+      logY = L.band + (wide ? 10 : L.row + 10);
+      const H = logY + L.log + 6;
+      svgEl.innerHTML = ""; svgEl.setAttribute("viewBox", `0 0 ${L.W} ${H}`); BL.glows(svgEl); lg = null;
+      const clip = sv("clipPath", { id: "day-clip" }, sv("defs", {}, svgEl)); sv("rect", { x: 0, y: 0, width: L.W, height: H, rx: 10 }, clip);
+      const root = sv("g", { "clip-path": "url(#day-clip)" }, svgEl);
+      sv("rect", { x: 0, y: 0, width: L.W, height: H, class: "benchroom" }, root);
+      band = SKY.band(root, { x: 0, y: 0, w: L.W, h: L.band, words: T, labels: wide ? "full" : "few" });
+      root.appendChild(band.aimLayer);
+      // the Workshop below the roof: its four lamps, the battery that runs them, and the cable down from the panels
+      sideG = sv("g", { class: "dayside" }, root);
+      const lx = wide ? L.side / 2 : 74, ly = wide ? logY + 92 : L.band + 52, bx = wide ? L.side / 2 : 214, by = wide ? logY + 258 : L.band + L.row - 8;
+      if (wide) sv("text", { x: 14, y: logY + 24, class: "mtitle" }, sideG).textContent = T({ cadet: "THE WORKSHOP", recruit: "THE WORKSHOP", operative: "LOAD · 44 W" });
+      cable = sv("path", { class: "solarcable" }, sideG); lead = sv("path", { class: "bl-lead minus" }, sideG);
+      sideG.__at = { lx, ly, bx, by, wide };
+      lamps = BL.device(sideG, "lamp", { x: lx, y: ly, s: wide ? 0.95 : 0.78, n: 4 });
+      batName = sv("text", { x: wide ? bx : bx + 74, y: wide ? by + 22 : by - 46, class: "devlbl" + (wide ? "" : " start") }, sideG);
+      batWh = sv("text", { x: wide ? bx : bx + 74, y: wide ? by + 46 : by - 22, class: "mread small" + (wide ? "" : " start") }, sideG);
+      return true;
+    }
+    build();
+    function drawBattery(n, level) {
+      const a = sideG.__at, i = st.ch.battery == null ? 1 : st.ch.battery, two = i === 2;
+      if (bat) bat.el.remove();
+      bat = BL.battery(sideG, i, { x: a.bx, y: a.by, s: (two ? 0.5 : 0.9) * (a.wide ? 1 : 0.72), level });
+      sideG.insertBefore(bat.el, lead.nextSibling);
+      const [px, py] = bat.plus, [mx, my] = bat.minus;
+      lead.setAttribute("d", `M${mx.toFixed(1)} ${my.toFixed(1)} C${mx.toFixed(1)} ${(my - 50).toFixed(1)} ${a.lx.toFixed(1)} ${(a.ly + 70).toFixed(1)} ${a.lx.toFixed(1)} ${(a.ly + 22).toFixed(1)}`);
+      cable.setAttribute("d", a.wide ? `M${L.side - 18} ${L.band} V${(py - 40).toFixed(1)} Q${L.side - 18} ${py - 14} ${px.toFixed(1)} ${py.toFixed(1)}` : `M${(a.bx + 40).toFixed(1)} ${L.band} V${(py - 30).toFixed(1)} Q${(a.bx + 40).toFixed(1)} ${py - 8} ${px.toFixed(1)} ${py.toFixed(1)}`);
+      batName.textContent = T(P.BATTERIES[i].n).replace(/ \(.*\)$/, "");
+    }
+    const inDark = (n, t) => n.dark.some(([a, b]) => t > a + 1e-9 && t < b - 1e-9);
+    const stepAt = (n, t) => n.flow[Math.min(n.flow.length - 1, Math.max(0, Math.floor(t / P.STEP - 1e-9)))];
+    function frameAt(n, t, done) { // everything at t hours after sunrise
+      const hour = (D.from + t) % 24, sky = st.ch.sky || 0, c = BL.at(n, t), s = stepAt(n, t), lit = !inDark(n, t);
+      band.set(hour, sky);
+      band.aims([{ tilt: st.ch.tilt, face: st.ch.face, label: T({ cadet: "panels", recruit: "panels", operative: "normal" }) }], t > 0 && P.sun(hour).up);
+      lg.draw(n, t, done);
+      bat.set(c / n.cap); batWh.textContent = cadet ? "" : `${Math.round(c).toLocaleString("en-US")} Wh`;
+      lamps.set(lit); bench.classList.toggle("lightsout", !lit);
+      cable.classList.toggle("on", t > 0 && s && s[1] > s[2] && s[3] < n.cap - 1e-9); // the sun is charging it
+    }
+    function render(res = st.ran ? st.last : null) {
+      bBtns.forEach((b, k) => { b.setAttribute("aria-pressed", bats[k] === st.ch.battery); b.disabled = st.busy; });
+      rows.forEach(([k, r]) => r.sync(st.ch[k], st.busy));
+      note.textContent = st.ch.tilt === 0 && A.face ? T(FLAT_NOTE) : "";
+      const n = BL.day(choiceNow());
+      const axis = axisFor(n); if (!lg || axis !== axisNow) makeLog(axis);
+      svgEl.setAttribute("aria-label", `${T({ cadet: "The sky, the Workshop's lamps on the battery, and June's battery log for a whole day.", recruit: "The sky over the rooftop, the Workshop's lamps on the battery, and June's battery log from sunrise to the next sunrise.", operative: "Sky, load and battery log, 6:00 to 6:00." })} ${T(P.BATTERIES[st.ch.battery].n)}, ${D.start} Wh at sunrise.`);
+      drawBattery(n, D.start / n.cap);
+      if (res) { lg.ghosts(past.slice(1, 4)); frameAt(n, D.hours, true); }
+      else { lg.ghosts(past.slice(0, 3)); lg.clear(); frameAt(n, 0, false); }
+    }
+    async function play(r) {
+      svgEl.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
+      const n = BL.day(choiceNow());
+      past.unshift(n); past.length = Math.min(past.length, 4);
+      const axis = axisFor(n); if (axis !== axisNow) { makeLog(axis); drawBattery(n, D.start / n.cap); }
+      lg.ghosts(past.slice(1, 4)); lg.clear();
+      sound.clip(); await wait(RM ? 60 : 400); sound.hum();
+      let tick = 0, wasDark = false;
+      await new Promise((done) => {
+        const t0 = performance.now(), dur = RM ? 0 : DAY_MS;
+        const step = (now) => {
+          const k = dur ? Math.min(1, (now - t0) / dur) : 1, t = D.hours * k, dark = inDark(n, t);
+          frameAt(n, t, false);
+          if (dark !== wasDark) { wasDark = dark; if (dark) { sound.stop(); sound.bad(); } else if (k < 1) sound.hum(); }
+          if (Math.floor(t / DAY_TICK) > tick) { tick = Math.floor(t / DAY_TICK); S.synth("tick"); }
+          if (k < 1) requestAnimationFrame(step); else done();
+        };
+        requestAnimationFrame(step);
+      });
+      frameAt(n, D.hours, true);
+      if (r.lasts) { sound.hum(); setTimeout(sound.good, 250); }
+      const b = bench.getBoundingClientRect(), v = svgEl.getBoundingClientRect(), k = v.width / L.W;
+      const at = { top: Math.round(v.top - b.top + (lg.py0 + 4) * k), right: Math.round(b.right - v.right + 44 * k) };
+      const when = BL.clock(n.emptyAfter, D.from);
+      return { tone: r.lasts ? "good" : "bad", high: true, at, text: r.lasts ? T({ cadet: "WE MADE IT!", recruit: "SUNRISE ✓", operative: "24 H ✓" }) : T({ cadet: "LIGHTS OUT!", recruit: `DARK AT ${when}`, operative: `EMPTY AT ${when}` }) };
+    }
+    return { render, play, reset() { bench.classList.remove("lightsout"); }, resize: build };
+  }
+  // a print's picture: the sky at noon over June's log of the mission's first day
+  function dayIcon(m) {
+    const s = sv("svg", { class: "pl sunicon", viewBox: "0 0 320 180", preserveAspectRatio: "xMidYMid slice", "aria-hidden": "true" });
+    sv("rect", { x: 0, y: 0, width: 320, height: 180, fill: "#1a1512" }, s);
+    const st = m.start || {}, b = SKY.band(s, { x: 0, y: 0, w: 320, h: 50, labels: "few", pad: 14, bare: true });
+    b.set(12, st.sky || 0); s.appendChild(b.aimLayer); b.aims([{ tilt: st.tilt || 0, face: st.face || 180 }], false);
+    const n = BL.day(st), lg = BL.log(s, { x: 4, y: 52, w: 312, h: 126, top: 26, cap: n.cap, words: T, title: " ", from: P.DAY.from, hours: P.DAY.hours });
+    lg.draw(n, P.DAY.hours, true);
+    return s;
+  }
 
   Promise.all([get("/data/missions/index.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
     .then(([mi, assets, gl]) => {
@@ -987,6 +1119,7 @@
       else if (m.setting === "roof") mission(m, roofView);
       else if (m.setting === "battery") mission(m, batteryView);
       else if (m.setting === "night") mission(m, nightView);
+      else if (m.setting === "day") mission(m, dayView);
       else intro("POWER LAB", T(m.title), "This bench is still being built. Pick another from the Power Lab.");
     })
     .catch(() => intro("POWER LAB", "The Power Lab didn't load", "Check your connection and refresh the page."));

@@ -908,6 +908,161 @@
       render(true);
     },
 
+    daylog(card) {
+      const P = window.Power, BL = window.BatteryLog, SKY = window.SunSky, D = P.DAY, WH = P.BATTERIES.map((b) => b.v * b.ah);
+      const num = (x) => Math.round(x).toLocaleString("en-US");
+      const SHORT = [{ cadet: "Small", recruit: "84 Wh", operative: "84 Wh" }, { cadet: "Big", recruit: "600 Wh", operative: "600 Wh" }, { cadet: "Two big", recruit: "1,200 Wh", operative: "1,200 Wh" }];
+      const SKYW = [{ cadet: "sunny", recruit: "clear", operative: "clear" }, { cadet: "a few clouds", recruit: "thin clouds", operative: "thin clouds" }, { cadet: "very cloudy", recruit: "thick clouds", operative: "thick clouds" }];
+      let panels = 2, bat = 1, sky = 1, anim = 0, layout = "", lasted = false;
+      const bats = new Set([bat]), ghosts = []; // earlier days, newest first
+      card.innerHTML = `<h3></h3><p></p><svg class="batsim daysim" role="img"></svg><div class="batleg" aria-live="polite"></div>
+        <div class="daygrid"><div><div class="lbl"></div><div class="chips" data-row="pan"></div></div><div><div class="lbl"></div><div class="chips" data-row="bat"></div></div><div><div class="lbl"></div><div class="chips" data-row="sky"></div></div></div>
+        <div class="fb"><div class="feedback"></div></div>`;
+      card.querySelector("h3").textContent = T({ cadet: "Sun and storage", recruit: "Sun and storage", operative: "Size the system" });
+      card.querySelector("p").textContent = T({ cadet: "Pick the solar panels, the battery and the sky. Will the lights stay on all day and all night?", recruit: "Pick how many solar panels, which battery and the sky. June's log draws a whole day, from sunrise to the next sunrise, with the Workshop's 44 W on the whole time.", operative: "Choose the array size, the storage and the sky. The log runs 6:00 to 6:00 with a constant 44 W load, starting at 72 Wh." });
+      const [lp, lb, ls] = card.querySelectorAll(".daygrid .lbl");
+      lp.textContent = T({ cadet: "Solar panels", recruit: "Solar panels (south, 35°)", operative: "Panels · 100 W, south 35°" });
+      lb.textContent = T({ cadet: "Battery", recruit: "Battery", operative: "Storage" });
+      ls.textContent = T({ cadet: "Sky", recruit: "Sky", operative: "Sky" });
+      const svg = card.querySelector(".daysim"), leg = card.querySelector(".batleg"), fb = card.querySelector(".fb .feedback");
+      const dayOf = (n, b, s) => BL.day({ panels: n, battery: b, sky: s, tilt: 35, face: 180 });
+      const keyOf = () => `${panels}:${bat}:${sky}`;
+      function change(fn) {
+        const before = { panels, bat, sky }, k0 = keyOf();
+        fn();
+        const k1 = keyOf();
+        if (k1 === k0) return;
+        if (!ghosts.some((g) => g.key === k0)) ghosts.unshift({ key: k0, ...before, n: dayOf(before.panels, before.bat, before.sky) });
+        for (let i = ghosts.length - 1; i >= 0; i--) if (ghosts[i].key === k1) ghosts.splice(i, 1);
+        ghosts.length = Math.min(ghosts.length, 3);
+        render(true);
+      }
+      const mk = (row, html, tip, fn) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = html; b.setAttribute("data-tip", tip); b.onclick = () => { E.Sound.play("click"); change(fn); }; card.querySelector(`[data-row="${row}"]`).appendChild(b); return b; };
+      const panBtns = [1, 2, 3].map((k) => mk("pan", `${k}<em>${k * 100} W</em>`, `Put ${k} solar panel${k > 1 ? "s" : ""} on the roof, facing south at 35°: ${k * 100} W in full sun.`, () => { panels = k; }));
+      const batBtns = P.BATTERIES.map((b, k) => mk("bat", `${esc(T(b.n).replace(/ \(.*\)$/, ""))}<em>${num(WH[k])} Wh · ${b.kg} kg</em>`, `Use the ${b.n.recruit.toLowerCase()}: ${num(WH[k])} Wh, ${b.kg} kg. The day starts with ${Math.min(D.start, WH[k])} Wh in it.`, () => { bat = k; bats.add(k); }));
+      const skyBtns = P.SKIES.map((s, k) => mk("sky", esc(T(s.n)), `A whole day under ${["a clear sky", "thin clouds: half the light gets through", "thick clouds: a fifth of the light gets through"][k]}.`, () => { sky = k; }));
+      // the scene: the sky over the roof, the panels, the Workshop's lamps on the battery, and June's log for the day
+      const LAY = {
+        wide: { W: 640, H: 486, band: 96, side: 124, log: [124, 104, 510, 376], pan: [20, 128], lamp: [62, 232], bat: [62, 392], lab: [62, 414] },
+        narrow: { W: 420, H: 572, band: 86, side: 0, log: [4, 190, 412, 378], pan: [14, 106], lamp: [128, 140], bat: [262, 178], lab: [340, 138] },
+      };
+      const pick = () => (window.innerWidth < 640 ? "narrow" : "wide");
+      const NS = "http://www.w3.org/2000/svg";
+      const sv = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
+      function scene(n, axis) {
+        layout = pick();
+        const L = LAY[layout], wide = layout === "wide";
+        svg.innerHTML = ""; delete svg.__bl;
+        svg.setAttribute("viewBox", `0 0 ${L.W} ${L.H}`);
+        const clip = sv("clipPath", { id: "daysim-clip" }, sv("defs", {}, svg));
+        sv("rect", { x: 0, y: 0, width: L.W, height: L.H, rx: 12 }, clip);
+        const root = sv("g", { "clip-path": "url(#daysim-clip)" }, svg);
+        sv("rect", { x: 0, y: 0, width: L.W, height: L.H, class: "floor" }, root);
+        const band = SKY.band(root, { x: 0, y: 0, w: L.W, h: L.band, words: T, labels: "few" });
+        root.appendChild(band.aimLayer);
+        // the panels on the roof (drawn small, lit by the sun), the cable down, the lamps and the battery
+        const [px0, py0] = L.pan, pg = sv("g", {}, root), cells = [];
+        sv("text", { x: px0, y: py0 - 4, class: "rt" }, root).textContent = T({ cadet: "ON THE ROOF", recruit: "ON THE ROOF", operative: "ARRAY" });
+        for (let k = 0; k < panels; k++) {
+          const x = px0 + k * 32, y = py0 + 6;
+          sv("path", { d: `M${x} ${y + 18} L${x + 8} ${y} H${x + 34 - 8} L${x + 26} ${y + 18} Z`, class: "dpanel" }, pg);
+          cells.push(sv("path", { d: `M${x + 3} ${y + 15} L${x + 9} ${y + 3} H${x + 22} L${x + 23} ${y + 15} Z`, class: "dcell" }, pg));
+        }
+        const batt = BL.battery(root, bat, { x: L.bat[0], y: L.bat[1], s: (bat === 2 ? 0.46 : bat === 1 ? 0.78 : 1) * (wide ? 1 : 0.8) });
+        const [bpx, bpy] = batt.plus, [bmx, bmy] = batt.minus, ex = px0 + panels * 32 - 4, ey = py0 + 24, xl = 7;
+        // wide: the cable runs down the column's left edge to the + end, so it never crosses the lamps or the minus lead
+        const cable = sv("path", { d: wide ? `M${px0 + 6} ${ey} Q${xl} ${ey} ${xl} ${ey + 20} V${bpy - 34} C${xl} ${bpy - 14} ${bpx} ${bpy - 22} ${bpx} ${bpy}` : `M${ex} ${ey} C${ex + 34} ${py0 + 60} ${bpx} ${bpy - 60} ${bpx} ${bpy}`, class: "solarcable" }, root);
+        const lamps = BL.device(root, "lamp", { x: L.lamp[0], y: L.lamp[1], s: wide ? 0.88 : 0.72, n: 4 });
+        sv("path", { d: `M${bmx} ${bmy} C${bmx} ${bmy - 40} ${L.lamp[0]} ${L.lamp[1] + 70} ${L.lamp[0]} ${L.lamp[1] + 20}`, class: "bl-lead minus" }, root);
+        const [tx, ty] = L.lab, anchor = wide ? "" : " start", name = T(P.BATTERIES[bat].n).replace(/ \(.*\)$/, "");
+        const nameT = sv("text", { x: tx, y: ty, class: "blab" + anchor }, root);
+        (wide ? [name] : name.split(/ (?=\S+$)/)).forEach((w, k) => (sv("tspan", { x: tx, dy: k ? 15 : 0 }, nameT).textContent = w)); // a phone has room for one word a line
+        const whT = sv("text", { x: tx, y: ty + (wide ? 20 : 34), class: "blab wh" + anchor }, root);
+        const [lx, ly, lw, lh] = L.log;
+        const log = BL.log(root, { x: lx, y: ly, w: lw, h: lh, cap: axis, words: T, cadet: tier === "cadet", numbers: true, from: D.from, hours: D.hours, strip: 56, stripMax: 300, title: wide ? null : T({ cadet: "JUNE'S LOG", recruit: "JUNE'S LOG · A WHOLE DAY", operative: "LOG · 6:00–6:00" }) });
+        log.ghosts(ghosts.map((g) => g.n));
+        const dim = sv("rect", { x: 0, y: L.band, width: wide ? L.side : L.W, height: wide ? L.H - L.band : L.log[1] - L.band, class: "lightsout" }, root);
+        const inDark = (t) => n.dark.some(([a, b]) => t > a + 1e-9 && t < b - 1e-9);
+        return {
+          at(t, done) {
+            const hour = (D.from + t) % 24, s = n.flow[Math.min(n.flow.length - 1, Math.max(0, Math.floor(t / P.STEP - 1e-9)))], c = BL.at(n, t), lit = !inDark(t);
+            band.set(hour, sky); band.aims([{ tilt: 35, face: 180, label: T({ cadet: "panels", recruit: "panels", operative: "normal" }) }], false);
+            log.draw(n, t, done);
+            batt.set(c / n.cap); whT.textContent = tier === "cadet" ? "" : `${num(c)} Wh`;
+            lamps.set(lit); dim.classList.toggle("on", !lit);
+            const glow = s ? Math.min(1, s[1] / (100 * panels)) : 0;
+            cells.forEach((el) => el.style.setProperty("--lit", glow.toFixed(2)));
+            cable.classList.toggle("on", t > 0 && !!s && s[1] > s[2] && s[3] < n.cap - 1e-9);
+          },
+        };
+      }
+      const line = (g, x) => `${g.panels} ${T({ cadet: g.panels > 1 ? "panels" : "panel", recruit: g.panels > 1 ? "panels" : "panel", operative: "× 100 W" })} · ${T(SHORT[g.bat])} · ${T(SKYW[g.sky])}: ${x.lasts ? T({ cadet: "made it", recruit: `${num(x.left)} Wh left`, operative: `${num(x.left)} Wh left` }) : T({ cadet: `dark at ${BL.clock(x.emptyAfter, D.from)}`, recruit: `dark at ${BL.clock(x.emptyAfter, D.from)}`, operative: `empty at ${BL.clock(x.emptyAfter, D.from)}` })}`;
+      function legend(n) {
+        leg.innerHTML = [`<span class="now"><i></i>${esc(T({ cadet: "Now", recruit: "Now", operative: "Now" }))}: ${esc(line({ panels, bat, sky }, n))}</span>`].concat(ghosts.map((g, i) => `<span class="g${i}"><i></i>${esc(line(g, g.n))}</span>`)).join("");
+      }
+      function say(n) {
+        const r = n.run, out = r.out, night = r.night, when = n.emptyAfter == null ? "" : BL.clock(n.emptyAfter, D.from), full = n.fullAfter == null ? "" : BL.clock(n.fullAfter, D.from);
+        let cls, head, body;
+        if (n.lasts) {
+          cls = "good";
+          head = T({ cadet: "The lights stay on all day and all night!", recruit: "It lasts until sunrise.", operative: `It lasts: ${num(n.left)} Wh at 6:00.` });
+          body = T({
+            cadet: n.wasted >= 20 ? "The battery even filled up, and some sunshine was left over." : "The battery saved enough sunshine for the night.",
+            recruit: `The panels made ${num(n.inWh)} Wh, and the Workshop used ${num(out)}. At sunset the battery held ${num(r.sunset)} Wh, enough for the ${num(night)} Wh night: ${num(n.left)} Wh left at 6:00.${n.wasted >= 20 ? ` It was full at ${full}, so ${num(n.wasted)} Wh of sun went to waste.` : ""}`,
+            operative: `E in ${num(n.inWh)} Wh ≥ E out ${num(out)} Wh; storage at 18:00 ${num(r.sunset)} Wh ≥ ${num(night)} Wh for the night.${n.wasted >= 20 ? ` Full at ${full}: ${num(n.wasted)} Wh curtailed.` : ""}`,
+          });
+        } else {
+          cls = "bad";
+          head = T({ cadet: "The lights go out!", recruit: `Dark at ${when}.`, operative: `Empty at ${when}.` });
+          const small = WH[bat] < night, short = n.inWh < out;
+          body = short ? T({
+            cadet: "The panels didn't catch enough sunshine for a whole day. Add panels, or try a sunnier day.",
+            recruit: `The panels made only ${num(n.inWh)} Wh, but the Workshop uses ${r.watts} W × 24 hours = ${num(out)} Wh. No battery can fix that: it stores energy, it doesn't make any. Add panels.`,
+            operative: `E in ${num(n.inWh)} Wh < E out ${num(out)} Wh: a deficit of ${num(out - n.inWh)} Wh. Storage can't close an energy gap; add generation.`,
+          }) : small ? T({
+            cadet: "The small battery fills up fast, and then the extra sunshine is wasted. It can't hold enough for the night.",
+            recruit: `The panels made ${num(n.inWh)} Wh, plenty for the day. But the ${num(WH[bat])} Wh battery was full at ${full} and ${num(n.wasted)} Wh went to waste. The night needs ${num(night)} Wh, and it can't hold that much.`,
+            operative: `Generation is fine (${num(n.inWh)} Wh), but ${num(WH[bat])} Wh of storage can't carry a ${num(night)} Wh night: full at ${full}, ${num(n.wasted)} Wh lost.`,
+          }) : T({
+            cadet: "The battery ran out before the sun could catch up.",
+            recruit: `The panels made ${num(n.inWh)} Wh, but the battery ran out at ${when}, before they caught up.`,
+            operative: `E in ${num(n.inWh)} Wh, but storage hit zero at ${when}.`,
+          });
+        }
+        const more = !lasted ? T({ cadet: "Change the panels, the battery or the sky until the lights last all day and all night!", recruit: "Find a setup that stays lit until the next sunrise.", operative: "Find a configuration that lasts the full 24 h." })
+          : bats.size < 2 ? T({ cadet: "Now try a different battery!", recruit: "Now try a different battery with the same panels and sky.", operative: "Now vary the storage and hold the rest." })
+          : T({ cadet: "On a cloudy day, how many panels do you need?", recruit: "Under thin clouds, how many panels does it take? And which battery wastes the least sun?", operative: "Find the smallest array and storage that survive thin clouds." });
+        fb.className = "feedback " + cls;
+        fb.innerHTML = `<b>${esc(head)}</b> ${esc(body)} <i>${esc(more)}</i>`;
+      }
+      function render(animate) {
+        if (anim) { cancelAnimationFrame(anim); anim = 0; }
+        const n = dayOf(panels, bat, sky);
+        if (n.lasts) lasted = true;
+        panBtns.forEach((b, k) => b.setAttribute("aria-pressed", k + 1 === panels));
+        batBtns.forEach((b, k) => b.setAttribute("aria-pressed", k === bat));
+        skyBtns.forEach((b, k) => b.setAttribute("aria-pressed", k === sky));
+        const axis = Math.max(WH[bat], ...ghosts.map((g) => WH[g.bat]));
+        const sc = scene(n, axis);
+        svg.setAttribute("aria-label", `${panels} solar panel${panels > 1 ? "s" : ""}, ${T(P.BATTERIES[bat].n)}, ${T(SKYW[sky])}: ${n.lasts ? `it lasts until sunrise, ${num(n.left)} Wh left` : `dark at ${BL.clock(n.emptyAfter, D.from)}`}.`);
+        legend(n); say(n);
+        setNext(lasted && bats.size >= 2);
+        if (!animate || E.RM) { sc.at(D.hours, true); return; }
+        const t0 = performance.now(), secs = 3;
+        const tick = (now) => {
+          if (!card.isConnected) return;
+          const k = Math.min(1, (now - t0) / 1000 / secs);
+          sc.at(k * D.hours, k >= 1);
+          anim = k < 1 ? requestAnimationFrame(tick) : 0;
+        };
+        sc.at(0, false);
+        anim = requestAnimationFrame(tick);
+      }
+      const onResize = () => { if (!card.isConnected) return window.removeEventListener("resize", onResize); if (pick() !== layout) render(false); };
+      window.addEventListener("resize", onResize);
+      render(true);
+    },
+
     budget(card) {
       const bot = { name: "MINE", body: 1, sensor: 0, brain: 2, tool: 1, color: 0 };
       let touched = false;

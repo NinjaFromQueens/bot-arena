@@ -21,5 +21,6 @@
   "series-parallel",
   "resistors",
   "solar",
-  "batteries"
+  "batteries",
+  "solar-battery"
 ]

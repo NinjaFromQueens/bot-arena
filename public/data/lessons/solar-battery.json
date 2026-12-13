@@ -1,0 +1,118 @@
+{
+  "id": "solar-battery",
+  "title": "Solar plus battery",
+  "about": {
+    "cadet": "How solar panels and a battery work together to keep the lights on all day and all night.",
+    "recruit": "A whole day's energy budget: enough panels for the day, a big enough battery for the night, and why a full battery wastes sun.",
+    "operative": "Daily energy balance (E in ≥ E out over 24 h), sizing storage for the night, and curtailment once the battery is full."
+  },
+  "page": {
+    "slug": "solar-panels-and-batteries-together",
+    "title": "How do solar panels and a battery keep the lights on all night?",
+    "answer": "Solar panels only make power while the sun is up, so a battery stores some of it for the night. Over a day, the panels must make at least what everything uses in 24 hours, and the battery must hold the whole night's share by sunset. Once the battery is full, extra sunshine is wasted.",
+    "summary": "How solar panels and a battery work together: a whole day's energy budget, storing enough for the night, and why a full battery wastes sun. Free lesson."
+  },
+  "track": "power",
+  "episode": 2,
+  "core": true,
+  "minutes": 5,
+  "standards": [],
+  "steps": [
+    {
+      "type": "story",
+      "where": { "cadet": "The Workshop · sunrise", "recruit": "The Workshop · sunrise", "operative": "The Workshop · sunrise" },
+      "lines": [
+        { "who": "june", "face": "excited", "text": { "cadet": "The sun is up, and the lamps are still on! The battery lasted all night.", "recruit": "Sunrise, and the lamps are still on! The bank made it through the night with 72 watt-hours left.", "operative": "Sunrise. The bank made it through the night: 72 Wh left." } },
+        { "who": "torque", "face": "worried", "text": { "cadet": "One night done. But OMNI isn't giving our power back.", "recruit": "One night down. But OMNI isn't turning the power back on. We can't plan one night at a time.", "operative": "One night down. The Grid isn't coming back, so one night at a time won't cut it." } },
+        { "who": "june", "face": "smile", "text": { "cadet": "Then the sun has to fill the battery every day. Enough for the day and the night!", "recruit": "Then the roof has to fill the battery every single day: enough for the day and the whole night.", "operative": "Then the roof has to cover every day: today's load, plus enough stored for tonight." } }
+      ]
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<p class=\"big\">The sun has to pay for the whole day.</p>",
+          "<h3>Day and night</h3>",
+          "<ul><li>The Workshop's lamps and Volt's charger are on all day and all night.</li><li><b>Solar panels</b> only make power while the sun is up.</li><li>So in the daytime, the panels have to make enough for the day <i>and</i> the night.</li></ul>",
+          "<p>One panel isn't enough for the Workshop. Two panels are, on a sunny day.</p>"
+        ],
+        "recruit": [
+          "<p class=\"big\">The panels have to keep up with a whole day.</p>",
+          "<h3>The day's energy budget</h3>",
+          "<p>The Workshop runs 44 W all the time: four lamps, the string lights, Volt's charger and the radio. Over 24 hours that's 44 × 24 = 1,056 <b>watt-hours</b>.</p>",
+          "<ul><li><b>Solar panels</b> only make power while the sun is up, from 6:00 to 18:00, and the most around noon.</li><li>So in 12 hours of daylight, the panels have to make the whole day's 1,056 Wh.</li><li>One panel facing south at 35° makes about 814 Wh on a clear day. That's not enough. Two make 1,628 Wh.</li></ul>"
+        ],
+        "operative": [
+          "<p class=\"big\">Energy in ≥ energy out, over 24 hours.</p>",
+          "<h3>The daily balance</h3>",
+          "<ul><li>Load: 44 W, constant. E out = 44 W × 24 h = 1,056 <b>watt-hours</b> a day.</li><li><b>Solar panels</b> only generate between sunrise (6:00) and sunset (18:00), peaking near noon.</li><li>One 100 W panel at south 35° yields about 814 Wh on a clear autumn day: a deficit of 242 Wh. Two yield 1,628 Wh.</li></ul>",
+          "<p>A deficit drains the battery a little more every day, however big it is. Only more generation (or less load) closes it.</p>"
+        ]
+      }
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<h3>The battery saves sunshine</h3>",
+          "<ul><li>At night the panels make nothing. The <b>battery</b> keeps the lights on.</li><li>So the battery has to fill up in the day, with enough for the whole night.</li><li>A small battery fills up fast. Then the extra sunshine is wasted, and it runs out at night.</li></ul>"
+        ],
+        "recruit": [
+          "<h3>The battery carries the night</h3>",
+          "<p>From sunset at 18:00 to sunrise at 6:00 the panels make nothing. By sunset, the <b>battery</b> has to hold the night's share: 44 W × 12 hours = 528 Wh.</p>",
+          "<ul><li><b>Full is full.</b> Once the battery is full, the panels' extra power has nowhere to go. It's wasted.</li><li>A battery smaller than the night can't make it, however sunny the day. Even with two panels on a clear day, the small 84 Wh one is full before 8:00 and dark by 19:20.</li><li>Mornings matter too. The day starts with what the night left, so the battery has to last until the panels catch up.</li></ul>",
+          "<p>A solar system needs both: enough panels for the day, and a big enough battery for the night.</p>"
+        ],
+        "operative": [
+          "<h3>Sizing the storage</h3>",
+          "<ul><li>Night: 12 h × 44 W = 528 Wh must be stored by 18:00, plus whatever the late-afternoon sun can't cover.</li><li>Storage saturates: once the <b>battery</b> is full, surplus generation is curtailed (wasted). 84 Wh of storage is full by 7:51 and empty at 19:20, even with 1,628 Wh generated.</li><li>Morning: the day starts at the night's leftover, so storage must also bridge the hours before generation exceeds the load.</li></ul>",
+          "<p>Real off-grid systems also size for cloudy days in a row (days of autonomy) and for charging losses. Our model is one day with perfect batteries.</p>"
+        ]
+      }
+    },
+    { "type": "interactive", "kind": "daylog" },
+    {
+      "type": "quiz",
+      "q": { "cadet": "When do solar panels make power?", "recruit": "The Workshop uses 44 W all day and all night. How many watt-hours is that in 24 hours?", "operative": "A 44 W load runs 24 h a day. What's the daily energy, and the share from 18:00 to 6:00?" },
+      "options": { "cadet": ["All day and all night", "Only while the sun is up", "Only at night"], "recruit": ["44 Wh", "528 Wh", "1,056 Wh"], "operative": ["1,056 Wh; 528 Wh at night", "528 Wh; 264 Wh at night", "1,056 Wh; 1,056 Wh at night"] },
+      "answer": { "cadet": 1, "recruit": 2, "operative": 0 },
+      "explain": { "cadet": "Panels need sunlight. At night they make nothing, so the battery keeps everything running.", "recruit": "Watt-hours = watts × hours: 44 × 24 = 1,056 Wh. That's what the panels have to make every day.", "operative": "E = P × t = 44 W × 24 h = 1,056 Wh; the 12 night hours take 44 × 12 = 528 Wh, all from storage." }
+    },
+    {
+      "type": "quiz",
+      "q": { "cadet": "One panel makes less power in a day than the Workshop uses. What happens?", "recruit": "On a clear day, one panel facing south at 35° makes 814 Wh. Is that enough for the Workshop's 1,056 Wh?", "operative": "One 100 W panel (south, 35°) yields 814 Wh on a clear day. Load: 44 W, constant. What's the daily balance?" },
+      "options": { "cadet": ["The lights go out in the night", "The lights stay on", "The battery fills up"], "recruit": ["Yes, with some left over", "No: it's 242 Wh short", "Yes, if the battery is bigger"], "operative": ["−242 Wh: it drains", "+242 Wh: it charges", "0: it breaks even"] },
+      "answer": { "cadet": 0, "recruit": 1, "operative": 0 },
+      "explain": { "cadet": "The panel can't keep up, so the battery runs out in the night. You need more panels.", "recruit": "1,056 − 814 = 242 Wh short. A bigger battery can't fix that: it stores energy, it doesn't make any. With one panel and the bank, it's dark at 2:08. Add a panel.", "operative": "814 − 1,056 = −242 Wh a day. Storage only delays the shortfall: with 600 Wh it's empty at 2:08." }
+    },
+    {
+      "type": "quiz",
+      "q": { "cadet": "The small battery is full before breakfast, and the sun keeps shining. Where does the extra sunshine go?", "recruit": "Two panels make 1,628 Wh on a clear day, far more than the 1,056 Wh used. With the small 84 Wh battery, the lights still go out at 19:20. Why?", "operative": "Two panels yield 1,628 Wh against a 1,056 Wh load, yet with 84 Wh of storage it's dark from 19:20. What limits it?" },
+      "options": { "cadet": ["It's wasted", "Into the battery anyway", "To the next day"], "recruit": ["The battery is full before 8:00 and can't hold the 528 Wh the night needs", "The panels stop working at sunset", "Clouds came in the evening"], "operative": ["Storage: 84 Wh can't carry a 528 Wh night, and the surplus is lost", "Generation: 1,628 Wh is too little", "Power: the panels never reach 44 W"] },
+      "answer": { "cadet": 0, "recruit": 0, "operative": 0 },
+      "explain": { "cadet": "A full battery can't take any more, so the extra sunshine is wasted. Then at night the small battery runs out.", "recruit": "The small battery holds only 84 Wh. It's full at 7:51, and 1,114 Wh of sun goes to waste. The night needs 528 Wh. Pick a bigger battery.", "operative": "Generation exceeds the load, but 84 Wh saturates at 7:51: 1,114 Wh is curtailed, and 84 < 528 Wh for the night." }
+    },
+    {
+      "type": "quiz",
+      "q": { "cadet": "Thick clouds cover the sky all day. What happens to the panels' power?", "recruit": "Thick clouds let only a fifth of the light through. On a clear day two panels make 1,628 Wh. About how much under thick clouds?", "operative": "Under thin clouds (half the light), two panels yield 814 Wh. How many panels with the same aim cover the 1,056 Wh load?" },
+      "options": { "cadet": ["It drops a lot", "It stays the same", "It goes up"], "recruit": ["326 Wh", "814 Wh", "1,628 Wh"], "operative": ["3", "2", "4"] },
+      "answer": { "cadet": 0, "recruit": 0, "operative": 0 },
+      "explain": { "cadet": "Clouds block the sunlight, so the panels make much less. The battery has to stretch further.", "recruit": "1,628 ÷ 5 ≈ 326 Wh: less than a third of the 1,056 Wh the Workshop uses. On a day like that, only less load or more stored energy gets you through.", "operative": "Each panel gives 814 ÷ 2 = 407 Wh: 3 × 407 = 1,221 Wh ≥ 1,056 Wh, and with the 600 Wh bank it lasts the night. Two give only 814 Wh." }
+    },
+    {
+      "type": "story",
+      "where": { "cadet": "The Workshop · sunrise", "recruit": "The Workshop · sunrise", "operative": "The Workshop · sunrise" },
+      "lines": [
+        { "who": "torque", "face": "focused", "text": { "cadet": "Let's test it! Two panels, a battery, and a whole day.", "recruit": "Bench first. Two panels, the bank or two car batteries, and June's log for a whole day.", "operative": "Bench test: two panels, 600 or 1,200 Wh of storage, and a 24-hour log." } },
+        { "who": "june", "face": "smile", "text": { "cadet": "Guess first: will the lights stay on until tomorrow morning?", "recruit": "Make your call first: will it stay lit until tomorrow's sunrise?", "operative": "Predict first: does it last the full 24 hours?" } }
+      ]
+    }
+  ],
+  "missions": ["pwr-bench-day"],
+  "next": {
+    "label": { "cadet": "Test a whole day on Torque's bench", "recruit": "Run a whole day on Torque's bench", "operative": "Run the 24-hour bench" },
+    "mission": "pwr-bench-day",
+    "game": "power"
+  },
+  "card": { "icon": "🌗" }
+}

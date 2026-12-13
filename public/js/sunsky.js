@@ -163,7 +163,7 @@
       puffs.forEach((p, k) => { p.style.display = sky && (sky === 2 || k % 2 === 0) ? "" : "none"; p.setAttribute("opacity", sky === 2 ? 0.92 : 0.6); });
       clouds.setAttribute("fill", sky === 2 ? mix("#8e97a4", "#c9ced6", Math.min(1, s.el / 20)) : "#e9eef4");
       clk.textContent = clock(hour);
-      part.textContent = W(hour < 6.01 ? { cadet: "sunrise", recruit: "SUNRISE", operative: "SUNRISE" } : hour < 12 ? { cadet: "morning", recruit: "MORNING", operative: "MORNING" } : hour < 12.01 ? { cadet: "noon", recruit: "NOON", operative: "NOON" } : hour < 17.99 ? { cadet: "afternoon", recruit: "AFTERNOON", operative: "AFTERNOON" } : { cadet: "sunset", recruit: "SUNSET", operative: "SUNSET" });
+      part.textContent = W(hour < 5.9 || hour > 18.1 ? { cadet: "night", recruit: "NIGHT", operative: "NIGHT" } : hour < 6.01 ? { cadet: "sunrise", recruit: "SUNRISE", operative: "SUNRISE" } : hour < 12 ? { cadet: "morning", recruit: "MORNING", operative: "MORNING" } : hour < 12.01 ? { cadet: "noon", recruit: "NOON", operative: "NOON" } : hour < 17.99 ? { cadet: "afternoon", recruit: "AFTERNOON", operative: "AFTERNOON" } : { cadet: "sunset", recruit: "SUNSET", operative: "SUNSET" });
     }
     // where each panel points: { tilt, face, label, cls }; angle: true draws a line to the sun with how far off it is
     function aims(list, angle) {
@@ -175,7 +175,12 @@
         if (angle && sp.up) {
           const f = Math.max(-1, Math.min(1, P.facing({ tilt: a.tilt, face: a.face }, now.hour))), deg = Math.round(Math.acos(f) / rad);
           sv("line", { x1: x, y1: y, x2: at.x, y2: at.y, class: "ss-off" }, gg);
-          if (a.note !== false && deg > 12) sv("text", { x: (x + at.x) / 2, y: (y + at.y) / 2 - 7, class: "ss-offt" }, gg).textContent = W({ cadet: deg <= 25 ? "close!" : deg >= 90 ? "the sun is behind it" : "off to the side", recruit: deg >= 90 ? "the sun is behind it" : `${deg}° from the sun`, operative: `θ = ${deg}°, cos θ = ${f.toFixed(2)}` });
+          if (a.note !== false && deg > 12) {
+            const nx = (x + at.x) / 2, ny = (y + at.y) / 2 - 7, t = W({ cadet: deg <= 25 ? "close!" : deg >= 90 ? "the sun is behind it" : "off to the side", recruit: deg >= 90 ? "the sun is behind it" : `${deg}° from the sun`, operative: `θ = ${deg}°, cos θ = ${f.toFixed(2)}` });
+            sv("text", { x: nx, y: ny, class: "ss-offt" }, gg).textContent = t;
+            const half = t.length * 3.7; // 12px mono, centered
+            hourText.forEach((m) => { if (Math.abs(m.y - 8 - ny) < 16 && Math.abs(m.x - nx) < half + 18) m.t.style.opacity = 0; }); // an hour mark under the note
+          }
         }
         sv("circle", { cx: x, cy: y, r: 9 }, gg);
         sv("path", { d: `M${x - 14} ${y} H${x - 5} M${x + 5} ${y} H${x + 14} M${x} ${y - 14} V${y - 5} M${x} ${y + 5} V${y + 14}` }, gg);

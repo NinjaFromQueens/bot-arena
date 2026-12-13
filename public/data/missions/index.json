@@ -42,5 +42,6 @@
   "pwr-bench-sun",
   "pwr-roof",
   "pwr-bench-battery",
-  "pwr-night"
+  "pwr-night",
+  "pwr-bench-day"
 ]

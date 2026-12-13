@@ -61,3 +61,17 @@
 .bl-ghost { fill: none; stroke-width: 2.5; stroke-dasharray: 6 6; opacity: .6; }
 .bl-ghost.g0 { stroke: #63e6d4; } .bl-ghost.g1 { stroke: #b58cff; } .bl-ghost.g2 { stroke: #9a948a; }
 @media (prefers-reduced-motion: reduce) { .bl-dev.on .bl-wave, .bl-dev.on .bl-heatwave { animation: none; opacity: .7; } .bl-glow, .bl-bulb, .bl-charge { transition: none; } }
+
+/* a whole day (lesson E6 and the day bench): daylight and night behind the log, the full stretch, the power strip */
+.bl-band.day { fill: rgba(255,214,120,.075); } .bl-band.night { fill: rgba(8,14,30,.34); }
+.bl-bandlab { opacity: .55; } .bl-bandt { font: 700 11px var(--mono, monospace); letter-spacing: .18em; }
+.bl-axis.thin { stroke-width: 1.5; }
+.bl-fullline { stroke: #ffc24a; stroke-width: 6; fill: none; stroke-linecap: round; opacity: .9; }
+.bl-fulldot { fill: #ffc24a; }
+.bl-mark.full { fill: #ffd36b; }
+.bl-sunin { fill: rgba(255,194,74,.62); }
+.bl-frombat { fill: rgba(255,120,120,.5); }
+.bl-waste { fill: rgba(190,184,172,.55); }
+.bl-load { stroke: #f4efe2; stroke-width: 2.5; fill: none; }
+.bl-load.off { stroke: #ff6b6b; stroke-dasharray: 4 4; }
+.bl-leg { font: 600 11px var(--mono, monospace); }

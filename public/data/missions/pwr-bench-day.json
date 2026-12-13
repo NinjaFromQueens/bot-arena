@@ -1,0 +1,44 @@
+{
+  "id": "pwr-bench-day",
+  "title": "Sunrise to sunrise",
+  "game": "power",
+  "lesson": "solar-battery",
+  "episode": 2,
+  "core": true,
+  "predict": {
+    "kind": "lastsDay",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "lastsDay"
+  },
+  "reward": null,
+  "art": [],
+  "setting": "day",
+  "allow": {
+    "battery": [1, 2],
+    "face": [90, 180, 270],
+    "tilt": [0, 35, 60, 90],
+    "sky": [0, 2]
+  },
+  "start": {
+    "battery": 1,
+    "face": 90,
+    "tilt": 60,
+    "sky": 0
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "The Workshop runs 44 W all day and all night: four lamps, the string lights, Volt's charger and the radio. It's sunrise, and last night left the battery 72 Wh. Sparrow aimed both panels east at 60° for the morning sun. Aim them, pick the battery, make your call, then run a whole day. Find a setup that stays lit until the next sunrise.",
+      "question": "Will the Workshop stay lit until sunrise tomorrow?"
+    },
+    "cadet": {
+      "brief": "The Workshop's lights need power all day and all night. Point the two solar panels, pick a battery, and guess: will the lights stay on until the next morning?",
+      "question": "Will the lights stay on until morning?"
+    },
+    "operative": {
+      "brief": "Load: 44 W for 24 h from 6:00, starting at 72 Wh. Two 100 W panels with the same aim, now east at 60°. Choose azimuth, tilt and storage (600 or 1,200 Wh), predict, then run the day. Goal: never empty before the next sunrise.",
+      "question": "Does it last the full 24 h?"
+    }
+  }
+}
