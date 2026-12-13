@@ -1,4 +1,4 @@
-// Power Lab's model (public/js/power.js): every rule lessons E1–E6, Episode 2 and Gridlock state, and the plan's
+// Power Lab's model (public/js/power.js): every rule lessons E1–E6 and M12, Episode 2 and Gridlock state, and the plan's
 // tables (docs/power-lab-plan.md). Change a number in power.js and this says which claim broke.
 const assert = require("assert");
 const P = require("../public/js/power.js");
@@ -279,6 +279,35 @@ const V = P.WORKSHOP_VOLTS;
   assert(w.pts.every((p, k) => k === 0 || p[0] > w.pts[k - 1][0]) && w.pts[0][0] === 0 && w.pts[w.pts.length - 1][0] === 24, "the day's log runs forward from sunrise to sunrise");
   assert(w.flow.length === 96 && w.dark.length === 1 && BL.clock(w.dark[0][0], 6) === "7:38" && BL.clock(w.dark[0][1], 6) === "9:30", "the log knows the morning's dark stretch, 7:38 to 9:30");
   near(BL.at(w, 24), west35.end, 1e-9, "the log ends at the model's charge at sunrise");
+}
+
+// ---- M12: energy math (watts × hours), the energy rectangle's questions and the quizzes ----
+{
+  const wh = (id) => { const b = P.BATTERIES.find((x) => x.id === id); return b.v * b.ah; }, w = (id) => P.DEVICES.find((d) => d.id === id).w;
+  assert(wh("small") === 84 && wh("bank") === 600 && wh("double") === 1200, "M12: the batteries hold 84, 600 and 1,200 Wh (volts × amp-hours)");
+  assert(w("heater") === 100 && w("computer") === 60 && w("charger") === 20 && w("lamp") === 3 && w("radio") === 2 && w("string") === 10, "M12: the devices' watts the lesson names");
+  // the simulator's questions: each answer is on its 0.5 h × 5 W grid and inside its 24 h × 120 W chart
+  const onGrid = (t, p) => Math.abs(t * 2 - Math.round(t * 2)) < 1e-9 && p % 5 === 0 && t <= 24 && p <= 120;
+  for (const [cap, p, t] of [[600, 100, 6], [600, 60, 10], [1200, 100, 12]]) { assert.strictEqual(P.runtime(cap, p), t, `M12: ${cap} Wh runs ${p} W for ${t} h`); assert(onGrid(t, p), "M12: the answer is on the simulator's grid"); }
+  assert(600 / 12 === 50 && onGrid(12, 50), "M12: the bank's most power for a 12 h night is 50 W, on the grid");
+  assert(w("charger") * 12 === 240 && 240 > wh("small") && P.runtime(wh("small"), w("charger")) === 4.2 && wh("bank") - 240 === 360 && wh("double") - 240 === 960, "M12: the charger's night is 240 Wh: the small battery is dark after 4.2 h, the bank keeps 360, two car batteries 960");
+  assert(P.DEVICES.filter((d) => ["string", "charger", "computer", "heater"].includes(d.id)).every((d) => d.w % 5 === 0 && d.w <= 120), "M12: the simulator's devices fit its 5 W grid");
+  // the lesson's words and quizzes
+  const L = require("../public/data/lessons/energy-math.json"), q = L.steps.filter((x) => x.type === "quiz"), r = L.steps.filter((x) => x.type === "read");
+  const pick = (x, t) => (x.options[t] || x.options.recruit)[typeof x.answer === "object" ? (x.answer[t] != null ? x.answer[t] : x.answer.recruit) : x.answer];
+  const html = (t) => r.map((x) => [].concat(x.html[t] || x.html.recruit).join(" ")).join(" ");
+  assert(html("recruit").includes(`20 × 12 = ${w("charger") * 12} Wh`) && html("recruit").includes(`600 ÷ 100 = ${P.runtime(600, w("heater"))} hours`) && html("recruit").includes("600 ÷ 12 = 50 W") && html("recruit").includes(`12 V × 50 Ah = ${wh("bank")} Wh`), "M12: the read cards' three questions are the model's");
+  assert(html("recruit").includes(`100 × 3 = ${w("heater") * 3} Wh`) && html("cadet").includes("6 hours") && html("cadet").includes("12 hours"), "M12: the heater's 300 Wh, and the cadets' 6 and 12 hours");
+  const D = P.DAY.loads, dayW = Object.keys(D).reduce((a, k) => a + D[k] * w(k), 0);
+  assert(dayW === 44 && html("operative").includes(`${dayW} W for 24 h is ${(dayW * 24).toLocaleString("en-US")} Wh`) && html("operative").includes(`≈ ${(20 / 12).toFixed(2)} `) && html("operative").includes(`≈ ${(50 / 12).toFixed(2)} A`) && Math.round(50 / (50 / 12)) === 12, "M12: the operative card's 44 W day, 1.67 A, 4.17 A and 12 h");
+  assert(pick(q[0], "recruit") === "The heater: 100 Wh" && w("heater") * 1 > w("lamp") * 30 && w("lamp") * 30 === 90, "M12 quiz 1: the heater's hour (100 Wh) beats 30 lamp-hours (90 Wh)");
+  assert(pick(q[0], "operative") === "A > C > B" && 100 > 2 * 48 && 2 * 48 > 3 * 30, "M12 quiz 1 (Operative): 100 > 96 > 90 Wh");
+  assert(pick(q[1], "recruit") === `${P.runtime(wh("bank"), w("computer"))} hours` && pick(q[1], "operative") === "10 h" && (50 / 60).toFixed(2) === "0.83" && 60 / 50 === 1.2, "M12 quiz 2: the bank runs the computer 10 h");
+  assert(pick(q[1], "cadet") === `${P.runtime(wh("double"), w("heater"))} hours`, "M12 quiz 2 (Cadet): two big batteries run the heater 12 h");
+  assert(pick(q[2], "recruit") === `${(w("charger") + w("lamp")) * 12} Wh` && pick(q[2], "operative") === `${((w("charger") + w("lamp")) / 12).toFixed(2)} A` && (12 / 23).toFixed(2) === "0.52", "M12 quiz 3: charger and lamp, 276 Wh a night, 1.92 A");
+  assert(pick(q[3], "recruit") === `${wh("small")} Wh` && pick(q[3], "operative") === `${wh("double") / 12} W, ${(wh("double") / 12 / 12).toFixed(2)} A` && wh("double") / 12 === w("heater"), "M12 quiz 4: 12 V × 7 Ah = 84 Wh; two car batteries carry 100 W (the heater) for 12 h at 8.33 A");
+  const close = L.steps[L.steps.length - 1].lines.map((x) => x.text.operative).join(" ");
+  assert(close.includes(`${wh("bank") / 12} W budget`), "M12: the night's budget is the bank ÷ 12 h");
 }
 
 // ---- Gridlock's sense ----

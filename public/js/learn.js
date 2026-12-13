@@ -1063,6 +1063,257 @@
       render(true);
     },
 
+    // M12 (energy math): watts up, hours across, so the rectangle's area is the watt-hours. A battery's edge is the curve
+    // where watts × hours is everything it holds (power.js's BATTERIES). June's three questions are answered on that edge,
+    // worked out from the state, so no answer is stored
+    energy(card) {
+      const P = window.Power, BL = window.BatteryLog, WH = P.BATTERIES.map((b) => b.v * b.ah), VOLTS = P.BATTERIES[1].v;
+      const num = (x, d = 0) => (+x).toLocaleString("en-US", { maximumFractionDigits: d });
+      const DEV = ["string", "charger", "computer", "heater"].map((id) => P.DEVICES.find((d) => d.id === id));
+      const TMAX = 24, WMAX = 120, TS = 0.5, WS = 5, cadet = tier === "cadet";
+      const bname = (k) => T(P.BATTERIES[k].n).replace(/ \(.*\)$/, "");
+      const devOf = (w) => DEV.find((d) => d.w === w);
+      const used = (st) => st.w * st.t, onEdge = (st) => Math.abs(used(st) - WH[st.bat]) < 1e-9, runsFor = (st) => P.runtime(WH[st.bat], st.w);
+      const theBat = (k, verb) => (k === 2 ? `${bname(2)} ${verb[1]}` : `The ${bname(k).toLowerCase()} ${verb[0]}`);
+      const JOBS = {
+        cadet: [
+          { title: "The heater", ask: "Turn on the heater. Slide the hours until the big battery is empty.", set: { w: 100, bat: 1, t: 1 }, ready: (st) => st.w === 100 && st.bat === 1, setup: "Pick the heater and the big battery.", yay: (st) => `The heater empties the big battery in ${num(st.t, 1)} hours.` },
+          { title: "The computer", ask: "Now Glitch's computer. It uses less power than the heater. Slide until the big battery is empty.", set: { w: 60, bat: 1, t: 1 }, ready: (st) => st.w === 60 && st.bat === 1, setup: "Pick Glitch's computer and the big battery.", yay: (st) => `${num(st.t, 1)} hours! Less power, so the battery lasts longer.` },
+          { title: "Two batteries", ask: "The heater again. Pick two big batteries, then slide until they're empty.", set: { w: 100, bat: 1, t: 6 }, ready: (st) => st.w === 100 && st.bat === 2, setup: "Pick the heater and two big batteries.", yay: (st) => `${num(st.t, 1)} hours: twice the battery, twice as long!` },
+        ],
+        recruit: [
+          { title: "How long?", ask: "The bank holds 600 Wh. How long can it run the 100 W heater? Drag the corner (or use the hours buttons) until the heater uses the whole bank.", set: { w: 100, bat: 1, t: 2 }, ready: (st) => st.w === 100 && st.bat === 1, setup: "Set the heater (100 W) and the battery bank.", yay: (st) => `${num(WH[1])} Wh ÷ ${st.w} W = ${num(st.t, 1)} hours. How long = watt-hours ÷ watts.` },
+          { title: "How fast?", vary: "w", ask: "Tonight is 12 hours long. What's the most power the bank can give all night? Raise the watts until it lasts exactly 12 hours.", set: { w: 20, bat: 1, t: 12 }, ready: (st) => st.t === 12 && st.bat === 1, setup: "Keep the battery bank and 12 hours. Change only the watts.", yay: (st) => `${num(WH[1])} Wh ÷ ${num(st.t)} h = ${st.w} W. How fast = watt-hours ÷ hours. Use more, and it's dark before sunrise.` },
+          { title: "How much?", fit: true, ask: "Volt's charger (20 W) has to run all night: 12 hours. How many watt-hours is that? Will the small battery do it? If not, pick one that will.", set: { w: 20, bat: 0, t: 12 }, ready: (st) => st.w === 20 && st.t === 12, setup: "Set Volt's charger (20 W) and 12 hours.", yay: (st) => `${st.w} W × ${num(st.t)} h = ${num(used(st))} Wh. The small battery holds only ${num(WH[0])} Wh: dark after ${num(WH[0] / st.w, 1)} hours. ${theBat(st.bat, ["does", "do"])} it with ${num(WH[st.bat] - used(st))} Wh left.` },
+        ],
+        operative: [
+          { title: "t = E ÷ P", ask: "Runtime: set t so the 100 W heater uses all 600 Wh.", set: { w: 100, bat: 1, t: 2 }, ready: (st) => st.w === 100 && st.bat === 1, setup: "Hold P = 100 W on 600 Wh.", yay: (st) => `t = E ÷ P = ${num(WH[1])} Wh ÷ ${st.w} W = ${num(st.t, 1)} h, drawing ${num(st.w / VOLTS, 2)} A at ${VOLTS} V.` },
+          { title: "P = E ÷ t", vary: "w", ask: "Largest constant load: set P so 600 Wh lasts exactly a 12 h night.", set: { w: 20, bat: 1, t: 12 }, ready: (st) => st.t === 12 && st.bat === 1, setup: "Hold t = 12 h on 600 Wh; vary P.", yay: (st) => `P = E ÷ t = ${num(WH[1])} ÷ ${num(st.t)} = ${st.w} W, so I = ${st.w} ÷ ${VOLTS} ≈ ${num(st.w / VOLTS, 2)} A, and ${P.BATTERIES[1].ah} Ah ÷ ${num(st.w / VOLTS, 2)} A ≈ ${num(P.BATTERIES[1].ah / (st.w / VOLTS))} h.` },
+          { title: "E = P × t", fit: true, ask: "Energy: the 20 W charger for 12 h. Choose storage that covers it.", set: { w: 20, bat: 0, t: 12 }, ready: (st) => st.w === 20 && st.t === 12, setup: "Hold P = 20 W and t = 12 h.", yay: (st) => `E = ${st.w} W × ${num(st.t)} h = ${num(used(st))} Wh > ${num(WH[0])} Wh (empty at t = ${num(WH[0] / st.w, 1)} h). ${num(WH[st.bat])} Wh leaves ${num(WH[st.bat] - used(st))} Wh.` },
+        ],
+      }[tier] || [];
+      const met = (j, st) => j.ready(st) && (j.fit ? WH[st.bat] >= used(st) : onEdge(st));
+      let s = { ...JOBS[0].set }, job = 0, free = false, layout = "", sc = null, sceneKey = "", anim = 0;
+      const finished = new Set(), ghosts = []; // each answered question's rectangle stays, dashed
+      card.innerHTML = `<h3></h3><p></p><ol class="ejobs"></ol><svg class="esim" role="img" tabindex="0"></svg><div class="eq" aria-live="polite"><span class="main"></span><span class="sub"></span></div>
+        <div class="egrid"><div><div class="lbl"></div><div class="chips" data-row="bat"></div></div><div><div class="lbl"></div><div class="chips" data-row="dev"></div></div><div class="esteps"></div></div>
+        <div class="fb"><div class="feedback"></div></div>`;
+      card.querySelector("h3").textContent = T({ cadet: "How long will it run?", recruit: "Watts × hours", operative: "E = P × t" });
+      card.querySelector("p").textContent = T({ cadet: "The orange box shows the energy a machine uses. The longer it runs, the more it uses. When the box reaches the green line, the battery is empty.", recruit: "Watts go up, hours go across, so the orange rectangle's area is the watt-hours used. The green curve is the battery's edge: any corner on it uses everything the battery holds. Answer June's three questions.", operative: "P on the vertical axis, t on the horizontal: the rectangle's area is E. The green curve, where P × t equals the stored energy, is the storage limit. Work June's three problems." });
+      const [lb, ld] = card.querySelectorAll(".egrid .lbl");
+      lb.textContent = T({ cadet: "Battery", recruit: "Battery", operative: "Storage" });
+      ld.textContent = T({ cadet: "What's on", recruit: "Device", operative: "Load" });
+      const svg = card.querySelector(".esim"), jobsEl = card.querySelector(".ejobs"), eqMain = card.querySelector(".eq .main"), eqSub = card.querySelector(".eq .sub"), fb = card.querySelector(".fb .feedback");
+      svg.style.touchAction = cadet ? "pan-y" : "none"; // Cadets only slide across, so the page still scrolls
+      const clampT = (t) => Math.max(TS, Math.min(TMAX, Math.round(t / TS) * TS)), clampW = (w) => Math.max(WS, Math.min(WMAX, Math.round(w / WS) * WS));
+      function change(fn, sweep = true) {
+        const k0 = JSON.stringify(s);
+        fn();
+        s.t = clampT(s.t); s.w = clampW(s.w);
+        if (JSON.stringify(s) === k0) return;
+        if (finished.size === JOBS.length) free = true;
+        render(sweep);
+      }
+      const mk = (row, html, tip, fn) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = html; b.setAttribute("data-tip", tip); b.onclick = () => { E.Sound.play("click"); change(fn); }; card.querySelector(`[data-row="${row}"]`).appendChild(b); return b; };
+      const batBtns = P.BATTERIES.map((b, k) => mk("bat", `${esc(bname(k))}<em>${num(WH[k])} Wh</em>`, `Use the ${b.n.recruit.toLowerCase()}: ${b.v} V × ${b.ah} Ah = ${num(WH[k])} Wh.`, () => { s.bat = k; }));
+      const devBtns = DEV.map((d) => mk("dev", `${esc(T(d.n))}<em>${d.w} W</em>`, `Switch on ${d.n.recruit === "Heater" ? "the heater" : d.n.recruit === "String lights" ? "the string lights" : d.n.recruit}: ${d.w} W.`, () => { s.w = d.w; }));
+      const stepsEl = card.querySelector(".esteps"), outs = {};
+      const stepper = (key, label, step, tip, unit) => {
+        const d = document.createElement("div"); d.className = "estep";
+        d.innerHTML = `<span class="lbl"></span><button type="button" aria-label="Less">−</button><output></output><button type="button" aria-label="More">+</button>`;
+        d.querySelector(".lbl").textContent = label;
+        const [minus, plus] = d.querySelectorAll("button");
+        minus.setAttribute("data-tip", tip[0]); plus.setAttribute("data-tip", tip[1]);
+        minus.onclick = () => { E.Sound.play("click"); change(() => { s[key] -= step; }); };
+        plus.onclick = () => { E.Sound.play("click"); change(() => { s[key] += step; }); };
+        outs[key] = { el: d.querySelector("output"), unit };
+        stepsEl.appendChild(d);
+      };
+      stepper("t", T({ cadet: "Hours", recruit: "Hours", operative: "t (hours)" }), TS, ["Half an hour less.", "Half an hour more."], " h");
+      if (!cadet) stepper("w", T({ recruit: "Watts", operative: "P (watts)" }), WS, ["5 watts less.", "5 watts more."], " W");
+      // the scene: the graph (blocks of 1 h × 10 W = 10 Wh), the batteries' edges, the rectangle, and the battery with what it runs
+      const LAY = {
+        wide: { W: 660, H: 410, p: [62, 30, 500, 346], bat: [585, 262], lab: [585, 288], dev: [585, 112], sc: [1.15, 0.95, 0.55], ds: 0.9, every: 2 },
+        narrow: { W: 380, H: 450, p: [46, 120, 364, 400], bat: [46, 88], lab: [98, 36], dev: [326, 54], sc: [0.75, 0.6, 0.33], ds: 0.62, every: 4 },
+      };
+      const pick = () => (window.innerWidth < 640 ? "narrow" : "wide");
+      const NS = "http://www.w3.org/2000/svg";
+      const sv = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
+      function scene() {
+        layout = pick();
+        const L = LAY[layout], wide = layout === "wide", [x0, y0, x1, y1] = L.p;
+        const X = (t) => x0 + ((x1 - x0) * t) / TMAX, Y = (w) => y1 - ((y1 - y0) * w) / WMAX;
+        svg.innerHTML = ""; delete svg.__bl;
+        svg.setAttribute("viewBox", `0 0 ${L.W} ${L.H}`); svg.classList.toggle("narrow", !wide);
+        const defs = sv("defs", {}, svg), hatch = sv("pattern", { id: "ehatch", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+        sv("rect", { width: 8, height: 8, class: "ehatchbg" }, hatch); sv("line", { x1: 0, y1: 0, x2: 0, y2: 8, class: "ehatchln" }, hatch);
+        const clip = sv("clipPath", { id: "esim-plot" }, defs); sv("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, clip);
+        sv("rect", { x: 0, y: 0, width: L.W, height: L.H, rx: 12, class: "ebg" }, svg);
+        // ghosts of answered questions, then the rectangle, then the grid on top so its blocks can be counted
+        const plot = sv("g", { "clip-path": "url(#esim-plot)" }, svg);
+        const ghostG = sv("g", {}, plot);
+        ghosts.forEach((g) => sv("rect", { x: X(0), y: Y(g.w), width: X(Math.min(g.t, TMAX)) - X(0), height: Y(0) - Y(g.w), class: "eghost" }, ghostG));
+        const area = sv("rect", { x: X(0), y: Y(0), width: 0, height: 0, class: "earea" }, plot), dark = sv("rect", { x: X(0), y: Y(0), width: 0, height: 0, class: "edark" }, plot);
+        for (let t = 1; t < TMAX; t++) sv("line", { x1: X(t), y1: y0, x2: X(t), y2: y1, class: "egrid" + (t % L.every ? "" : " major") }, plot);
+        for (let w = 10; w < WMAX; w += 10) sv("line", { x1: x0, y1: Y(w), x2: x1, y2: Y(w), class: "egrid" + (w % 20 ? "" : " major") }, plot);
+        // each battery's edge: watts = its watt-hours ÷ hours
+        const curves = WH.map((wh, k) => {
+          let d = "";
+          for (let t = wh / WMAX; t <= TMAX + 1e-9; t += 0.05) d += `${d ? "L" : "M"}${X(t).toFixed(1)} ${Y(wh / t).toFixed(1)}`;
+          return sv("path", { d, class: "ecurve" }, plot);
+        });
+        const curveLab = WH.map((wh, k) => {
+          const tl = wh / TMAX >= 15 ? TMAX : wh / 112, wl = wh / tl, end = tl === TMAX; // the small one's edge hugs the axes, so its label goes at the top
+          return sv("text", { x: X(tl) + (end ? -6 : 8), y: Y(wl) + (end ? -8 : 4), class: "elab" + (end ? " end" : "") }, svg);
+        });
+        const areaT = sv("text", { class: "ealab" }, svg), darkT = sv("text", { class: "edarklab" }, svg);
+        // axes, ticks and titles
+        sv("line", { x1: x0, y1: y1, x2: x1, y2: y1, class: "eaxis" }, svg); sv("line", { x1: x0, y1: y0 - 6, x2: x0, y2: y1, class: "eaxis" }, svg);
+        for (let t = 0; t <= TMAX; t += L.every) sv("text", { x: X(t), y: y1 + 18, class: "etick" }, svg).textContent = t;
+        for (let w = 0; w <= WMAX; w += 20) sv("text", { x: x0 - 8, y: Y(w) + 4, class: "etick end" }, svg).textContent = w;
+        sv("text", { x: (x0 + x1) / 2, y: y1 + 40, class: "etitle" }, svg).textContent = T({ cadet: "HOURS", recruit: "HOURS (h)", operative: "t (h)" });
+        sv("text", { x: 10, y: y0 - 12, class: "etitle start" }, svg).textContent = T({ cadet: "POWER", recruit: "WATTS (W)", operative: "P (W)" });
+        // guides and the corner you drag
+        const gx = sv("line", { class: "eguide" }, svg), gy = sv("line", { class: "eguide" }, svg);
+        const tagT = sv("text", { class: "etag" }, svg), tagW = sv("text", { class: "etag" }, svg);
+        const handle = sv("circle", { r: wide ? 11 : 12, class: "ehandle" }, svg);
+        // the battery and what it runs
+        const devG = sv("g", {}, svg), dev = devOf(s.w), devArt = dev ? BL.device(devG, dev.id, { x: L.dev[0], y: L.dev[1], s: L.ds }) : null;
+        if (!dev) sv("text", { x: L.dev[0], y: L.dev[1] + 6, class: "ewatts" }, devG).textContent = `${s.w} W`;
+        const batt = BL.battery(svg, s.bat, { x: L.bat[0], y: L.bat[1], s: L.sc[s.bat] });
+        if (wide) sv("path", { d: `M${batt.plus[0]} ${batt.plus[1]} C${batt.plus[0]} ${batt.plus[1] - 40} ${L.dev[0] - 20} ${L.dev[1] + 70} ${L.dev[0] - 10} ${L.dev[1] + 34}`, class: "elead" }, svg);
+        const anchor = wide ? "" : " start", [tx, ty] = L.lab;
+        const nameT = sv("text", { x: tx, y: ty, class: "ebname" + anchor }, svg); nameT.textContent = bname(s.bat);
+        const whT = sv("text", { x: tx, y: ty + 21, class: "ebwh" + anchor }, svg), leftT = sv("text", { x: tx, y: ty + 42, class: "ebleft" + anchor }, svg);
+        if (wide) sv("text", { x: L.dev[0], y: 40, class: "etitle" }, svg).textContent = T({ cadet: "WHAT'S ON", recruit: "RUNNING", operative: "LOAD" });
+        return {
+          // draw it for t hours of running (the sweep moves t; the corner stays where it was set)
+          at(t) {
+            const cap = WH[s.bat], tEmpty = runsFor(s), tOn = Math.min(t, tEmpty), useNow = Math.min(cap, s.w * t);
+            curves.forEach((c, k) => c.setAttribute("class", "ecurve" + (k === s.bat ? " on" : "") + (k === s.bat && onEdge({ ...s }) && t >= s.t - 1e-9 ? " hit" : "")));
+            curveLab.forEach((c, k) => { c.setAttribute("class", c.getAttribute("class").replace(/ on\b/g, "") + (k === s.bat ? " on" : "")); c.textContent = T({ cadet: ["small", "big", "two big"][k], recruit: `${num(WH[k])} Wh`, operative: `P·t = ${num(WH[k])}` }); });
+            area.setAttribute("x", X(0)); area.setAttribute("y", Y(s.w)); area.setAttribute("width", Math.max(0, X(tOn) - X(0))); area.setAttribute("height", Y(0) - Y(s.w));
+            const over = t > tEmpty + 1e-9;
+            dark.setAttribute("x", X(tOn)); dark.setAttribute("y", Y(s.w)); dark.setAttribute("width", over ? X(t) - X(tOn) : 0); dark.setAttribute("height", Y(0) - Y(s.w));
+            const aw = X(tOn) - X(0), ah = Y(0) - Y(s.w), big = aw > 70 && ah > 26;
+            areaT.setAttribute("x", big ? X(tOn / 2) : X(tOn) + 6); areaT.setAttribute("y", big ? Y(s.w / 2) + 6 : Math.max(y0 + 14, Y(s.w) - 8)); areaT.setAttribute("class", "ealab" + (big ? "" : " out"));
+            areaT.textContent = cadet ? "" : `${num(useNow)} Wh`;
+            darkT.setAttribute("x", (X(tOn) + X(t)) / 2); darkT.setAttribute("y", Y(s.w / 2) + 5);
+            darkT.textContent = over && X(t) - X(tOn) > 40 && ah > 18 ? T({ cadet: "dark", recruit: "dark", operative: "empty" }) : "";
+            const hx = X(s.t), hy = Y(s.w);
+            gx.setAttribute("x1", hx); gx.setAttribute("x2", hx); gx.setAttribute("y1", hy); gx.setAttribute("y2", y1);
+            gy.setAttribute("x1", x0); gy.setAttribute("x2", hx); gy.setAttribute("y1", hy); gy.setAttribute("y2", hy);
+            tagT.setAttribute("x", hx + 6); tagT.setAttribute("y", y1 - 8); tagT.textContent = `${num(s.t, 1)} h`;
+            tagW.setAttribute("x", x0 + 4); tagW.setAttribute("y", hy - 7); tagW.textContent = `${s.w} W`;
+            handle.setAttribute("cx", hx); handle.setAttribute("cy", hy);
+            batt.set(1 - useNow / cap);
+            whT.textContent = cadet ? "" : `${num(cap)} Wh`;
+            leftT.textContent = cadet ? (useNow >= cap - 1e-9 ? "empty" : "") : `${num(cap - useNow)} Wh ${T({ recruit: "left", operative: "left" })}`;
+            leftT.setAttribute("class", "ebleft" + anchor + (useNow >= cap - 1e-9 ? " empty" : ""));
+            if (devArt) devArt.set(t < tEmpty - 1e-9); // it runs until the battery is empty
+          },
+        };
+      }
+      function equation() {
+        const cap = WH[s.bat], u = used(s), d = devOf(s.w), name = d ? T(d.n) : `${s.w} W`, tE = runsFor(s);
+        if (cadet) {
+          eqMain.textContent = `${name} · ${num(s.t, 1)} ${s.t === 1 ? "hour" : "hours"}`;
+          eqSub.textContent = Math.abs(u - cap) < 1e-9 ? "The battery is empty, right on time!" : u < cap ? "The battery still has some energy left." : `The battery ran out after ${num(tE, 1)} hours.`;
+        } else if (tier === "operative") {
+          eqMain.textContent = `E = P × t = ${s.w} W × ${num(s.t, 1)} h = ${num(u)} Wh`;
+          eqSub.textContent = `I = P ÷ V = ${num(s.w / VOLTS, 2)} A · ${num(cap)} Wh ${u <= cap + 1e-9 ? `− ${num(u)} = ${num(cap - u)} Wh left` : `runs out at t = ${num(tE, 2)} h`}`;
+        } else {
+          eqMain.textContent = `${s.w} W × ${num(s.t, 1)} h = ${num(u)} Wh`;
+          eqSub.textContent = u <= cap + 1e-9 ? `${bname(s.bat)}: ${num(cap)} − ${num(u)} = ${num(cap - u)} Wh left` : `${bname(s.bat)} holds ${num(cap)} Wh: empty after ${num(tE, 1)} hours, then dark`;
+        }
+      }
+      function jobs() {
+        jobsEl.innerHTML = "";
+        JOBS.forEach((j, k) => {
+          const li = document.createElement("li"), on = !free && k === job;
+          li.className = (finished.has(k) ? "done" : "") + (on ? " on" : "");
+          li.innerHTML = `<span class="n">${finished.has(k) ? "✓" : k + 1}</span><b></b>${on ? "<span class=\"ask\"></span>" : ""}`;
+          li.querySelector("b").textContent = j.title;
+          if (on) li.querySelector(".ask").textContent = j.ask;
+          jobsEl.appendChild(li);
+        });
+      }
+      function say() {
+        const j = JOBS[job], cap = WH[s.bat], left = cap - used(s);
+        let cls = "", html = "";
+        if (free) {
+          cls = "good";
+          html = esc(T({ cadet: "You answered all three! Try your own: how long does the big battery run the string lights?", recruit: "All three questions use one rule: watt-hours = watts × hours. Try your own: what's the most power two car batteries can give all night?", operative: "One relation, three forms. Free play: find the largest constant load 1,200 Wh carries through 12 h, and its current." }));
+        } else if (met(j, s)) {
+          cls = "good";
+          html = `<b>${esc(T({ cadet: "Yes!", recruit: "That's it!", operative: "Correct." }))}</b> ${esc(j.yay(s))}`;
+          html += job < JOBS.length - 1 ? ` <button type="button" class="btn small enext">${esc(T({ cadet: "Next question", recruit: "Next question", operative: "Next problem" }))}</button>` : ` <i>${esc(T({ cadet: "All three done!", recruit: "That's all three of June's questions.", operative: "All three solved." }))}</i>`;
+        } else if (!j.ready(s)) {
+          cls = "";
+          html = `<b>${esc(j.title)}</b> ${esc(j.setup)}`;
+        } else if (j.fit) {
+          cls = "bad";
+          html = `<b>${esc(j.title)}</b> ${esc(T({ cadet: "", recruit: `${num(used(s))} Wh is more than the ${bname(s.bat).toLowerCase()} holds (${num(cap)} Wh): dark after ${num(runsFor(s), 1)} hours. Pick a bigger battery.`, operative: `E = ${num(used(s))} Wh > ${num(cap)} Wh: empty at t = ${num(runsFor(s), 1)} h. More storage.` }))}`;
+        } else {
+          cls = left > 0 ? "" : "bad";
+          const h = num(runsFor(s), j.vary === "w" || tier === "operative" ? 2 : 1);
+          html = `<b>${esc(j.title)}</b> ${esc(j.vary === "w"
+            ? (left > 0 ? T({ recruit: `${num(left)} Wh still in the battery at sunrise. You can use more power.`, operative: `${num(left)} Wh unused at t = 12 h: raise P.` }) : T({ recruit: `Too much power: the battery is empty after ${h} hours, before the night is over.`, operative: `Overdrawn: empty at t = ${h} h. Lower P.` }))
+            : (left > 0 ? T({ cadet: "There's still energy left. Keep going!", recruit: `${num(left)} Wh still in the battery. Keep going.`, operative: `${num(left)} Wh unused.` }) : T({ cadet: "Too far! The battery ran out. Go back a little.", recruit: `Too far: the battery is empty after ${h} hours, and the striped part is dark.`, operative: `Overdrawn: empty at t = ${h} h.` })))}`;
+        }
+        fb.className = "feedback " + cls;
+        fb.innerHTML = html;
+        const nx = fb.querySelector(".enext");
+        if (nx) { nx.setAttribute("data-tip", "June's next question."); nx.onclick = () => { E.Sound.play("click"); job++; s = { ...JOBS[job].set }; render(true); }; }
+      }
+      function render(sweep) {
+        if (anim) { cancelAnimationFrame(anim); anim = 0; }
+        if (!free && JOBS[job] && met(JOBS[job], s) && !finished.has(job)) {
+          finished.add(job); ghosts.push({ ...s }); E.Sound.play("win");
+        }
+        batBtns.forEach((b, k) => b.setAttribute("aria-pressed", k === s.bat));
+        devBtns.forEach((b, k) => b.setAttribute("aria-pressed", DEV[k].w === s.w));
+        for (const k in outs) outs[k].el.textContent = num(s[k], 1) + outs[k].unit;
+        const key = `${pick()}|${s.bat}|${s.w}|${ghosts.length}`; // the hours alone only move things
+        if (!sc || key !== sceneKey) { sc = scene(); sceneKey = key; }
+        svg.setAttribute("aria-label", `${devOf(s.w) ? T(devOf(s.w).n) : s.w + " W"} for ${num(s.t, 1)} hours on the ${bname(s.bat).toLowerCase()}: ${num(used(s))} watt-hours of ${num(WH[s.bat])}.`);
+        equation(); jobs(); say();
+        setNext(finished.size === JOBS.length);
+        const to = s.t, from = sweep ? 0 : to;
+        if (!sweep || E.RM) { sc.at(to); return; }
+        const t0 = performance.now(), ms = 700;
+        const tick = (now) => {
+          if (!card.isConnected) return;
+          const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+          sc.at(from + (to - from) * e);
+          anim = k < 1 ? requestAnimationFrame(tick) : 0;
+        };
+        sc.at(from);
+        anim = requestAnimationFrame(tick);
+      }
+      // drag (or tap) the corner: Cadets move the hours only, everyone else both
+      let dragging = false;
+      const toGraph = (e) => {
+        const L = LAY[layout], [x0, y0, x1, y1] = L.p, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+        return { inside: p.x > x0 - 24 && p.x < x1 + 24 && p.y > y0 - 24 && p.y < y1 + 24, t: ((p.x - x0) / (x1 - x0)) * TMAX, w: ((y1 - p.y) / (y1 - y0)) * WMAX };
+      };
+      const moveTo = (e) => { const g = toGraph(e); change(() => { s.t = g.t; if (!cadet) s.w = g.w; }, false); };
+      svg.addEventListener("pointerdown", (e) => { const g = toGraph(e); if (!g.inside) return; dragging = true; svg.setPointerCapture(e.pointerId); svg.classList.add("dragging"); moveTo(e); });
+      svg.addEventListener("pointermove", (e) => { if (dragging) moveTo(e); });
+      const stop = () => { if (!dragging) return; dragging = false; svg.classList.remove("dragging"); };
+      svg.addEventListener("pointerup", stop); svg.addEventListener("pointercancel", stop);
+      svg.addEventListener("keydown", (e) => {
+        const k = { ArrowRight: ["t", TS], ArrowLeft: ["t", -TS], ArrowUp: ["w", WS], ArrowDown: ["w", -WS] }[e.key];
+        if (!k || (cadet && k[0] === "w")) return;
+        e.preventDefault(); change(() => { s[k[0]] += k[1]; }, false);
+      });
+      svg.setAttribute("data-tip", T({ cadet: "Drag across, or use the arrow keys, to change the hours.", recruit: "Drag the orange corner, or use the arrow keys: across for hours, up for watts.", operative: "Drag the corner or use the arrow keys: → t, ↑ P." }));
+      const onResize = () => { if (!card.isConnected) return window.removeEventListener("resize", onResize); if (pick() !== layout) render(false); };
+      window.addEventListener("resize", onResize);
+      render(true);
+    },
+
     budget(card) {
       const bot = { name: "MINE", body: 1, sensor: 0, brain: 2, tool: 1, color: 0 };
       let touched = false;

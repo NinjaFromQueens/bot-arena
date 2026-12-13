@@ -22,5 +22,6 @@
   "resistors",
   "solar",
   "batteries",
-  "solar-battery"
+  "solar-battery",
+  "energy-math"
 ]

@@ -1,0 +1,115 @@
+{
+  "id": "energy-math",
+  "title": "Energy math",
+  "about": {
+    "cadet": "Why a bigger battery runs longer, and why some machines empty it faster.",
+    "recruit": "Watts and watt-hours: how fast and how much. Multiply to find the energy, divide to find how long, or how much power you can use.",
+    "operative": "P = V × I and E = P × t: rearranging for runtime and for the largest load, and battery capacity in amp-hours."
+  },
+  "page": {
+    "slug": "watts-vs-watt-hours",
+    "title": "What's the difference between watts and watt-hours?",
+    "answer": "Watts measure how fast something uses energy; watt-hours measure how much energy it uses in total. Multiply watts by hours to get watt-hours: a 100 W heater running 6 hours uses 600 Wh. Divide a battery's watt-hours by a device's watts to find how many hours it can run.",
+    "summary": "Watts vs watt-hours: power is how fast, energy is how much. Multiply watts by hours, and divide to find how long a battery lasts. A free 5-minute lesson."
+  },
+  "track": "math",
+  "episode": 2,
+  "core": false,
+  "minutes": 5,
+  "standards": [],
+  "steps": [
+    {
+      "type": "story",
+      "where": { "cadet": "The Workshop · June's chalk log", "recruit": "The Workshop · June's chalk log", "operative": "The Workshop · June's log" },
+      "lines": [
+        { "who": "torque", "face": "worried", "text": { "cadet": "The heater says 100 on it. That sounds like a lot!", "recruit": "This heater says 100 on it. It's going to eat the whole battery tonight.", "operative": "The heater's rated 100 W. It'll drain the bank tonight." } },
+        { "who": "june", "face": "neutral", "text": { "cadet": "100 is how fast it uses energy. The battery's number is how much energy it holds.", "recruit": "100 watts is how fast it uses energy. The bank's 600 is watt-hours: how much we've got.", "operative": "Watts are a rate. The bank's 600 is watt-hours: a quantity." } },
+        { "who": "june", "face": "excited", "text": { "cadet": "So we can work out how long it runs, before we turn it on!", "recruit": "How fast times how long is how much. I can work out the hours before we flip a single switch.", "operative": "Rate × time = quantity. We can budget the night before we switch anything on." } }
+      ]
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<p class=\"big\">A bigger battery runs longer.</p>",
+          "<h3>Fast and slow</h3>",
+          "<ul><li>Some things use energy fast, like the heater. Some use it slowly, like the radio.</li><li>A <b>battery</b> holds a store of energy, like a tank holds water.</li><li>The faster something uses energy, the sooner the battery is empty.</li></ul>"
+        ],
+        "recruit": [
+          "<p class=\"big\">Watts are how fast. Watt-hours are how much.</p>",
+          "<h3>Power and energy</h3>",
+          "<ul><li>A <b>watt</b> (W) measures power: how fast something uses energy. The heater uses 100 W. The radio uses 2 W.</li><li>A <b>watt-hour</b> (Wh) measures energy: how much gets used. Watts × hours = watt-hours. The heater for 3 hours uses 100 × 3 = 300 Wh.</li><li>It's like speed and distance. Speed is how fast (km/h), and distance is how far (km). 50 km/h for 2 hours is 100 km.</li></ul>",
+          "<p>That's why a <b>battery</b> is labeled in watt-hours: it holds an amount of energy, like a tank holds fuel.</p>"
+        ],
+        "operative": [
+          "<p class=\"big\">P = V × I. E = P × t.</p>",
+          "<h3>Power and energy</h3>",
+          "<ul><li>Power P, in <b>watts</b>, is a rate: P = V × I. Volt's 20 W charger on the 12 V bank draws I = 20 ÷ 12 ≈ 1.67 <b>amps</b>.</li><li>Energy E, in <b>watt-hours</b>, is power over time: E = P × t. A steady 44 W for 24 h is 1,056 Wh.</li><li>On a graph of power against time, energy is the area under the line. For a steady load, that's a rectangle.</li></ul>"
+        ]
+      }
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<h3>Double it!</h3>",
+          "<ul><li>Two heaters empty the <b>battery</b> twice as fast.</li><li>A battery twice as big lasts twice as long.</li><li>The big battery runs the heater for 6 hours. Two big batteries run it for 12 hours.</li></ul>"
+        ],
+        "recruit": [
+          "<h3>Three questions, one rule</h3>",
+          "<p>Watt-hours = watts × hours. Cover up the one you're looking for:</p>",
+          "<ul><li><b>How much?</b> Watts × hours. Volt's charger (20 W) for 12 hours: 20 × 12 = 240 Wh.</li><li><b>How long?</b> Watt-hours ÷ watts. The bank (600 Wh) runs the 100 W heater for 600 ÷ 100 = 6 hours.</li><li><b>How fast?</b> Watt-hours ÷ hours. To make 600 Wh last a 12-hour night, use at most 600 ÷ 12 = 50 W.</li></ul>",
+          "<p>Some batteries are labeled in <b>amp-hours</b> (Ah). Multiply by the volts to get watt-hours: the bank is 12 V × 50 Ah = 600 Wh.</p>"
+        ],
+        "operative": [
+          "<h3>Rearrange, then check the units</h3>",
+          "<ul><li>t = E ÷ P: 600 Wh ÷ 100 W = 6 h. Wh ÷ W leaves h.</li><li>P = E ÷ t: 600 Wh ÷ 12 h = 50 W, which is 50 ÷ 12 ≈ 4.17 A at 12 V.</li><li>Capacity: E = V × Q. A 12 V, 50 <b>amp-hour</b> battery stores 600 Wh. Ah ÷ A gives hours too: 50 Ah ÷ 4.17 A ≈ 12 h.</li></ul>",
+          "<p>The units are your check. If the answer doesn't come out in hours, the setup is wrong.</p>"
+        ]
+      }
+    },
+    { "type": "interactive", "kind": "energy" },
+    {
+      "type": "quiz",
+      "q": { "cadet": "The heater uses a lot of power. The radio uses a little. On the same battery, which one runs longer?", "recruit": "Which uses more energy: the 100 W heater for 1 hour, or a 3 W lamp for 30 hours?", "operative": "Rank by energy: A) 100 W for 1 h, B) 3 W for 30 h, C) 2 W for 48 h." },
+      "options": { "cadet": ["The radio", "The heater", "They run the same time"], "recruit": ["The heater: 100 Wh", "The lamp: 90 Wh", "They use the same"], "operative": ["A > C > B", "A > B > C", "C > B > A"] },
+      "answer": { "cadet": 0, "recruit": 0, "operative": 0 },
+      "explain": { "cadet": "The radio uses energy slowly, so the battery lasts much longer. The heater uses it fast.", "recruit": "Heater: 100 × 1 = 100 Wh. Lamp: 3 × 30 = 90 Wh. More watts isn't always more energy: the hours count too.", "operative": "E = P × t: A = 100 Wh, C = 96 Wh, B = 90 Wh. Power alone doesn't rank energy." }
+    },
+    {
+      "type": "quiz",
+      "q": { "cadet": "The big battery runs the heater for 6 hours. Two big batteries hold twice as much. How long now?", "recruit": "The bank holds 600 Wh. How long can it run Glitch's 60 W computer?", "operative": "Runtime of a 60 W load on a 12 V, 50 Ah battery?" },
+      "options": { "cadet": ["12 hours", "6 hours", "3 hours"], "recruit": ["6 hours", "10 hours", "36,000 hours"], "operative": ["10 h", "0.83 h", "1.2 h"] },
+      "answer": { "cadet": 0, "recruit": 1, "operative": 0 },
+      "explain": { "cadet": "Twice the battery, twice as long: 12 hours.", "recruit": "How long = watt-hours ÷ watts: 600 ÷ 60 = 10 hours. Multiplying gives 36,000, and that isn't hours at all.", "operative": "E = 12 V × 50 Ah = 600 Wh, so t = 600 ÷ 60 = 10 h. Or I = 60 ÷ 12 = 5 A, and 50 Ah ÷ 5 A = 10 h. 0.83 is Ah ÷ W: the units don't make hours." }
+    },
+    {
+      "type": "quiz",
+      "q": { "cadet": "Two lamps instead of one, on the same battery. How long does it last?", "recruit": "Volt's charger (20 W) and one emergency lamp (3 W) stay on for a 12-hour night. How many watt-hours is that?", "operative": "Volt's charger and one lamp draw 23 W from the 12 V bank. What current?" },
+      "options": { "cadet": ["Half as long", "Twice as long", "The same"], "recruit": ["35 Wh", "240 Wh", "276 Wh"], "operative": ["1.92 A", "0.52 A", "276 A"] },
+      "answer": { "cadet": 0, "recruit": 2, "operative": 0 },
+      "explain": { "cadet": "Two lamps use energy twice as fast, so the battery runs out in half the time.", "recruit": "Add the watts first: 20 + 3 = 23 W. Then 23 × 12 = 276 Wh. 240 Wh forgets the lamp, and 35 adds the hours instead of multiplying.", "operative": "I = P ÷ V = 23 ÷ 12 ≈ 1.92 A. V ÷ P = 0.52 is upside down, and P × V = 276 isn't a current." }
+    },
+    {
+      "type": "quiz",
+      "q": { "cadet": "Torque wants the battery to last all night. What helps?", "recruit": "A battery is labeled 12 V, 7 Ah. How many watt-hours does it hold?", "operative": "Two car batteries: 12 V, 100 Ah. What's the largest steady load they can carry through a 12 h night, and its current?" },
+      "options": { "cadet": ["Turn off the heater", "Turn on more lamps", "Open the door"], "recruit": ["7 Wh", "19 Wh", "84 Wh"], "operative": ["100 W, 8.33 A", "100 W, 1,200 A", "1,200 W, 100 A"] },
+      "answer": { "cadet": 0, "recruit": 2, "operative": 0 },
+      "explain": { "cadet": "Using less power makes the battery last longer, and the heater uses the most.", "recruit": "Watt-hours = volts × amp-hours: 12 × 7 = 84 Wh. That's the Workshop's small battery.", "operative": "E = 12 × 100 = 1,200 Wh, so P = 1,200 ÷ 12 h = 100 W, exactly the heater. I = 100 ÷ 12 ≈ 8.33 A, and 100 Ah ÷ 8.33 A ≈ 12 h." }
+    },
+    {
+      "type": "story",
+      "where": { "cadet": "The Workshop · June's chalk log", "recruit": "The Workshop · June's chalk log", "operative": "The Workshop · June's log" },
+      "lines": [
+        { "who": "torque", "face": "grin", "text": { "cadet": "Okay, June. Plan tonight!", "recruit": "Okay, math wizard. Then plan tonight on your switchboard.", "operative": "Then budget tonight on the switchboard." } },
+        { "who": "june", "face": "smile", "text": { "cadet": "The charger and a lamp stay on. Let's see what else fits!", "recruit": "Volt's charger and a lamp stay on. Everything else has to fit in what's left.", "operative": "Charger and one lamp are fixed. The rest has to fit a 50 W budget." } }
+      ]
+    }
+  ],
+  "missions": [],
+  "next": {
+    "label": { "cadet": "Plan tonight's power", "recruit": "Plan tonight on June's switchboard", "operative": "Budget the night on the switchboard" },
+    "href": "/power?mission=pwr-night"
+  },
+  "card": { "icon": "🧮" }
+}

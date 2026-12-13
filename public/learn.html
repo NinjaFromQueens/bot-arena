@@ -248,6 +248,57 @@
   .daygrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 5fr); gap: 14px; align-items: start; }
   @media (max-width: 680px) { .daygrid { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
   @media (prefers-reduced-motion: reduce) { .batsim .lightsout { transition: none; } .daysim .solarcable.on { animation: none; } }
+  /* M12: watts × hours, the energy rectangle on June's chalkboard */
+  .esim { width: 100%; max-width: 660px; height: auto; display: block; margin: 8px auto 4px; border-radius: 12px; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+  .esim:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  .esim.dragging, .esim.dragging .ehandle { cursor: grabbing; }
+  .esim .ebg { fill: #1b2622; }
+  .esim .egrid { stroke: rgba(236, 230, 214, .07); stroke-width: 1; } .esim .egrid.major { stroke: rgba(236, 230, 214, .16); }
+  .esim .eaxis { stroke: #e9e2cf; stroke-width: 2.5; stroke-linecap: round; }
+  .esim .etick { fill: #cfc8b6; font: 600 12px var(--mono); text-anchor: middle; }
+  .esim .etitle { fill: #f7b733; font: 600 11px var(--mono); letter-spacing: .12em; text-anchor: middle; }
+  .esim .etick.end, .esim .etitle.end, .esim .elab.end { text-anchor: end; } .esim .etitle.start { text-anchor: start; }
+  .esim .earea { fill: #f7b733; fill-opacity: .62; }
+  .esim .edark { fill: url(#ehatch); }
+  .esim .ehatchbg { fill: rgba(255, 93, 93, .14); } .esim .ehatchln { stroke: rgba(255, 110, 110, .7); stroke-width: 3; }
+  .esim .eghost { fill: none; stroke: #f7b733; stroke-opacity: .6; stroke-width: 2; stroke-dasharray: 5 5; }
+  .esim .ecurve { fill: none; stroke: rgba(236, 230, 214, .22); stroke-width: 2; stroke-dasharray: 6 6; }
+  .esim .ecurve.on { stroke: #5fe0b8; stroke-width: 3.5; stroke-dasharray: none; }
+  .esim .ecurve.hit { animation: ehit 1s ease-out; }
+  @keyframes ehit { 0% { stroke: #c8ffec; stroke-width: 11; } 100% { stroke-width: 3.5; } }
+  .esim .elab { fill: rgba(236, 230, 214, .45); font: 600 12px var(--mono); paint-order: stroke; stroke: #1b2622; stroke-width: 4px; } .esim .elab.on { fill: #5fe0b8; }
+  .esim .ealab { fill: #2a1b04; font: 700 19px var(--display); text-anchor: middle; }
+  .esim .ealab.out { fill: #f7b733; text-anchor: start; font-size: 15px; paint-order: stroke; stroke: #1b2622; stroke-width: 4px; }
+  .esim .edarklab { fill: #ff9a9a; font: 700 13px var(--mono); text-anchor: middle; letter-spacing: .1em; paint-order: stroke; stroke: #1b2622; stroke-width: 4px; }
+  .esim .eguide { stroke: rgba(255, 255, 255, .5); stroke-width: 1.5; stroke-dasharray: 3 4; }
+  .esim .etag { fill: #fff; font: 700 13px var(--mono); paint-order: stroke; stroke: #1b2622; stroke-width: 4px; }
+  .esim .ehandle { fill: var(--orange); stroke: #fff; stroke-width: 3; cursor: grab; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
+  .esim .ebname { fill: #f2e6d2; font: 600 14px var(--display); text-anchor: middle; }
+  .esim .ebwh { fill: #d9d2c4; font: 700 15px var(--mono); text-anchor: middle; }
+  .esim .ebleft { fill: #5fe0b8; font: 600 13px var(--mono); text-anchor: middle; } .esim .ebleft.empty { fill: #ff8a8a; }
+  .esim .ebname.start, .esim .ebwh.start, .esim .ebleft.start { text-anchor: start; }
+  .esim .ewatts { fill: #f2e6d2; font: 700 18px var(--mono); text-anchor: middle; }
+  .esim .elead { fill: none; stroke: #7a7784; stroke-width: 4; stroke-linecap: round; }
+  .eq { text-align: center; margin: 2px 0 10px; }
+  .eq .main { display: block; font: 700 22px var(--mono); color: var(--fg); }
+  .eq .sub { display: block; font: 500 14px var(--mono); color: var(--muted); margin-top: 3px; }
+  .ejobs { list-style: none; padding: 0; margin: 10px 0 4px; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  .ejobs li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 12px 6px 8px; border-radius: 10px; border: 1.5px solid var(--line); color: var(--muted); }
+  .ejobs .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); font: 700 12px var(--mono); flex: none; }
+  .ejobs li.on { flex: 1 1 100%; border-color: #f7b733; background: #f7b73314; color: var(--fg); }
+  .ejobs li.on .n { background: #f7b733; color: #1b1205; }
+  .ejobs li.done .n { background: var(--good); color: #062512; }
+  .ejobs .ask { flex: 1 1 100%; font-size: 16px; }
+  .egrid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 4fr); gap: 14px; align-items: start; }
+  .esteps { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .estep { display: flex; align-items: center; gap: 6px; } .estep .lbl { flex: 1 1 auto; margin: 0; }
+  .estep button { width: 38px; height: 38px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); font: 700 19px var(--display); cursor: pointer; }
+  .estep output { min-width: 64px; text-align: center; font: 700 16px var(--mono); }
+  .esim.narrow .etick { font-size: 14px; } .esim.narrow .etag { font-size: 15px; } .esim.narrow .elab { font-size: 13px; } .esim.narrow .etitle { font-size: 12px; }
+  .esim.narrow .ebname { font-size: 16px; } .esim.narrow .ebwh { font-size: 16px; } .esim.narrow .ebleft { font-size: 14px; } .esim.narrow .ealab { font-size: 21px; }
+  .feedback .enext { margin-left: 6px; padding: 6px 14px; font-size: 15px; }
+  @media (max-width: 680px) { .egrid { grid-template-columns: minmax(0, 1fr); gap: 4px; } .eq .main { font-size: 18px; } }
+  @media (prefers-reduced-motion: reduce) { .esim .ecurve.hit { animation: none; } }
   .card .hint { font-size: 15px; color: var(--muted); margin: 0; }
   .card .formula { font-family: var(--mono); font-size: 18px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; width: fit-content; max-width: 100%; margin: 0; }
   .part { width: min(100%, 360px); height: auto; display: block; }
