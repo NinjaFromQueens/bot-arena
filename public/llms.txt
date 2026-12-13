@@ -39,6 +39,8 @@
 ## Blog
 
 - [The Circuit Rebels Blog](https://circuitrebels.org/blog/): Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.
+- [What is mechanical advantage? Gears and levers explained](https://circuitrebels.org/blog/what-is-mechanical-advantage): Mechanical advantage is how much a machine multiplies force. A robot's gearbox and arm show it in numbers, and why every gain costs speed or distance.
+- [How do robots work in factories? A guide for the classroom](https://circuitrebels.org/blog/how-do-robots-work-in-factories): Factory robots sense, think and act like every robot. How their arms, joints, motors and programs work, explained with a free robot arm simulator.
 - [Lidar or ultrasonic: which sensor should a robot use?](https://circuitrebels.org/blog/lidar-vs-ultrasonic): Ultrasonic hears glass but misses couches. Lidar sees couches but looks right through glass. How each sensor works, where it fails, and how to choose.
 - [What is a gear ratio? Gear ratios explained with a robot race](https://circuitrebels.org/blog/gear-ratios-explained): A gear ratio trades speed for pushing force. Robot Racer's numbers show it: on a 21.8° hill, 4:1 gearing stalls and 6:1 climbs.
 - [What is Sense-Think-Act? A simple way to teach how robots work](https://circuitrebels.org/blog/what-is-sense-think-act): Every robot senses, thinks and acts. Teach the loop with a robot vacuum, a quick sorting question and Bot Arena, where every move shows all three steps.

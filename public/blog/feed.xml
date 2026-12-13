@@ -6,7 +6,23 @@
   <atom:link href="https://circuitrebels.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 30 Nov 2026 12:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 12 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>What is mechanical advantage? Gears and levers explained</title>
+    <link>https://circuitrebels.org/blog/what-is-mechanical-advantage</link>
+    <guid isPermaLink="true">https://circuitrebels.org/blog/what-is-mechanical-advantage</guid>
+    <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Lessons Explained</category>
+    <description>Mechanical advantage is how many times a machine multiplies the force you put in. A 6:1 gearbox makes a wheel push about 6 times harder than its motor could alone, and a lever does the same when you push farther from the pivot than the load sits. The price is always speed or distance.</description>
+  </item>
+  <item>
+    <title>How do robots work in factories? A guide for the classroom</title>
+    <link>https://circuitrebels.org/blog/how-do-robots-work-in-factories</link>
+    <guid isPermaLink="true">https://circuitrebels.org/blog/how-do-robots-work-in-factories</guid>
+    <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Lessons Explained</category>
+    <description>Factory robots work like every robot: they sense, think and act. Sensors such as cameras find parts and spot people nearby, a computer runs the program that says where to move, and motors at each joint move the arm to exact angles. Many factory arms have six joints so they can reach a spot from any direction.</description>
+  </item>
   <item>
     <title>Lidar or ultrasonic: which sensor should a robot use?</title>
     <link>https://circuitrebels.org/blog/lidar-vs-ultrasonic</link>

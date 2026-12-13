@@ -42,7 +42,7 @@ const GAMES = {
   map: { href: "/map", name: "The story map", about: "Play the story's missions, episode by episode." },
   host: { href: "/host", name: "Host a class game", about: "Put the board on the projector and run a class game with a join code." },
 };
-const MISSION_PAGE = { racer: (id) => `/race?mission=${id}`, lab: (id) => `/lab?mission=${id}`, challenge: (id) => `/practice?mission=${id}#challenges`, archive: (id) => `/archive?mission=${id}` };
+const MISSION_PAGE = { racer: (id) => `/race?mission=${id}`, lab: (id) => `/lab?mission=${id}`, challenge: (id) => `/practice?mission=${id}#challenges`, archive: (id) => `/archive?mission=${id}`, repair: (id) => `/repair?mission=${id}`, echo: (id) => `/echo?mission=${id}` };
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/, DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function check({ config, posts }) {

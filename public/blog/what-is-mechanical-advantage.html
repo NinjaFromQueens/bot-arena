@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en" class="hp-html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What is mechanical advantage? Gears and levers explained | Circuit Rebels</title>
+<meta name="description" content="Mechanical advantage is how much a machine multiplies force. A robot's gearbox and arm show it in numbers, and why every gain costs speed or distance.">
+<link rel="canonical" href="https://circuitrebels.org/blog/what-is-mechanical-advantage">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Circuit Rebels">
+<meta property="og:url" content="https://circuitrebels.org/blog/what-is-mechanical-advantage">
+<meta property="og:title" content="What is mechanical advantage? Gears and levers explained">
+<meta property="og:description" content="Mechanical advantage is how much a machine multiplies force. A robot's gearbox and arm show it in numbers, and why every gain costs speed or distance.">
+<meta property="og:image" content="https://circuitrebels.org/img/blog/og/what-is-mechanical-advantage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The gearbox simulator from the DC motors lesson: with a 20:1 gearbox, a small orange robot reaches the top of a 21.8° ramp, 2 m long, in 2.6 seconds. A diagram shows the small motor gear turning the big wheel gear.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1a1e">
+<meta property="article:published_time" content="2026-12-12">
+<meta property="article:modified_time" content="2026-12-12">
+<meta property="article:section" content="Lessons Explained">
+<meta name="author" content="Duron Epps">
+<link rel="icon" href="/img/logo.svg">
+<link rel="alternate" type="application/rss+xml" title="The Circuit Rebels Blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/blog.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://circuitrebels.org/blog/what-is-mechanical-advantage#post",
+      "headline": "What is mechanical advantage? Gears and levers explained",
+      "description": "Mechanical advantage is how much a machine multiplies force. A robot's gearbox and arm show it in numbers, and why every gain costs speed or distance.",
+      "abstract": "Mechanical advantage is how many times a machine multiplies the force you put in. A 6:1 gearbox makes a wheel push about 6 times harder than its motor could alone, and a lever does the same when you push farther from the pivot than the load sits. The price is always speed or distance.",
+      "image": [
+        "https://circuitrebels.org/img/blog/og/what-is-mechanical-advantage.jpg"
+      ],
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "en",
+      "articleSection": "Lessons Explained",
+      "wordCount": 1023,
+      "author": {
+        "@type": "Person",
+        "name": "Duron Epps",
+        "url": "https://circuitrebels.org/#about",
+        "jobTitle": "Founder of Circuit Rebels"
+      },
+      "publisher": {
+        "@id": "https://circuitrebels.org/#org"
+      },
+      "mainEntityOfPage": "https://circuitrebels.org/blog/what-is-mechanical-advantage"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://circuitrebels.org/blog/what-is-mechanical-advantage#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the formula for mechanical advantage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Mechanical advantage = force out ÷ force in. For a lever, you can also divide the distance from the pivot to where you push by the distance from the pivot to the load."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the mechanical advantage of a gearbox?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Close to its gear ratio. A 20:1 gearbox could multiply a motor's twist 20 times, but gears rub, so a real one gives less. The gearbox in the Circuit Rebels simulator keeps 80%, so it multiplies the twist by 16."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does mechanical advantage give you free energy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. You trade speed or distance for force. With a 20:1 gearbox the wheel turns 20 times slower than the motor, and a lever's long end has to move farther than its short end."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can mechanical advantage be less than 1?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Then a machine gives you less force but more speed or distance. A robot arm works this way: a small turn at the shoulder sweeps the gripper a long way, but the shoulder has to twist hard to hold even a light block far out."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why not always use the biggest gear ratio?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because every bit of extra force costs speed. In the gearbox simulator, 50:1 takes 4.7 seconds to climb the steep ramp and 20:1 takes 2.6. In Robot Racer, 12:1 pushes only 10 N harder than 8:1, because the tires start to slip."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Blog",
+          "item": "https://circuitrebels.org/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lessons Explained",
+          "item": "https://circuitrebels.org/blog/topic/lessons-explained"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "What is mechanical advantage? Gears and levers explained",
+          "item": "https://circuitrebels.org/blog/what-is-mechanical-advantage"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://circuitrebels.org/#org",
+      "name": "Circuit Rebels",
+      "url": "https://circuitrebels.org/",
+      "logo": "https://circuitrebels.org/img/logo.svg",
+      "email": "hello@circuitrebels.org",
+      "description": "Circuit Rebels is a free, browser-based robotics program for grades 5 to 8, made in New York City by Duron Epps. Students learn how machines sense, think and act through 5-minute lessons and class games. No student accounts are needed to play, and it runs on Chromebooks.",
+      "founder": {
+        "@type": "Person",
+        "name": "Duron Epps"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/company/circuit-rebels/",
+        "https://www.facebook.com/circuitrebels1",
+        "https://www.instagram.com/circuitrebels/",
+        "https://www.youtube.com/@CircuitRebels"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-page="blog" class="hp">
+<a class="hp-skip" href="#main">Skip to the page</a>
+<header class="hp-nav">
+  <div class="hp-in hp-nav-in">
+    <a class="hp-brand" href="/"><img src="/img/logo.svg" width="36" height="36" alt="">Circuit Rebels</a>
+    <nav class="hp-links" aria-label="Site">
+      <a href="/map" data-tip="The Neo Harbor story map: play the story's missions, episode by episode.">Story</a>
+      <a href="/learn" data-tip="Short lessons you can do on your own. Each one has something to try.">Learn</a>
+      <a href="/#games" data-tip="Bot Arena, Robot Racer and the Flying Car Lab.">Games</a>
+      <a href="/#schools" data-tip="For teachers and program leaders: how it runs in class, hosting a game, and the spring pilot.">For Schools</a>
+      <a href="/blog/" data-tip="Articles for teachers about how robots sense, think and act, and how to teach it.">Blog</a>
+      <a href="/#about" data-tip="Who makes Circuit Rebels, and how to reach us.">About</a>
+    </nav>
+    <a class="btn" href="/#joinform" data-tip="Type the code from your teacher's board to join the class game.">Join a game</a>
+  </div>
+</header>
+<main id="main" class="bl">
+<article class="hp-in bl-post">
+  <nav class="bl-crumb" aria-label="Breadcrumb"><a href="/blog/">Blog</a> <span aria-hidden="true">›</span> <a href="/blog/topic/lessons-explained">Lessons Explained</a></nav>
+  <h1>What is mechanical advantage? Gears and levers explained</h1>
+  <p class="bl-by">By <a href="#author">Duron Epps</a> · <time datetime="2026-12-12">December 12, 2026</time> · 7 min read</p>
+  <img class="bl-hero-img" src="/img/blog/gearbox-ramp-20-1.webp" alt="The gearbox simulator from the DC motors lesson: with a 20:1 gearbox, a small orange robot reaches the top of a 21.8° ramp, 2 m long, in 2.6 seconds. A diagram shows the small motor gear turning the big wheel gear." width="1200" height="675" decoding="async">
+  <div class="bl-answer"><p class="hp-kicker">Quick answer</p><p>Mechanical advantage is how many times a machine multiplies the force you put in. A 6:1 gearbox makes a wheel push about 6 times harder than its motor could alone, and a lever does the same when you push farther from the pivot than the load sits. The price is always speed or distance.</p></div>
+  <div class="bl-body">
+<p>Hook a small motor straight to a robot&#39;s wheels and put the robot on a steep ramp. It stops dead, even with the power on. Put a gearbox between the motor and the wheels and the same motor carries it to the top. Nothing about the motor changed. What changed is the mechanical advantage.</p>
+<p>This post explains the idea with two machines every robot uses, gears and levers. The numbers come from the simulators in Circuit Rebels&#39; free lessons, which run on a physics model.</p>
+<h2>What is mechanical advantage?</h2>
+<p>Mechanical advantage is how many times a machine multiplies the force you put in:</p>
+<p><strong>mechanical advantage = force out ÷ force in</strong></p>
+<p>If you push with 10 N and the machine pushes the load with 40 N, its mechanical advantage is 4. A number bigger than 1 means more force. A number smaller than 1 means less force, but more speed or distance.</p>
+<h2>The catch: you pay in speed or distance</h2>
+<p>A machine can&#39;t make energy. Whatever it gains in force, it gives up somewhere else:</p>
+<ul>
+<li><strong>A gearbox</strong> gives the wheel more push, but the wheel turns slower. With 20:1, the motor turns 20 times for every turn of the wheel.</li>
+<li><strong>A lever</strong> lifts a heavy load with a small push, but your end of the lever has to move farther than the load does.</li>
+</ul>
+<p>Friction takes a little more. That&#39;s why engineers talk about the <em>ideal</em> mechanical advantage (what the gears or lever promise) and the <em>actual</em> one (what you really get).</p>
+<h2>Gears: how a small motor climbs a steep ramp</h2>
+<p>A small DC motor spins thousands of times a minute, but its twisting strength, its <strong>torque</strong>, is tiny. In the DC motors lesson&#39;s gearbox simulator, a 1.2 kg robot faces a 21.8° ramp. To climb it, each wheel needs 0.074 N·m of torque. Here is what each gearbox gives, with a 6 V battery:</p>
+<table>
+<thead>
+<tr>
+<th>Gearbox</th>
+<th>Most torque at each wheel</th>
+<th>Steep ramp (21.8°, 2 m)</th>
+<th>Speed on flat ground</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>None</td>
+<td>0.012 N·m</td>
+<td>Stalls</td>
+<td>6.6 m/s</td>
+</tr>
+<tr>
+<td>5:1</td>
+<td>0.048 N·m</td>
+<td>Stalls</td>
+<td>4.1 m/s</td>
+</tr>
+<tr>
+<td>20:1</td>
+<td>0.192 N·m</td>
+<td>Climbs in 2.6 s</td>
+<td>1.2 m/s</td>
+</tr>
+<tr>
+<td>50:1</td>
+<td>0.48 N·m</td>
+<td>Climbs in 4.7 s</td>
+<td>0.49 m/s</td>
+</tr>
+</tbody></table>
+<p>Two things stand out.</p>
+<p><strong>Ideal versus actual.</strong> A 20:1 gearbox promises 20 times the torque. The simulator&#39;s gearbox keeps 80% and loses the rest to friction, so the actual mechanical advantage is 16: 0.012 × 20 × 0.8 = 0.192 N·m.</p>
+<p><strong>More isn&#39;t always better.</strong> 50:1 has far more force than the ramp needs, so it only costs speed. It takes 4.7 seconds to climb what 20:1 climbs in 2.6. The best gearbox is the one with just enough force for the job.</p>
+<p>Robot Racer shows one more limit. Its kart pushes 240 N from a standstill with 6:1 gearing and 320 N with 8:1, but 12:1 only reaches 330 N. Past that point the tires would slip, so the extra gearing just lowers the top speed, from 33 km/h to 23. Our <a href="/blog/gear-ratios-explained">gear ratios post</a> has the whole race.</p>
+<h2>Levers: the same trade with a stick</h2>
+<p>A lever is a bar that turns around a pivot (also called a fulcrum). You push at one point and it moves a load at another. Its mechanical advantage comes from distances:</p>
+<p><strong>mechanical advantage = distance from pivot to your push ÷ distance from pivot to the load</strong></p>
+<p>Push 60 cm from the pivot on a load 20 cm from it, and the mechanical advantage is 3. A seesaw, a crowbar and a bottle opener all work this way.</p>
+<p>What really matters at a pivot is torque: <strong>torque = force × distance from the pivot</strong>. That&#39;s why a door is easy to push at the handle and hard to push next to its hinges.</p>
+<h2>A robot arm: a lever working the other way</h2>
+<p>A robot arm is a lever too, but it runs the trade in reverse. The servo turns the joint right at the pivot, and the load hangs at the far end. A small turn at the shoulder sweeps the gripper a long way, and the shoulder pays for that reach in torque.</p>
+<p>Hobby servos print their strength in kg·cm. A 2 kg·cm servo can hold 2 kg at 1 cm from its joint, 200 g at 10 cm, or only 100 g at 20 cm. In the Arm strength lesson&#39;s simulator:</p>
+<ul>
+<li>A 200 g block on a 30 cm arm held straight out needs 6.6 kg·cm. That&#39;s more than three times what a small 2 kg·cm servo can give, so the arm drops.</li>
+<li>Raise the arm to 75° and the block sits much less far out sideways. Now it needs only 1.7 kg·cm, and the small servo holds it. At 70° it still needs 2.3 kg·cm, which is too much.</li>
+<li>A standard 10 kg·cm servo holds the block straight out.</li>
+</ul>
+<p>There&#39;s a gearbox hiding here too. A hobby servo is a small DC motor with gears inside to make it strong.</p>
+<h2>Where robots use mechanical advantage</h2>
+<ul>
+<li><strong>Wheels:</strong> robot cars use DC gearmotors, a motor and gearbox in one, so a fast, weak motor turns into slow, strong wheels.</li>
+<li><strong>Arms:</strong> engineers put the strongest servo at the shoulder, keep the links light and pick things up close to the base when they can. Big machines like cranes add a counterweight on the other side of the pivot.</li>
+<li><strong>Choosing a ratio:</strong> enough force that the robot never stalls, but not so much gearing that it crawls.</li>
+</ul>
+<h2>Try it with your class</h2>
+<p>The free DC motors and gears lesson takes about 5 minutes. Students predict first: can the robot climb the steep ramp with no gearbox? Then they test each gearbox in the simulator. The lesson ends in Robot Racer&#39;s Gear on a hill mission, where they pick a gear for a real hill and the game explains why it made it or stalled. The Arm strength lesson does the same for levers and torque.</p>
+
+  </div>
+  <aside class="bl-try" aria-label="Try it free"><p class="hp-kicker">Try it free</p><div class="bl-tries"><a class="bl-tryitem" href="/learn#lesson-dcmotor" data-tip="Lesson: DC motors and gears"><span class="k">Lesson</span><b>DC motors and gears</b><span class="a">Why robots need gearboxes: trading speed for strength.</span></a><a class="bl-tryitem" href="/learn#lesson-armtorque" data-tip="Lesson: Arm strength: levers and torque"><span class="k">Lesson</span><b>Arm strength: levers and torque</b><span class="a">Why a weight far out is harder to hold, and how servo strength is measured.</span></a><a class="bl-tryitem" href="/race?mission=gear-hill" data-tip="Mission: Gear on a hill"><span class="k">Mission</span><b>Gear on a hill</b><span class="a">Will your car make it to the top?</span></a><a class="bl-tryitem" href="/race" data-tip="Game: Robot Racer"><span class="k">Game</span><b>Robot Racer</b><span class="a">Pick the gear ratio and tires for each track, then race the clock.</span></a></div></aside>
+  <section class="bl-faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions and answers</h2>
+    <h3>What is the formula for mechanical advantage?</h3>
+    <p>Mechanical advantage = force out ÷ force in. For a lever, you can also divide the distance from the pivot to where you push by the distance from the pivot to the load.</p>
+    <h3>What is the mechanical advantage of a gearbox?</h3>
+    <p>Close to its gear ratio. A 20:1 gearbox could multiply a motor's twist 20 times, but gears rub, so a real one gives less. The gearbox in the Circuit Rebels simulator keeps 80%, so it multiplies the twist by 16.</p>
+    <h3>Does mechanical advantage give you free energy?</h3>
+    <p>No. You trade speed or distance for force. With a 20:1 gearbox the wheel turns 20 times slower than the motor, and a lever's long end has to move farther than its short end.</p>
+    <h3>Can mechanical advantage be less than 1?</h3>
+    <p>Yes. Then a machine gives you less force but more speed or distance. A robot arm works this way: a small turn at the shoulder sweeps the gripper a long way, but the shoulder has to twist hard to hold even a light block far out.</p>
+    <h3>Why not always use the biggest gear ratio?</h3>
+    <p>Because every bit of extra force costs speed. In the gearbox simulator, 50:1 takes 4.7 seconds to climb the steep ramp and 20:1 takes 2.6. In Robot Racer, 12:1 pushes only 10 N harder than 8:1, because the tires start to slip.</p>
+  </section>
+  <aside class="bl-author" id="author"><img src="/img/logo.svg" width="56" height="56" alt=""><div><b>Duron Epps</b><span>Founder of Circuit Rebels</span><p>Duron Epps made Circuit Rebels. He is a CUNY York College alumnus and a former robotics team software lead, and he teaches robotics on Saturdays in New York City.</p></div></aside>
+</article>
+<section class="hp-in bl-sec" aria-labelledby="more-h"><h2 class="bl-h" id="more-h">Keep reading</h2><div class="bl-three"><article class="bl-card"><a class="bl-pic" href="/blog/gear-ratios-explained" tabindex="-1" aria-hidden="true"><img src="/img/blog/gear-hill-stalled.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/gear-ratios-explained">What is a gear ratio? Gear ratios explained with a robot race</a></h3><p class="bl-by">By Duron Epps | November 30, 2026</p></article><article class="bl-card"><a class="bl-pic" href="/blog/what-is-sense-think-act" tabindex="-1" aria-hidden="true"><img src="/img/blog/sense-think-act.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/what-is-sense-think-act">What is Sense-Think-Act? A simple way to teach how robots work</a></h3><p class="bl-by">By Duron Epps | November 22, 2026</p></article><article class="bl-card"><a class="bl-pic" href="/blog/what-is-circuit-rebels" tabindex="-1" aria-hidden="true"><img src="/img/home/hero.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/what-is-circuit-rebels">What is Circuit Rebels?</a></h3><p class="bl-by">By Duron Epps | November 22, 2026</p></article></div></section>
+</main>
+<section class="bl-cta" aria-label="Try Circuit Rebels">
+  <div class="hp-in">
+    <div><p class="hp-kicker">Free for every class</p><h2>Try it with your students</h2><p class="hp-soft">Circuit Rebels is a free, browser-based robotics program for grades 5 to 8, made in New York City by Duron Epps. Students learn how machines sense, think and act through 5-minute lessons and class games. No student accounts are needed to play, and it runs on Chromebooks.</p></div>
+    <div class="bl-ctabtns"><a class="btn big" href="/host" data-tip="Opens the teacher's board with a join code.">Host a class</a><a class="btn big ghost" href="/learn" data-tip="Open the free lessons. Each one takes about 5 minutes.">See the lessons</a></div>
+  </div>
+</section>
+<footer class="hp-foot" id="about">
+  <div class="hp-in">
+    <div class="hp-footcols">
+      <div>
+        <b>Circuit Rebels</b>
+        <p>Circuit Rebels is a free, browser-based robotics program for grades 5 to 8. It is made in New York City by Duron Epps, a CUNY York College alumnus who teaches robotics on Saturdays.</p>
+        <p><a href="mailto:hello@circuitrebels.org" data-tip="Opens an email to hello@circuitrebels.org.">hello@circuitrebels.org</a></p>
+      </div>
+      <div>
+        <h3>Play</h3>
+        <a href="/#joinform">Join a game</a>
+        <a href="/host">Host a game</a>
+        <a href="/practice">Bot Arena</a>
+        <a href="/race">Robot Racer</a>
+        <a href="/lab">Flying Car Lab</a>
+      </div>
+      <div>
+        <h3>Learn</h3>
+        <a href="/learn">Lessons</a>
+        <a href="/lessons/">Lesson library</a>
+        <a href="/blog/">Blog</a>
+        <a href="/map">Story map</a>
+        <a href="/tour">The trailer</a>
+      </div>
+      <div>
+        <h3>Schools</h3>
+        <a href="/#schools">For schools</a>
+        <a href="/curriculum">Free curriculum</a>
+        <a href="/#pilot">Founding Programs</a>
+        <a href="/host">Host on the board</a>
+      </div>
+      <div>
+        <h3>Follow</h3>
+        <a href="https://www.linkedin.com/company/circuit-rebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on LinkedIn. Opens in a new tab.">LinkedIn</a>
+        <a href="https://www.facebook.com/circuitrebels1" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Facebook. Opens in a new tab.">Facebook</a>
+        <a href="https://www.instagram.com/circuitrebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Instagram. Opens in a new tab.">Instagram</a>
+        <a href="https://www.youtube.com/@CircuitRebels" target="_blank" rel="noopener" data-tip="Watch the Circuit Rebels episodes and Shorts on YouTube. Opens in a new tab.">YouTube</a>
+        <a href="/blog/feed.xml" data-tip="New posts in your feed reader (RSS).">RSS feed</a>
+      </div>
+    </div>
+    <div class="hp-fine">
+      <span>© 2026 Circuit Rebels. Made in New York City.</span>
+      <span>Story mode and the new labs are in development and may change before launch.</span>
+    </div>
+  </div>
+</footer>
+<script src="/js/tips.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en" class="hp-html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How do robots work in factories? A guide for the classroom | Circuit Rebels</title>
+<meta name="description" content="Factory robots sense, think and act like every robot. How their arms, joints, motors and programs work, explained with a free robot arm simulator.">
+<link rel="canonical" href="https://circuitrebels.org/blog/how-do-robots-work-in-factories">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Circuit Rebels">
+<meta property="og:url" content="https://circuitrebels.org/blog/how-do-robots-work-in-factories">
+<meta property="og:title" content="How do robots work in factories? A guide for the classroom">
+<meta property="og:description" content="Factory robots sense, think and act like every robot. How their arms, joints, motors and programs work, explained with a free robot arm simulator.">
+<meta property="og:image" content="https://circuitrebels.org/img/blog/og/how-do-robots-work-in-factories.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The robot arm simulator from the Links and joints lesson: a two-link orange arm, its shoulder raised 57°, reaches a green block. A blue block sits high on the left and a red block stands out of reach on the right.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1a1e">
+<meta property="article:published_time" content="2026-12-12">
+<meta property="article:modified_time" content="2026-12-12">
+<meta property="article:section" content="Lessons Explained">
+<meta name="author" content="Duron Epps">
+<link rel="icon" href="/img/logo.svg">
+<link rel="alternate" type="application/rss+xml" title="The Circuit Rebels Blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/blog.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://circuitrebels.org/blog/how-do-robots-work-in-factories#post",
+      "headline": "How do robots work in factories? A guide for the classroom",
+      "description": "Factory robots sense, think and act like every robot. How their arms, joints, motors and programs work, explained with a free robot arm simulator.",
+      "abstract": "Factory robots work like every robot: they sense, think and act. Sensors such as cameras find parts and spot people nearby, a computer runs the program that says where to move, and motors at each joint move the arm to exact angles. Many factory arms have six joints so they can reach a spot from any direction.",
+      "image": [
+        "https://circuitrebels.org/img/blog/og/how-do-robots-work-in-factories.jpg"
+      ],
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "en",
+      "articleSection": "Lessons Explained",
+      "wordCount": 869,
+      "author": {
+        "@type": "Person",
+        "name": "Duron Epps",
+        "url": "https://circuitrebels.org/#about",
+        "jobTitle": "Founder of Circuit Rebels"
+      },
+      "publisher": {
+        "@id": "https://circuitrebels.org/#org"
+      },
+      "mainEntityOfPage": "https://circuitrebels.org/blog/how-do-robots-work-in-factories"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://circuitrebels.org/blog/how-do-robots-work-in-factories#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What are the main parts of a factory robot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sensors to notice the world, a controller computer that runs its program, and an arm: links and joints moved by motors, with a tool at the end such as a gripper, a suction cup or a welding torch."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many joints does a factory robot arm have?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Many have six. Two joints only let an arm reach spots on a flat surface. To reach any spot in 3D and point its tool in any direction, an arm needs six joints."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does a robot arm know where to move?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Its computer works backwards from where the part is to the angle each joint needs. That's called inverse kinematics. Sensors in the joints then check that the arm really got there."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What motors do factory robots use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Their joints use motors that measure their own angle, like servos do, so the arm can hold an exact position and correct itself if it's pushed. Machines like 3D printers use stepper motors, which count steps instead."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can students learn how factory robots work without a real robot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Circuit Rebels' free lessons have a robot arm simulator where students move the shoulder and elbow to reach blocks, find out why one block is out of reach, and learn how servos and steppers move to exact spots."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Blog",
+          "item": "https://circuitrebels.org/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lessons Explained",
+          "item": "https://circuitrebels.org/blog/topic/lessons-explained"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How do robots work in factories? A guide for the classroom",
+          "item": "https://circuitrebels.org/blog/how-do-robots-work-in-factories"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://circuitrebels.org/#org",
+      "name": "Circuit Rebels",
+      "url": "https://circuitrebels.org/",
+      "logo": "https://circuitrebels.org/img/logo.svg",
+      "email": "hello@circuitrebels.org",
+      "description": "Circuit Rebels is a free, browser-based robotics program for grades 5 to 8, made in New York City by Duron Epps. Students learn how machines sense, think and act through 5-minute lessons and class games. No student accounts are needed to play, and it runs on Chromebooks.",
+      "founder": {
+        "@type": "Person",
+        "name": "Duron Epps"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/company/circuit-rebels/",
+        "https://www.facebook.com/circuitrebels1",
+        "https://www.instagram.com/circuitrebels/",
+        "https://www.youtube.com/@CircuitRebels"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-page="blog" class="hp">
+<a class="hp-skip" href="#main">Skip to the page</a>
+<header class="hp-nav">
+  <div class="hp-in hp-nav-in">
+    <a class="hp-brand" href="/"><img src="/img/logo.svg" width="36" height="36" alt="">Circuit Rebels</a>
+    <nav class="hp-links" aria-label="Site">
+      <a href="/map" data-tip="The Neo Harbor story map: play the story's missions, episode by episode.">Story</a>
+      <a href="/learn" data-tip="Short lessons you can do on your own. Each one has something to try.">Learn</a>
+      <a href="/#games" data-tip="Bot Arena, Robot Racer and the Flying Car Lab.">Games</a>
+      <a href="/#schools" data-tip="For teachers and program leaders: how it runs in class, hosting a game, and the spring pilot.">For Schools</a>
+      <a href="/blog/" data-tip="Articles for teachers about how robots sense, think and act, and how to teach it.">Blog</a>
+      <a href="/#about" data-tip="Who makes Circuit Rebels, and how to reach us.">About</a>
+    </nav>
+    <a class="btn" href="/#joinform" data-tip="Type the code from your teacher's board to join the class game.">Join a game</a>
+  </div>
+</header>
+<main id="main" class="bl">
+<article class="hp-in bl-post">
+  <nav class="bl-crumb" aria-label="Breadcrumb"><a href="/blog/">Blog</a> <span aria-hidden="true">›</span> <a href="/blog/topic/lessons-explained">Lessons Explained</a></nav>
+  <h1>How do robots work in factories? A guide for the classroom</h1>
+  <p class="bl-by">By <a href="#author">Duron Epps</a> · <time datetime="2026-12-12">December 12, 2026</time> · 6 min read</p>
+  <img class="bl-hero-img" src="/img/blog/robot-arm-reach.webp" alt="The robot arm simulator from the Links and joints lesson: a two-link orange arm, its shoulder raised 57°, reaches a green block. A blue block sits high on the left and a red block stands out of reach on the right." width="1200" height="675" decoding="async">
+  <div class="bl-answer"><p class="hp-kicker">Quick answer</p><p>Factory robots work like every robot: they sense, think and act. Sensors such as cameras find parts and spot people nearby, a computer runs the program that says where to move, and motors at each joint move the arm to exact angles. Many factory arms have six joints so they can reach a spot from any direction.</p></div>
+  <div class="bl-body">
+<p>A robot arm that welds car bodies and a robot vacuum that cleans a living room look nothing alike. But they work the same way. Every robot does three jobs on its own: it <strong>senses</strong> the world, <strong>thinks</strong> about what to do, and <strong>acts</strong>. If a person has to make every decision, it&#39;s a machine, not a robot.</p>
+<p>Here is how those three jobs look on a factory floor, with a free simulator your students can use to try the arm part themselves.</p>
+<h2>Sense: how a factory robot notices things</h2>
+<p>A factory robot needs to know three things: where the parts are, where its own arm is, and whether anyone is too close.</p>
+<ul>
+<li><strong>Cameras</strong> find a part on a moving belt, check which way it&#39;s turned, and spot parts that came out wrong. This is called machine vision.</li>
+<li><strong>Sensors in every joint</strong> measure its angle, so the robot always knows the exact shape of its arm.</li>
+<li><strong>Safety sensors</strong> watch the space around the robot. Many factory robots work behind fences, or stop when a sensor sees a person step too close.</li>
+</ul>
+<h2>Think: the controller and its program</h2>
+<p>A controller computer runs the robot&#39;s program. Part of it is a list of moves: go here, close the gripper, go there, open it. Part of it is <strong>if-then rules</strong>: if no part is waiting, wait; if a person is too close, stop. Workers often teach a robot its path by guiding the arm to each point and saving it.</p>
+<p>The hardest thinking is working backwards. The camera says, &quot;The part is here.&quot; The arm needs to know, &quot;What angle should each joint turn to?&quot; That&#39;s called <strong>inverse kinematics</strong>, and the computer solves it with trigonometry. Most spots can be reached two ways, elbow up or elbow down, so the program also picks which one.</p>
+<h2>Act: links, joints and motors</h2>
+<p>A robot arm is a chain of <strong>links</strong> (the stiff parts, like the bones in your arm) and <strong>joints</strong> (where links connect and move, like your shoulder and elbow). Turning joints rotate like a door hinge. Sliding joints move in a straight line, like a drawer.</p>
+<p>Each joint that can move on its own adds one <strong>degree of freedom</strong>:</p>
+<ul>
+<li>Two joints let an arm reach spots on a flat surface.</li>
+<li>Six joints let it reach any spot in 3D and point its tool in any direction. That&#39;s why many factory arms have six.</li>
+<li>Your own arm has about seven, which is why you can keep your hand flat on a table and still move your elbow.</li>
+</ul>
+<p>No arm reaches farther than its links laid end to end. In the Circuit Rebels simulator, an 18 cm upper arm and a 14 cm forearm reach 32 cm at most.</p>
+<h3>The motors that move the joints</h3>
+<p>Factory arms need to stop at exact angles and hold them, so their joints use motors that check their own position. A hobby <strong>servo</strong> shows the idea in miniature. Inside it are a small motor, gears to make it strong, a sensor that measures its angle and a control chip. The robot&#39;s computer sends it a pulse every 20 milliseconds, and the pulse&#39;s length picks the angle: 1.0 ms for one end (0°), 1.5 ms for the middle (90°) and 2.0 ms for the other end (180°), on a typical servo. If something pushes the arm, the sensor notices and the motor pushes back. That checking is called feedback, or a closed loop.</p>
+<p>Other factory machines, like 3D printers and CNC cutters, use <strong>stepper motors</strong>. A stepper turns in exact steps, usually 200 per turn, or 1.8° each, so a quarter turn is 50 steps. It has no sensor: the controller counts the steps and trusts the motor followed. That&#39;s why a 3D printer first moves each motor until it taps a small switch, to find exactly where zero is.</p>
+<p>At the end of the arm sits the tool that does the job: a gripper, a suction cup, a welding torch or a paint sprayer. The shoulder needs the strongest motor, because it holds up the whole arm plus whatever the tool is carrying.</p>
+<h2>Why factories use robots</h2>
+<p>Robots repeat the same motion exactly, thousands of times, without getting tired. They take on jobs that are heavy, hot or dangerous, like welding and spray painting. People still design the robots, program them, keep them running and fix them when something goes wrong, which makes robotics a real career path for students who like this kind of thinking.</p>
+<h2>Teach it in one class period</h2>
+<ol>
+<li><strong>What makes a robot?</strong> (5 minutes): sense, think and act, then a quick &quot;robot or not?&quot; sort.</li>
+<li><strong>Links and joints</strong> (5 minutes): students move a two-link arm&#39;s shoulder and elbow to reach blocks and find out why one of them is out of reach.</li>
+<li><strong>Servo motors</strong> and <strong>stepper motors</strong> (5 minutes each): how joints move to exact angles, and how a 3D printer counts its steps.</li>
+<li><strong>The repair bench</strong>: students sort salvaged robot parts into Sense, Think and Act, then build a working robot in Bot Arena.</li>
+</ol>
+<p>Every lesson is free, runs in a browser and needs no robot kit.</p>
+
+  </div>
+  <aside class="bl-try" aria-label="Try it free"><p class="hp-kicker">Try it free</p><div class="bl-tries"><a class="bl-tryitem" href="/learn#lesson-robot" data-tip="Lesson: What makes a robot?"><span class="k">Lesson</span><b>What makes a robot?</b><span class="a">Sense, Think, Act: the three things every robot does.</span></a><a class="bl-tryitem" href="/learn#lesson-links" data-tip="Lesson: Links and joints"><span class="k">Lesson</span><b>Links and joints</b><span class="a">How a robot arm is built, how far it can reach, and how it works out its angles.</span></a><a class="bl-tryitem" href="/repair?mission=rep-sort" data-tip="Mission: Sort the salvage"><span class="k">Mission</span><b>Sort the salvage</b><span class="a">First, Glitch's battery. What kind of part is it?</span></a><a class="bl-tryitem" href="/practice" data-tip="Game: Bot Arena"><span class="k">Game</span><b>Bot Arena</b><span class="a">Build a robot from parts that sense, think and act, then battle it.</span></a></div></aside>
+  <section class="bl-faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions and answers</h2>
+    <h3>What are the main parts of a factory robot?</h3>
+    <p>Sensors to notice the world, a controller computer that runs its program, and an arm: links and joints moved by motors, with a tool at the end such as a gripper, a suction cup or a welding torch.</p>
+    <h3>How many joints does a factory robot arm have?</h3>
+    <p>Many have six. Two joints only let an arm reach spots on a flat surface. To reach any spot in 3D and point its tool in any direction, an arm needs six joints.</p>
+    <h3>How does a robot arm know where to move?</h3>
+    <p>Its computer works backwards from where the part is to the angle each joint needs. That's called inverse kinematics. Sensors in the joints then check that the arm really got there.</p>
+    <h3>What motors do factory robots use?</h3>
+    <p>Their joints use motors that measure their own angle, like servos do, so the arm can hold an exact position and correct itself if it's pushed. Machines like 3D printers use stepper motors, which count steps instead.</p>
+    <h3>Can students learn how factory robots work without a real robot?</h3>
+    <p>Yes. Circuit Rebels' free lessons have a robot arm simulator where students move the shoulder and elbow to reach blocks, find out why one block is out of reach, and learn how servos and steppers move to exact spots.</p>
+  </section>
+  <aside class="bl-author" id="author"><img src="/img/logo.svg" width="56" height="56" alt=""><div><b>Duron Epps</b><span>Founder of Circuit Rebels</span><p>Duron Epps made Circuit Rebels. He is a CUNY York College alumnus and a former robotics team software lead, and he teaches robotics on Saturdays in New York City.</p></div></aside>
+</article>
+<section class="hp-in bl-sec" aria-labelledby="more-h"><h2 class="bl-h" id="more-h">Keep reading</h2><div class="bl-three"><article class="bl-card"><a class="bl-pic" href="/blog/what-is-sense-think-act" tabindex="-1" aria-hidden="true"><img src="/img/blog/sense-think-act.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/what-is-sense-think-act">What is Sense-Think-Act? A simple way to teach how robots work</a></h3><p class="bl-by">By Duron Epps | November 22, 2026</p></article><article class="bl-card"><a class="bl-pic" href="/blog/what-is-mechanical-advantage" tabindex="-1" aria-hidden="true"><img src="/img/blog/gearbox-ramp-20-1.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/what-is-mechanical-advantage">What is mechanical advantage? Gears and levers explained</a></h3><p class="bl-by">By Duron Epps | December 12, 2026</p></article><article class="bl-card"><a class="bl-pic" href="/blog/what-is-circuit-rebels" tabindex="-1" aria-hidden="true"><img src="/img/home/hero.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/what-is-circuit-rebels">What is Circuit Rebels?</a></h3><p class="bl-by">By Duron Epps | November 22, 2026</p></article></div></section>
+</main>
+<section class="bl-cta" aria-label="Try Circuit Rebels">
+  <div class="hp-in">
+    <div><p class="hp-kicker">Free for every class</p><h2>Try it with your students</h2><p class="hp-soft">Circuit Rebels is a free, browser-based robotics program for grades 5 to 8, made in New York City by Duron Epps. Students learn how machines sense, think and act through 5-minute lessons and class games. No student accounts are needed to play, and it runs on Chromebooks.</p></div>
+    <div class="bl-ctabtns"><a class="btn big" href="/host" data-tip="Opens the teacher's board with a join code.">Host a class</a><a class="btn big ghost" href="/learn" data-tip="Open the free lessons. Each one takes about 5 minutes.">See the lessons</a></div>
+  </div>
+</section>
+<footer class="hp-foot" id="about">
+  <div class="hp-in">
+    <div class="hp-footcols">
+      <div>
+        <b>Circuit Rebels</b>
+        <p>Circuit Rebels is a free, browser-based robotics program for grades 5 to 8. It is made in New York City by Duron Epps, a CUNY York College alumnus who teaches robotics on Saturdays.</p>
+        <p><a href="mailto:hello@circuitrebels.org" data-tip="Opens an email to hello@circuitrebels.org.">hello@circuitrebels.org</a></p>
+      </div>
+      <div>
+        <h3>Play</h3>
+        <a href="/#joinform">Join a game</a>
+        <a href="/host">Host a game</a>
+        <a href="/practice">Bot Arena</a>
+        <a href="/race">Robot Racer</a>
+        <a href="/lab">Flying Car Lab</a>
+      </div>
+      <div>
+        <h3>Learn</h3>
+        <a href="/learn">Lessons</a>
+        <a href="/lessons/">Lesson library</a>
+        <a href="/blog/">Blog</a>
+        <a href="/map">Story map</a>
+        <a href="/tour">The trailer</a>
+      </div>
+      <div>
+        <h3>Schools</h3>
+        <a href="/#schools">For schools</a>
+        <a href="/curriculum">Free curriculum</a>
+        <a href="/#pilot">Founding Programs</a>
+        <a href="/host">Host on the board</a>
+      </div>
+      <div>
+        <h3>Follow</h3>
+        <a href="https://www.linkedin.com/company/circuit-rebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on LinkedIn. Opens in a new tab.">LinkedIn</a>
+        <a href="https://www.facebook.com/circuitrebels1" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Facebook. Opens in a new tab.">Facebook</a>
+        <a href="https://www.instagram.com/circuitrebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Instagram. Opens in a new tab.">Instagram</a>
+        <a href="https://www.youtube.com/@CircuitRebels" target="_blank" rel="noopener" data-tip="Watch the Circuit Rebels episodes and Shorts on YouTube. Opens in a new tab.">YouTube</a>
+        <a href="/blog/feed.xml" data-tip="New posts in your feed reader (RSS).">RSS feed</a>
+      </div>
+    </div>
+    <div class="hp-fine">
+      <span>© 2026 Circuit Rebels. Made in New York City.</span>
+      <span>Story mode and the new labs are in development and may change before launch.</span>
+    </div>
+  </div>
+</footer>
+<script src="/js/tips.js"></script>
+</body>
+</html>
