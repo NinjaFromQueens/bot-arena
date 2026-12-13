@@ -750,6 +750,164 @@
       draw();
     },
 
+    // E4 (batteries): tonight's battery. Pick a battery and what stays on, and June's chalk log traces the night from
+    // 18:00 to sunrise. Every number is power.js's night (the Power Lab's night mission); batterylog.js draws it.
+    battery(card) {
+      const P = window.Power, BL = window.BatteryLog, DEV = P.DEVICES, WH = P.BATTERIES.map((b) => b.v * b.ah);
+      const num = (x) => Math.round(x).toLocaleString("en-US"), hrs = (h) => String(+h.toFixed(1));
+      const low = (s) => (/^(Volt|Glitch)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)), the = (s) => (/^(Volt|Glitch)\b/.test(s) ? s : "the " + low(s)), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+      const SHORT = [{ cadet: "Small", recruit: "84 Wh", operative: "84 Wh" }, { cadet: "Big", recruit: "600 Wh", operative: "600 Wh" }, { cadet: "Two big", recruit: "1,200 Wh", operative: "1,200 Wh" }];
+      const counts = { lamp: 4, string: 1, charger: 1, radio: 1, heater: 1, computer: 0 }; // the story's night: everything Torque fears is on
+      let bat = 1, anim = 0, layout = "", lasted = false, wentDark = false;
+      const bats = new Set([bat]), ghosts = []; // earlier setups, newest first
+      card.innerHTML = `<h3></h3><p></p><svg class="batsim" role="img"></svg><div class="batleg" aria-live="polite"></div>
+        <div class="batgrid"><div><div class="lbl"></div><div class="chips" data-row="bat"></div></div>
+        <div><div class="lbl"></div><div class="chips" data-row="lamp"></div><div class="lbl"></div><div class="chips" data-row="dev"></div></div></div>
+        <div class="fb"><div class="feedback"></div></div>`;
+      card.querySelector("h3").textContent = T({ cadet: "Tonight's battery", recruit: "Tonight's battery", operative: "Budget the night" });
+      card.querySelector("p").textContent = T({ cadet: "Pick a battery and what stays on. Will the lights last until the sun comes up?", recruit: "Pick a battery and switch things on or off. June's log draws the night, from 18:00 to sunrise at 6:00.", operative: "Choose the battery and the load. June's log tracks the charge from 18:00 to sunrise at 6:00." });
+      const [lb, ll, ld] = card.querySelectorAll(".batgrid .lbl");
+      lb.textContent = T({ cadet: "Battery", recruit: "Battery", operative: "Battery (12 V)" });
+      ll.textContent = T({ cadet: "Lamps (3 W each)", recruit: "Emergency lamps · 3 W each", operative: "Emergency lamps · 3 W each" });
+      ld.textContent = T({ cadet: "Also on", recruit: "Also switched on", operative: "Other loads" });
+      const svg = card.querySelector(".batsim"), leg = card.querySelector(".batleg"), fb = card.querySelector(".fb .feedback");
+      const night = (b, c) => BL.night({ wh: WH[b], loads: c });
+      const keyOf = (b, c) => b + ":" + DEV.map((d) => c[d.id] || 0).join("");
+      // every change keeps the setup before it as a faint night on the log (three at most)
+      function change(fn) {
+        const before = { bat, counts: { ...counts } }, k0 = keyOf(bat, counts);
+        fn();
+        const k1 = keyOf(bat, counts);
+        if (k1 === k0) return;
+        const n0 = night(before.bat, before.counts);
+        if (n0.watts > 0 && !ghosts.some((g) => g.key === k0)) ghosts.unshift({ key: k0, bat: before.bat, n: n0 });
+        for (let i = ghosts.length - 1; i >= 0; i--) if (ghosts[i].key === k1) ghosts.splice(i, 1);
+        ghosts.length = Math.min(ghosts.length, 3);
+        render(true);
+      }
+      const mk = (row, html, tip, fn) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = html; b.setAttribute("data-tip", tip); b.onclick = () => { E.Sound.play("click"); change(fn); }; card.querySelector(`[data-row="${row}"]`).appendChild(b); return b; };
+      const batBtns = P.BATTERIES.map((b, k) => mk("bat", `${esc(T(b.n))}<em>${num(WH[k])} Wh · ${b.kg} kg</em>`, `Use ${the(b.n.recruit)}: ${num(WH[k])} Wh, ${b.kg} kg.`, () => { bat = k; bats.add(k); }));
+      const lampBtns = [0, 1, 2, 3, 4].map((k) => mk("lamp", String(k), k ? `Switch on ${k} emergency lamp${k > 1 ? "s" : ""}: ${3 * k} W.` : "Switch every emergency lamp off.", () => { counts.lamp = k; }));
+      const devBtns = DEV.slice(1).map((d) => mk("dev", `${esc(T(d.n))}<em>${d.w} W</em>`, `Switch ${the(d.n.recruit)} on or off: ${d.w} W.`, () => { counts[d.id] = counts[d.id] ? 0 : 1; }));
+      // the scene: the battery and the Workshop's six devices on Torque's bench, and June's log below
+      const LAY = {
+        wide: { W: 640, H: 392, bs: 0.8, bx: 104, bench: 116, flab: 137, ds: 0.64, read: [626, 20, "end"], log: [6, 156, 628, 230], dev: (k) => [252 + 70 * k, 86, 137], strip: [226, 630, 108] },
+        narrow: { W: 420, H: 450, bs: 0.62, bx: 84, bench: 162, flab: 183, ds: 0.62, read: [12, 20, ""], log: [4, 204, 412, 240], shelf: 74, dev: (k) => [214 + 80 * (k % 3), k < 3 ? 54 : 138, k < 3 ? 92 : 183], strip: [178, 418, 76] },
+      };
+      const pick = () => (window.innerWidth < 640 ? "narrow" : "wide");
+      const NS = "http://www.w3.org/2000/svg";
+      const sv = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
+      function scene(n, axis) {
+        layout = pick();
+        const L = LAY[layout];
+        svg.innerHTML = ""; delete svg.__bl; // its glow gradients go with it
+        svg.setAttribute("viewBox", `0 0 ${L.W} ${L.H}`);
+        const defs = sv("defs", {}, svg), clip = sv("clipPath", { id: "batsim-clip" }, defs);
+        sv("rect", { x: 0, y: 0, width: L.W, height: L.H, rx: 12 }, clip);
+        const wall = sv("linearGradient", { id: "batsim-wall", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+        sv("stop", { offset: 0, "stop-color": "#1a1620" }, wall); sv("stop", { offset: 1, "stop-color": "#2a2119" }, wall);
+        const root = sv("g", { "clip-path": "url(#batsim-clip)" }, svg);
+        sv("rect", { x: 0, y: 0, width: L.W, height: L.H, class: "floor" }, root);
+        sv("rect", { x: 0, y: 0, width: L.W, height: L.bench, fill: "url(#batsim-wall)" }, root);
+        if (L.shelf) sv("rect", { x: 172, y: L.shelf, width: L.W - 172, height: 6, rx: 2, class: "shelf" }, root);
+        sv("rect", { x: 0, y: L.bench, width: L.W, height: 8, class: "benchtop" }, root);
+        sv("rect", { x: 0, y: L.bench + 8, width: L.W, height: 30, class: "benchfront" }, root);
+        const batt = BL.battery(root, bat, { x: L.bx, y: L.bench, s: L.bs });
+        const [px, py] = batt.plus, [s0, s1, sy] = L.strip;
+        sv("path", { d: `M${px} ${py} C${px} ${py - 26} ${s0 - 30} ${sy} ${s0} ${sy} H${s1}`, class: "bl-cable" }, root);
+        sv("text", { x: L.bx, y: L.flab, class: "blab" }, root).textContent = layout === "wide" ? `${T({ cadet: P.BATTERIES[bat].n.cadet, recruit: P.BATTERIES[bat].n.recruit, operative: P.BATTERIES[bat].n.recruit })} · ${num(WH[bat])} Wh` : `${num(WH[bat])} Wh`;
+        const devs = DEV.map((d, k) => {
+          const [x, y, ly] = L.dev(k), on = counts[d.id] > 0;
+          const dv = BL.device(root, d.id, { x, y, s: L.ds, n: Math.max(1, counts.lamp) });
+          dv.el.classList.add("tap"); dv.el.classList.toggle("off", !on);
+          dv.el.setAttribute("data-tip", d.id === "lamp" ? "Tap to add a lamp (after 4, they all go off)." : `Tap to switch ${the(d.n.recruit)} ${on ? "off" : "on"}.`);
+          dv.el.addEventListener("click", () => { E.Sound.play("click"); change(() => { counts[d.id] = d.id === "lamp" ? (counts.lamp + 1) % 5 : on ? 0 : 1; }); });
+          sv("text", { x, y: ly, class: "dlab" + (on ? " on" : "") }, root).textContent = !on ? "off" : d.id === "lamp" ? `${counts.lamp} × 3 W` : `${d.w} W`;
+          return { id: d.id, dv };
+        });
+        const dim = sv("rect", { x: 0, y: 0, width: L.W, height: L.bench + 38, class: "lightsout" }, root);
+        const [rx, ry, ra] = L.read;
+        sv("text", { x: rx, y: ry, class: "rt" + (ra ? " end" : "") }, root).textContent = T({ cadet: "SWITCHED ON", recruit: "SWITCHED ON", operative: "LOAD" });
+        sv("text", { x: rx, y: ry + 24, class: "rv" + (ra ? " end" : "") }, root).textContent = T({ cadet: `${n.watts} watts`, recruit: `${n.watts} W`, operative: `P = ${n.watts} W` });
+        const [lx, ly, lw, lh] = L.log;
+        const log = BL.log(root, { x: lx, y: ly, w: lw, h: lh, cap: axis, words: T, cadet: tier === "cadet", numbers: true });
+        log.ghosts(ghosts.map((g) => g.n));
+        return {
+          at(t, done) {
+            log.draw(n, t, done);
+            batt.set(BL.at(n, t) / n.cap);
+            const live = n.emptyAfter == null || t < n.emptyAfter;
+            devs.forEach(({ id, dv }) => dv.set(counts[id] > 0 && live));
+            dim.classList.toggle("on", n.watts > 0 && !live);
+          },
+        };
+      }
+      // the legend under the log: this night first, then the faint ones
+      function legend(n) {
+        const line = (b, x) => `${T(SHORT[b])} · ${x.watts} W: ${x.lasts ? T({ cadet: "made it", recruit: `${num(x.left)} Wh left`, operative: `${num(x.left)} Wh left` }) : T({ cadet: `dark at ${BL.clock(x.emptyAfter)}`, recruit: `dark at ${BL.clock(x.emptyAfter)}`, operative: `empty at ${BL.clock(x.emptyAfter)}` })}`;
+        leg.innerHTML = (n.watts ? [`<span class="now"><i></i>${esc(T({ cadet: "Now", recruit: "Now", operative: "Now" }))}: ${esc(line(bat, n))}</span>`] : []).concat(ghosts.map((g, i) => `<span class="g${i}"><i></i>${esc(line(g.bat, g.n))}</span>`)).join("");
+      }
+      function say(n) {
+        const w = n.watts, wh = WH[bat], h = wh / w, budget = wh / BL.HOURS;
+        const top = DEV.map((d) => ({ d, w: d.w * (counts[d.id] || 0) })).sort((a, b) => b.w - a.w)[0];
+        const hog = w && top.w >= w / 2 ? top : null, hogName = hog && the(T(hog.d.n));
+        let cls = "", head, body;
+        if (!w) {
+          head = T({ cadet: "Everything is off.", recruit: "Nothing's switched on.", operative: "P = 0." });
+          body = T({ cadet: "The battery stays full, but the Workshop is dark and cold! Turn something on.", recruit: "The battery stays full, but nothing gets light, heat or a charge. Switch something on.", operative: "No load, so nothing drains it. Switch something on." });
+        } else if (n.lasts) {
+          cls = "good";
+          const exact = h < BL.HOURS + 1e-6, close = n.left < wh * 0.1;
+          head = T({ cadet: "It lasts all night!", recruit: "It lasts until sunrise.", operative: `t = ${num(wh)} ÷ ${w} = ${hrs(h)} h${exact ? " = 12 h" : " > 12 h"}.` });
+          body = T({
+            cadet: close ? "The lights stay on until the sun comes up, but only just!" : "The lights stay on until the sun comes up.",
+            recruit: `${num(wh)} Wh ÷ ${w} W = ${hrs(h)} hours, ${exact ? "exactly" : "longer than"} the 12-hour night: ${num(n.left)} Wh left at 6:00.${close ? " That's cutting it close: real batteries give a bit less than the label." : ""}`,
+            operative: `Budget: ${num(wh)} Wh ÷ 12 h = ${num(budget)} W, and the load is ${w} W: ${num(n.left)} Wh left at sunrise.${close ? " No margin: real cells deliver less than their rating." : ""}`,
+          });
+        } else {
+          cls = "bad";
+          const when = BL.clock(n.emptyAfter);
+          head = T({ cadet: "The lights go out before morning!", recruit: `Dark at ${when}.`, operative: `Empty at ${when}: t = ${num(wh)} ÷ ${w} = ${hrs(h)} h < 12 h.` });
+          body = T({
+            cadet: hog ? `${cap(hogName)} uses the most. Turn things off, or pick a bigger battery!` : "Turn things off, or pick a bigger battery!",
+            recruit: `${num(wh)} Wh ÷ ${w} W = ${hrs(h)} hours, and the night is 12. To last until sunrise, this battery can run ${num(budget)} W at most.${hog ? ` ${cap(hogName)} alone uses ${hog.w} of the ${w} W.` : ""}`,
+            operative: `Budget: P ≤ ${num(wh)} ÷ 12 = ${num(budget)} W, so cut ${num(w - budget)} W or carry more watt-hours.${hog ? ` ${cap(hogName)} alone draws ${hog.w} W.` : ""}`,
+          });
+        }
+        const more = !lasted ? T({ cadet: "Turn things off until the lights last all night!", recruit: "Switch things off, or pick a bigger battery, until it lasts the night.", operative: "Find a setup that lasts the 12 h." })
+          : bats.size < 2 ? T({ cadet: "Now try a different battery!", recruit: "Now try a different battery with the same things on.", operative: "Now change the battery and keep the load." })
+          : T({ cadet: "Which battery keeps Volt's charger on all night?", recruit: "Which battery keeps Volt's charger and a lamp on all night, with the most left over?", operative: "What's the biggest load each battery can carry all night?" });
+        fb.className = "feedback" + (cls ? " " + cls : "");
+        fb.innerHTML = `<b>${esc(head)}</b> ${esc(body)} <i>${esc(more)}</i>`;
+      }
+      function render(animate) {
+        if (anim) { cancelAnimationFrame(anim); anim = 0; }
+        const n = night(bat, counts);
+        if (n.watts) { if (n.lasts) lasted = true; else wentDark = true; }
+        batBtns.forEach((b, k) => b.setAttribute("aria-pressed", k === bat));
+        lampBtns.forEach((b, k) => b.setAttribute("aria-pressed", k === counts.lamp));
+        devBtns.forEach((b, k) => b.setAttribute("aria-pressed", counts[DEV[k + 1].id] > 0));
+        const axis = Math.max(WH[bat], ...ghosts.map((g) => WH[g.bat]));
+        const sc = scene(n, axis);
+        svg.setAttribute("aria-label", n.watts ? `${T(P.BATTERIES[bat].n)} with ${n.watts} W on: ${n.lasts ? `it lasts until sunrise, ${num(n.left)} Wh left` : `it runs out at ${BL.clock(n.emptyAfter)}`}.` : `${T(P.BATTERIES[bat].n)} with nothing on.`);
+        legend(n); say(n);
+        setNext(bats.size >= 2 && lasted && wentDark);
+        if (!animate || E.RM || !n.watts) { sc.at(BL.HOURS, true); return; }
+        const t0 = performance.now(), secs = 1.6;
+        const tick = (now) => {
+          if (!card.isConnected) return;
+          const k = Math.min(1, (now - t0) / 1000 / secs);
+          sc.at(k * BL.HOURS, k >= 1);
+          anim = k < 1 ? requestAnimationFrame(tick) : 0;
+        };
+        sc.at(0, false);
+        anim = requestAnimationFrame(tick);
+      }
+      const onResize = () => { if (!card.isConnected) return window.removeEventListener("resize", onResize); if (pick() !== layout) render(false); };
+      window.addEventListener("resize", onResize);
+      render(true);
+    },
+
     budget(card) {
       const bot = { name: "MINE", body: 1, sensor: 0, brain: 2, tool: 1, color: 0 };
       let touched = false;

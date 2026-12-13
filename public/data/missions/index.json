@@ -40,5 +40,7 @@
   "pwr-bench-resistor",
   "pwr-eye",
   "pwr-bench-sun",
-  "pwr-roof"
+  "pwr-roof",
+  "pwr-bench-battery",
+  "pwr-night"
 ]

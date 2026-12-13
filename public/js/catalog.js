@@ -29,6 +29,7 @@
     { id: "series-parallel", n: "Series and parallel" },
     { id: "resistors", n: "Volts, amps and ohms" },
     { id: "solar", n: "Solar panels" },
+    { id: "batteries", n: "Batteries" },
   ];
   // picture passwords: 3 of these, in order (the server stores their positions, so only add new pictures at the end)
   const PICS = [["🤖", "robot"], ["🚀", "rocket"], ["⭐", "star"], ["🐱", "cat"], ["🐶", "dog"], ["🍕", "pizza"], ["⚽", "ball"], ["🌈", "rainbow"], ["🍎", "apple"], ["🎸", "guitar"], ["🐢", "turtle"], ["🌙", "moon"]];

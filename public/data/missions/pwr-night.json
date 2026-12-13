@@ -1,0 +1,48 @@
+{
+  "id": "pwr-night",
+  "title": "Through the night",
+  "game": "power",
+  "lesson": "batteries",
+  "episode": 2,
+  "core": true,
+  "predict": {
+    "kind": "lastsTillSunrise",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "lastsNight"
+  },
+  "reward": null,
+  "art": [],
+  "setting": "night",
+  "allow": {
+    "lamp": [0, 1, 2, 3, 4],
+    "string": [0, 1],
+    "charger": [0, 1],
+    "radio": [0, 1],
+    "heater": [0, 1],
+    "computer": [0, 1]
+  },
+  "start": {
+    "lamp": 4,
+    "string": 1,
+    "charger": 1,
+    "radio": 1,
+    "heater": 1,
+    "computer": 0
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Evening in the Workshop. The battery bank charged all day: 600 Wh. Tonight is cold, and Torque switched the heater on with everything else. Volt's charger and at least one lamp have to stay on until sunrise at 6:00, 12 hours away. Choose what stays on, make your call, then run the night.",
+      "question": "Will the battery last until sunrise?"
+    },
+    "cadet": {
+      "brief": "Night in the Workshop. The big battery is full. Pick what stays on: lamps, the heater, the radio and more. Volt's charger and a lamp must stay on until morning. Guess, then watch the night!",
+      "question": "Will the battery last until morning?"
+    },
+    "operative": {
+      "brief": "The 600 Wh bank, full at 18:00; sunrise at 6:00. Required loads: Volt's charger (20 W) and at least one lamp. Pick tonight's loads, predict, then run the night.",
+      "question": "Does it last to 6:00?"
+    }
+  }
+}

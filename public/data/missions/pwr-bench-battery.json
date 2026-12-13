@@ -1,0 +1,41 @@
+{
+  "id": "pwr-bench-battery",
+  "title": "Torque's battery test",
+  "game": "power",
+  "lesson": "batteries",
+  "episode": 2,
+  "core": true,
+  "predict": {
+    "kind": "lasts",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "batteryLasts",
+    "hours": 12
+  },
+  "reward": null,
+  "art": [],
+  "setting": "battery",
+  "allow": {
+    "battery": [0, 1],
+    "load": [0, 1, 2, 3, 4, 5]
+  },
+  "start": {
+    "battery": 0,
+    "load": 2
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Two batteries on Torque's bench: the scrap one from the emergency lamp (84 Wh) and the battery bank that charged all day (600 Wh). Hook one up to one thing from the Workshop, make your call, then start Torque's timer. Find a pair that lasts the whole 12-hour night.",
+      "question": "How long will it last?"
+    },
+    "cadet": {
+      "brief": "Torque has a small battery and a big one. Hook one up to a lamp, a heater, a radio or Volt's charger, and guess how long it runs. Can you make it last all night?",
+      "question": "How long will it last?"
+    },
+    "operative": {
+      "brief": "Two 12 V batteries on the bench: 7 Ah and 50 Ah. Connect one to a single load, predict the runtime band, then run Torque's timer. Find a pairing that runs 12 h or more: tonight's length.",
+      "question": "What's the runtime?"
+    }
+  }
+}

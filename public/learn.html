@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/sunsky.css">
+<link rel="stylesheet" href="/css/batterylog.css">
 <style>
   /* Layout: lesson list (cards with progress) <-> one lesson at a time, stepped like a book: one card per screen with Back/Next. */
   .wrap { max-width: 1080px; }
@@ -216,6 +217,26 @@
   .solday .gdot { fill: #fff; stroke: #ffc24a; stroke-width: 3; }
   .chips button.right { border-color: var(--good); background: #4fd18b1f; }
   .chips button.wrong { border-color: var(--bad); background: #ff5d5d1a; }
+  /* E4: Tonight's battery (batterylog.js draws the batteries, the devices and June's log) */
+  .batsim { width: 100%; max-width: 680px; height: auto; display: block; margin: 6px auto 6px; border-radius: 12px; }
+  .batsim .floor { fill: #141217; }
+  .batsim .shelf { fill: #5a4530; }
+  .batsim .benchtop { fill: #6b5238; } .batsim .benchfront { fill: #3a2d22; }
+  .batsim .blab { fill: #f2e6d2; font: 600 13px var(--display); text-anchor: middle; }
+  .batsim .dlab { fill: #77717f; font: 600 11px var(--mono); text-anchor: middle; } .batsim .dlab.on { fill: #ffd36b; }
+  .batsim .bl-dev.off { opacity: .42; }
+  .batsim .tap { cursor: pointer; } .batsim .tap:hover .bl-case, .batsim .tap:hover .bl-bulb { stroke: #ffd36b; }
+  .batsim .lightsout { fill: #07060a; opacity: 0; pointer-events: none; transition: opacity .5s; } .batsim .lightsout.on { opacity: .45; }
+  .batsim .rt { fill: #f7b733; font: 600 10px var(--mono); letter-spacing: .14em; } .batsim .rv { fill: #f2efe8; font: 700 20px var(--display); }
+  .batsim .end { text-anchor: end; }
+  .batleg { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0 0 10px; font: 600 13px var(--mono); }
+  .batleg span { display: inline-flex; align-items: center; gap: 7px; }
+  .batleg i { width: 22px; border-top: 3px dashed currentColor; }
+  .batleg .now { color: #f4efe2; } .batleg .now i { border-top-style: solid; }
+  .batleg .g0 { color: #63e6d4; } .batleg .g1 { color: #b58cff; } .batleg .g2 { color: #9a948a; }
+  .batgrid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 14px; align-items: start; }
+  @media (max-width: 680px) { .batgrid { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+  @media (prefers-reduced-motion: reduce) { .batsim .lightsout { transition: none; } }
   .card .hint { font-size: 15px; color: var(--muted); margin: 0; }
   .card .formula { font-family: var(--mono); font-size: 18px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; width: fit-content; max-width: 100%; margin: 0; }
   .part { width: min(100%, 360px); height: auto; display: block; }
@@ -307,6 +328,7 @@
 <script src="/js/rulebot.js"></script>
 <script src="/js/power.js"></script>
 <script src="/js/sunsky.js"></script>
+<script src="/js/batterylog.js"></script>
 <script src="/js/tips.js"></script>
 <script src="/js/runbar.js"></script>
 <script src="/socket.io/socket.io.js"></script>

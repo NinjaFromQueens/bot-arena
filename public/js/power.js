@@ -322,7 +322,7 @@
       case "eye": return eyeRank[r.state] * 1000; // safe and bright is the goal; no nudge once it's met
       case "sun": return r.watts;
       case "roof": return r.wh;
-      case "battery": return Math.min(r.hours, 1e6);
+      case "battery": return Math.min(r.hours, (m.goal && m.goal.hours) || 1e6); // lasting the night is the goal; no nudge past it
       case "night": // met (lasts, with the essentials) is the top; otherwise the essentials first, then lasting longer
         return r.essentials ? (r.lasts ? 2e6 : 1e6 + r.day.emptyAfter * 100) : r.lasts ? 5e5 : r.day.emptyAfter * 100;
     }
@@ -341,6 +341,9 @@
   }
 
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const low = (s) => (/^(Volt|Glitch)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)); // a name inside a sentence: "the battery radio", "Volt's charger"
+  const the = (s) => (/^(Volt|Glitch)\b/.test(s) ? s : "the " + low(s)), The = (s) => cap(the(s));
+  const num = (x) => Math.round(x).toLocaleString("en-US");
   const mA = (i) => (i === Infinity ? "far too much" : i >= 0.1 ? `${Math.round(i * 1000)} mA` : `${(i * 1000).toFixed(1).replace(/\.0$/, "")} mA`);
   const W = (x) => `${x >= 10 ? Math.round(x) : x.toFixed(1).replace(/\.0$/, "")} W`;
   const H = (x) => (x === Infinity ? "forever" : `${x >= 10 ? Math.round(x) : x.toFixed(1).replace(/\.0$/, "")} hours`);
@@ -409,14 +412,31 @@
       const met = r.wh >= m.goal.wh;
       headline = { tone: met ? "good" : "bad", text: T({ cadet: met ? "Enough charge!" : "Not enough charge yet.", recruit: `${Math.round(r.wh)} Wh by ${clock(r.by)}${met ? ": enough." : `: ${Math.round(m.goal.wh)} Wh needed.`}`, operative: `${Math.round(r.wh)} Wh of ${Math.round(m.goal.wh)} Wh by ${clock(r.by)}.` }, tier) };
     } else if (r.setting === "battery") {
-      say("info", T(r.battery.n, tier), { cadet: "A bigger battery holds more, and it's heavier.", recruit: `${r.wh} Wh, and it weighs ${r.battery.kg} kg.`, operative: `${r.battery.v} V × ${r.battery.ah} Ah = ${r.wh} Wh; ${r.battery.kg} kg.` }, ["battery"]);
-      say("info", T(r.device.n, tier), { cadet: "Things that use more power empty it faster.", recruit: `It uses ${r.watts} W.`, operative: `${r.watts} W = ${(r.watts / 12).toFixed(2)} A at 12 V.` }, ["watt"]);
-      headline = { tone: "info", text: T({ cadet: r.hours >= 12 ? "It lasts all night!" : "It runs out before morning.", recruit: `${r.wh} Wh ÷ ${r.watts} W = ${H(r.hours)}.`, operative: `${r.wh} Wh ÷ ${r.watts} W = ${H(r.hours)}.` }, tier) };
+      const need = (m.goal && m.goal.hours) || 12, met = r.hours >= need, it = the(T(r.device.n, tier));
+      say("info", T(r.battery.n, tier), { cadet: "A bigger battery holds more, and it's heavier.", recruit: `It holds ${num(r.wh)} Wh, and it weighs ${r.battery.kg} kg.`, operative: `${r.battery.v} V × ${r.battery.ah} Ah = ${num(r.wh)} Wh; ${r.battery.kg} kg.` }, ["battery"]);
+      say("info", T(r.device.n, tier), { cadet: r.watts >= 60 ? "It's hungry: it uses a lot of power." : r.watts >= 10 ? "It uses some power." : "It uses only a little power.", recruit: `It uses ${r.watts} W: ${r.watts} watt-hours every hour.`, operative: `${r.watts} W = ${(r.watts / 12).toFixed(2)} A at 12 V.` }, ["watt"]);
+      say(met ? "good" : "bad", { cadet: met ? "All night" : "Not all night", recruit: "How long it lasts", operative: "Runtime" }, {
+        cadet: met ? `The battery can run ${it} all night and longer.` : r.hours < 2 ? `${cap(it)} empties the battery fast.` : `The battery runs ${it} for a few hours, then it's empty.`,
+        recruit: `Hours = watt-hours ÷ watts: ${num(r.wh)} ÷ ${r.watts} = ${H(r.hours)}. ${met ? `That's past the ${need}-hour night.` : `The night is ${need} hours.`}`,
+        operative: `t = E ÷ P = ${num(r.wh)} Wh ÷ ${r.watts} W = ${H(r.hours).replace(" hours", " h")}${met ? ` ≥ ${need} h.` : ` < ${need} h.`}`,
+      }, ["watt-hour"]);
+      headline = { tone: met ? "good" : "bad", text: T({ cadet: met ? "It lasts all night!" : r.hours < 2 ? "It runs out fast!" : "It runs out before morning.", recruit: `${num(r.wh)} Wh ÷ ${r.watts} W = ${H(r.hours)}.`, operative: `${num(r.wh)} Wh ÷ ${r.watts} W = ${H(r.hours)}.` }, tier) };
     } else if (r.setting === "night") {
-      const on = DEVICES.filter((d) => r.counts[d.id]);
-      say(r.lasts ? "good" : "bad", { cadet: "What's on", recruit: `${r.watts} W all night`, operative: `${r.watts} W × 12 h = ${r.watts * 12} Wh` }, { cadet: on.length ? on.map((d) => T(d.n, tier)).join(", ") : "Nothing is on.", recruit: `${on.map((d) => `${T(d.n, tier)}${r.counts[d.id] > 1 ? ` × ${r.counts[d.id]}` : ""}`).join(", ") || "Nothing"}. The battery holds ${r.wh} Wh: ${r.lasts ? "enough for 12 hours." : `empty at ${clock(r.day.emptyAt)}.`}`, operative: `The bank holds ${r.wh} Wh; at ${r.watts} W it lasts ${H(runtime(r.wh, r.watts))}${r.lasts ? ", past sunrise." : `, so it's empty at ${clock(r.day.emptyAt)}.`}` }, ["watt-hour"]);
-      if (!r.essentials) say("bad", { cadet: "Volt needs its charger", recruit: "The essentials", operative: "The essentials" }, { cadet: "Keep Volt's charger and a lamp on.", recruit: "Volt's charger and at least one lamp have to stay on all night.", operative: "Volt's charger and one lamp are required loads." }, []);
-      headline = { tone: r.lasts && r.essentials ? "good" : "bad", text: T(r.lasts ? (r.essentials ? { cadet: "The lights stay on all night!", recruit: "It lasts until sunrise.", operative: "It lasts the night." } : { cadet: "It lasts, but Volt's charger is off.", recruit: "It lasts, but Volt isn't charging.", operative: "It lasts, without the essentials." }) : { cadet: "The battery runs out in the night.", recruit: `Dark at ${clock(r.day.emptyAt)}: the battery ran out.`, operative: `Empty at ${clock(r.day.emptyAt)}.` }, tier) };
+      const on = DEVICES.filter((d) => r.counts[d.id]), most = r.wh / NIGHT.hours, left = r.day.end;
+      const list = on.map((d) => `${T(d.n, tier)}${r.counts[d.id] > 1 ? ` × ${r.counts[d.id]}` : ""}`).join(", ") || "Nothing";
+      say(r.lasts ? "good" : "bad", { cadet: "What's on", recruit: `${r.watts} W all night`, operative: `${r.watts} W × 12 h = ${num(r.watts * 12)} Wh` }, { cadet: on.length ? on.map((d) => (r.counts[d.id] > 1 ? `${r.counts[d.id]} lamps` : T(d.n, tier))).join(", ") + "." : "Nothing is on.", recruit: `${list}. The battery holds ${num(r.wh)} Wh: ${r.lasts ? `enough for 12 hours, with ${num(left)} Wh left at sunrise.` : `it's empty at ${clock(r.day.emptyAt)}.`}`, operative: `The bank holds ${num(r.wh)} Wh; at ${r.watts} W it lasts ${H(runtime(r.wh, r.watts))}${r.lasts ? `, past sunrise (${num(left)} Wh left).` : `, so it's empty at ${clock(r.day.emptyAt)}.`}` }, ["watt-hour"]);
+      say("info", { cadet: "Tonight's budget", recruit: "Tonight's budget", operative: "The power budget" }, { cadet: "The battery can't run everything all night. Pick what matters most.", recruit: `${num(r.wh)} Wh ÷ 12 hours = ${num(most)} W: the most that can stay on all night.`, operative: `P max = ${num(r.wh)} Wh ÷ 12 h = ${num(most)} W.` }, ["watt"]);
+      const big = on.slice().sort((a, b) => b.w * r.counts[b.id] - a.w * r.counts[a.id])[0];
+      if (!r.lasts && big && big.w > most) {
+        const rest = r.watts - big.w;
+        say("bad", { cadet: The(big.n.cadet), recruit: `${The(big.n.recruit)}: ${big.w} W`, operative: `${The(big.n.operative)}: ${big.w} W` }, {
+          cadet: big.w > rest ? "It uses more power than everything else together." : "It uses lots of power.",
+          recruit: `By itself it needs ${num(big.w * 12)} Wh for the night${big.w * 12 > r.wh ? `, more than the whole battery holds` : ""}${big.w > rest && rest > 0 ? `. Everything else together uses ${rest} W` : ""}.`,
+          operative: `${big.w} W × 12 h = ${num(big.w * 12)} Wh${big.w * 12 > r.wh ? ` > ${num(r.wh)} Wh` : ""}: over the ${num(most)} W budget on its own.`,
+        }, ["watt"]);
+      }
+      if (!r.essentials) say("bad", { cadet: "Volt needs its charger", recruit: "The essentials", operative: "The essentials" }, { cadet: r.counts.charger ? "Keep a lamp on too." : "Keep Volt's charger and a lamp on.", recruit: `Volt's charger and at least one lamp have to stay on all night.${!r.counts.charger ? " Volt's charger is off." : " No lamp is on."}`, operative: `Required loads: Volt's charger and one lamp (${r.counts.charger ? "no lamp" : "the charger is off"}).` }, []);
+      headline = { tone: r.lasts && r.essentials ? "good" : "bad", text: T(r.lasts ? (r.essentials ? { cadet: "The lights stay on all night!", recruit: "It lasts until sunrise.", operative: "It lasts the night." } : r.counts.charger ? { cadet: "It lasts, but it's dark in here.", recruit: "It lasts, but no lamp is on.", operative: "It lasts, without a lamp." } : { cadet: "It lasts, but Volt's charger is off.", recruit: "It lasts, but Volt isn't charging.", operative: "It lasts, without the charger." }) : { cadet: "The battery runs out in the night.", recruit: `Dark at ${clock(r.day.emptyAt)}: the battery ran out.`, operative: `Empty at ${clock(r.day.emptyAt)}.` }, tier) };
     }
     const change = bestChange(m, ch);
     if (change) {
@@ -428,10 +448,10 @@
         heater: { cadet: "Turn off the heater.", recruit: "Turn off the heater: it uses 100 W by itself.", operative: "Drop the 100 W heater." },
         computer: { cadet: "Turn off Glitch's computer.", recruit: "Turn off Glitch's computer: it uses 60 W.", operative: "Drop the 60 W computer." },
         charger: { cadet: "Turn on Volt's charger.", recruit: "Turn on Volt's charger.", operative: "Add Volt's charger." },
-        lamp: { cadet: "Change how many lamps are on.", recruit: `Use ${v} lamp${v === 1 ? "" : "s"}.`, operative: `Use ${v} lamp${v === 1 ? "" : "s"}.` },
+        lamp: !ch.lamp ? { cadet: "Turn on a lamp.", recruit: `Turn on ${v === 1 ? "one lamp" : v + " lamps"}.`, operative: `Add ${v === 1 ? "one lamp" : v + " lamps"}.` } : { cadet: v < ch.lamp ? "Turn off some lamps." : "Turn on more lamps.", recruit: `Use ${v} lamp${v === 1 ? "" : "s"} instead of ${ch.lamp}.`, operative: `${v} lamp${v === 1 ? "" : "s"}, not ${ch.lamp}.` },
         string: { cadet: v ? "Turn on the string lights." : "Turn off the string lights.", recruit: v ? "Turn on the string lights (10 W)." : "Turn off the string lights: 10 W.", operative: v ? "Add the 10 W string." : "Drop the 10 W string." },
         radio: { cadet: v ? "Turn on the radio." : "Turn off the radio.", recruit: v ? "Turn on the radio (2 W)." : "Turn off the radio: 2 W.", operative: v ? "Add the 2 W radio." : "Drop the 2 W radio." },
-        load: { cadet: "Try something that uses less power.", recruit: `Try the ${T(DEVICES[v] ? DEVICES[v].n : "", tier).toLowerCase()} instead: ${DEVICES[v] ? DEVICES[v].w : 0} W.`, operative: `${DEVICES[v] ? DEVICES[v].w : 0} W instead.` },
+        load: DEVICES[v] && { cadet: `Try ${the(DEVICES[v].n.cadet)} instead.`, recruit: `Try ${the(DEVICES[v].n.recruit)} instead: ${DEVICES[v].w} W.`, operative: `${The(DEVICES[v].n.operative)} instead: ${DEVICES[v].w} W.` },
       }[k];
       tip = { text: T(words || { cadet: "Change one thing, then test again.", recruit: "Change one thing, then test again.", operative: "Change one variable and test again." }, tier), change };
       if (!words && r.setting === "loop") tip.text = T({ cadet: `Put a ${SLOT[v] === "lamp" ? "lamp" : "wire"} in slot ${+k.slice(1) + 1}.`, recruit: `In slot ${+k.slice(1) + 1}, put ${SLOT[v] === "lamp" ? "a lamp" : SLOT[v] === "switchOn" ? "a closed switch" : "a wire"}.`, operative: `Slot ${+k.slice(1) + 1}: ${SLOT[v]}.` }, tier);
@@ -442,7 +462,7 @@
         tip.text = T(k[0] === "s" ? { cadet: `Move ${it} out of the mast's shadow.`, recruit: `Move ${it} away from the mast, out of its shadow.`, operative: `${cap(it)}: the open spot.` } : k[0] === "t" ? tiltTo(v, ch[k], it) : { cadet: `Turn ${it} ${T(turn(v), "cadet")}.`, recruit: `Turn ${it} to ${T(turn(v), "recruit")}.`, operative: `${cap(it)}: ${T(turn(v), "operative")}.` }, tier);
       }
       if (!words && r.setting === "sun") tip.text = T(k === "shade" ? { cadet: "Move it out of the shadow.", recruit: "Move the panel out of the shadow.", operative: "Unshade it." } : k === "sky" ? { cadet: "Test it on a sunny day.", recruit: "Test it under a clear sky.", operative: "Clear sky (× 1)." } : k === "tilt" ? tiltTo(v, ch.tilt, "it") : { cadet: `Turn it ${T(turn(v), "cadet")}.`, recruit: `Turn it to ${T(turn(v), "recruit")}.`, operative: `Turn it to ${T(turn(v), "operative")}.` }, tier);
-      if (!words && k === "battery") tip.text = T({ cadet: "Try a bigger battery.", recruit: `Try the ${T(BATTERIES[v].n, tier).toLowerCase()} (${wh(BATTERIES[v])} Wh, ${BATTERIES[v].kg} kg).`, operative: `${wh(BATTERIES[v])} Wh instead.` }, tier);
+      if (!words && k === "battery") tip.text = T({ cadet: wh(BATTERIES[v]) > r.wh ? "Try a bigger battery." : "Try a smaller battery.", recruit: `Try the ${low(T(BATTERIES[v].n, tier))} (${wh(BATTERIES[v])} Wh, ${BATTERIES[v].kg} kg).`, operative: `${wh(BATTERIES[v])} Wh instead (${BATTERIES[v].kg} kg).` }, tier);
     } else tip = { text: T({ cadet: "You got it! Try another setup to see what changes.", recruit: "That's the best here. Change one thing to see what it does.", operative: "Optimal among these choices. Vary one thing to test the model." }, tier), change: null };
     return { headline, items, tip, result: r };
   }

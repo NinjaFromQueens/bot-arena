@@ -1,0 +1,289 @@
+{
+  "id": "batteries",
+  "title": "Batteries",
+  "about": {
+    "cadet": "How much a battery holds, and why turning things off makes it last longer.",
+    "recruit": "Watt-hours and watts: how long a battery runs what's plugged in, and how to budget a night's power.",
+    "operative": "Capacity (Wh = V × Ah), load power, runtime = Wh ÷ W, and an energy budget for a 12-hour night."
+  },
+  "page": {
+    "slug": "how-long-will-a-battery-last",
+    "title": "How long will a battery last? Watt-hours ÷ watts",
+    "answer": "A battery's size is counted in watt-hours (Wh), and a device's power in watts (W). Hours = watt-hours ÷ watts. A 600 Wh battery runs a 20 W charger for 30 hours, but a 100 W heater for only 6. Everything that's on adds up, so turning things off makes it last longer.",
+    "summary": "How long a battery lasts: watt-hours ÷ watts, why everything that's on adds up, and how to budget a night's power. A free 5-minute lesson."
+  },
+  "track": "power",
+  "episode": 2,
+  "core": true,
+  "minutes": 5,
+  "standards": [],
+  "steps": [
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The Workshop · evening",
+        "recruit": "The Workshop · evening",
+        "operative": "The Workshop · evening"
+      },
+      "lines": [
+        {
+          "who": "june",
+          "face": "excited",
+          "text": {
+            "cadet": "The big battery filled up with sunshine all day! I'm keeping track in chalk.",
+            "recruit": "The battery bank charged all day from the roof: 600 watt-hours. I'm keeping a log in chalk, right here.",
+            "operative": "The bank charged all day off the roof: 600 Wh. I'm logging it in chalk on the train car."
+          }
+        },
+        {
+          "who": "torque",
+          "face": "worried",
+          "text": {
+            "cadet": "It's cold tonight. The heater uses lots of power. Will the battery last until morning?",
+            "recruit": "Tonight's cold. The heater's hungry. And the lamps and Volt's charger all pull from the same battery.",
+            "operative": "Tonight's cold, and the heater's hungry. Lamps, heater and Volt's charger all draw from one battery."
+          }
+        },
+        {
+          "who": "june",
+          "face": "smile",
+          "text": {
+            "cadet": "Let's find out. We'll do the math!",
+            "recruit": "If it runs out before sunrise, we're back in the dark. So we do the math.",
+            "operative": "If it's empty before sunrise, we're dark again. So we do the math."
+          }
+        }
+      ]
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<p class=\"big\">A battery is a box of stored power.</p>",
+          "<h3>What a battery holds</h3>",
+          "<ul><li>A <b>battery</b> stores electricity to use later.</li><li>A bigger battery holds more.</li><li>But a bigger battery is heavier, too.</li></ul>",
+          "<p>We count what a battery holds in <b>watt-hours</b>. Our big battery holds 600 of them.</p>"
+        ],
+        "recruit": [
+          "<p class=\"big\">A battery stores energy for later.</p>",
+          "<h3>How much it holds</h3>",
+          "<p>How much a <b>battery</b> holds is counted in <b>watt-hours</b> (Wh), the same unit the solar panels' energy came in. The Workshop's batteries are all 12 volts:</p>",
+          "<table class=\"rtab\"><thead><tr><th>Battery</th><th>Holds</th><th>Weighs</th></tr></thead><tbody><tr><td>Small scrap battery</td><td>84 Wh</td><td>2.5 kg</td></tr><tr><td>Battery bank</td><td>600 Wh</td><td>15 kg</td></tr><tr><td>Two car batteries</td><td>1,200 Wh</td><td>30 kg</td></tr></tbody></table>",
+          "<p>A bigger battery holds more, and it's heavier. That's why you can't just carry a giant one everywhere.</p>"
+        ],
+        "operative": [
+          "<p class=\"big\">Capacity = volts × amp-hours.</p>",
+          "<h3>What the label says</h3>",
+          "<ul><li>A <b>battery</b>'s label gives its volts and its amp-hours (Ah): how many amps it can give for how many hours.</li><li>Energy in <b>watt-hours</b> = V × Ah. A 12 V, 50 Ah bank holds 12 × 50 = 600 Wh.</li></ul>",
+          "<table class=\"rtab\"><thead><tr><th>Battery (12 V)</th><th>Ah</th><th>Wh</th><th>kg</th></tr></thead><tbody><tr><td>Small scrap battery</td><td>7</td><td>84</td><td>2.5</td></tr><tr><td>Battery bank</td><td>50</td><td>600</td><td>15</td></tr><tr><td>Two car batteries</td><td>100</td><td>1,200</td><td>30</td></tr></tbody></table>",
+          "<p>More watt-hours means more mass: the trade-off behind every battery choice.</p>"
+        ]
+      }
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<h3>What empties it</h3>",
+          "<ul><li>A lamp uses a little power.</li><li>The heater uses a lot!</li><li>Turn more things on, and the battery empties faster.</li><li>Turn things off, and it lasts longer.</li></ul>",
+          "<p>We count how fast something uses power in <b>watts</b>.</p>"
+        ],
+        "recruit": [
+          "<h3>Hours = watt-hours ÷ watts</h3>",
+          "<p>A device's <b>watts</b> say how fast it uses energy. Divide what the battery holds by the watts, and you get the hours.</p>",
+          "<ul><li>Volt's charger uses 20 W. On the 600 Wh bank: 600 ÷ 20 = 30 hours.</li><li>The heater uses 100 W: 600 ÷ 100 = 6 hours. Half the night.</li><li>Everything that's on adds up. The battery feeds every device at once, like parallel branches, so their watts add.</li></ul>",
+          "<p>The Workshop at 12 V: an emergency lamp 3 W, the string lights 10 W, Volt's charger 20 W, the battery radio 2 W, the heater 100 W, Glitch's computer 60 W.</p>",
+          "<p>Real batteries give a bit less than the label says: some energy turns to heat, and car batteries last longer if you don't empty them. So leave some to spare.</p>"
+        ],
+        "operative": [
+          "<h3>Runtime and budgets</h3>",
+          "<ul><li>Runtime: t = E ÷ P. 600 Wh ÷ 20 W = 30 h.</li><li>Loads in parallel add: P total = P₁ + P₂ + … The Workshop's loads: lamp 3 W, string 10 W, charger 20 W, radio 2 W, heater 100 W, Glitch's computer 60 W.</li><li>A budget runs it backwards: to last 12 h on 600 Wh, P ≤ 600 ÷ 12 = 50 W.</li></ul>",
+          "<p>Real cells deliver less than their rating (conversion losses, and lead-acid batteries last longer kept above half charge), so engineers design in a margin. Our model uses the label's numbers.</p>"
+        ]
+      }
+    },
+    {
+      "type": "interactive",
+      "kind": "battery"
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "The same lamp, on a small battery or on a big one. Which lasts longer?",
+        "recruit": "The battery bank holds 600 Wh. Volt's charger uses 20 W. How long can the bank charge Volt?",
+        "operative": "A 12 V, 7 Ah battery runs Volt's 20 W charger. How long does it last?"
+      },
+      "options": {
+        "cadet": [
+          "The small battery",
+          "The big battery",
+          "They last the same"
+        ],
+        "recruit": [
+          "12 hours",
+          "30 hours",
+          "3 hours"
+        ],
+        "operative": [
+          "4.2 h",
+          "0.35 h",
+          "1.7 h"
+        ]
+      },
+      "answer": {
+        "cadet": 1,
+        "recruit": 1,
+        "operative": 0
+      },
+      "explain": {
+        "cadet": "The big battery holds more, so it keeps the lamp on longer.",
+        "recruit": "Hours = watt-hours ÷ watts: 600 ÷ 20 = 30 hours.",
+        "operative": "E = 12 V × 7 Ah = 84 Wh, so t = 84 Wh ÷ 20 W = 4.2 h."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "Which one empties the battery fastest?",
+        "recruit": "The heater uses 100 W. How long can the 600 Wh bank run it?",
+        "operative": "Four 3 W lamps, the 10 W string lights, Volt's 20 W charger, the 2 W radio and the 100 W heater run on the full 600 Wh bank from 18:00. When is it empty?"
+      },
+      "options": {
+        "cadet": [
+          "A lamp",
+          "The radio",
+          "The heater"
+        ],
+        "recruit": [
+          "6 hours",
+          "12 hours",
+          "60 hours"
+        ],
+        "operative": [
+          "22:10",
+          "6:00",
+          "23:30"
+        ]
+      },
+      "answer": {
+        "cadet": 2,
+        "recruit": 0,
+        "operative": 0
+      },
+      "explain": {
+        "cadet": "The heater uses much more power than a lamp or the radio, so it empties the battery fastest.",
+        "recruit": "600 Wh ÷ 100 W = 6 hours. That's only half of a 12-hour night.",
+        "operative": "P = 12 + 10 + 20 + 2 + 100 = 144 W, so t = 600 Wh ÷ 144 W ≈ 4.17 h: 4 hours 10 minutes after 18:00, at 22:10."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "You turn on more things. What happens to the battery?",
+        "recruit": "Two car batteries hold twice as much as the battery bank. What's the catch?",
+        "operative": "A 12 V battery is rated 50 Ah. How many watt-hours does it hold?"
+      },
+      "options": {
+        "cadet": [
+          "It lasts longer",
+          "It runs out sooner",
+          "It stays the same"
+        ],
+        "recruit": [
+          "They weigh twice as much: 30 kg",
+          "They charge Volt faster",
+          "There's no catch"
+        ],
+        "operative": [
+          "600 Wh",
+          "62 Wh",
+          "4.2 Wh"
+        ]
+      },
+      "answer": {
+        "cadet": 1,
+        "recruit": 0,
+        "operative": 0
+      },
+      "explain": {
+        "cadet": "Everything that's on uses power from the same battery, so it empties sooner.",
+        "recruit": "1,200 Wh lasts twice as long, but it weighs 30 kg. Bigger batteries hold more and weigh more. Volt's charger still uses 20 W, so it doesn't charge any faster.",
+        "operative": "Wh = V × Ah = 12 × 50 = 600 Wh."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "The battery has to last all night. What should we turn off first?",
+        "recruit": "600 Wh has to last a 12-hour night. What's the most power that can stay on all night?",
+        "operative": "Budget: 600 Wh for 12 h, with Volt's charger (20 W) and one lamp (3 W) required. How much power is left for everything else?"
+      },
+      "options": {
+        "cadet": [
+          "Volt's charger",
+          "The heater",
+          "One lamp"
+        ],
+        "recruit": [
+          "50 W",
+          "72 W",
+          "7,200 W"
+        ],
+        "operative": [
+          "27 W",
+          "50 W",
+          "577 W"
+        ]
+      },
+      "answer": {
+        "cadet": 1,
+        "recruit": 0,
+        "operative": 0
+      },
+      "explain": {
+        "cadet": "The heater uses the most power by far. Turning it off saves the most, and Volt keeps charging.",
+        "recruit": "Turn the formula around: watts = watt-hours ÷ hours = 600 ÷ 12 = 50 W. Anything up to 50 W lasts until sunrise.",
+        "operative": "P max = 600 Wh ÷ 12 h = 50 W; 50 − 20 − 3 = 27 W left."
+      }
+    },
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The Workshop · evening",
+        "recruit": "The Workshop · evening",
+        "operative": "The Workshop · evening"
+      },
+      "lines": [
+        {
+          "who": "torque",
+          "face": "focused",
+          "text": {
+            "cadet": "First, my bench! Two batteries and lots of things to plug in.",
+            "recruit": "Bench first. Two batteries, six things from the Workshop. Hook one up and I'll time it.",
+            "operative": "Bench first: two batteries, six loads. Pick a pair and I'll time it."
+          }
+        },
+        {
+          "who": "june",
+          "face": "smile",
+          "text": {
+            "cadet": "Guess first: not long, a few hours, or all night?",
+            "recruit": "Make your call first: under 2 hours, 2 to 12, or the whole night?",
+            "operative": "Predict the band first: under 2 h, 2 to 12 h, or 12 h and more."
+          }
+        }
+      ]
+    }
+  ],
+  "missions": ["pwr-bench-battery", "pwr-night"],
+  "next": {
+    "label": {
+      "cadet": "Test the batteries on Torque's bench",
+      "recruit": "Time the batteries on Torque's bench",
+      "operative": "Run the battery bench"
+    },
+    "mission": "pwr-bench-battery",
+    "game": "power"
+  },
+  "card": { "icon": "🔋" }
+}

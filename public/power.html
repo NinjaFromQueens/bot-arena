@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Power Lab · Circuit Rebels</title>
-<meta name="description" content="The Workshop's Power Lab: build circuits on Torque's bench, aim solar panels on the hidden rooftop, predict what happens, test it, and find out why.">
+<meta name="description" content="The Workshop's Power Lab: build circuits on Torque's bench, aim solar panels on the hidden rooftop, budget the battery through the night, predict what happens, test it, and find out why.">
 <link rel="icon" href="/img/logo.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/cards.css">
 <link rel="stylesheet" href="/css/sunsky.css">
+<link rel="stylesheet" href="/css/batterylog.css">
 <style>
   /* The Power Lab (PWR-2, docs/power-lab-plan.md): Torque's bench in the dark Workshop. The circuit, its parts and the
      current are code (SVG), in the UI colors; June guides, Torque steps in for the hardware. */
@@ -166,6 +167,40 @@
   @keyframes beam { 0% { opacity: 0; } 35% { opacity: .42; } 100% { opacity: .22; } }
   @keyframes ray { 0% { opacity: 0; stroke-dashoffset: 48; } 30% { opacity: .9; } 100% { opacity: .7; stroke-dashoffset: 0; } }
   .print .pic svg.sunicon { width: 100%; height: 100%; }
+  /* batteries (lesson E4): Torque's bench and the night's switchboard; batterylog.js draws the parts (batterylog.css) */
+  .batctl { display: grid; gap: 10px; }
+  .choices { gap: 8px; }
+  .choices .btn.bpick { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; text-align: left; }
+  .choices .btn.bpick[aria-pressed="true"] { border-color: #f7b733; background: rgba(247,183,51,.16); color: #fff; box-shadow: 0 0 0 2px rgba(247,183,51,.35); }
+  .choices .ct { display: grid; line-height: 1.15; } .choices .ct b { font: 700 15px var(--display); } .choices .ct small { font: 500 12px var(--mono); color: var(--muted); } .choices .ct small:empty { display: none; }
+  .btn.bpick svg.batic { width: 54px; height: 42px; flex: none; } .btn.bpick svg.devic { width: 46px; height: 40px; flex: none; }
+  .devs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 420px; }
+  @media (max-width: 620px) { .devs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .scene .benchroom { fill: #1a1512; }
+  .scene .benchtop { fill: #5a3e26; } .scene .benchedge { stroke: #9a7148; stroke-width: 3; }
+  .bl-lead { fill: none; stroke-width: 4.5; stroke-linecap: round; } .bl-lead.plus { stroke: #d0302a; } .bl-lead.minus { stroke: #7a7784; }
+  .bl-lead.loose { stroke-dasharray: 8 7; opacity: .65; }
+  .scene .mread.small { font-size: 15px; fill: #d9d2c4; }
+  .scene .devlbl { fill: #f2e6d2; font: 600 14px var(--display); text-anchor: middle; }
+  .scene .tz.z0 { fill: #7a2e2e; } .scene .tz.z1 { fill: #8a6420; } .scene .tz.z2 { fill: #2f7f52; }
+  .scene .tzl { fill: #d9d2c4; font: 600 12px var(--mono); text-anchor: middle; }
+  .scene .mframe { fill: none; stroke: #8a8494; stroke-width: 2; }
+  .scene .tmark path { fill: #fff; stroke: #fff; stroke-width: 3; stroke-linejoin: round; }
+  .switchboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px 10px; padding-top: 6px; }
+  .dtile { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.28); border: 2px solid #4a3b2b; transition: border-color .3s, background .3s, box-shadow .3s; }
+  .dtile.on { border-color: #8a6a3a; }
+  .dtile.live { background: rgba(247,183,51,.1); border-color: #f7b733; box-shadow: 0 0 18px rgba(247,183,51,.16); }
+  .dtile .dic svg { width: 62px; height: 54px; display: block; }
+  .dtile .dmain { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; text-align: left; }
+  .dtile .dmain.col { flex-direction: column; align-items: stretch; gap: 4px; }
+  .dtile .btn.dmain { padding: 6px 10px; } .dtile .btn.dmain[aria-pressed="true"] { border-color: #f7b733; background: rgba(247,183,51,.14); color: #fff; }
+  .dtile .dn { display: grid; line-height: 1.15; min-width: 0; } .dtile .dn b { font: 700 15px var(--display); } .dtile .dn small { font: 500 12px var(--mono); color: var(--muted); } .dtile .dn small:empty { display: none; }
+  .lampstep { display: flex; align-items: center; gap: 6px; } .lampstep .btn { padding: 2px 12px; font-size: 20px; line-height: 1.2; } .lampstep .cnt { min-width: 3.4em; text-align: center; font: 700 15px var(--display); color: #f2e6d2; }
+  .dtile .musttag { position: absolute; top: -10px; right: 10px; padding: 1px 8px; border-radius: 99px; background: #241c15; border: 1px solid #f7b733; color: #f7b733; font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .nighttotal { margin: 0; font: 600 16px var(--display); color: #f2e6d2; } .nighttotal:empty { display: none; }
+  .bench.lightsout .dic .bl-glow { opacity: 0 !important; } .bench.lightsout .dic .bl-dev.on .bl-bulb { fill: rgba(255,248,230,.1); } .bench.lightsout .dic svg { opacity: .55; }
+  .bench .scene .bl-board { transition: fill .6s; } .bench.lightsout .scene .bl-board { fill: #121915; }
+  .scene .bl-clock { font: 700 22px var(--display); }
   .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; position: sticky; top: 10px; }
   @media (max-width: 920px) { .side { position: static; } }
   .who { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: start; }
@@ -207,6 +242,7 @@
 <script src="/js/missions.js"></script>
 <script src="/js/power.js"></script>
 <script src="/js/sunsky.js"></script>
+<script src="/js/batterylog.js"></script>
 <script src="/js/cards.js"></script>
 <script src="/js/storysound.js"></script>
 <script src="/socket.io/socket.io.js"></script>

@@ -4,7 +4,8 @@
  * the parts box by dragging or by tapping the part, then the slot (tapping a switch in the loop flips it; Torque fixed
  * the slots a mission doesn't let you change). Each try gets a fresh prediction, locked by Connect the battery. Then the
  * current flows (or doesn't), the lamps glow by how much power they get, and a short circuit is stopped by Torque before
- * anything gets hot. The model (power.js) decides everything; this file draws it. Progress goes to cr-missions on this
+ * anything gets hot. The sun and rooftop scenes come from sunsky.js, the batteries, devices and June's battery log from
+ * batterylog.js. The model (power.js) decides everything; this file draws it. Progress goes to cr-missions on this
  * device; in a class game, Missions.send reports each try to the teacher's board.
  */
 (function () {
@@ -30,6 +31,8 @@
   const GO = {
     sun: [{ cadet: "Test it!", recruit: "Read the meter", operative: "Read the meter" }, "Read Torque's meter and see how many watts the panel makes. Make your prediction first."],
     roof: [{ cadet: "Start the morning!", recruit: "Run the morning", operative: "Run 6:00 to 9:00" }, "Watch the sun come up from 6:00 to 9:00 and see how much the battery charges. Make your prediction first."],
+    battery: [{ cadet: "Hook it up!", recruit: "Hook it up", operative: "Start the timer" }, "Clip the battery on and start Torque's timer. Make your prediction first."],
+    night: [{ cadet: "Start the night!", recruit: "Run the night", operative: "Run 18:00 to 6:00" }, "Run the night from 18:00 to sunrise and watch June's battery log. Make your prediction first."],
   };
   const sound = {
     place: () => S.play("sfx_rep_clunk", { synth: "thud", vol: 0.5 }),
@@ -122,7 +125,7 @@
       ORDER.filter((mid) => M[mid].lesson === lid).forEach((mid) => {
         const m = M[mid], done = !!(prog[mid] && prog[mid].goal);
         const card = el("a", "print"); card.href = link(mid); card.setAttribute("data-tip", `Open ${T(m.title)}.`);
-        const pc = el("div", "pic"); pc.appendChild(onRoof(m) ? sunIcon(m) : icon(isBench(m) ? 0 : 4));
+        const pc = el("div", "pic"); pc.appendChild(onRoof(m) ? sunIcon(m) : m.setting === "battery" || m.setting === "night" ? nightIcon(m) : icon(isBench(m) ? 0 : 4));
         card.append(pc, el("span", "kick", kicker(m, true)), el("h3", "", T(m.title)), el("p", "", Missions.text(m, "brief", tier())), el("span", "st", done ? "✓ Done" : prog[mid] ? `${prog[mid].tries} ${prog[mid].tries === 1 ? "try" : "tries"}` : "Not tried yet"), el("span", "btn go" + (done ? " ghost" : ""), done ? "Do it again" : "Start"));
         if (done) card.appendChild(el("span", "solved", "DONE"));
         grid.appendChild(card);
@@ -725,6 +728,238 @@
     return { render, play, reset() { sc.fx.innerHTML = ""; }, resize: build };
   }
 
+  // ---- batteries (lesson E4): Torque's bench, and the night in the Workshop (batterylog.js draws; power.js decides) ----
+  const BL = window.BatteryLog;
+  const hrs = (h) => (h >= 10 ? Math.round(h) : +h.toFixed(1)).toLocaleString("en-US");
+  const DEV_TIP = { lamp: "An emergency lamp: 3 W.", string: "June's string lights: ten 1 W bulbs, 10 W.", charger: "Volt's charger: 20 W.", radio: "The battery radio: 2 W.", heater: "The heater: 100 W.", computer: "Glitch's computer: 60 W." };
+  const theDev = (d) => (/^(Volt|Glitch)/.test(d.n.recruit) ? d.n.recruit : "the " + d.n.recruit.toLowerCase());
+  function devIcon(id, on, n) { const s = sv("svg", { class: "pl devic", viewBox: "-58 -54 116 100", "aria-hidden": "true" }); BL.device(s, id, { n }).set(on); return s; }
+  function batIcon(i) { const s = sv("svg", { class: "pl batic", viewBox: "-66 -96 132 102", "aria-hidden": "true" }); BL.battery(s, i, { x: 0, y: 0, s: i === 2 ? 0.52 : 1 }); return s; }
+  // a print's picture: the bench's battery and lamp, or June's chalk log with a night traced on it
+  function nightIcon(m) {
+    const s = sv("svg", { class: "pl sunicon", viewBox: "0 0 320 180", preserveAspectRatio: "xMidYMid slice", "aria-hidden": "true" });
+    sv("rect", { x: 0, y: 0, width: 320, height: 180, fill: "#1a1512" }, s);
+    if (isBench(m)) {
+      sv("rect", { x: 0, y: 128, width: 320, height: 52, fill: "#4a3320" }, s); sv("line", { x1: 0, y1: 128, x2: 320, y2: 128, stroke: "#9a7148", "stroke-width": 3 }, s);
+      const b = BL.battery(s, 1, { x: 96, y: 128, s: 0.8 });
+      BL.device(s, "lamp", { x: 230, y: 92, s: 0.95 }).set(true);
+      sv("path", { d: `M${b.plus[0]} ${b.plus[1]} C${b.plus[0]} ${b.plus[1] - 30} 180 70 196 88`, class: "bl-lead plus" }, s);
+      sv("path", { d: `M${b.minus[0]} ${b.minus[1]} C${b.minus[0]} ${b.minus[1] - 16} 182 110 196 100`, class: "bl-lead minus" }, s);
+      return s;
+    }
+    const st = m.start || {}, loads = Object.fromEntries(P.DEVICES.map((d) => [d.id, st[d.id] || 0]));
+    const lg = BL.log(s, { x: 8, y: 28, w: 304, h: 146, cap: 600, words: T, title: " " }), n = BL.night({ wh: 600, loads });
+    lg.draw(n, BL.HOURS, true);
+    BL.strand(s, { x0: 6, x1: 314, y: 6, n: 9 }).set(true);
+    return s;
+  }
+
+  const BENCHSC = { wide: { W: 720, H: 390, s: 1.9, bs: 1.5 }, narrow: { W: 480, H: 380, s: 1.3, bs: 1.15 } };
+  function batteryView(ctx) {
+    const { m, st, bench } = ctx, A = m.allow || {}, bats = A.battery || [st.ch.battery], loads = A.load || [st.ch.load], cadet = tier() === "cadet";
+    const pick = (k) => (v) => { if (st.ch[k] !== v && ctx.edit({ [k]: v })) { sound.place(); render(); } };
+    const ctrls = el("div", "batctl");
+    const bRow = el("div", "grp"), bBox = el("div", "wiring choices"); bBox.setAttribute("role", "group"); bBox.setAttribute("aria-label", "Battery");
+    bRow.append(el("span", "lbl", T({ cadet: "Battery", recruit: "Battery", operative: "Battery" })), bBox);
+    const bBtns = bats.map((i) => {
+      const b = P.BATTERIES[i], bt = btn("", `Put the ${b.n.recruit.toLowerCase()} on the bench: ${P.wh(b).toLocaleString("en-US")} Wh, ${b.kg} kg.`, () => pick("battery")(i), "btn ghost bpick");
+      const tx = el("span", "ct"); tx.append(el("b", "", T(b.n).replace(/ \(.*\)$/, "")), el("small", "", cadet ? (i ? "holds more" : "holds less") : `${P.wh(b).toLocaleString("en-US")} Wh · ${b.kg} kg`));
+      bt.append(batIcon(i), tx); bBox.appendChild(bt); return bt;
+    });
+    const dRow = el("div", "grp"), dBox = el("div", "wiring choices devs"); dBox.setAttribute("role", "group"); dBox.setAttribute("aria-label", "What to run on it");
+    dRow.append(el("span", "lbl", T({ cadet: "Plug in", recruit: "Run", operative: "Load" })), dBox);
+    const dBtns = loads.map((i) => {
+      const d = P.DEVICES[i], bt = btn("", `Hook up ${theDev(d)}. ${DEV_TIP[d.id]}`, () => pick("load")(i), "btn ghost bpick");
+      const tx = el("span", "ct"); tx.append(el("b", "", T(d.n)), el("small", "", cadet ? "" : `${d.w} W`));
+      bt.append(devIcon(d.id, false), tx); dBox.appendChild(bt); return bt;
+    });
+    ctrls.append(bRow, dRow);
+    const svgEl = sv("svg", { class: "scene batscene", role: "img" });
+    bench.append(ctrls, svgEl);
+    let mode = null, SC, stage, timer, fx;
+    const TMAX = 14, NIGHT = 12; // the timer's scale: 12 hours of night, then "and more"
+    function build() {
+      const md = sceneFor(bench); if (md === mode) return false; mode = md;
+      SC = { ...BENCHSC[md], top: md === "wide" ? 222 : 206 };
+      svgEl.innerHTML = ""; svgEl.setAttribute("viewBox", `0 0 ${SC.W} ${SC.H}`); BL.glows(svgEl);
+      sv("rect", { x: 0, y: 0, width: SC.W, height: SC.H, rx: 10, class: "benchroom" }, svgEl);
+      sv("text", { x: 20, y: 30, class: "mtitle" }, svgEl).textContent = T({ cadet: "TORQUE'S BENCH", recruit: "TORQUE'S BENCH", operative: "TEST BENCH · 12 V" });
+      sv("rect", { x: 0, y: SC.top, width: SC.W, height: 26, class: "benchtop" }, svgEl); sv("line", { x1: 0, y1: SC.top, x2: SC.W, y2: SC.top, class: "benchedge" }, svgEl);
+      stage = sv("g", {}, svgEl);
+      // Torque's timer: hours on a line, in the prediction's three zones
+      const x0 = md === "wide" ? 56 : 36, x1 = SC.W - x0, y = SC.top + 90, X = (t) => x0 + ((x1 - x0) * Math.min(TMAX, Math.max(0, t))) / TMAX, g = sv("g", { class: "timer" }, svgEl);
+      sv("text", { x: x0, y: y - 46, class: "mtitle" }, g).textContent = T({ cadet: "TORQUE'S TIMER", recruit: "TORQUE'S TIMER · HOURS", operative: "TIMER · HOURS" });
+      const zones = [[0, 2, { cadet: "not long", recruit: "under 2 h", operative: "under 2 h" }], [2, NIGHT, { cadet: "a few hours", recruit: "2 to 12 h", operative: "2 to 12 h" }], [NIGHT, TMAX, { cadet: "all night", recruit: "12 h or more", operative: "12 h or more" }]];
+      zones.forEach(([a, b, name], k) => { sv("rect", { x: X(a), y, width: X(b) - X(a), height: 20, class: "tz z" + k }, g); sv("text", { x: (X(a) + X(b)) / 2, y: y - 22, class: "tzl" }, g).textContent = T(name); });
+      sv("rect", { x: x0, y, width: x1 - x0, height: 20, rx: 4, class: "mframe" }, g);
+      if (!cadet) for (let t = 0; t <= NIGHT; t += 2) sv("text", { x: X(t), y: y + 34, class: "ctick" }, g).textContent = String(t);
+      const mark = sv("g", { class: "tmark" }, g); sv("path", { d: "M0 -6 V26 M-7 -13 L7 -13 L0 -4 Z" }, mark);
+      const read = sv("text", { x: SC.W / 2, y: y + 62, class: "mread" }, g);
+      timer = { X, y, set(t, text) { mark.style.display = t == null ? "none" : ""; if (t != null) mark.setAttribute("transform", `translate(${X(t).toFixed(1)} ${y})`); read.textContent = text; } };
+      fx = sv("g", {}, svgEl);
+      return true;
+    }
+    build();
+    let parts = null;
+    // the battery, the device and the two leads between them; level is the battery's charge, on lights the device
+    function stageDraw(level, on, clipped) {
+      stage.innerHTML = "";
+      const b = P.BATTERIES[st.ch.battery], d = P.DEVICES[st.ch.load], bx = SC.W * (mode === "wide" ? 0.27 : 0.25), dx = SC.W * (mode === "wide" ? 0.71 : 0.72), dy = SC.top - 48 * SC.s;
+      const bat = BL.battery(stage, st.ch.battery, { x: bx, y: SC.top, s: (st.ch.battery === 2 ? 0.62 : 1) * SC.bs, level });
+      const lx = dx - 44 * SC.s, lead = (p, ty, k) => sv("path", { d: `M${p[0].toFixed(1)} ${p[1].toFixed(1)} C${p[0].toFixed(1)} ${(p[1] - 40 - k * 14).toFixed(1)} ${(lx - 60).toFixed(1)} ${(ty - 24 + k * 30).toFixed(1)} ${lx.toFixed(1)} ${ty.toFixed(1)}`, class: "bl-lead " + (k ? "minus" : "plus") + (clipped ? "" : " loose") }, stage);
+      lead(bat.plus, dy - 8, 0); lead(bat.minus, dy + 10, 1);
+      const dev = BL.device(stage, d.id, { x: dx, y: dy, s: SC.s }); dev.set(on);
+      const left = level * P.wh(b);
+      const bl = sv("text", { x: bx, y: SC.top + 18, class: "devlbl" }, stage), bn = T(b.n).replace(/ \(.*\)$/, "");
+      bl.textContent = cadet ? bn : clipped ? `${bn} · ${Math.round(left).toLocaleString("en-US")} Wh left` : `${bn} · ${P.wh(b).toLocaleString("en-US")} Wh`;
+      parts && (parts.lbl = bl);
+      sv("text", { x: dx, y: SC.top + 18, class: "devlbl" }, stage).textContent = cadet ? T(d.n) : `${T(d.n)} · ${d.w} W`;
+      parts = { bat, dev, lbl: bl, bn };
+    }
+    function finalText(r) { return r.hours >= NIGHT ? T({ cadet: "All night, and more!", recruit: `${hrs(r.hours)} hours${r.hours >= 48 ? ` (${hrs(r.hours / 24)} days)` : ""}: all night`, operative: `t = ${hrs(r.hours)} h ≥ 12 h` }) : T({ cadet: r.hours < 2 ? "Not long!" : "A few hours", recruit: `${hrs(r.hours)} hours, then empty`, operative: `t = ${hrs(r.hours)} h` }); }
+    function render(res = st.ran ? st.last : null) {
+      bBtns.forEach((b, k) => { b.setAttribute("aria-pressed", bats[k] === st.ch.battery); b.disabled = st.busy; });
+      dBtns.forEach((b, k) => { b.setAttribute("aria-pressed", loads[k] === st.ch.load); b.disabled = st.busy; b.querySelector(".bl-dev").classList.toggle("on", loads[k] === st.ch.load); });
+      const b = P.BATTERIES[st.ch.battery], d = P.DEVICES[st.ch.load];
+      svgEl.setAttribute("aria-label", `${T(b.n)} and ${T(d.n).toLowerCase()} on Torque's bench.`);
+      if (!res) { stageDraw(1, false, false); timer.set(null, T({ cadet: "?", recruit: "— hours", operative: "— h" })); return; }
+      const lasts = res.hours >= NIGHT;
+      stageDraw(lasts ? 1 - (NIGHT * res.watts) / res.wh : 0, lasts, true);
+      timer.set(lasts ? 13 : res.hours, finalText(res));
+    }
+    async function play(r) {
+      svgEl.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
+      stageDraw(1, false, true); sound.clip(); await wait(RM ? 60 : 450);
+      parts.dev.set(true); sound.hum();
+      const end = Math.min(r.hours, NIGHT), dur = RM ? 0 : (end / NIGHT) * 6000, t0 = performance.now(); let tick = 0;
+      await new Promise((done) => {
+        const step = (now) => {
+          const k = dur ? Math.min(1, (now - t0) / dur) : 1, t = end * k;
+          parts.bat.set(1 - (t * r.watts) / r.wh);
+          if (!cadet) parts.lbl.textContent = `${parts.bn} · ${Math.round(Math.max(0, r.wh - t * r.watts)).toLocaleString("en-US")} Wh left`;
+          timer.set(t, T({ cadet: "", recruit: `${hrs(t)} h`, operative: `${hrs(t)} h` }));
+          if (Math.floor(t) > tick) { tick = Math.floor(t); S.synth("tick"); }
+          if (k < 1) requestAnimationFrame(step); else done();
+        };
+        requestAnimationFrame(step);
+      });
+      const lasts = r.hours >= NIGHT;
+      if (!lasts) { // empty: the device flickers out
+        for (const on of RM ? [] : [false, true, false, true]) { parts.dev.set(on); await wait(90); }
+        parts.dev.set(false); sound.stop(); sound.bad();
+      } else { await wait(RM ? 0 : 250); timer.set(13, ""); sound.good(); }
+      render(r);
+      return { tone: lasts ? "good" : r.hours >= 2 ? "dim" : "bad", high: true, text: T({ cadet: lasts ? "ALL NIGHT!" : r.hours < 2 ? "NOT LONG!" : "A FEW HOURS", recruit: `${hrs(r.hours)} HOURS${lasts ? " ✓" : ""}`, operative: `${hrs(r.hours)} H${lasts ? " ✓" : ""}` }) };
+    }
+    return { render, play, reset() { fx.innerHTML = ""; }, resize: build };
+  }
+
+  const NIGHTSC = { wide: { W: 720, H: 372 }, narrow: { W: 480, H: 380 } };
+  function nightView(ctx) {
+    const { m, st, bench } = ctx, A = m.allow || {}, cadet = tier() === "cadet", cap = P.wh(P.BATTERIES[1]);
+    const set = (patch) => { if (ctx.edit(patch)) { sound.flip(); render(); } };
+    // the switchboard: a tile per device; a tap switches it, the lamps go up and down; Volt's charger and a lamp are musts
+    const board = el("div", "switchboard"), tiles = [];
+    P.DEVICES.filter((d) => A[d.id]).forEach((d) => {
+      const must = d.id === "charger" || d.id === "lamp", tile = el("div", "dtile" + (must ? " must" : ""));
+      const name = el("span", "dn"); name.append(el("b", "", T(d.n)), el("small", "", cadet ? "" : d.id === "lamp" ? "3 W each" : `${d.w} W`));
+      let main, cnt = null, minus = null, plus = null;
+      if (d.id === "lamp") {
+        main = el("div", "dmain col");
+        const step = el("div", "lampstep");
+        minus = btn("−", "One lamp fewer.", () => st.ch.lamp > 0 && set({ lamp: st.ch.lamp - 1 }), "btn ghost");
+        plus = btn("+", "One more lamp (there are four).", () => st.ch.lamp < Math.max(...A.lamp) && set({ lamp: st.ch.lamp + 1 }), "btn ghost");
+        cnt = el("b", "cnt"); cnt.setAttribute("aria-live", "polite");
+        step.append(minus, cnt, plus); main.append(name, step);
+      } else {
+        main = btn("", `Switch ${theDev(d)} on or off. ${DEV_TIP[d.id]}`, () => set({ [d.id]: st.ch[d.id] ? 0 : 1 }), "dmain btn ghost");
+        main.appendChild(name);
+      }
+      const ic = el("span", "dic"); tile.append(ic, main);
+      if (must) tile.appendChild(el("span", "musttag", T({ cadet: "must stay on", recruit: "must stay on", operative: "required" })));
+      board.appendChild(tile);
+      tiles.push({ d, tile, ic, main, cnt, minus, plus });
+    });
+    const total = el("p", "nighttotal"); total.setAttribute("aria-live", "polite");
+    const svgEl = sv("svg", { class: "scene nightscene", role: "img" });
+    bench.append(board, total, svgEl);
+    let mode = null, NS0, lg, strand, clockT;
+    const past = []; // earlier nights, newest first
+    function build() {
+      const md = sceneFor(bench); if (md === mode) return false; mode = md;
+      NS0 = NIGHTSC[md];
+      svgEl.innerHTML = ""; svgEl.setAttribute("viewBox", `0 0 ${NS0.W} ${NS0.H}`); BL.glows(svgEl);
+      sv("rect", { x: 0, y: 0, width: NS0.W, height: NS0.H, rx: 10, class: "benchroom" }, svgEl);
+      lg = BL.log(svgEl, { x: 10, y: 40, w: NS0.W - 20, h: NS0.H - 50, cap, words: T, cadet, title: md === "narrow" ? T({ cadet: "JUNE'S LOG", recruit: "JUNE'S BATTERY LOG", operative: "BATTERY LOG" }) : null });
+      clockT = sv("text", { x: NS0.W - 92, y: 78, class: "bl-chalk bl-clock end" }, svgEl);
+      strand = BL.strand(svgEl, { x0: 8, x1: NS0.W - 8, y: 4, n: md === "wide" ? 15 : 10 });
+      return true;
+    }
+    build();
+    const loadsOf = () => Object.fromEntries(P.DEVICES.map((d) => [d.id, st.ch[d.id] || 0]));
+    function lights(on) { // what's switched on glows while the battery has charge
+      strand.set(on && st.ch.string);
+      tiles.forEach((t) => t.tile.classList.toggle("live", on && !!st.ch[t.d.id]));
+      bench.classList.toggle("lightsout", !on);
+    }
+    function render(res = st.ran ? st.last : null) {
+      const ch = st.ch, w = P.loadWatts(loadsOf());
+      tiles.forEach((t) => {
+        const n = ch[t.d.id] || 0;
+        t.ic.innerHTML = ""; t.ic.appendChild(devIcon(t.d.id, n > 0, t.d.id === "lamp" ? Math.max(1, n) : 1));
+        t.tile.classList.toggle("on", n > 0);
+        if (t.cnt) { t.cnt.textContent = T({ cadet: `${n}`, recruit: `${n} on`, operative: `${n} × 3 W` }); t.minus.disabled = st.busy || n <= 0; t.plus.disabled = st.busy || n >= Math.max(...A.lamp); }
+        else { t.main.setAttribute("aria-pressed", n > 0); t.main.disabled = st.busy; t.main.querySelector("small").textContent = cadet ? (n ? "on" : "off") : `${t.d.w} W · ${n ? "on" : "off"}`; }
+      });
+      total.textContent = cadet ? "" : T({ cadet: "", recruit: `Switched on tonight: ${w} W`, operative: `P = ${w} W` });
+      svgEl.setAttribute("aria-label", `${T({ cadet: "June's battery log", recruit: "June's battery log", operative: "The battery log" })}: ${cap} Wh at 18:00, ${w} W switched on.`);
+      if (res) {
+        const n = BL.night({ wh: cap, loads: res.counts });
+        lg.ghosts(past.slice(1, 4)); lg.draw(n, BL.HOURS, true);
+        clockT.textContent = n.lasts ? "6:00" : BL.clock(n.emptyAfter);
+        lights(n.lasts);
+      } else {
+        lg.ghosts(past.slice(0, 3)); lg.clear();
+        clockT.textContent = "18:00"; lights(true);
+      }
+    }
+    async function play(r) {
+      svgEl.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
+      const n = BL.night({ wh: cap, loads: r.counts });
+      past.unshift(n); past.length = Math.min(past.length, 4);
+      lg.ghosts(past.slice(1, 4)); lg.clear(); lights(true);
+      sound.clip(); await wait(RM ? 60 : 400); sound.hum();
+      const run = (from, to, ms) => new Promise((done) => {
+        const t0 = performance.now(); let hour = Math.floor(from);
+        const step = (now) => {
+          const k = ms ? Math.min(1, (now - t0) / ms) : 1, t = from + (to - from) * k;
+          lg.draw(n, t, false); clockT.textContent = BL.clock(t);
+          if (Math.floor(t) > hour) { hour = Math.floor(t); S.synth("tick"); }
+          if (k < 1) requestAnimationFrame(step); else done();
+        };
+        requestAnimationFrame(step);
+      });
+      const full = RM ? 0 : 8000;
+      if (n.lasts) await run(0, BL.HOURS, full);
+      else {
+        await run(0, n.emptyAfter, (full * n.emptyAfter) / BL.HOURS);
+        for (const on of RM ? [] : [false, true, false]) { lights(on); await wait(110); }
+        lights(false); sound.stop(); sound.bad();
+        await wait(RM ? 0 : 500);
+        await run(n.emptyAfter, BL.HOURS, RM ? 0 : 1300);
+      }
+      lg.draw(n, BL.HOURS, true);
+      const met = r.lasts && r.essentials;
+      if (r.lasts) { if (met) { sound.hum(); setTimeout(sound.good, 250); } else sound.bad(); }
+      const b = bench.getBoundingClientRect(), v = svgEl.getBoundingClientRect(), k = v.width / NS0.W;
+      const at = { top: Math.round(v.top - b.top + (lg.py0 + 8) * k), right: Math.round(b.right - v.right + 40 * k) };
+      const missing = !r.counts.charger ? T({ cadet: "NO CHARGER", recruit: "NO CHARGER", operative: "NO CHARGER" }) : T({ cadet: "NO LAMP", recruit: "NO LAMP", operative: "NO LAMP" });
+      return { tone: met ? "good" : r.lasts ? "dim" : "bad", high: true, at, text: r.lasts ? (met ? T({ cadet: "WE MADE IT!", recruit: "SUNRISE ✓", operative: "SUNRISE ✓" }) : `${T({ cadet: "MORNING", recruit: "SUNRISE", operative: "SUNRISE" })} · ${missing}`) : T({ cadet: "LIGHTS OUT!", recruit: `DARK AT ${BL.clock(n.emptyAfter)}`, operative: `EMPTY AT ${BL.clock(n.emptyAfter)}` }) };
+    }
+    return { render, play, reset() { bench.classList.remove("lightsout"); }, resize: build };
+  }
+
+
   Promise.all([get("/data/missions/index.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
     .then(([mi, assets, gl]) => {
       S.init(assets.assets || {}); glossary = Object.fromEntries(gl.map((g) => [g.id, g]));
@@ -750,6 +985,8 @@
       else if (m.setting === "eye") mission(m, eyeView);
       else if (m.setting === "sun") mission(m, sunView);
       else if (m.setting === "roof") mission(m, roofView);
+      else if (m.setting === "battery") mission(m, batteryView);
+      else if (m.setting === "night") mission(m, nightView);
       else intro("POWER LAB", T(m.title), "This bench is still being built. Pick another from the Power Lab.");
     })
     .catch(() => intro("POWER LAB", "The Power Lab didn't load", "Check your connection and refresh the page."));

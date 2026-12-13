@@ -1,4 +1,4 @@
-// Power Lab's model (public/js/power.js): every rule lessons E1–E3, Episode 2 and Gridlock will state, and the plan's
+// Power Lab's model (public/js/power.js): every rule lessons E1–E5, Episode 2 and Gridlock state, and the plan's
 // tables (docs/power-lab-plan.md). Change a number in power.js and this says which claim broke.
 const assert = require("assert");
 const P = require("../public/js/power.js");
@@ -126,6 +126,44 @@ const V = P.WORKSHOP_VOLTS;
   assert.strictEqual(P.runtime(600, 0), Infinity, "nothing on, nothing used");
   assert.strictEqual(P.loadWatts({ lamp: 4, string: 1, charger: 1, radio: 1 }), 44, "four lamps, the string lights, Volt's charger and the radio: 44 W");
   assert.strictEqual(P.loadWatts({ lamp: 9, heater: 3 }), 112, "there are only four lamps and one heater");
+
+  // lesson E4's words and quizzes, worked out from the model (a quiz's answer can be one per level)
+  const L = require("../public/data/lessons/batteries.json"), quiz = L.steps.filter((s) => s.type === "quiz"), reads = L.steps.filter((s) => s.type === "read");
+  const pick = (q, t) => (q.options[t] || q.options.recruit)[q.answer !== null && typeof q.answer === "object" ? (q.answer[t] != null ? q.answer[t] : q.answer.recruit) : q.answer];
+  const html = (t) => reads.map((s) => [].concat(s.html[t] || s.html.recruit).join(" ")).join(" ");
+  const [small, bank, double] = P.BATTERIES.map(P.wh), W = Object.fromEntries(P.DEVICES.map((d) => [d.id, d.w]));
+  const n = (x) => x.toLocaleString("en-US");
+  for (const [x, kg] of [[small, 2.5], [bank, 15], [double, 30]]) assert(html("recruit").includes(`${n(x)} Wh`) && html("recruit").includes(`${kg} kg`) && html("operative").includes(n(x)), `E4: the battery table says ${n(x)} Wh, ${kg} kg`);
+  assert(html("recruit").includes(`${bank} ÷ ${W.charger} = ${P.runtime(bank, W.charger)} hours`) && html("recruit").includes(`${bank} ÷ ${W.heater} = ${P.runtime(bank, W.heater)} hours`), "E4: the read card's runtimes are the model's");
+  assert(html("operative").includes(`${bank} ÷ 12 = ${bank / 12} W`), "E4: the Operative budget, 600 ÷ 12 = 50 W");
+  for (const d of P.DEVICES) assert(html("recruit").includes(`${d.w} W`), `E4: the read card lists ${d.id} at ${d.w} W`);
+  assert(L.page.answer.includes(`for ${P.runtime(bank, W.charger)} hours`) && L.page.answer.includes(`for only ${P.runtime(bank, W.heater)}`), "E4: the lesson page's quick answer is the model's");
+  assert.strictEqual(pick(quiz[0], "cadet"), "The big battery", "E4 quiz 1 (Cadet): the same lamp lasts longer on the big battery");
+  assert(P.runtime(bank, W.lamp) > P.runtime(small, W.lamp), "E4: the same lamp lasts longer on the bigger battery");
+  assert.strictEqual(pick(quiz[0], "recruit"), `${P.runtime(bank, W.charger)} hours`, "E4 quiz 1: the bank charges Volt for 30 hours");
+  assert.strictEqual(pick(quiz[0], "operative"), `${+P.runtime(12 * 7, W.charger).toFixed(1)} h`, "E4 quiz 1 (Operative): 12 V × 7 Ah ÷ 20 W = 4.2 h");
+  assert.strictEqual(P.DEVICES.filter((d) => ["lamp", "radio", "heater"].includes(d.id)).sort((a, b) => b.w - a.w)[0].id, "heater", "E4: the heater empties it fastest");
+  assert(/heater/i.test(pick(quiz[1], "cadet")) && /heater/i.test(pick(quiz[3], "cadet")), "E4 quizzes 2 and 4 (Cadet): the heater");
+  assert.strictEqual(pick(quiz[1], "recruit"), `${P.runtime(bank, W.heater)} hours`, "E4 quiz 2: the heater runs 6 hours on the bank");
+  const BL = require("../public/js/batterylog.js"), cold = BL.night({ wh: bank, loads: { lamp: 4, string: 1, charger: 1, radio: 1, heater: 1 } });
+  assert.strictEqual(cold.watts, 144, "E4 quiz 2 (Operative): four lamps, the string lights, the charger, the radio and the heater are 144 W");
+  assert.strictEqual(pick(quiz[1], "operative"), BL.clock(cold.emptyAfter), "E4 quiz 2 (Operative): empty at 22:10");
+  assert(pick(quiz[2], "recruit").includes(`${P.BATTERIES[2].kg} kg`) && P.BATTERIES[2].kg === 2 * P.BATTERIES[1].kg && double === 2 * bank, "E4 quiz 3: two car batteries hold twice as much and weigh twice as much: 30 kg");
+  assert.strictEqual(pick(quiz[2], "operative"), `${12 * 50} Wh`, "E4 quiz 3 (Operative): 12 V × 50 Ah = 600 Wh");
+  assert.strictEqual(pick(quiz[3], "recruit"), `${bank / 12} W`, "E4 quiz 4: 600 Wh over 12 hours is 50 W");
+  assert.strictEqual(pick(quiz[3], "operative"), `${bank / 12 - W.charger - W.lamp} W`, "E4 quiz 4 (Operative): 50 − 20 − 3 = 27 W left");
+
+  // June's battery log (batterylog.js): the night as the model works it out, with the exact moment it runs out
+  near(BL.at(cold, 2), bank - 144 * 2, 1e-9, "the log at 20:00 with 144 W on");
+  assert(cold.pts.some((p) => Math.abs(p[0] - bank / 144) < 1e-9 && p[1] === 0), "the log has the exact moment the battery empties");
+  assert(cold.pts.every((p, k) => k === 0 || (p[0] > cold.pts[k - 1][0] && p[1] <= cold.pts[k - 1][1])), "the log runs forward in time and never charges at night");
+  assert.deepStrictEqual([cold.pts[0], cold.pts[cold.pts.length - 1]], [[0, bank], [12, 0]], "it starts full at 18:00 and ends at sunrise");
+  const ok = BL.night({ wh: bank, loads: { lamp: 4, string: 1, charger: 1, radio: 1 } });
+  assert(ok.lasts && ok.watts === 44 && Math.abs(ok.left - 72) < 1e-9 && Math.abs(BL.at(ok, 12) - 72) < 1e-9, "44 W lasts the night with 72 Wh left");
+  assert.strictEqual(BL.clock(BL.night({ wh: bank, loads: { computer: 1 } }).emptyAfter), "4:00", "Glitch's computer alone empties the bank at 4:00");
+  const edge = BL.night({ wh: double, loads: { heater: 1 } });
+  assert(edge.lasts && Math.abs(edge.left) < 1e-9, "two car batteries run the heater exactly 12 hours: it lasts, with nothing left");
+  assert.deepStrictEqual([0, 6, 12, 4 + 1 / 6].map(BL.clock), ["18:00", "0:00", "6:00", "22:10"], "the log's clock");
 }
 
 // ---- E5: the sun and solar panels: the plan's table ----

@@ -1,0 +1,63 @@
+/* Batteries and the night (batterylog.js): lesson E4's simulator, and the Power Lab's battery bench and night mission.
+   Devices are dark until .on; June's log is chalk on a train car's side. */
+.bl-case { fill: #3a3530; stroke: #8a7f72; stroke-width: 2; }
+.bl-metal { fill: #8a8494; }
+.bl-glow { opacity: 0; transition: opacity .5s; pointer-events: none; }
+.bl-dev.on .bl-glow { opacity: 1; }
+.bl-bulb { fill: rgba(255,248,230,.1); stroke: #d8cdb8; stroke-width: 2.5; transition: fill .4s; }
+.bl-cage { stroke: #8a8494; stroke-width: 1.5; fill: none; }
+.bl-fil { stroke: #9c8c72; stroke-width: 2; fill: none; transition: stroke .4s; }
+.bl-dev.on .bl-bulb { fill: #fff3c4; } .bl-dev.on .bl-fil { stroke: #fff; }
+.bl-wire { stroke: #4a463f; stroke-width: 2.5; fill: none; }
+.bl-sbulb { fill: #3a3632; stroke: rgba(255,255,255,.22); stroke-width: 1.2; transition: fill .4s; }
+.bl-dev.on .bl-sbulb, .bl-strand.on .bl-sbulb { fill: var(--c); }
+.bl-dev.bl-string.on .bl-glow { opacity: .5; } .bl-strand.on .bl-glow { opacity: .32; }
+.bl-cable { stroke: #2a2824; stroke-width: 4; fill: none; stroke-linecap: round; }
+.bl-bolt { fill: #5a554e; transition: fill .4s; } .bl-dev.on .bl-bolt { fill: #ffd34d; }
+.bl-led { fill: #3a3a3a; } .bl-dev.on .bl-led { fill: #4fd18b; }
+.bl-wave { stroke: #f2e6d2; stroke-width: 2.5; fill: none; stroke-linecap: round; opacity: 0; }
+.bl-dev.on .bl-wave { animation: bl-wave 1.2s ease-out infinite; }
+@keyframes bl-wave { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: 0; } }
+.bl-ant { stroke: #8a8494; stroke-width: 3; stroke-linecap: round; }
+.bl-grille { fill: #2a2622; stroke: #8a7f72; stroke-width: 1.5; }
+.bl-ring { stroke: #5a5048; stroke-width: 1.5; fill: none; }
+.bl-dial { fill: #2a2622; stroke: #8a7f72; stroke-width: 1.5; transition: fill .4s; } .bl-dev.on .bl-dial { fill: #ffcf7a; }
+.bl-needle { stroke: #e05a3a; stroke-width: 2; }
+.bl-knob { fill: #c9a227; }
+.bl-coil { stroke: #5a4a40; stroke-width: 5; stroke-linecap: round; transition: stroke .5s; } .bl-dev.on .bl-coil { stroke: #ff6a2a; }
+.bl-heatwave { stroke: #ff9a5a; stroke-width: 2; fill: none; stroke-linecap: round; opacity: 0; }
+.bl-dev.on .bl-heatwave { animation: bl-rise 1.6s ease-out infinite; }
+@keyframes bl-rise { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .85; } 100% { opacity: 0; transform: translateY(-8px); } }
+.bl-screen { fill: #12181a; transition: fill .4s; } .bl-dev.on .bl-screen { fill: #0f3b36; }
+.bl-code { stroke: #2a3b38; stroke-width: 3; stroke-linecap: round; } .bl-dev.on .bl-code { stroke: #6ff2da; }
+
+.bl-batcase { fill: #2e2d34; stroke: #8a8494; stroke-width: 2.5; }
+.bl-batlid { fill: #3d3c45; }
+.bl-term.plus { fill: #d0302a; } .bl-term.minus { fill: #55535c; }
+.bl-pm { fill: #b9b3c2; font: 700 13px var(--mono, monospace); text-anchor: middle; }
+.bl-win { fill: #14121a; stroke: #5d5a66; stroke-width: 1.5; }
+.bl-charge { transition: fill .3s; } .bl-charge.hi { fill: #3fbf7f; } .bl-charge.mid { fill: #f7b733; } .bl-charge.lo { fill: #ff6b6b; }
+.bl-volts { fill: #f2efe8; font: 700 14px var(--mono, monospace); text-anchor: middle; } .bl-volts.small { font-size: 11px; }
+
+.bl-board { fill: #1d2824; stroke: #3d4a43; stroke-width: 5; }
+.bl-smudge { stroke: rgba(236,230,214,.022); stroke-width: 30; fill: none; stroke-linecap: round; }
+.bl-rivet { fill: #56625a; }
+.bl-chalk { fill: #ece6d6; font: 600 13px var(--display, sans-serif); letter-spacing: .03em; }
+.bl-title { font-size: 16px; font-weight: 700; letter-spacing: .1em; fill: #f3e7c9; }
+.bl-ylab { text-anchor: end; font: 600 11px var(--mono, monospace); }
+.bl-xlab { text-anchor: middle; font: 600 11px var(--mono, monospace); } .bl-chalk.end { text-anchor: end; }
+.bl-chalkfill { fill: #ece6d6; opacity: .75; }
+.bl-chalkline { stroke: #ece6d6; stroke-width: 2.5; fill: none; stroke-linecap: round; opacity: .6; transition: stroke .6s, opacity .6s; }
+.bl-sunrise.on .bl-chalkline { stroke: #ffd36b; opacity: 1; }
+.bl-grid { stroke: rgba(236,230,214,.16); stroke-width: 1.5; stroke-dasharray: 4 6; }
+.bl-axis { stroke: rgba(236,230,214,.6); stroke-width: 2.5; stroke-linecap: round; }
+.bl-line { stroke: #f4efe2; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 18 2.5; }
+.bl-area { fill: rgba(236,230,214,.07); }
+.bl-darkline { stroke: #ff6b6b; stroke-width: 3; fill: none; stroke-dasharray: 6 6; }
+.bl-head { fill: #fff; }
+.bl-x { stroke: #ff6b6b; stroke-width: 3.5; stroke-linecap: round; fill: none; }
+.bl-mark { font: 700 14px var(--display, sans-serif); paint-order: stroke; stroke: #1d2824; stroke-width: 4px; }
+.bl-mark.bad { fill: #ff8a7a; } .bl-mark.good { fill: #7ee0a0; }
+.bl-ghost { fill: none; stroke-width: 2.5; stroke-dasharray: 6 6; opacity: .6; }
+.bl-ghost.g0 { stroke: #63e6d4; } .bl-ghost.g1 { stroke: #b58cff; } .bl-ghost.g2 { stroke: #9a948a; }
+@media (prefers-reduced-motion: reduce) { .bl-dev.on .bl-wave, .bl-dev.on .bl-heatwave { animation: none; opacity: .7; } .bl-glow, .bl-bulb, .bl-charge { transition: none; } }
