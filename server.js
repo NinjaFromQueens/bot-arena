@@ -31,6 +31,8 @@ const site = require("./lib/pages")({ app, pub, version: process.env.RENDER_GIT_
 require("./lib/lessonpages").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
 // the teacher page (/curriculum): the free curriculum for teachers, its lesson tables made from the same files
 require("./lib/curriculum").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
+// the free calculators (/tools/): LED resistor and battery life, on power.js
+require("./lib/tools").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
 app.use(express.static(pub, { extensions: ["html"] }));
 // the mission files, read once (they only change with a deploy); the games' models work out every answer
 Missions.register("racer", Race.MISSION); Missions.register("lab", Flight.MISSION); Missions.register("challenge", Challenges.MISSION);

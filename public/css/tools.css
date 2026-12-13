@@ -1,0 +1,46 @@
+/* The free calculators (/tools/, lib/tools.js): the form beside its answer, stacked on a phone. On top of blog.css and lessons.css. */
+.tc .tc-calc { display: grid; gap: 12px; }
+.tc-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: "form out" "fills out"; align-items: start; }
+.tc-form { grid-area: form; }
+.tc-out { grid-area: out; }
+.tc-fills { grid-area: fills; }
+.tc-grid:not(:has(.tc-fills)) { grid-template-areas: "form out"; }
+.tc-form { display: grid; gap: 12px; padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+.tc-form label { display: grid; gap: 6px; font-family: var(--display); font-size: 15px; color: var(--fg); }
+.tc-form input, .tc-form select { width: 100%; min-width: 0; box-sizing: border-box; font: 500 18px/1.2 var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.tc-form input:focus-visible, .tc-form select:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
+.tc-pair { display: flex; gap: 8px; }
+.tc-pair input { width: 0; min-width: 0; flex: 1 1 auto; }
+.tc-pair select { width: auto; flex: 0 0 auto; }
+.tc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tc-chip { font: 500 14px/1 var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; cursor: pointer; }
+.tc-chip:hover, .tc-chip:focus-visible { border-color: var(--orange); color: var(--orange-hi); }
+.tc-fills { display: grid; gap: 8px; padding: 0 4px; }
+.tc-fills p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+.tc-out { position: relative; padding: 18px 20px 18px 26px; border-radius: 16px; border: 1px solid var(--orange); background: var(--panel); box-shadow: 0 0 0 4px var(--orange-soft, rgba(244, 101, 36, .15)); overflow: hidden; }
+.tc-out::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(var(--orange-hi), var(--orange)); }
+.tc-big { margin: 0 0 8px; font-family: var(--display); font-size: 20px; color: var(--muted); }
+.tc-big b { font-size: clamp(34px, 5vw, 46px); color: var(--fg); margin: 0 4px; }
+.tc-pic { display: block; width: 100%; max-width: 400px; height: auto; margin: 4px 0 10px; }
+.tc-pic text { font-family: var(--mono); font-weight: 700; }
+.tc-pv { font-size: 15px; fill: var(--fg); }
+.tc-pl { font-size: 18px; fill: var(--muted); }
+.tc-pi { font-size: 15px; fill: #8fe3a8; }
+.tc-dl { margin: 0; display: grid; gap: 8px; }
+.tc-dl div { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.tc-dl div:last-child { border-bottom: 0; padding-bottom: 0; }
+.tc-dl dt { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-hi); }
+.tc-dl dd { margin: 0; font-size: 17px; color: var(--fg); overflow-wrap: anywhere; }
+.tc-note { margin: 10px 0 0; font-size: 16px; color: var(--muted); }
+.tc-err { margin: 0; font-size: 18px; color: #ffb38a; }
+.tc .tc-formula { font-family: var(--mono); font-size: 17px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; color: var(--fg); }
+.tc .bl-body table.tc-t { display: table; table-layout: fixed; }
+.tc .tc-t th[scope="row"] { font-family: var(--display); font-weight: 600; }
+.tc .ls-item { cursor: pointer; }
+@media (max-width: 760px) {
+  .tc-grid, .tc-grid:not(:has(.tc-fills)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+  .tc-grid > * { grid-area: auto; }
+  .tc-pv, .tc-pi { font-size: 19px; }
+  .tc .bl-body table.tc-t { font-size: 15px; table-layout: auto; }
+  .tc .bl-body table.tc-t th, .tc .bl-body table.tc-t td { padding: 6px 5px; }
+}

@@ -165,6 +165,43 @@
   const runtime = (whr, watts) => (watts > 0 ? whr / watts : Infinity);
   const loadWatts = (counts) => DEVICES.reduce((t, d) => t + d.w * Math.min(d.max, Math.max(0, Math.floor(counts[d.id] || 0))), 0);
 
+  // ---------------- the free calculators (SEO-5, /tools) ----------------
+  // Standard resistor sizes: the E12 series (IEC 60063), 1 Ω to 8.2 MΩ. Volt's bench resistors are all in it.
+  const E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+  const STANDARD = [];
+  for (let e = 0; e <= 6; e++) for (const m of E12) STANDARD.push(Math.round(m * 10 ** e) / 10);
+  const RATINGS = [0.125, 0.25, 0.5, 1, 2, 3, 5, 10]; // common resistor power ratings (W)
+  // n identical LEDs in a row with one resistor on a v-volt supply, for a wanted current of ma milliamps. The resistor
+  // takes what the LEDs' drops leave: exact = (v − n × vf) ÷ current. The pick is the smallest standard size at or above
+  // it that the model says keeps the LEDs under their limit, run through solve like Volt's eye; rating = room for twice
+  // the resistor's power.
+  function ledResistor({ v, vf, ma, n = 1 }) {
+    const imax = ma / 1000, drop = n * vf, base = { v, vf, ma, n, drop };
+    if (!(v > drop)) return { ...base, ok: false };
+    const exact = (v - drop) / imax;
+    const run = (r) => {
+      const leds = Array.from({ length: n }, (_, k) => part.led(vf, imax, `led${k}`));
+      const s = solve({ v, net: series(part.res(r, "r"), ...leds) }), led = find(s, "led0"), res = find(s, "r");
+      return { r, i: led.i, state: led.state, resW: res.p };
+    };
+    let k = STANDARD.findIndex((s) => s >= exact * (1 - 1e-9));
+    if (k < 0) return { ...base, ok: false, exact };
+    let pick = run(STANDARD[k]);
+    while (pick.state === "burnt" && k + 1 < STANDARD.length) pick = run(STANDARD[++k]);
+    return { ...base, ok: true, exact, r: pick.r, i: pick.i, state: pick.state, resW: pick.resW, rating: RATINGS.find((w) => w >= 2 * pick.resW) || null,
+      ledW: pick.i * vf, totalW: v * pick.i };
+  }
+  // Battery life: capacity in mAh, Ah or Wh; load in mA, A or W; v is the battery's volts (it turns amps into watts, and
+  // cancels when both are in amps). usable is the share of the capacity to count on, in percent.
+  function batteryLife({ cap, capUnit, v, load, loadUnit, usable = 100 }) {
+    const whr = capUnit === "Wh" ? cap : v * (capUnit === "Ah" ? cap : cap / 1000);
+    const watts = loadUnit === "W" ? load : v * (loadUnit === "A" ? load : load / 1000);
+    const usableWh = (whr * usable) / 100;
+    const amps = capUnit !== "Wh" && loadUnit !== "W"; // amp-hours ÷ amps: the volts cancel, and the sum stays exact
+    const hours = amps ? runtime(((capUnit === "Ah" ? cap * 1000 : cap) * usable) / 100, loadUnit === "A" ? load * 1000 : load) : runtime(usableWh, watts);
+    return { wh: whr, watts, usableWh, hours };
+  }
+
   // ---------------- the sun and solar panels (E5) ----------------
   // Neo Harbor's sun: New York's latitude on an autumn day. It rises in the east at 6:00, is 49° up in the south at noon
   // and sets in the west at 18:00. A panel gives its rating × how squarely the light hits it (the cosine of the angle
@@ -425,6 +462,7 @@
     LIMITS: { BRIGHT, DIM, VERY_DIM, BULB_BURNS, LED_BRIGHT, LED_DIM },
     resistance: (n) => R(prepare(n)), solve, find, eyeCircuit, eye,
     BATTERIES, DEVICES, wh, runtime, loadWatts,
+    E12, STANDARD, RATINGS, ledResistor, batteryLife,
     SUN, SKIES, MAST, LOW_SUN, SHADE, PANEL_W, STEP, sun, facing, panelPower, energy, day,
     GRIDLOCK, lineCurrent, sensed,
     SETTINGS, SLOT, MISSION, report, score, bestChange, T,

@@ -7,6 +7,8 @@
 - [Home](https://circuitrebels.org/): What Circuit Rebels is, the doors for students and teachers, and how it runs in class
 - [Robot lessons](https://circuitrebels.org/learn): 18 five-minute lessons on sensors, motors, robot arms, forces and if-then rules, each ending in a game challenge
 - [Free robotics curriculum for middle school (for teachers)](https://circuitrebels.org/curriculum): The free curriculum for grades 5 to 8 with no kits needed: every lesson and its game, how a class period runs, what teachers see, reading levels, the standards each lesson connects to, and student privacy
+- [LED resistor calculator](https://circuitrebels.org/tools/led-resistor-calculator): Free calculator: the resistor an LED needs from the supply voltage, the LED's color or forward voltage and the current, with the wattage, the math, a chart and forward voltages by color
+- [Battery life calculator](https://circuitrebels.org/tools/battery-life-calculator): Free calculator: how many hours a battery lasts, from its capacity in mAh, Ah or Wh and the device's draw in mA, A or W, with the math and why mAh alone can mislead
 - [The story map](https://circuitrebels.org/map): Neo Harbor, the story's world: each episode's missions, played alone or with a class
 - [Bot Arena practice](https://circuitrebels.org/practice): Build a robot from parts that sense, think and act, battle it, and solve Brain Challenges with if-then rules
 - [Robot Racer](https://circuitrebels.org/race): A racing game about motors and gears: pick the gear ratio and tires for each track's hills and corners
