@@ -1,0 +1,228 @@
+{
+  "id": "electricity",
+  "title": "What is electricity?",
+  "about": {
+    "cadet": "Batteries, wires and lamps: why a lamp needs a loop to light.",
+    "recruit": "Batteries, current and circuits: why a lamp only lights in a closed loop.",
+    "operative": "Voltage, current and circuits: why current needs a closed path, and what a short circuit is."
+  },
+  "page": {
+    "slug": "what-is-electricity",
+    "title": "What is electricity? Circuits, switches and short circuits",
+    "answer": "Electricity is a flow of tiny charged particles, called current, pushed by a battery. The push is measured in volts. Current only flows around a complete loop, called a circuit: out of the battery, through a part like a lamp, and back. A gap or an open switch stops it.",
+    "summary": "What electricity is, in plain words: the battery's push, the current, and why a lamp only lights in a closed circuit. A free 5-minute lesson."
+  },
+  "track": "power",
+  "episode": 2,
+  "core": true,
+  "minutes": 5,
+  "standards": [],
+  "steps": [
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The dark Workshop",
+        "recruit": "The Workshop · lights out",
+        "operative": "The Workshop · lights out"
+      },
+      "lines": [
+        {
+          "who": "torque",
+          "face": "worried",
+          "text": {
+            "cadet": "OMNI turned off our lights. All we have is old batteries, wire and lamps.",
+            "recruit": "OMNI cut our power. All we've got is scrap batteries, wire and a box of old lamps.",
+            "operative": "OMNI cut the Workshop off its grid. What's left: scrap batteries, wire and a box of old 12 V lamps."
+          }
+        },
+        {
+          "who": "june",
+          "face": "neutral",
+          "text": {
+            "cadet": "Then let's learn how a lamp lights up. What makes it shine?",
+            "recruit": "Then we start with the question: why does a lamp light up at all?",
+            "operative": "Then start from the basics: what actually makes a lamp light?"
+          }
+        }
+      ]
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<p class=\"big\">Electricity needs a loop.</p>",
+          "<ul><li><b>The battery pushes.</b> It pushes electricity into the wire.</li><li><b>The electricity flows.</b> The flow is called the <b>current</b>.</li><li><b>It needs a way back.</b> The current goes out of the battery, through the lamp, and back to the battery. That loop is a <b>circuit</b>.</li></ul>",
+          "<p>If the loop is whole, the lamp lights. If it isn't, nothing flows.</p>"
+        ],
+        "recruit": [
+          "<p class=\"big\">Electricity needs a loop.</p>",
+          "<ul><li><b>The battery pushes.</b> Its push is measured in volts (V). The Workshop's batteries push with 12 V.</li><li><b>The flow is the current.</b> When there's a path, tiny charged particles flow along the wire. That flow is the <b>current</b>, measured in amps (A).</li><li><b>The path is a circuit.</b> The current has to go out of one end of the battery, through the lamp, and all the way back to the other end. A complete loop like that is a <b>circuit</b>.</li></ul>",
+          "<p>The lamp turns some of that flow's energy into light. No loop, no current, no light.</p>"
+        ],
+        "operative": [
+          "<p class=\"big\">Current needs a closed path.</p>",
+          "<ul><li><b>Voltage is the push.</b> A battery keeps a difference in electrical pressure between its two ends, measured in volts (V). The Workshop runs at 12 V.</li><li><b>Current is the flow.</b> Charged particles (electrons, in a wire) move when there's a path between the ends. The rate is the <b>current</b>, in amps (A).</li><li><b>A circuit is the closed path.</b> Out of one terminal, through the load, back to the other. Break it anywhere and the current stops everywhere.</li></ul>",
+          "<p>The lamp is the load: it converts the electrical energy into light and heat.</p>"
+        ]
+      }
+    },
+    {
+      "type": "read",
+      "html": {
+        "cadet": [
+          "<h3>Gaps and switches</h3>",
+          "<ul><li><b>A gap stops it.</b> A broken wire makes a gap. The current can't jump over it, so the lamp stays dark.</li><li><b>A switch is a gap you control.</b> Switch off: a gap. Switch on: the loop is whole again.</li><li><b>Never join the battery to itself.</b> A wire from one end of the battery straight to the other, with no lamp, is a <b>short circuit</b>. The wire gets hot. That's dangerous!</li></ul>"
+        ],
+        "recruit": [
+          "<h3>Gaps, switches and short circuits</h3>",
+          "<ul><li><b>A gap stops everything.</b> A broken wire leaves a gap. The current can't cross it, so it stops all the way around the loop, and the lamp stays dark.</li><li><b>A switch is a gap you control.</b> Open, it makes a gap. Closed, it joins the loop again.</li><li><b>The lamp holds the current back.</b> That's where the energy turns into light. A wire with nothing else in it, from one end of the battery straight back to the other, is a <b>short circuit</b>: nothing holds the current back, the wire gets hot, and the battery gets damaged. Never build one.</li></ul>"
+        ],
+        "operative": [
+          "<h3>Open circuits and short circuits</h3>",
+          "<ul><li><b>An open circuit carries no current.</b> One gap anywhere in a single loop stops the current everywhere in it.</li><li><b>A switch opens and closes the path</b> on purpose.</li><li><b>The load limits the current.</b> A path with almost no resistance straight across the battery is a <b>short circuit</b>: the current is limited only by the wire and the battery, so the wire overheats and the battery is damaged. In the lab, Torque stops you before that happens.</li></ul>"
+        ]
+      }
+    },
+    {
+      "type": "interactive",
+      "kind": "loop"
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "The wire to the lamp is broken. What happens?",
+        "recruit": "Torque's loop has a battery, a lamp and a wire with a break in it. What does the lamp do?",
+        "operative": "A single loop holds a 12 V battery, a lamp and a broken wire. What does the lamp do?"
+      },
+      "options": {
+        "cadet": [
+          "It lights up",
+          "It's a little dim",
+          "It stays dark"
+        ],
+        "recruit": [
+          "It lights up",
+          "It glows dimly",
+          "It stays dark"
+        ],
+        "operative": [
+          "It lights at full power",
+          "It glows dimly",
+          "It stays dark"
+        ]
+      },
+      "answer": 2,
+      "explain": {
+        "cadet": "The current can't jump the gap, so nothing flows and the lamp stays dark.",
+        "recruit": "The current can't cross the gap, so it stops all the way around the loop. No current reaches the lamp.",
+        "operative": "An open circuit: with the path broken, the current is zero everywhere in the loop."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "What does turning a switch on do?",
+        "recruit": "What does closing a switch do?",
+        "operative": "What does closing a switch do to a circuit?"
+      },
+      "options": {
+        "cadet": [
+          "It makes a gap",
+          "It makes the loop whole",
+          "It makes the battery bigger"
+        ],
+        "recruit": [
+          "It makes a gap in the loop",
+          "It joins the loop so current can flow",
+          "It makes the battery push harder"
+        ],
+        "operative": [
+          "It opens the circuit",
+          "It completes the path so current can flow",
+          "It raises the battery's voltage"
+        ]
+      },
+      "answer": 1,
+      "explain": {
+        "cadet": "Switch on joins the loop, so the current can go all the way around.",
+        "recruit": "A closed switch joins the two ends of the gap, so the loop is complete and current can flow.",
+        "operative": "Closing the switch completes the path; the battery's voltage doesn't change."
+      }
+    },
+    {
+      "type": "quiz",
+      "q": {
+        "cadet": "Which one is dangerous?",
+        "recruit": "Which of these is a short circuit?",
+        "operative": "Which of these is a short circuit?"
+      },
+      "options": {
+        "cadet": [
+          "Battery, lamp, back to the battery",
+          "Battery, just a wire, back to the battery",
+          "Battery, switch off, lamp, back"
+        ],
+        "recruit": [
+          "Battery → lamp → back to the battery",
+          "Battery → a plain wire → back to the battery",
+          "Battery → open switch → lamp → back"
+        ],
+        "operative": [
+          "Battery → lamp → battery",
+          "Battery → bare wire → battery",
+          "Battery → open switch → lamp → battery"
+        ]
+      },
+      "answer": 1,
+      "explain": {
+        "cadet": "A plain wire from the battery back to the battery is a short circuit. Nothing slows the current, and the wire gets hot.",
+        "recruit": "With nothing but wire between the battery's two ends, nothing holds the current back. The wire gets hot and the battery is damaged.",
+        "operative": "Almost zero resistance across the battery: the current is limited only by the wire and the battery itself."
+      }
+    },
+    {
+      "type": "story",
+      "where": {
+        "cadet": "The dark Workshop",
+        "recruit": "The Workshop · Torque's bench",
+        "operative": "The Workshop · Torque's bench"
+      },
+      "lines": [
+        {
+          "who": "torque",
+          "face": "focused",
+          "text": {
+            "cadet": "Let's try it on my bench first. Then we'll fix the real lamps.",
+            "recruit": "We test on my bench before we touch the real lamps. Fill the slots and see what lights.",
+            "operative": "Test rig first, real lamps second. Build a loop on my bench and see what lights."
+          }
+        },
+        {
+          "who": "june",
+          "face": "smile",
+          "text": {
+            "cadet": "Guess first! Will the lamp light?",
+            "recruit": "Make your call before you switch it on. Then we'll see if you were right.",
+            "operative": "Predict before you close the switch. Then test."
+          }
+        }
+      ]
+    }
+  ],
+  "missions": [
+    "pwr-bench-loop",
+    "pwr-lamps"
+  ],
+  "next": {
+    "label": {
+      "cadet": "Light up Torque's bench",
+      "recruit": "Test circuits on Torque's bench",
+      "operative": "Test circuits on Torque's bench"
+    },
+    "mission": "pwr-bench-loop",
+    "game": "power"
+  },
+  "card": {
+    "icon": "💡"
+  }
+}

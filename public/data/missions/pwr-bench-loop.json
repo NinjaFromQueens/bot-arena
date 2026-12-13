@@ -1,0 +1,60 @@
+{
+  "id": "pwr-bench-loop",
+  "title": "Torque's test loop",
+  "game": "power",
+  "lesson": "electricity",
+  "episode": 2,
+  "core": true,
+  "setting": "loop",
+  "allow": {
+    "s0": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "s1": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "s2": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "start": {
+    "s0": 0,
+    "s1": 1,
+    "s2": 4
+  },
+  "predict": {
+    "kind": "lights",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "lit"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "Before we touch the Workshop's lamps, we test on Torque's bench: a small 12 V battery, a loop with three slots, and a box of scrap. Fill the slots with wire, a switch or a lamp, make your call, then connect the battery.",
+      "question": "Will the lamp light?"
+    },
+    "cadet": {
+      "brief": "Here's a battery and a loop with three spots. Put in wire, a switch or a lamp. Then guess, and turn it on!",
+      "question": "Will the lamp light up?"
+    },
+    "operative": {
+      "brief": "Test rig first: a 12 V battery and a three-slot series loop. Fill each slot with wire, a switch or a 12 V, 3 W lamp, predict, then connect the battery.",
+      "question": "Will the lamp light?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

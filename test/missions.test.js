@@ -17,6 +17,8 @@ const Repair = require("../public/js/repair.js");
 Missions.register("repair", Repair.MISSION);
 const Archive = require("../public/js/archive.js");
 Missions.register("archive", Archive.MISSION);
+const Power = require("../public/js/power.js");
+Missions.register("power", Power.MISSION);
 // sorting ten parts into four bins has a million answers: the right sort, everything in "None of these", and the right
 // sort with each part moved to each wrong bin
 function sortSamples() {
@@ -70,13 +72,18 @@ for (const id of index) {
     if (Missions.once(m)) assert.deepStrictEqual(ans, Missions.answer(m, all[0]), `${at}: a question asked once compares every choice, so its answer can't depend on the one picked`);
     if (m.predict.kind === "firstHome" && m.goal.kind === "bestGear") assert.strictEqual(run.goal, c.gear === ans, `${at}: only the gear that finishes first meets the goal`);
     // the explain card: findings and a tip, and a tip's change really is better (it reaches the goal, or gets there faster)
-    const model = { racer: Race.MISSION, lab: Flight.MISSION, challenge: Challenges.MISSION, echo: Echoes.MISSION, repair: Repair.MISSION, archive: Archive.MISSION }[m.game];
+    const model = { racer: Race.MISSION, lab: Flight.MISSION, challenge: Challenges.MISSION, echo: Echoes.MISSION, repair: Repair.MISSION, archive: Archive.MISSION, power: Power.MISSION }[m.game];
     if (!model.explain) continue; // the Lab keeps its own flight report (Flight.explain)
     const e = model.explain(m, Missions.choice(m, c));
     assert(e.headline && e.headline.text && e.items.length && e.tip && e.tip.text, `${at}: the explain card needs a headline, findings and a tip`);
+    for (const it of e.items) for (const t of it.terms || []) assert(glossary[t], `${at}: the finding "${it.title}" names a term the glossary doesn't have: ${t}`);
+    if (m.game === "power") { // the Power Lab: the headline says whether the goal was met, and a tip moves one choice (power.test.js proves it helps)
+      assert.strictEqual(e.headline.tone === "good", run.goal, `${at}: the headline must match the goal`);
+      if (e.tip.change) assert(Missions.changes(m, c, { ...Missions.choice(m, c), ...e.tip.change }).n === 1, `${at}: a tip changes exactly one thing`);
+      continue;
+    }
     assert.strictEqual(e.headline.tone === "good", !!run.result.finished, `${at}: the headline must match the run`);
     assert(e.graph && e.graph.speed.length > 2 && e.graph.profile.length > 2 && (e.graph.stop == null) === !!run.result.finished, `${at}: the graph needs the speed, the hill, and a stop mark only when it stopped`);
-    for (const it of e.items) for (const t of it.terms || []) assert(glossary[t], `${at}: the finding "${it.title}" names a term the glossary doesn't have: ${t}`);
     if (e.tip.change) {
       const next = Missions.result(m, { ...Missions.choice(m, c), ...e.tip.change });
       assert(Missions.changes(m, c, { ...Missions.choice(m, c), ...e.tip.change }).n === 1, `${at}: a tip changes exactly one thing`);

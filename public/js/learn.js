@@ -17,7 +17,7 @@
   let LESSONS = [];
   const tier = Tier.current(), T = (v) => Tier.text(v, tier);
   // a lesson's last button opens its first mission (the offline copy links to the offline Racer or Lab instead)
-  const PAGE = { racer: "race", lab: "lab", echo: "echo", repair: "repair", archive: "archive" }; // a mission's game -> the page that plays it
+  const PAGE = { racer: "race", lab: "lab", echo: "echo", repair: "repair", archive: "archive", power: "power" }; // a mission's game -> the page that plays it
   // offline, a game with no offline copy (Echo Lab) opens on the live site rather than a dead link
   const missionHref = (game, id) => { const page = PAGE[game] || "race", off = window.OFFLINE_PAGES; return `${off ? off[page] || "https://circuitrebels.org/" + page : "/" + page}?mission=${encodeURIComponent(id)}`; };  function fromData(d) {
     return {
@@ -467,6 +467,63 @@
         box.appendChild(r);
       });
       setNext(false);
+    },
+
+    // E1 (electricity): a loop with a broken wire, a switch and a lamp. The lamp lights only when both gaps are closed
+    // (power.js agrees: a gap or an open switch anywhere in a series loop stops the current everywhere)
+    loop(card) {
+      let fixed = false, on = false, lit = false;
+      card.innerHTML = `<h3></h3><p></p>
+        <svg viewBox="0 0 360 200" role="img" style="width:100%;max-width:520px;display:block;margin:6px auto;overflow:visible">
+          <style>@keyframes lf { to { stroke-dashoffset: -24; } }</style>
+          <circle class="lglow" cx="180" cy="170" r="70" fill="#ffd36b" opacity="0" style="filter:blur(18px)"/>
+          <path d="M40 70 V30 H130 M160 30 H320 V75 M320 125 V170 H205 M155 170 H40 V130" stroke="#c9843a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <line class="lfix" x1="130" y1="30" x2="160" y2="30" stroke="#c9843a" stroke-width="6" stroke-linecap="round"/>
+          <g class="lbreak"><circle cx="130" cy="30" r="5" fill="#c9843a"/><circle cx="160" cy="30" r="5" fill="#c9843a"/></g>
+          <path class="lflow" d="M40 70 V30 H320 V170 H40 V130" stroke="#ffe28a" stroke-width="6" fill="none" stroke-dasharray="1 23" stroke-linecap="round" opacity="0"/>
+          <rect x="22" y="70" width="36" height="60" rx="6" fill="#2e2d34" stroke="#8a8494" stroke-width="2"/>
+          <rect x="33" y="64" width="14" height="7" rx="2" fill="#f46524"/>
+          <text x="40" y="104" fill="#f2efe8" font-size="13" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">12V</text>
+          <circle cx="320" cy="75" r="5" fill="#efe6d6"/><circle cx="320" cy="125" r="5" fill="#efe6d6"/>
+          <line class="lever" x1="320" y1="75" x2="320" y2="125" stroke="#efe6d6" stroke-width="5" stroke-linecap="round"/>
+          <circle class="lbulb" cx="180" cy="170" r="24" fill="rgba(255,248,230,.12)" stroke="#d8cdb8" stroke-width="3"/>
+          <path class="lfil" d="M156 170 H169 C169 153 191 153 191 170 H204" stroke="#9c8c72" stroke-width="2.5" fill="none"/>
+          <text x="145" y="18" fill="#b9b3c2" font-size="12" font-family="JetBrains Mono, monospace" text-anchor="middle">wire</text>
+          <text x="340" y="104" fill="#b9b3c2" font-size="12" font-family="JetBrains Mono, monospace" text-anchor="middle" transform="rotate(90 340 100)">switch</text>
+        </svg>
+        <div class="chips"></div><div class="fb"></div>`;
+      card.querySelector("h3").textContent = T({ cadet: "Light the lamp", recruit: "Close the loop", operative: "Close the circuit" });
+      card.querySelector("p").textContent = T({ cadet: "This loop has a broken wire and a switch. Fix it so the lamp lights!", recruit: "Torque's loop has a broken wire and a switch. Make the loop complete so the lamp lights.", operative: "This series loop has a broken wire and an open switch. Complete the path." });
+      const svg = card.querySelector("svg"), chips = card.querySelector(".chips"), fb = card.querySelector(".fb");
+      svg.setAttribute("aria-label", T({ cadet: "A battery, a broken wire, a switch and a lamp in a loop.", recruit: "A loop: the battery, a broken wire, a switch and a lamp.", operative: "A series loop: battery, broken wire, switch, lamp." }));
+      const mk = (tip, fn) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("data-tip", tip); b.onclick = fn; chips.appendChild(b); return b; };
+      const wire = mk("Fix the broken wire, or break it again.", () => { fixed = !fixed; E.Sound.play("click"); draw(); });
+      const sw = mk("Flip the switch on or off.", () => { on = !on; E.Sound.play("click"); draw(); });
+      mk("What happens if a wire goes straight from the battery back to the battery?", () => {
+        E.Sound.play("click");
+        fb.innerHTML = `<div class="feedback bad"><b>${esc(T({ cadet: "Stop!", recruit: "Torque: Stop! That's a short circuit.", operative: "Torque: Short circuit." }))}</b> ${esc(T({ cadet: "That's a short circuit. Nothing slows the current, so the wire gets hot. Torque takes it off right away.", recruit: "Nothing in that wire slows the current down, so it gets hot and damages the battery. I took it off before it could.", operative: "Nothing limits the current through that wire: it overheats and damages the battery. Removed before it could." }))}</div>`;
+      }).textContent = T({ cadet: "Wire across the battery?", recruit: "Wire straight across the battery?", operative: "Short the battery?" });
+      function draw() {
+        lit = lit || (fixed && on);
+        const glow = fixed && on;
+        wire.textContent = fixed ? T({ cadet: "Wire: fixed ✓", recruit: "Wire: fixed ✓", operative: "Wire: fixed ✓" }) : T({ cadet: "Fix the wire", recruit: "Fix the broken wire", operative: "Repair the wire" });
+        sw.textContent = on ? T({ cadet: "Switch: on", recruit: "Switch: on (closed)", operative: "Switch: closed" }) : T({ cadet: "Switch: off", recruit: "Switch: off (open)", operative: "Switch: open" });
+        wire.setAttribute("aria-pressed", fixed); sw.setAttribute("aria-pressed", on);
+        svg.querySelector(".lfix").style.display = fixed ? "" : "none";
+        svg.querySelector(".lever").setAttribute("transform", on ? "" : "rotate(-35 320 75)");
+        svg.querySelector(".lglow").setAttribute("opacity", glow ? ".55" : "0");
+        svg.querySelector(".lbulb").setAttribute("fill", glow ? "#fff3c4" : "rgba(255,248,230,.12)");
+        svg.querySelector(".lfil").setAttribute("stroke", glow ? "#fff" : "#9c8c72");
+        const flow = svg.querySelector(".lflow"); flow.setAttribute("opacity", glow ? ".95" : "0"); flow.style.animation = glow && !E.RM ? "lf .6s linear infinite" : "none";
+        const say = glow
+          ? ["good", T({ cadet: "It lights!", recruit: "A closed loop!", operative: "Circuit closed." }), T({ cadet: "Now the electricity can go all the way around: out of the battery, through the lamp and back.", recruit: "Current flows out of the battery, through the lamp and back. The lamp lights.", operative: "With the path complete, current flows through the lamp and it lights." })]
+          : !fixed && !on ? ["bad", T({ cadet: "Still dark.", recruit: "Two gaps.", operative: "Two open points." }), T({ cadet: "The broken wire and the switch both make gaps. Nothing can flow.", recruit: "The broken wire and the open switch both leave gaps, so no current flows.", operative: "Both the break and the open switch interrupt the path: zero current." })]
+          : !fixed ? ["bad", T({ cadet: "Still dark.", recruit: "Still a gap.", operative: "Still open." }), T({ cadet: "The switch is on, but the broken wire still makes a gap.", recruit: "The switch is closed, but the broken wire still leaves a gap, so the current stops all the way around.", operative: "One break anywhere in a series loop stops the current everywhere." })]
+          : ["bad", T({ cadet: "Still dark.", recruit: "Still a gap.", operative: "Still open." }), T({ cadet: "The wire is fixed, but the switch is off. Off makes a gap.", recruit: "The wire is fixed, but the open switch is a gap. Turn it on to close the loop.", operative: "The open switch still interrupts the path." })];
+        fb.innerHTML = `<div class="feedback ${say[0]}"><b>${esc(say[1])}</b> ${esc(say[2])}</div>`;
+        setNext(lit);
+      }
+      draw();
     },
 
     budget(card) {

@@ -191,6 +191,8 @@ const V = P.WORKSHOP_VOLTS;
         if (card.tip.change) {
           const [k, v] = Object.entries(card.tip.change)[0];
           assert(m.allow[k] && m.allow[k].includes(v), `${m.setting}: the tip's change is an allowed choice`);
+          // a loop's tip names the slot it changes (the roof's shade keys s1 and s2 look like slots, and once took over)
+          if (m.setting === "loop") assert(new RegExp(`(slot|Slot) ${+k.slice(1) + 1}\\b`).test(card.tip.text), `loop ${JSON.stringify(c)}: the tip "${card.tip.text}" names slot ${+k.slice(1) + 1} (${tier})`);
           assert(P.score(m, P.MISSION.run(m, M.choice(m, Object.assign({}, ch, card.tip.change)))) > P.score(m, P.MISSION.run(m, ch)), `${m.setting} ${JSON.stringify(c)}: "Try this" makes it better`);
         } else assert(!all.some((o) => Object.keys(o).filter((k) => o[k] !== ch[k]).length === 1 && P.score(m, P.MISSION.run(m, M.choice(m, o))) > P.score(m, P.MISSION.run(m, ch))), `${m.setting} ${JSON.stringify(c)}: no tip only when no single change helps`);
       }

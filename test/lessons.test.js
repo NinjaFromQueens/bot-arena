@@ -21,7 +21,7 @@ const filled = (v) => (Array.isArray(v) ? v.length > 0 && v.every((x) => typeof 
 const CHARS = (() => { const c = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/data/characters.json"), "utf8")); return c.characters || c; })();
 // episodes whose core lessons are told inside the story: they open and close with a story card (EP1-7 did Episode 1;
 // add an episode here when its lessons get framed)
-const FRAMED = new Set([1]);
+const FRAMED = new Set([1, 2]);
 
 for (const id of index) {
   const L = read(id + ".json"), at = `lesson ${id}`;

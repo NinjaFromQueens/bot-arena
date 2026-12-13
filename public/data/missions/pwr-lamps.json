@@ -1,0 +1,53 @@
+{
+  "id": "pwr-lamps",
+  "title": "Light the emergency lamp",
+  "game": "power",
+  "lesson": "electricity",
+  "episode": 2,
+  "core": true,
+  "setting": "loop",
+  "allow": {
+    "s0": [
+      2,
+      3
+    ],
+    "s1": [
+      0,
+      1
+    ],
+    "s3": [
+      0,
+      1,
+      4
+    ]
+  },
+  "start": {
+    "s0": 2,
+    "s1": 1,
+    "s2": 4,
+    "s3": 4
+  },
+  "predict": {
+    "kind": "lights",
+    "with": "choice"
+  },
+  "goal": {
+    "kind": "lit"
+  },
+  "tiers": {
+    "recruit": {
+      "brief": "The Workshop is dark. Torque wired the main room's emergency lamp to a scrap 12 V battery, but it won't come on. Something in this loop is stopping it. Find it, fix it, and light the room.",
+      "question": "Will the lamp light?"
+    },
+    "cadet": {
+      "brief": "The lamp in the big room won't turn on. Something is wrong in its loop. Can you fix it?",
+      "question": "Will the lamp light up?"
+    },
+    "operative": {
+      "brief": "The main room's emergency lamp is wired to a 12 V scrap battery and stays dark. Diagnose the loop: the wall switch, the old wire and the spare lamp slot. Get the room lit.",
+      "question": "Will the lamp light?"
+    }
+  },
+  "reward": null,
+  "art": []
+}

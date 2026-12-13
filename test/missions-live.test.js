@@ -16,6 +16,7 @@ Missions.register("echo", Echoes.MISSION);
 const Repair = require("../public/js/repair.js");
 Missions.register("repair", Repair.MISSION);
 Missions.register("archive", require("../public/js/archive.js").MISSION);
+Missions.register("power", require("../public/js/power.js").MISSION);
 const file = (id) => require(`../public/data/missions/${id}.json`);
 
 const PORT = 3198, BASE = `http://localhost:${PORT}`;
@@ -150,6 +151,17 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   await sleep(150);
   d = host.last("room:missions");
   assert.deepStrictEqual(row(ben.id, "rep-volt").slice(2), [0, 2, 1, 0, 1], "Ben's repair: wrong first, 2 tries, one part swapped, Volt awake");
+
+  // the Power Lab: the server solves the loop (Torque's lamp stays dark until the switch, the gap and the extra lamp are fixed)
+  await sleep(1050);
+  r = await benP.send({ m: "pwr-lamps", p: "yes", c: { s0: 2, s1: 1, s3: 4 } });
+  assert(r.ok && !r.correct && !r.goal, "the Power Lab: an open switch and a gap keep the lamp dark");
+  await sleep(1050);
+  r = await benP.send({ m: "pwr-lamps", p: "yes", c: { s0: 3, s1: 0, s3: 0, s2: 0 } });
+  assert(r.ok && r.correct && r.goal, "the Power Lab: a closed loop lights the lamp (and the fixed lamp can't be swapped for a wire)");
+  await sleep(150);
+  d = host.last("room:missions");
+  assert.deepStrictEqual(row(ben.id, "pwr-lamps").slice(2), [0, 2, 0, 1, 1], "Ben's lamp: wrong first, 2 tries, three changes at once, lit");
 
   // the Archive run: the server works out where Volt gets stuck (ultrasonic is fooled by the reading room's curtain)
   await sleep(1050);

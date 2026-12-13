@@ -14,6 +14,7 @@
   <url><loc>https://circuitrebels.org/echo</loc></url>
   <url><loc>https://circuitrebels.org/repair</loc></url>
   <url><loc>https://circuitrebels.org/archive</loc></url>
+  <url><loc>https://circuitrebels.org/power</loc></url>
   <!-- lessons: written by npm run blog -->
   <url><loc>https://circuitrebels.org/lessons/</loc></url>
   <url><loc>https://circuitrebels.org/lessons/how-do-robots-work</loc></url>
@@ -34,6 +35,7 @@
   <url><loc>https://circuitrebels.org/lessons/engineering-design-process</loc></url>
   <url><loc>https://circuitrebels.org/lessons/real-or-altered-photo</loc></url>
   <url><loc>https://circuitrebels.org/lessons/why-units-matter</loc></url>
+  <url><loc>https://circuitrebels.org/lessons/what-is-electricity</loc></url>
   <!-- /lessons -->
   <!-- blog: written by npm run blog -->
   <url><loc>https://circuitrebels.org/blog/</loc><lastmod>2026-12-12</lastmod></url>
