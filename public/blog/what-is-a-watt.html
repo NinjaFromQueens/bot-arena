@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en" class="hp-html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What is a watt? Watts, volts, amps and watt-hours explained | Circuit Rebels</title>
+<meta name="description" content="A watt measures how fast energy is used or made. What watts mean, how volts × amps gives watts, and how watts become watt-hours in a battery.">
+<link rel="canonical" href="https://circuitrebels.org/blog/what-is-a-watt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Circuit Rebels">
+<meta property="og:url" content="https://circuitrebels.org/blog/what-is-a-watt">
+<meta property="og:title" content="What is a watt? Watts, volts, amps and watt-hours explained">
+<meta property="og:description" content="A watt measures how fast energy is used or made. What watts mean, how volts × amps gives watts, and how watts become watt-hours in a battery.">
+<meta property="og:image" content="https://circuitrebels.org/img/blog/og/what-is-a-watt.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Watts × hours simulator from the Energy math lesson: an orange rectangle 100 W tall and 6 hours wide fills the space under a green curve marked 600 Wh. Beside it, a heater is wired to a 12 V battery bank with 0 Wh left. Below: 100 W × 6 h = 600 Wh.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1a1e">
+<meta property="article:published_time" content="2026-12-14">
+<meta property="article:modified_time" content="2026-12-14">
+<meta property="article:section" content="Lessons Explained">
+<meta name="author" content="Duron Epps">
+<link rel="icon" href="/img/logo.svg">
+<link rel="alternate" type="application/rss+xml" title="The Circuit Rebels Blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/blog.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://circuitrebels.org/blog/what-is-a-watt#post",
+      "headline": "What is a watt? Watts, volts, amps and watt-hours explained",
+      "description": "A watt measures how fast energy is used or made. What watts mean, how volts × amps gives watts, and how watts become watt-hours in a battery.",
+      "abstract": "A watt is a unit of power: how fast something uses or makes energy. One watt is one joule of energy every second. A 3 W lamp sips energy; a 100 W heater uses it more than 30 times as fast. Multiply watts by hours to get watt-hours, the energy a battery holds.",
+      "image": [
+        "https://circuitrebels.org/img/blog/og/what-is-a-watt.jpg"
+      ],
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "en",
+      "articleSection": "Lessons Explained",
+      "wordCount": 1122,
+      "author": {
+        "@type": "Person",
+        "name": "Duron Epps",
+        "url": "https://circuitrebels.org/#about",
+        "jobTitle": "Founder of Circuit Rebels"
+      },
+      "publisher": {
+        "@id": "https://circuitrebels.org/#org"
+      },
+      "mainEntityOfPage": "https://circuitrebels.org/blog/what-is-a-watt"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://circuitrebels.org/blog/what-is-a-watt#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a watt in simple terms?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A watt measures how fast something uses or makes energy. One watt is one joule every second. A 100 W heater uses energy about 33 times as fast as a 3 W lamp."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you calculate watts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Multiply volts by amps: watts = volts × amps. A 12 V lamp that draws 0.25 A uses 3 W. To find the current instead, divide watts by volts: a 100 W heater on 12 V draws about 8.33 A."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What's the difference between a watt and a watt-hour?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A watt is a rate: how fast energy flows. A watt-hour is an amount: 1 watt for 1 hour. Multiply watts by hours to get watt-hours, so a 20 W charger running for 12 hours uses 240 Wh."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many watts are in a kilowatt?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1,000. A kilowatt-hour (kWh), the unit on an electric bill, is 1,000 watt-hours: 1,000 watts for one hour, or 100 watts for 10 hours."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many watts is one horsepower?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "About 746 watts. Turned around, 1 kilowatt is about 1.34 horsepower."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Blog",
+          "item": "https://circuitrebels.org/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lessons Explained",
+          "item": "https://circuitrebels.org/blog/topic/lessons-explained"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "What is a watt? Watts, volts, amps and watt-hours explained",
+          "item": "https://circuitrebels.org/blog/what-is-a-watt"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://circuitrebels.org/#org",
+      "name": "Circuit Rebels",
+      "url": "https://circuitrebels.org/",
+      "logo": "https://circuitrebels.org/img/logo.svg",
+      "email": "hello@circuitrebels.org",
+      "description": "Circuit Rebels is a free, browser-based robotics program for grades 5 to 8, made in New York City by Duron Epps. Students learn how machines sense, think and act through 5-minute lessons and class games. No student accounts are needed to play, and it runs on Chromebooks.",
+      "founder": {
+        "@type": "Person",
+        "name": "Duron Epps"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/company/circuit-rebels/",
+        "https://www.facebook.com/circuitrebels1",
+        "https://www.instagram.com/circuitrebels/",
+        "https://www.youtube.com/@CircuitRebels"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-page="blog" class="hp">
+<a class="hp-skip" href="#main">Skip to the page</a>
+<header class="hp-nav">
+  <div class="hp-in hp-nav-in">
+    <a class="hp-brand" href="/"><img src="/img/logo.svg" width="36" height="36" alt="">Circuit Rebels</a>
+    <nav class="hp-links" aria-label="Site">
+      <a href="/map" data-tip="The Neo Harbor story map: play the story's missions, episode by episode.">Story</a>
+      <a href="/learn" data-tip="Short lessons you can do on your own. Each one has something to try.">Learn</a>
+      <a href="/#games" data-tip="Bot Arena, Robot Racer, the Flying Car Lab and the Power Lab.">Games</a>
+      <a href="/#schools" data-tip="For teachers and program leaders: how it runs in class, hosting a game, and the spring pilot.">For Schools</a>
+      <a href="/blog/" data-tip="Articles for teachers about how robots sense, think and act, and how to teach it.">Blog</a>
+      <a href="/#about" data-tip="Who makes Circuit Rebels, and how to reach us.">About</a>
+    </nav>
+    <a class="btn" href="/#joinform" data-tip="Type the code from your teacher's board to join the class game.">Join a game</a>
+  </div>
+</header>
+<main id="main" class="bl">
+<article class="hp-in bl-post">
+  <nav class="bl-crumb" aria-label="Breadcrumb"><a href="/blog/">Blog</a> <span aria-hidden="true">›</span> <a href="/blog/topic/lessons-explained">Lessons Explained</a></nav>
+  <h1>What is a watt? Watts, volts, amps and watt-hours explained</h1>
+  <p class="bl-by">By <a href="#author">Duron Epps</a> · <time datetime="2026-12-14">December 14, 2026</time> · 7 min read</p>
+  <img class="bl-hero-img" src="/img/blog/what-is-a-watt.webp" alt="The Watts × hours simulator from the Energy math lesson: an orange rectangle 100 W tall and 6 hours wide fills the space under a green curve marked 600 Wh. Beside it, a heater is wired to a 12 V battery bank with 0 Wh left. Below: 100 W × 6 h = 600 Wh." width="1200" height="675" decoding="async">
+  <div class="bl-answer"><p class="hp-kicker">Quick answer</p><p>A watt is a unit of power: how fast something uses or makes energy. One watt is one joule of energy every second. A 3 W lamp sips energy; a 100 W heater uses it more than 30 times as fast. Multiply watts by hours to get watt-hours, the energy a battery holds.</p></div>
+  <div class="bl-body">
+<p>A heater&#39;s label says 100 W. A lamp says 3 W. A battery says 600 Wh. With those three numbers you can plan any electrical project, from a classroom robot to a solar shed, and they all start with the watt.</p>
+<p>This post explains watts in plain words. The examples come from Circuit Rebels&#39; free Power Lab, where students keep a workshop&#39;s lights on with batteries and solar panels, and its numbers come from the lab&#39;s tested model.</p>
+<h2>What is a watt?</h2>
+<p>A <strong>watt</strong> (W) is the unit of <strong>power</strong>. Power is how fast energy is used or made. One watt means one <strong>joule</strong> of energy every second.</p>
+<p>A joule is a small amount of energy: about what it takes to lift a 100 g apple one meter. So a 1 W device uses about one apple-lift of energy each second, and a 100 W heater uses about a hundred.</p>
+<p>The unit is named after James Watt, the Scottish engineer who improved the steam engine. Bigger and smaller units work like meters and kilometers:</p>
+<ul>
+<li><strong>1 kilowatt (kW)</strong> = 1,000 W</li>
+<li><strong>1 milliwatt (mW)</strong> = 0.001 W. Volt&#39;s eye, a small blue LED, runs on 3 V and takes 20 mA at most: that&#39;s 0.06 W, or 60 mW.</li>
+</ul>
+<h2>Watts are a speed, not an amount</h2>
+<p>Think of watts as a speedometer, not an odometer:</p>
+<ul>
+<li><strong>Speed</strong> (kilometers per hour) is how fast. <strong>Distance</strong> (kilometers) is how far.</li>
+<li><strong>Power</strong> (watts) is how fast energy flows. <strong>Energy</strong> (watt-hours) is how much.</li>
+</ul>
+<p>A 100 W label doesn&#39;t say how much energy the heater will use. It says how fast. Run it for 1 hour and it uses 100 watt-hours. Run it for 6 hours and it uses 600.</p>
+<p>Here are the devices in the Power Lab&#39;s Workshop, all on 12 V:</p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Power</th>
+<th>Compared with the lamp</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Battery radio</td>
+<td>2 W</td>
+<td>a little less</td>
+</tr>
+<tr>
+<td>Emergency lamp</td>
+<td>3 W</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>String lights</td>
+<td>10 W</td>
+<td>about 3 times as fast</td>
+</tr>
+<tr>
+<td>Volt&#39;s charger</td>
+<td>20 W</td>
+<td>about 7 times</td>
+</tr>
+<tr>
+<td>Glitch&#39;s computer</td>
+<td>60 W</td>
+<td>20 times</td>
+</tr>
+<tr>
+<td>Heater</td>
+<td>100 W</td>
+<td>about 33 times</td>
+</tr>
+</tbody></table>
+<h2>Working out watts: volts × amps</h2>
+<p><strong>watts = volts × amps</strong>, often written P = V × I.</p>
+<ul>
+<li><strong>Volts</strong> are the push that drives electricity around a circuit.</li>
+<li><strong>Amps</strong> are how much electricity flows past a point each second: the current.</li>
+</ul>
+<p>The emergency lamp runs on a 12 V battery and draws 0.25 A: 12 × 0.25 = 3 W. A phone charger labeled 5 V and 2 A gives at most 5 × 2 = 10 W.</p>
+<p>Turn it around to find the current: <strong>amps = watts ÷ volts</strong>.</p>
+<ul>
+<li>Volt&#39;s charger: 20 W ÷ 12 V ≈ 1.67 A</li>
+<li>Glitch&#39;s computer: 60 ÷ 12 = 5 A</li>
+<li>The heater: 100 ÷ 12 ≈ 8.33 A</li>
+</ul>
+<p>On the same 12 V, the heater pulls more than 30 times the lamp&#39;s current. More current heats wires more, which is why high-power devices come with thicker cables.</p>
+<h2>From watts to watt-hours</h2>
+<p>A battery doesn&#39;t store watts. It stores <strong>energy</strong>, counted in <strong>watt-hours</strong> (Wh):</p>
+<p><strong>watt-hours = watts × hours</strong></p>
+<p>To see how long a battery lasts, divide: <strong>hours = watt-hours ÷ watts</strong>. The Workshop&#39;s battery bank holds 600 Wh (12 V × 50 Ah):</p>
+<table>
+<thead>
+<tr>
+<th>On the 600 Wh bank</th>
+<th>Power</th>
+<th>Lasts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Heater</td>
+<td>100 W</td>
+<td>6 hours</td>
+</tr>
+<tr>
+<td>Glitch&#39;s computer</td>
+<td>60 W</td>
+<td>10 hours</td>
+</tr>
+<tr>
+<td>Volt&#39;s charger</td>
+<td>20 W</td>
+<td>30 hours</td>
+</tr>
+<tr>
+<td>Emergency lamp</td>
+<td>3 W</td>
+<td>200 hours</td>
+</tr>
+</tbody></table>
+<p>Here&#39;s the surprise: the little lamp, left on for 200 hours, uses exactly as much energy as the heater does in 6. Both come to 600 Wh: 3 × 200 = 100 × 6. A bigger watt number doesn&#39;t always mean more energy. It depends on how long the device runs.</p>
+<p>Your electric bill counts energy too, in <strong>kilowatt-hours</strong> (kWh): 1 kWh = 1,000 Wh. The whole Workshop at night (four lamps, the string lights, Volt&#39;s charger and the radio) draws 44 W. Left on all day and all night, that&#39;s 44 × 24 = 1,056 Wh: just over 1 kWh.</p>
+<p>The Energy math lesson turns this into a picture. Watts go up, hours go across, and the energy is the rectangle&#39;s area. The lesson page <a href="/lessons/watts-vs-watt-hours">What&#39;s the difference between watts and watt-hours?</a> walks through it.</p>
+<h2>Watts on a solar panel</h2>
+<p>A solar panel&#39;s watts are its most power, made only when sunlight hits it straight on. In the Power Lab&#39;s sun model (an autumn day at New York&#39;s latitude, with a clear sky), a 100 W panel tilted 41° toward the south makes the full 100 W at noon. Lying flat, it makes 75 W at noon and only 19 W at 7:00, when the sun is low. Real panels lose a little more to heat and dust. In the lesson <a href="/lessons/solar-panel-angle">Which way should a solar panel face?</a>, students aim one themselves.</p>
+<h2>Three mistakes to watch for</h2>
+<ol>
+<li><strong>&quot;Watts per hour.&quot;</strong> A watt is already a rate, so watts per hour is almost never what people mean. Say watts for how fast and watt-hours for how much.</li>
+<li><strong>Comparing batteries by amp-hours alone.</strong> Amp-hours become energy only when you multiply by the volts: 12 V × 50 Ah = 600 Wh. Two batteries with the same amp-hours but different volts hold different amounts of energy. The free <a href="/tools/battery-life-calculator">battery life calculator</a> does the math.</li>
+<li><strong>Thinking a bigger watt number always costs more.</strong> Only if it runs as long. The 3 W lamp left on for 200 hours uses as much as the 100 W heater in 6.</li>
+</ol>
+<h2>Try it with your class</h2>
+<p>The free Energy math lesson takes about 5 minutes. On June&#39;s chalkboard, students drag the corner of a watts × hours rectangle to answer three questions: how long the heater lasts on the bank, how many watts the Workshop can use over a 12-hour night, and how much energy Volt&#39;s charger needs. Volt&#39;s charger for 12 hours comes to 240 Wh, far more than the small 84 Wh battery holds. Every lesson has three reading levels, so younger students slide the hours while older ones work with P = V × I.</p>
+<p>Then students plan a real night in the Power Lab&#39;s Through the night mission. They switch devices on from June&#39;s switchboard, predict whether the battery bank lasts until sunrise, and run the night. The game explains why it lasted, or exactly when the lights went out.</p>
+
+  </div>
+  <aside class="bl-try" aria-label="Try it free"><p class="hp-kicker">Try it free</p><div class="bl-tries"><a class="bl-tryitem" href="/learn#lesson-energy-math" data-tip="Lesson: Energy math"><span class="k">Lesson</span><b>Energy math</b><span class="a">Watts and watt-hours: how fast and how much. Multiply to find the energy, divide to find how long, or how much power you can use.</span></a><a class="bl-tryitem" href="/learn#lesson-batteries" data-tip="Lesson: Batteries"><span class="k">Lesson</span><b>Batteries</b><span class="a">Watt-hours and watts: how long a battery runs what's plugged in, and how to budget a night's power.</span></a><a class="bl-tryitem" href="/power?mission=pwr-night" data-tip="Mission: Through the night"><span class="k">Mission</span><b>Through the night</b><span class="a">Will the battery last until sunrise?</span></a><a class="bl-tryitem" href="/power" data-tip="Game: Power Lab"><span class="k">Game</span><b>Power Lab</b><span class="a">Wire circuits, aim solar panels and keep a workshop's lights on through the night.</span></a></div></aside>
+  <section class="bl-faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions and answers</h2>
+    <h3>What is a watt in simple terms?</h3>
+    <p>A watt measures how fast something uses or makes energy. One watt is one joule every second. A 100 W heater uses energy about 33 times as fast as a 3 W lamp.</p>
+    <h3>How do you calculate watts?</h3>
+    <p>Multiply volts by amps: watts = volts × amps. A 12 V lamp that draws 0.25 A uses 3 W. To find the current instead, divide watts by volts: a 100 W heater on 12 V draws about 8.33 A.</p>
+    <h3>What's the difference between a watt and a watt-hour?</h3>
+    <p>A watt is a rate: how fast energy flows. A watt-hour is an amount: 1 watt for 1 hour. Multiply watts by hours to get watt-hours, so a 20 W charger running for 12 hours uses 240 Wh.</p>
+    <h3>How many watts are in a kilowatt?</h3>
+    <p>1,000. A kilowatt-hour (kWh), the unit on an electric bill, is 1,000 watt-hours: 1,000 watts for one hour, or 100 watts for 10 hours.</p>
+    <h3>How many watts is one horsepower?</h3>
+    <p>About 746 watts. Turned around, 1 kilowatt is about 1.34 horsepower.</p>
+  </section>
+  <aside class="bl-author" id="author"><img src="/img/logo.svg" width="56" height="56" alt=""><div><b>Duron Epps</b><span>Founder of Circuit Rebels</span><p>Duron Epps made Circuit Rebels. He is a CUNY York College alumnus and a former robotics team software lead, and he teaches robotics on Saturdays in New York City.</p></div></aside>
+</article>
+<section class="hp-in bl-sec" aria-labelledby="more-h"><h2 class="bl-h" id="more-h">Keep reading</h2><div class="bl-three"><article class="bl-card"><a class="bl-pic" href="/blog/free-physics-games-for-students" tabindex="-1" aria-hidden="true"><img src="/img/blog/free-physics-games.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/free-physics-games-for-students">Free physics games for students: gears, flight and circuits</a></h3><p class="bl-by">By Duron Epps | December 14, 2026</p></article><article class="bl-card"><a class="bl-pic" href="/blog/what-is-mechanical-advantage" tabindex="-1" aria-hidden="true"><img src="/img/blog/gearbox-ramp-20-1.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/what-is-mechanical-advantage">What is mechanical advantage? Gears and levers explained</a></h3><p class="bl-by">By Duron Epps | December 12, 2026</p></article><article class="bl-card"><a class="bl-pic" href="/blog/gear-ratios-explained" tabindex="-1" aria-hidden="true"><img src="/img/blog/gear-hill-stalled.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/gear-ratios-explained">What is a gear ratio? Gear ratios explained with a robot race</a></h3><p class="bl-by">By Duron Epps | November 30, 2026</p></article></div></section>
+</main>
+<section class="bl-cta" aria-label="Try Circuit Rebels">
+  <div class="hp-in">
+    <div><p class="hp-kicker">Free for every class</p><h2>Try it with your students</h2><p class="hp-soft">Circuit Rebels is a free, browser-based robotics program for grades 5 to 8, made in New York City by Duron Epps. Students learn how machines sense, think and act through 5-minute lessons and class games. No student accounts are needed to play, and it runs on Chromebooks.</p></div>
+    <div class="bl-ctabtns"><a class="btn big" href="/host" data-tip="Opens the teacher's board with a join code.">Host a class</a><a class="btn big ghost" href="/learn" data-tip="Open the free lessons. Each one takes about 5 minutes.">See the lessons</a></div>
+  </div>
+</section>
+<footer class="hp-foot" id="about">
+  <div class="hp-in">
+    <div class="hp-footcols">
+      <div>
+        <b>Circuit Rebels</b>
+        <p>Circuit Rebels is a free, browser-based robotics program for grades 5 to 8. It is made in New York City by Duron Epps, a CUNY York College alumnus who teaches robotics on Saturdays.</p>
+        <p><a href="mailto:hello@circuitrebels.org" data-tip="Opens an email to hello@circuitrebels.org.">hello@circuitrebels.org</a></p>
+      </div>
+      <div>
+        <h3>Play</h3>
+        <a href="/#joinform">Join a game</a>
+        <a href="/host">Host a game</a>
+        <a href="/practice">Bot Arena</a>
+        <a href="/race">Robot Racer</a>
+        <a href="/lab">Flying Car Lab</a>
+        <a href="/power">Power Lab</a>
+      </div>
+      <div>
+        <h3>Learn</h3>
+        <a href="/learn">Lessons</a>
+        <a href="/lessons/">Lesson library</a>
+        <a href="/tools/">Free calculators</a>
+        <a href="/blog/">Blog</a>
+        <a href="/map">Story map</a>
+        <a href="/tour">The trailer</a>
+      </div>
+      <div>
+        <h3>Schools</h3>
+        <a href="/#schools">For schools</a>
+        <a href="/curriculum">Free curriculum</a>
+        <a href="/#pilot">Founding Programs</a>
+        <a href="/host">Host on the board</a>
+      </div>
+      <div>
+        <h3>Follow</h3>
+        <a href="https://www.linkedin.com/company/circuit-rebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on LinkedIn. Opens in a new tab.">LinkedIn</a>
+        <a href="https://www.facebook.com/circuitrebels1" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Facebook. Opens in a new tab.">Facebook</a>
+        <a href="https://www.instagram.com/circuitrebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Instagram. Opens in a new tab.">Instagram</a>
+        <a href="https://www.youtube.com/@CircuitRebels" target="_blank" rel="noopener" data-tip="Watch the Circuit Rebels episodes and Shorts on YouTube. Opens in a new tab.">YouTube</a>
+        <a href="/blog/feed.xml" data-tip="New posts in your feed reader (RSS).">RSS feed</a>
+      </div>
+    </div>
+    <div class="hp-fine">
+      <span>© 2026 Circuit Rebels. Made in New York City.</span>
+      <span>Story mode and the new labs are in development and may change before launch.</span>
+    </div>
+  </div>
+</footer>
+<script src="/js/tips.js"></script>
+</body>
+</html>

@@ -6,7 +6,23 @@
   <atom:link href="https://circuitrebels.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 12 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>What is a watt? Watts, volts, amps and watt-hours explained</title>
+    <link>https://circuitrebels.org/blog/what-is-a-watt</link>
+    <guid isPermaLink="true">https://circuitrebels.org/blog/what-is-a-watt</guid>
+    <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Lessons Explained</category>
+    <description>A watt is a unit of power: how fast something uses or makes energy. One watt is one joule of energy every second. A 3 W lamp sips energy; a 100 W heater uses it more than 30 times as fast. Multiply watts by hours to get watt-hours, the energy a battery holds.</description>
+  </item>
+  <item>
+    <title>Free physics games for students: gears, flight and circuits</title>
+    <link>https://circuitrebels.org/blog/free-physics-games-for-students</link>
+    <guid isPermaLink="true">https://circuitrebels.org/blog/free-physics-games-for-students</guid>
+    <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Classroom Games</category>
+    <description>Circuit Rebels has free physics games that run in any browser, with no download or sign-up: Robot Racer (gears, grip and hills), the Flying Car Lab (thrust, weight and landing) and the Power Lab (circuits, solar panels and batteries), plus Speed Run for physics math. Each mission asks for a prediction, then explains what happened.</description>
+  </item>
   <item>
     <title>What is mechanical advantage? Gears and levers explained</title>
     <link>https://circuitrebels.org/blog/what-is-mechanical-advantage</link>

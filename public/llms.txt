@@ -5,7 +5,7 @@
 ## Key pages
 
 - [Home](https://circuitrebels.org/): What Circuit Rebels is, the doors for students and teachers, and how it runs in class
-- [Robot lessons](https://circuitrebels.org/learn): 25 five-minute lessons on sensors, motors, robot arms, forces and if-then rules, each ending in a game challenge
+- [Robot lessons](https://circuitrebels.org/learn): 25 five-minute lessons on sensors, motors, robot arms, forces, electricity and energy, and if-then rules, each ending in a game challenge
 - [Free robotics curriculum for middle school (for teachers)](https://circuitrebels.org/curriculum): The free curriculum for grades 5 to 8 with no kits needed: every lesson and its game, how a class period runs, what teachers see, reading levels, the standards each lesson connects to, and student privacy
 - [LED resistor calculator](https://circuitrebels.org/tools/led-resistor-calculator): Free calculator: the resistor an LED needs from the supply voltage, the LED's color or forward voltage and the current, with the wattage, the math, a chart and forward voltages by color
 - [Battery life calculator](https://circuitrebels.org/tools/battery-life-calculator): Free calculator: how many hours a battery lasts, from its capacity in mAh, Ah or Wh and the device's draw in mA, A or W, with the math and why mAh alone can mislead
@@ -13,12 +13,13 @@
 - [Bot Arena practice](https://circuitrebels.org/practice): Build a robot from parts that sense, think and act, battle it, and solve Brain Challenges with if-then rules
 - [Robot Racer](https://circuitrebels.org/race): A racing game about motors and gears: pick the gear ratio and tires for each track's hills and corners
 - [Flying Car Lab](https://circuitrebels.org/lab): Design a flying car and fly missions that teach thrust, weight and landing, plus a solo Speed Run of math problems
+- [Power Lab](https://circuitrebels.org/power): Electricity and energy missions: wire circuits, series and parallel string lights, pick a resistor for an LED, aim solar panels, and keep a battery going through the night
 - [Host a class game](https://circuitrebels.org/host): The teacher's board: a join code, then a robot tournament, story missions, Race Day, Speed Run or a live lesson
 - [The trailer](https://circuitrebels.org/tour): A short voiced tour of the story, the crew and the games
 
 ## Lessons
 
-- [Free robotics lessons for middle school](https://circuitrebels.org/lessons/): Free 5-minute robotics lessons for grades 5 to 8: sensors, motors, gears, robot arms, forces and if-then rules, each with a simulator, a quiz and a game.
+- [Free robotics lessons for middle school](https://circuitrebels.org/lessons/): Free 5-minute robotics lessons for grades 5 to 8: sensors, motors, robot arms, forces, circuits and if-then rules, each with a simulator, quiz and game.
 - [How do robots work? Sense, Think, Act explained](https://circuitrebels.org/lessons/how-do-robots-work): Every robot does three jobs on its own: it senses the world, thinks about what to do, and acts. A free 5-minute lesson with a Robot or not? game.
 - [What is a sensor? How robots see, hear and feel](https://circuitrebels.org/lessons/what-is-a-sensor): Sensors are a robot's senses: cameras, ultrasonic, touch and gyro sensors, what each one notices, and the echo math. A free 5-minute lesson.
 - [Ultrasonic distance formula: how echoes measure distance](https://circuitrebels.org/lessons/ultrasonic-distance-formula): Distance = 343 × time ÷ 2: how an ultrasonic sensor times echoes, worked examples in milliseconds, and the three things that fool it. A free lesson.
@@ -48,6 +49,8 @@
 ## Blog
 
 - [The Circuit Rebels Blog](https://circuitrebels.org/blog/): Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.
+- [What is a watt? Watts, volts, amps and watt-hours explained](https://circuitrebels.org/blog/what-is-a-watt): A watt measures how fast energy is used or made. What watts mean, how volts × amps gives watts, and how watts become watt-hours in a battery.
+- [Free physics games for students: gears, flight and circuits](https://circuitrebels.org/blog/free-physics-games-for-students): Free browser physics games for grades 5 to 8: race robot karts up hills, fly cars off a ramp, wire circuits and aim solar panels. No download needed.
 - [What is mechanical advantage? Gears and levers explained](https://circuitrebels.org/blog/what-is-mechanical-advantage): Mechanical advantage is how much a machine multiplies force. A robot's gearbox and arm show it in numbers, and why every gain costs speed or distance.
 - [How do robots work in factories? A guide for the classroom](https://circuitrebels.org/blog/how-do-robots-work-in-factories): Factory robots sense, think and act like every robot. How their arms, joints, motors and programs work, explained with a free robot arm simulator.
 - [Lidar or ultrasonic: which sensor should a robot use?](https://circuitrebels.org/blog/lidar-vs-ultrasonic): Ultrasonic hears glass but misses couches. Lidar sees couches but looks right through glass. How each sensor works, where it fails, and how to choose.

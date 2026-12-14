@@ -49,7 +49,7 @@
     {
       "name": "Robot lessons",
       "path": "/learn",
-      "about": "{lessons} five-minute lessons on sensors, motors, robot arms, forces and if-then rules, each ending in a game challenge"
+      "about": "{lessons} five-minute lessons on sensors, motors, robot arms, forces, electricity and energy, and if-then rules, each ending in a game challenge"
     },
     {
       "name": "Free robotics curriculum for middle school (for teachers)",
@@ -85,6 +85,11 @@
       "name": "Flying Car Lab",
       "path": "/lab",
       "about": "Design a flying car and fly missions that teach thrust, weight and landing, plus a solo Speed Run of math problems"
+    },
+    {
+      "name": "Power Lab",
+      "path": "/power",
+      "about": "Electricity and energy missions: wire circuits, series and parallel string lights, pick a resistor for an LED, aim solar panels, and keep a battery going through the night"
     },
     {
       "name": "Host a class game",

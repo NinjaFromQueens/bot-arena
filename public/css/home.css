@@ -104,6 +104,9 @@ body.hp { --soft: #cfc9d6; background-image: none; font-size: 18px; line-height:
 @media (max-width: 700px) { .hp-sec { padding-block: 48px; } .hp-head { margin-bottom: 22px; } }
 
 /* games */
+.hp-games { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .hp-games { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .hp-games { grid-template-columns: minmax(0, 1fr); } }
 .hp-game { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform .2s, border-color .2s; }
 .hp-game:hover { transform: translateY(-4px); border-color: var(--orange); }
 .hp-game img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink); }

@@ -6,7 +6,7 @@
   "summary": "A free, browser-based robotics program for grades 5 to 8: 5-minute lessons, class games and a story, run from the teacher's board with a join code.",
   "topic": "for-teachers",
   "date": "2026-11-22",
-  "updated": "2026-11-22",
+  "updated": "2026-12-14",
   "image": "/img/home/hero.webp",
   "alt": "Neo Harbor at sunset: a white tower glows on an island in the bay.",
   "try": { "lesson": "robot", "game": ["host", "map"] },
@@ -40,7 +40,7 @@ Circuit Rebels is built for grades 5 to 8: robotics classes, STEM electives, sci
 
 1. **The teacher opens the board.** Put Circuit Rebels on the projector and press Host a class. The board shows a 4-letter join code.
 2. **Students join.** On a Chromebook, tablet or phone, students type the code and they're in. No accounts, no email addresses.
-3. **Learn, then play.** The teacher presents a 5-minute lesson on the board (its quiz questions become class polls), then starts a class game: a robot tournament, a race, a flying car challenge or a math race.
+3. **Learn, then play.** The teacher presents a 5-minute lesson on the board (its quiz questions become class polls), then starts a class game: a story mission, a robot tournament, a race, a flying car challenge or a math race.
 4. **Talk about why.** Every game explains what happened, so the end of class is a conversation about the idea, not just the score.
 
 ## The lessons
@@ -52,6 +52,7 @@ Each lesson takes about 5 minutes and has something to try: a simulator, a quick
 - **Motors and gears:** DC motors, servos, steppers, and why gearing trades speed for pushing force
 - **Robot arms:** links, joints, reach, and why far loads are harder to hold
 - **Forces:** thrust, weight and landing, with a flying car
+- **Electricity and energy:** circuits, series and parallel, resistors, solar panels, batteries, and watts × hours
 - **If-then rules:** the first step into programming a robot's brain
 
 Every lesson ends by sending students into a game challenge that uses what they just learned.
@@ -62,6 +63,7 @@ Every lesson ends by sending students into a game challenge that uses what they 
 - **Brain Challenges:** program a robot's brain with if-then rules and beat a series of boss robots.
 - **Robot Racer:** pick a gear ratio and tires for each track's hills and corners, then race the clock. Race Day runs a Grand Prix for the whole class.
 - **Flying Car Lab:** design a flying car from materials, air tanks and thrusters, and fly missions that teach thrust, weight and landing.
+- **Power Lab:** wire circuits, pick a resistor for Volt's eye, aim solar panels on a rooftop, and keep the Workshop's lights on through the night.
 - **Speed Run:** a class math race about the Flying Car Lab's cars, with worked steps after every problem.
 
 ## Predict, test, explain, improve
@@ -70,7 +72,7 @@ Every mission works the same way. Students **predict** what will happen before t
 
 ## The story: Neo Harbor
 
-Circuit Rebels wraps the lessons in a story. In the year 2060, an AI called OMNI runs the city of Neo Harbor, and a crew of kids in the old subway tunnels learns how its machines really work. Each story mission is one class period with five steps: a briefing, a lesson, practice in a game, the mission itself, and a reward. Story mode is in development; its first finished mission (from Episode 5) is playable now on the story map.
+Circuit Rebels wraps the lessons in a story. In the year 2060, an AI called OMNI runs the city of Neo Harbor, and a crew of kids in the old subway tunnels learns how its machines really work. Each story mission is one class period with five steps: a briefing, a lesson, practice in a game, the mission itself, and a reward. Episode 1 is out now: play it on the story map, alone or with a class. More episodes are being built.
 
 ## Privacy
 

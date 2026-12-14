@@ -38,6 +38,7 @@ const GAMES = {
   challenges: { href: "/practice#challenges", name: "Brain Challenges", about: "Program a robot's brain with if-then rules and beat the bosses." },
   race: { href: "/race", name: "Robot Racer", about: "Pick the gear ratio and tires for each track, then race the clock." },
   lab: { href: "/lab", name: "Flying Car Lab", about: "Design a flying car and fly missions about thrust, weight and landing." },
+  power: { href: "/power", name: "Power Lab", about: "Wire circuits, aim solar panels and keep a workshop's lights on through the night." },
   speedrun: { href: "/lab#speedrun", name: "Speed Run", about: "Solve flying car math problems against the clock." },
   map: { href: "/map", name: "The story map", about: "Play the story's missions, episode by episode." },
   host: { href: "/host", name: "Host a class game", about: "Put the board on the projector and run a class game with a join code." },
