@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" class="hp-html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How much power does a solar panel produce? Real numbers by month | Circuit Rebels</title>
+<meta name="description" content="A panel's watts are a best case from a test lab. What a 100 W panel really makes in New York City, month by month, and a rule of thumb for anywhere.">
+<link rel="canonical" href="https://circuitrebels.org/blog/how-much-power-does-a-solar-panel-produce">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Circuit Rebels">
+<meta property="og:url" content="https://circuitrebels.org/blog/how-much-power-does-a-solar-panel-produce">
+<meta property="og:title" content="How much power does a solar panel produce? Real numbers by month">
+<meta property="og:description" content="A panel's watts are a best case from a test lab. What a 100 W panel really makes in New York City, month by month, and a rule of thumb for anywhere.">
+<meta property="og:image" content="https://circuitrebels.org/img/blog/og/how-much-power-does-a-solar-panel-produce.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A chart under a morning sky: what a 100 W solar panel makes in a day in New York City, month by month, from PVWatts. Tilted 35° to the south (orange), it averages 360 Wh a day, from 299 in January up to 425 in July and down to 240 in December. Flat (blue), it makes more from May to July but only 130 Wh a day in December.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1a1e">
+<meta property="article:published_time" content="2026-12-14">
+<meta property="article:modified_time" content="2026-12-14">
+<meta property="article:section" content="Lessons Explained">
+<meta name="author" content="Duron Epps">
+<link rel="icon" href="/img/logo.svg">
+<link rel="alternate" type="application/rss+xml" title="The Circuit Rebels Blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/blog.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://circuitrebels.org/blog/how-much-power-does-a-solar-panel-produce#post",
+      "headline": "How much power does a solar panel produce? Real numbers by month",
+      "description": "A panel's watts are a best case from a test lab. What a 100 W panel really makes in New York City, month by month, and a rule of thumb for anywhere.",
+      "abstract": "A solar panel's watt rating is its power in bright test light. Real panels make less: in New York City, a 100 W panel facing south makes about 360 watt-hours a day averaged over a year, from about 240 in December to 425 in July. A 400 W panel makes about four times as much.",
+      "image": [
+        "https://circuitrebels.org/img/blog/og/how-much-power-does-a-solar-panel-produce.jpg"
+      ],
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "en",
+      "articleSection": "Lessons Explained",
+      "wordCount": 1201,
+      "author": {
+        "@type": "Person",
+        "name": "Duron Epps",
+        "url": "https://circuitrebels.org/#about",
+        "jobTitle": "Founder of Circuit Rebels"
+      },
+      "publisher": {
+        "@id": "https://circuitrebels.org/#org"
+      },
+      "mainEntityOfPage": "https://circuitrebels.org/blog/how-much-power-does-a-solar-panel-produce"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://circuitrebels.org/blog/how-much-power-does-a-solar-panel-produce#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much power does a 100 W solar panel produce in a day?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on where and when. In New York City, a 100 W panel facing south and tilted 35° makes about 360 watt-hours a day averaged over a year, according to PVWatts: about 240 Wh a day in December and 425 Wh in July."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why doesn't my 100 W solar panel make 100 W?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "100 W is what it makes in test light: 1,000 watts of sunlight on each square meter, with the cells at 25 °C. Real sunlight is often weaker, panels in the sun run warmer, and dust, wiring and the inverter take a share. On a clear late-September day in New York, a 100 W panel's best hour gave 77 W."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much does a 400 W solar panel produce?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "About four times a 100 W panel. In New York City, facing south and tilted 35°, that's about 1.4 kWh a day over a year: about 1 kWh a day in December and 1.7 kWh in July."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do solar panels work on cloudy days?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, but much less. In PVWatts' typical December in New York, a 100 W panel made 455 Wh on the sunniest day and 16 Wh on the cloudiest. In the Power Lab, thin clouds let half the light through and thick clouds a fifth."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are peak sun hours?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The day's sunlight on a panel, counted as hours of full test light (1,000 watts per square meter). New York City gets about 4.5 a day on a panel tilted 35° south: about 2.8 in December and 5.7 in July. Multiply by the panel's watts and about 0.8 to estimate its watt-hours."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Blog",
+          "item": "https://circuitrebels.org/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Lessons Explained",
+          "item": "https://circuitrebels.org/blog/topic/lessons-explained"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How much power does a solar panel produce? Real numbers by month",
+          "item": "https://circuitrebels.org/blog/how-much-power-does-a-solar-panel-produce"
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://circuitrebels.org/#org",
+      "name": "Circuit Rebels",
+      "url": "https://circuitrebels.org/",
+      "logo": "https://circuitrebels.org/img/logo.svg",
+      "email": "hello@circuitrebels.org",
+      "description": "Circuit Rebels is a free, browser-based robotics program for grades 5 to 8, made in New York City by Duron Epps. Students learn how machines sense, think and act through 5-minute lessons and class games. No student accounts are needed to play, and it runs on Chromebooks.",
+      "founder": {
+        "@type": "Person",
+        "name": "Duron Epps"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/company/circuit-rebels/",
+        "https://www.facebook.com/circuitrebels1",
+        "https://www.instagram.com/circuitrebels/",
+        "https://www.youtube.com/@CircuitRebels"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-page="blog" class="hp">
+<a class="hp-skip" href="#main">Skip to the page</a>
+<header class="hp-nav">
+  <div class="hp-in hp-nav-in">
+    <a class="hp-brand" href="/"><img src="/img/logo.svg" width="36" height="36" alt="">Circuit Rebels</a>
+    <nav class="hp-links" aria-label="Site">
+      <a href="/map" data-tip="The Neo Harbor story map: play the story's missions, episode by episode.">Story</a>
+      <a href="/learn" data-tip="Short lessons you can do on your own. Each one has something to try.">Learn</a>
+      <a href="/#games" data-tip="Bot Arena, Robot Racer, the Flying Car Lab and the Power Lab.">Games</a>
+      <a href="/#schools" data-tip="For teachers and program leaders: how it runs in class, hosting a game, and the spring pilot.">For Schools</a>
+      <a href="/blog/" data-tip="Articles for teachers about how robots sense, think and act, and how to teach it.">Blog</a>
+      <a href="/#about" data-tip="Who makes Circuit Rebels, and how to reach us.">About</a>
+    </nav>
+    <a class="btn" href="/#joinform" data-tip="Type the code from your teacher's board to join the class game.">Join a game</a>
+  </div>
+</header>
+<main id="main" class="bl">
+<article class="hp-in bl-post">
+  <nav class="bl-crumb" aria-label="Breadcrumb"><a href="/blog/">Blog</a> <span aria-hidden="true">›</span> <a href="/blog/topic/lessons-explained">Lessons Explained</a></nav>
+  <h1>How much power does a solar panel produce? Real numbers by month</h1>
+  <p class="bl-by">By <a href="#author">Duron Epps</a> · <time datetime="2026-12-14">December 14, 2026</time> · 8 min read</p>
+  <img class="bl-hero-img" src="/img/blog/solar-panel-output.webp" alt="A chart under a morning sky: what a 100 W solar panel makes in a day in New York City, month by month, from PVWatts. Tilted 35° to the south (orange), it averages 360 Wh a day, from 299 in January up to 425 in July and down to 240 in December. Flat (blue), it makes more from May to July but only 130 Wh a day in December." width="1200" height="675" decoding="async">
+  <div class="bl-answer"><p class="hp-kicker">Quick answer</p><p>A solar panel's watt rating is its power in bright test light. Real panels make less: in New York City, a 100 W panel facing south makes about 360 watt-hours a day averaged over a year, from about 240 in December to 425 in July. A 400 W panel makes about four times as much.</p></div>
+  <div class="bl-body">
+<p>A solar panel&#39;s label says 100 W, or 400 W. That number is real, but it&#39;s a best case measured in a test lab. Out on a roof, a panel&#39;s power changes every hour of the day and every month of the year.</p>
+<p>This post gives real numbers for a 100 W panel in New York City from <strong>PVWatts</strong>, the free solar calculator from the National Laboratory of the Rockies (the U.S. Department of Energy lab formerly called NREL). Then it shows a rule of thumb you can use anywhere, and how Circuit Rebels&#39; free Power Lab teaches the same ideas.</p>
+<h2>What the watts on a solar panel mean</h2>
+<p>A panel&#39;s rating is its power in <strong>standard test light</strong>: 1,000 watts of sunlight shining on each square meter, with the panel&#39;s cells at 25 °C (77 °F). A 100 W panel makes 100 W under exactly those conditions.</p>
+<p>Real panels rarely get them:</p>
+<ul>
+<li><strong>The light is weaker</strong> most of the day. Morning and evening sunlight crosses more air, and clouds block it.</li>
+<li><strong>The cells run hot.</strong> A panel in full sun warms up, and warm cells make less power.</li>
+<li><strong>Some energy is lost</strong> to dust, wiring and the inverter that turns the panel&#39;s power into household power. PVWatts counts 14% for most of these by default.</li>
+</ul>
+<p>Here&#39;s what that looks like on a good day. On the clearest late-September day in PVWatts&#39; typical year for New York City, a 100 W panel facing south and tilted 35° got 993 W of light per square meter in the hour before noon, almost full test light. But its cells were at 40 °C, and after the losses it delivered <strong>77 W</strong>. Its best hour of the whole year was 83 W.</p>
+<h2>Power or energy: watts and watt-hours</h2>
+<p>A panel&#39;s rating is <strong>power</strong>, in watts: how fast it makes energy. What you can actually use is <strong>energy</strong>, in watt-hours (Wh): how much it makes over a day. One watt for one hour is one watt-hour.</p>
+<p>So the useful question isn&#39;t &quot;how many watts?&quot; but &quot;how many watt-hours a day?&quot; (Our post <a href="/blog/what-is-a-watt">What is a watt?</a> explains the difference with batteries and lamps.)</p>
+<h2>How much a 100 W panel makes in a day</h2>
+<p>In PVWatts, a 100 W panel in New York City, facing south and tilted 35°, makes <strong>131.5 kWh a year</strong>. That averages out to <strong>360 Wh a day</strong>. Lying flat, the same panel makes 113.9 kWh a year, or 312 Wh a day.</p>
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th>Tilted 35°, south (Wh a day)</th>
+<th>Flat (Wh a day)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>January</td>
+<td>299</td>
+<td>163</td>
+</tr>
+<tr>
+<td>February</td>
+<td>361</td>
+<td>240</td>
+</tr>
+<tr>
+<td>March</td>
+<td>372</td>
+<td>307</td>
+</tr>
+<tr>
+<td>April</td>
+<td>408</td>
+<td>391</td>
+</tr>
+<tr>
+<td>May</td>
+<td>412</td>
+<td>440</td>
+</tr>
+<tr>
+<td>June</td>
+<td>423</td>
+<td>471</td>
+</tr>
+<tr>
+<td>July</td>
+<td>425</td>
+<td>461</td>
+</tr>
+<tr>
+<td>August</td>
+<td>403</td>
+<td>402</td>
+</tr>
+<tr>
+<td>September</td>
+<td>392</td>
+<td>337</td>
+</tr>
+<tr>
+<td>October</td>
+<td>324</td>
+<td>237</td>
+</tr>
+<tr>
+<td>November</td>
+<td>266</td>
+<td>159</td>
+</tr>
+<tr>
+<td>December</td>
+<td>240</td>
+<td>130</td>
+</tr>
+<tr>
+<td><strong>Year average</strong></td>
+<td><strong>360</strong></td>
+<td><strong>312</strong></td>
+</tr>
+</tbody></table>
+<p>Three things stand out:</p>
+<ul>
+<li><strong>Winter is the hard part.</strong> December&#39;s 240 Wh a day is not much more than half of July&#39;s 425.</li>
+<li><strong>Tilt matters most in winter.</strong> In December and January, the tilted panel makes nearly twice as much as the flat one. From May to July, the flat panel wins, because the summer sun is high overhead. Over the whole year, tilting it makes about 15% more.</li>
+<li><strong>Weather swings a lot from day to day.</strong> In December, the sunniest day made 455 Wh and the cloudiest only 16 Wh. The best day of the year, in late March, made 663 Wh.</li>
+</ul>
+<p>These are averages from a typical year of weather, not a promise for any one day.</p>
+<h2>A rule of thumb: watts × sun hours × 0.8</h2>
+<p>Solar installers count sunlight in <strong>peak sun hours</strong>: the day&#39;s light on the panel, added up and counted as hours of full test light. A panel tilted 35° south in New York City gets about <strong>4.5 peak sun hours a day</strong> over the year: about 2.8 in December and 5.7 in July.</p>
+<p>To estimate a day&#39;s energy, multiply:</p>
+<p><strong>Watt-hours a day ≈ panel watts × peak sun hours × 0.8</strong></p>
+<p>For the 100 W panel: 100 × 4.5 × 0.8 = <strong>360 Wh</strong>, which matches PVWatts&#39; year average. The 0.8 is what&#39;s left after heat and losses. It runs a little low in winter, when cold panels work better (December works out to 224 Wh; PVWatts says 240), and a little high in summer (July works out to 456; PVWatts says 425).</p>
+<p>A typical 400 W home panel makes about four times as much: 400 × 4.5 × 0.8 = <strong>1,440 Wh</strong>, or about 1.4 kWh a day.</p>
+<h2>How many panels would it take?</h2>
+<p>Here&#39;s a problem from the Power Lab. The Workshop runs four lamps, a string of lights, a robot charger and a radio: <strong>44 W</strong>, all day and all night. That&#39;s 44 × 24 = <strong>1,056 Wh a day</strong>.</p>
+<p>With real New York sun on 100 W panels tilted 35°:</p>
+<ul>
+<li><strong>In July:</strong> 1,056 ÷ 425 = 2.5, so <strong>3 panels</strong>.</li>
+<li><strong>In December:</strong> 1,056 ÷ 240 = 4.4, so <strong>5 panels</strong>.</li>
+</ul>
+<p>Even then, 528 Wh of it is used at night, when no panel makes anything. The panels have to fill a battery during the day. And those are averages, so a cloudy week needs a bigger battery or more panels. That&#39;s the design problem in the lesson <a href="/lessons/solar-panels-and-batteries-together">Solar plus battery</a>, and the <a href="/tools/battery-life-calculator">battery life calculator</a> helps you size the battery.</p>
+<h2>Why the Power Lab&#39;s panels make more</h2>
+<p>The Power Lab&#39;s rooftop uses a simpler sun so students can see clearly what the angle does. Its 100 W panel, facing south at 35°, makes almost exactly 100 W at noon and <strong>814 Wh</strong> over a clear autumn day. The real one in PVWatts made <strong>559 Wh</strong> on the clearest late-September day.</p>
+<p>The game counts the angle and the clouds, and dims the light while the sun is very low. It leaves out heat, dust, wiring and the inverter. Real morning light also stays weaker for longer, because it crosses more air: at 9:30, the game&#39;s panel makes 87 W, while the real one made 64 W in that hour.</p>
+<p>The comparisons still hold. In both, tilting the panel toward the south beats laying it flat in autumn. &quot;Where does the missing energy go?&quot; is a great question to ask a class after they play.</p>
+<h2>Try it with your class</h2>
+<ul>
+<li><strong><a href="/lessons/solar-panel-angle">Solar panels</a></strong>, a free 5-minute lesson: tilt and turn a test panel, move the sun from sunrise to sunset, and compare the day&#39;s watt-hours.</li>
+<li><strong>The Power Lab&#39;s rooftop:</strong> students predict a panel&#39;s watts, then aim two panels to charge a battery by a deadline. It&#39;s free in the browser, with no accounts needed.</li>
+<li><strong>Your school&#39;s own numbers:</strong> type your school&#39;s address into <a href="https://pvwatts.nlr.gov/">PVWatts</a>, pick a tilt and a direction, and compare the months. It&#39;s free, and the results make a good graphing exercise.</li>
+</ul>
+
+  </div>
+  <aside class="bl-try" aria-label="Try it free"><p class="hp-kicker">Try it free</p><div class="bl-tries"><a class="bl-tryitem" href="/learn#lesson-solar" data-tip="Lesson: Solar panels"><span class="k">Lesson</span><b>Solar panels</b><span class="a">How angle, shade and clouds change a solar panel's power, and why the best aim depends on the time of day.</span></a><a class="bl-tryitem" href="/learn#lesson-solar-battery" data-tip="Lesson: Solar plus battery"><span class="k">Lesson</span><b>Solar plus battery</b><span class="a">A whole day's energy budget: enough panels for the day, a big enough battery for the night, and why a full battery wastes sun.</span></a><a class="bl-tryitem" href="/power?mission=pwr-bench-sun" data-tip="Mission: Torque's test panel"><span class="k">Mission</span><b>Torque's test panel</b><span class="a">About how much power will the panel make?</span></a><a class="bl-tryitem" href="/power" data-tip="Game: Power Lab"><span class="k">Game</span><b>Power Lab</b><span class="a">Wire circuits, aim solar panels and keep a workshop's lights on through the night.</span></a></div></aside>
+  <section class="bl-faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions and answers</h2>
+    <h3>How much power does a 100 W solar panel produce in a day?</h3>
+    <p>It depends on where and when. In New York City, a 100 W panel facing south and tilted 35° makes about 360 watt-hours a day averaged over a year, according to PVWatts: about 240 Wh a day in December and 425 Wh in July.</p>
+    <h3>Why doesn't my 100 W solar panel make 100 W?</h3>
+    <p>100 W is what it makes in test light: 1,000 watts of sunlight on each square meter, with the cells at 25 °C. Real sunlight is often weaker, panels in the sun run warmer, and dust, wiring and the inverter take a share. On a clear late-September day in New York, a 100 W panel's best hour gave 77 W.</p>
+    <h3>How much does a 400 W solar panel produce?</h3>
+    <p>About four times a 100 W panel. In New York City, facing south and tilted 35°, that's about 1.4 kWh a day over a year: about 1 kWh a day in December and 1.7 kWh in July.</p>
+    <h3>Do solar panels work on cloudy days?</h3>
+    <p>Yes, but much less. In PVWatts' typical December in New York, a 100 W panel made 455 Wh on the sunniest day and 16 Wh on the cloudiest. In the Power Lab, thin clouds let half the light through and thick clouds a fifth.</p>
+    <h3>What are peak sun hours?</h3>
+    <p>The day's sunlight on a panel, counted as hours of full test light (1,000 watts per square meter). New York City gets about 4.5 a day on a panel tilted 35° south: about 2.8 in December and 5.7 in July. Multiply by the panel's watts and about 0.8 to estimate its watt-hours.</p>
+  </section>
+  <aside class="bl-author" id="author"><img src="/img/logo.svg" width="56" height="56" alt=""><div><b>Duron Epps</b><span>Founder of Circuit Rebels</span><p>Duron Epps made Circuit Rebels. He is a CUNY York College alumnus and a former robotics team software lead, and he teaches robotics on Saturdays in New York City.</p></div></aside>
+</article>
+<section class="hp-in bl-sec" aria-labelledby="more-h"><h2 class="bl-h" id="more-h">Keep reading</h2><div class="bl-three"><article class="bl-card"><a class="bl-pic" href="/blog/what-is-a-watt" tabindex="-1" aria-hidden="true"><img src="/img/blog/what-is-a-watt.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/what-is-a-watt">What is a watt? Watts, volts, amps and watt-hours explained</a></h3><p class="bl-by">By Duron Epps | December 14, 2026</p></article><article class="bl-card"><a class="bl-pic" href="/blog/free-physics-games-for-students" tabindex="-1" aria-hidden="true"><img src="/img/blog/free-physics-games.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/free-physics-games-for-students">Free physics games for students: gears, flight and circuits</a></h3><p class="bl-by">By Duron Epps | December 14, 2026</p></article><article class="bl-card"><a class="bl-pic" href="/blog/what-is-circuit-rebels" tabindex="-1" aria-hidden="true"><img src="/img/home/hero.webp" alt="" loading="lazy" decoding="async" width="1200" height="675"></a><h3><a href="/blog/what-is-circuit-rebels">What is Circuit Rebels?</a></h3><p class="bl-by">By Duron Epps | November 22, 2026</p></article></div></section>
+</main>
+<section class="bl-cta" aria-label="Try Circuit Rebels">
+  <div class="hp-in">
+    <div><p class="hp-kicker">Free for every class</p><h2>Try it with your students</h2><p class="hp-soft">Circuit Rebels is a free, browser-based robotics program for grades 5 to 8, made in New York City by Duron Epps. Students learn how machines sense, think and act through 5-minute lessons and class games. No student accounts are needed to play, and it runs on Chromebooks.</p></div>
+    <div class="bl-ctabtns"><a class="btn big" href="/host" data-tip="Opens the teacher's board with a join code.">Host a class</a><a class="btn big ghost" href="/learn" data-tip="Open the free lessons. Each one takes about 5 minutes.">See the lessons</a></div>
+  </div>
+</section>
+<footer class="hp-foot" id="about">
+  <div class="hp-in">
+    <div class="hp-footcols">
+      <div>
+        <b>Circuit Rebels</b>
+        <p>Circuit Rebels is a free, browser-based robotics program for grades 5 to 8. It is made in New York City by Duron Epps, a CUNY York College alumnus who teaches robotics on Saturdays.</p>
+        <p><a href="mailto:hello@circuitrebels.org" data-tip="Opens an email to hello@circuitrebels.org.">hello@circuitrebels.org</a></p>
+      </div>
+      <div>
+        <h3>Play</h3>
+        <a href="/#joinform">Join a game</a>
+        <a href="/host">Host a game</a>
+        <a href="/practice">Bot Arena</a>
+        <a href="/race">Robot Racer</a>
+        <a href="/lab">Flying Car Lab</a>
+        <a href="/power">Power Lab</a>
+      </div>
+      <div>
+        <h3>Learn</h3>
+        <a href="/learn">Lessons</a>
+        <a href="/lessons/">Lesson library</a>
+        <a href="/tools/">Free calculators</a>
+        <a href="/blog/">Blog</a>
+        <a href="/map">Story map</a>
+        <a href="/tour">The trailer</a>
+      </div>
+      <div>
+        <h3>Schools</h3>
+        <a href="/#schools">For schools</a>
+        <a href="/curriculum">Free curriculum</a>
+        <a href="/#pilot">Founding Programs</a>
+        <a href="/host">Host on the board</a>
+      </div>
+      <div>
+        <h3>Follow</h3>
+        <a href="https://www.linkedin.com/company/circuit-rebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on LinkedIn. Opens in a new tab.">LinkedIn</a>
+        <a href="https://www.facebook.com/circuitrebels1" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Facebook. Opens in a new tab.">Facebook</a>
+        <a href="https://www.instagram.com/circuitrebels/" target="_blank" rel="noopener" data-tip="Follow Circuit Rebels on Instagram. Opens in a new tab.">Instagram</a>
+        <a href="https://www.youtube.com/@CircuitRebels" target="_blank" rel="noopener" data-tip="Watch the Circuit Rebels episodes and Shorts on YouTube. Opens in a new tab.">YouTube</a>
+        <a href="/blog/feed.xml" data-tip="New posts in your feed reader (RSS).">RSS feed</a>
+      </div>
+    </div>
+    <div class="hp-fine">
+      <span>© 2026 Circuit Rebels. Made in New York City.</span>
+      <span>Story mode and the new labs are in development and may change before launch.</span>
+    </div>
+  </div>
+</footer>
+<script src="/js/tips.js"></script>
+</body>
+</html>

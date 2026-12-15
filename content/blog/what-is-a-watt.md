@@ -24,6 +24,7 @@
     { "claim": "The Workshop's whole-day load: four lamps, the string lights, Volt's charger and the radio, 44 W, for 24 h = 1,056 Wh", "source": "public/js/power.js DAY and solarDay (out 1,056); test/power.test.js" },
     { "claim": "1 kWh = 1,000 Wh; 1 Wh = 3,600 J", "source": "definitions: kilo = 1,000; 1 h = 3,600 s" },
     { "claim": "In the Power Lab's sun model (an autumn day at New York's latitude, clear sky), a 100 W panel tilted 41° to the south makes 100 W at noon; lying flat it makes 75 W at noon and 19 W at 7:00", "source": "public/js/power.js panelPower({tilt: 41, face: 180}, 12) = 100; tilt 0: 75.5 at 12:00, 18.6 at 7:00" },
+    { "claim": "On the clearest late-September day in PVWatts' typical year for New York City, a real 100 W panel tilted 35° south (14% losses) delivered 77 W in its best hour", "source": "PVWatts V8 API (National Laboratory of the Rockies), run Dec 14, 2026; see the post how-much-power-does-a-solar-panel-produce" },
     { "claim": "A 20 W charger for 12 h uses 240 Wh, more than the small battery's 84 Wh", "source": "public/data/lessons/energy-math.json; test/power.test.js" },
     { "claim": "1 horsepower (mechanical) = 745.7 W, about 746 W; 1 kW is about 1.34 hp", "source": "NIST Special Publication 811, Appendix B (conversion factors)" }
   ],
@@ -34,7 +35,7 @@
     { "q": "How many watts are in a kilowatt?", "a": "1,000. A kilowatt-hour (kWh), the unit on an electric bill, is 1,000 watt-hours: 1,000 watts for one hour, or 100 watts for 10 hours." },
     { "q": "How many watts is one horsepower?", "a": "About 746 watts. Turned around, 1 kilowatt is about 1.34 horsepower." }
   ],
-  "related": ["free-physics-games-for-students", "what-is-mechanical-advantage", "gear-ratios-explained"],
+  "related": ["how-much-power-does-a-solar-panel-produce", "free-physics-games-for-students", "what-is-mechanical-advantage"],
   "status": "published"
 }
 ---
@@ -113,7 +114,7 @@ The Energy math lesson turns this into a picture. Watts go up, hours go across, 
 
 ## Watts on a solar panel
 
-A solar panel's watts are its most power, made only when sunlight hits it straight on. In the Power Lab's sun model (an autumn day at New York's latitude, with a clear sky), a 100 W panel tilted 41° toward the south makes the full 100 W at noon. Lying flat, it makes 75 W at noon and only 19 W at 7:00, when the sun is low. Real panels lose a little more to heat and dust. In the lesson [Which way should a solar panel face?](/lessons/solar-panel-angle), students aim one themselves.
+A solar panel's watts are its most power, made only when sunlight hits it straight on. In the Power Lab's sun model (an autumn day at New York's latitude, with a clear sky), a 100 W panel tilted 41° toward the south makes the full 100 W at noon. Lying flat, it makes 75 W at noon and only 19 W at 7:00, when the sun is low. Real panels lose more to heat, dust and wiring: on the clearest late-September day in New York, a real 100 W panel tilted 35° south peaked at 77 W. Our post [How much power does a solar panel produce?](/blog/how-much-power-does-a-solar-panel-produce) has the real numbers, month by month. In the lesson [Which way should a solar panel face?](/lessons/solar-panel-angle), students aim one themselves.
 
 ## Three mistakes to watch for
 
