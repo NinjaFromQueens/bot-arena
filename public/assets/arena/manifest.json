@@ -1,0 +1,11 @@
+{
+ "name": "Bot Arena look test (LT-1a): Volt piloting a battle chassis",
+ "parts": {
+  "body.0": { "src": "body_wheels.webp", "box": [-0.875, -1.033, 1.75, 1.033], "pivot": [0, -0.969] },
+  "body.1": { "src": "body_treads.webp", "box": [-0.925, -0.989, 1.85, 0.989], "pivot": [0, -0.871] },
+  "hull": { "src": "hull.webp", "box": [-0.9, -0.88, 1.75, 0.919], "tint": true, "pivot": [0.7135, -0.505, -0.441] },
+  "pilot": { "src": "pilot_volt.webp", "box": [-0.474, -1.395, 0.82, 1.25], "pivot": [0.161, -0.791] },
+  "tool.1": { "src": "tool_hammer.webp", "box": [-0.049, -0.248, 0.85, 0.487] },
+  "tool.2": { "src": "tool_spinner.webp", "box": [-0.114, -0.4, 0.8, 0.743], "pivot": [0.3, 0] }
+ }
+}

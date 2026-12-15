@@ -2053,6 +2053,91 @@
    "job": "a0621986-b482-4c72-ab98-e1060c985998",
    "batch": "ep1-6",
    "credits": 7.5
+  },
+  "arena_pilot_volt": {
+   "file": "/assets/arena/pilot_volt.webp",
+   "kind": "image",
+   "made": true,
+   "game": "arena",
+   "batch": "lt-1a",
+   "aspect": "1:1",
+   "refs": [
+    "char_volt_sheet",
+    "char_volt_stage1"
+   ],
+   "prompt": "Hand-drawn 2D animated adventure series look: clean confident ink outlines with varied line weight, flat cel shading with one soft shadow tone, anime-influenced western cartoon feel, kid-friendly, original design, no text, no logos. Volt, the small egg-shaped scrap robot from the reference model sheet, in exact side view facing right like the sheet's side pose: orange and teal riveted patch panels, the X bandage patch, the big round blue porthole eye at the front, the antenna with a glowing blue bulb on top, no arms, no mouth. Sitting down with its stubby feet tucked under, ready to ride in a vehicle, eye bright and determined. One character alone, centered, full body, transparent background.",
+   "job": "5d353cb0-d00f-4776-9dd7-2b17eebe085a",
+   "credits": 1.25
+  },
+  "arena_hull": {
+   "file": "/assets/arena/hull.webp",
+   "kind": "image",
+   "made": true,
+   "game": "arena",
+   "batch": "lt-1a",
+   "aspect": "3:2",
+   "refs": [
+    "part_treads"
+   ],
+   "prompt": "Hand-drawn 2D animated adventure series look: clean confident ink outlines with varied line weight, flat cel shading with one soft shadow tone, anime-influenced western cartoon feel, kid-friendly, original design, no text, no logos. Drawn in the same ink and paint style as the reference robot part. A battle robot chassis for a small egg-shaped robot pilot to ride in, exact side view facing right, flat side-on like a game sprite: a low, wide, open-top armored tub made of riveted scrap-metal plates, a rounded seat opening on top, a round shoulder mount bolted to the front right for a tool arm, a flat bolted underside where wheels or treads attach, a few dents and welded patches, hand-made in a kids' workshop. Painted entirely in light neutral gray with darker gray shading and black ink outlines so it can be recolored later, no other colors. Empty: no pilot, no wheels, no arm. One object alone, centered, transparent background.",
+   "job": "528cc1b2-9948-4bed-898f-319ebfd583ed",
+   "credits": 1.25
+  },
+  "arena_body_treads": {
+   "file": "/assets/arena/body_treads.webp",
+   "kind": "image",
+   "made": true,
+   "game": "arena",
+   "batch": "lt-1a",
+   "aspect": "3:2",
+   "refs": [
+    "part_treads"
+   ],
+   "prompt": "Hand-drawn 2D animated adventure series look: clean confident ink outlines with varied line weight, flat cel shading with one soft shadow tone, anime-influenced western cartoon feel, kid-friendly, original design, no text, no logos. Drawn in the same ink and paint style as the reference robot part. A short pair of rubber tank treads looping around small cogs and road wheels, exact side view facing right, flat side-on like a game sprite, with a bolted mounting plate on top for a robot chassis. Dark gunmetal and worn black rubber with brass bolts, scuffed and patched, hand-made in a kids' scrap workshop; no orange or teal paint, so it fits a robot of any color. One robot part alone, centered, transparent background.",
+   "job": "0931ab01-2cbf-4881-8a7b-af7ea0846784",
+   "credits": 1.25
+  },
+  "arena_body_wheels": {
+   "file": "/assets/arena/body_wheels.webp",
+   "kind": "image",
+   "made": true,
+   "game": "arena",
+   "batch": "lt-1a",
+   "aspect": "3:2",
+   "refs": [
+    "part_treads"
+   ],
+   "prompt": "Hand-drawn 2D animated adventure series look: clean confident ink outlines with varied line weight, flat cel shading with one soft shadow tone, anime-influenced western cartoon feel, kid-friendly, original design, no text, no logos. Drawn in the same ink and paint style as the reference robot part. Two chunky rubber wheels with metal hubs, one at the front and one at the back, joined by a short bolted frame with a small motor and a mounting plate on top for a robot chassis, exact side view facing right, flat side-on like a game sprite. Dark gunmetal and worn black rubber with brass bolts, scuffed and patched, hand-made in a kids' scrap workshop; no orange or teal paint, so it fits a robot of any color. One robot part alone, centered, transparent background.",
+   "job": "a48b1c43-1df9-4ac5-9301-0c6ad14bf711",
+   "credits": 1.25
+  },
+  "arena_tool_hammer": {
+   "file": "/assets/arena/tool_hammer.webp",
+   "kind": "image",
+   "made": true,
+   "game": "arena",
+   "batch": "lt-1a",
+   "aspect": "3:2",
+   "refs": [
+    "part_treads"
+   ],
+   "prompt": "Hand-drawn 2D animated adventure series look: clean confident ink outlines with varied line weight, flat cel shading with one soft shadow tone, anime-influenced western cartoon feel, kid-friendly, original design, no text, no logos. Drawn in the same ink and paint style as the reference robot part. A robot's battle hammer: a heavy blocky steel hammer head on a thick metal handle with a pivot bracket at its grip end, exact side view, the handle lying level with the grip end on the left and the head at the right end, standing up and down. Dark gunmetal and worn black rubber with brass bolts, scuffed and patched, hand-made in a kids' scrap workshop; no orange or teal paint, so it fits a robot of any color. One robot part alone, centered, transparent background.",
+   "job": "99d09840-0be0-46eb-8328-b03f6651d28d",
+   "credits": 1.25
+  },
+  "arena_tool_spinner": {
+   "file": "/assets/arena/tool_spinner.webp",
+   "kind": "image",
+   "made": true,
+   "game": "arena",
+   "batch": "lt-1a",
+   "aspect": "1:1",
+   "refs": [
+    "part_treads"
+   ],
+   "prompt": "Hand-drawn 2D animated adventure series look: clean confident ink outlines with varied line weight, flat cel shading with one soft shadow tone, anime-influenced western cartoon feel, kid-friendly, original design, no text, no logos. Drawn in the same ink and paint style as the reference robot part. A robot's spinning weapon: a round steel disc with three hooked teeth, seen flat face-on, on a small motor hub at its exact center, with a short bracket reaching out to the left where it bolts to a robot arm. Dark gunmetal and worn black rubber with brass bolts, scuffed and patched, hand-made in a kids' scrap workshop; no orange or teal paint, so it fits a robot of any color. One robot part alone, centered, transparent background.",
+   "job": "e597a879-4d46-4df7-b0d9-08d0bd87eb26",
+   "credits": 1.25
   }
  }
 }

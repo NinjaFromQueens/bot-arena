@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bot Arena look test · Circuit Rebels</title>
+<link rel="icon" href="/img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  /* A class vote on the board (LT-1a, docs/game-art-plan.md): the same two robots in today's look (A) and the new one (B) */
+  body { margin: 0; min-height: 100vh; display: grid; grid-template-rows: auto 1fr; background: #0e0d13; }
+  .lt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 18px; border-bottom: 1px solid var(--line); }
+  .lt-bar h1 { font-size: 18px; margin: 0 auto 0 0; }
+  .lt-pick { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .lt-pick button { font: 700 16px var(--display); padding: 9px 16px; background: transparent; color: var(--muted); border: 0; cursor: pointer; }
+  .lt-pick button[aria-pressed="true"] { background: var(--orange); color: #fff; }
+  main { display: grid; place-items: center; padding: 12px; min-height: 0; }
+  .lt-stage { position: relative; width: min(100%, calc((100vh - 90px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+  .lt-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #vs { display: none; }
+  .lt-stage.vs #vs { display: block; }
+  .lt-letter { position: absolute; left: 14px; top: 10px; font: 700 clamp(36px, 6vw, 72px) / 1 var(--display); color: #fff; text-shadow: 0 3px 0 #000, 0 0 18px rgba(0,0,0,.6); pointer-events: none; }
+  .lt-hp { position: absolute; top: 14px; display: grid; gap: 4px; width: 30%; pointer-events: none; font: 700 clamp(13px, 1.6vw, 20px) var(--display); color: #fff; text-shadow: 0 2px 0 #000; }
+  .lt-hp.a { left: 14%; } .lt-hp.b { right: 4%; text-align: right; }
+  .lt-hp i { display: block; height: 12px; border-radius: 6px; background: rgba(0,0,0,.55); border: 2px solid #141316; overflow: hidden; }
+  .lt-hp i b { display: block; height: 100%; width: 100%; transition: width .25s; }
+  .lt-hp.b i b { margin-left: auto; }
+  .lt-stage.vs .lt-hp { display: none; }
+</style>
+</head>
+<body>
+<header class="lt-bar">
+  <h1>Bot Arena · which look?</h1>
+  <div class="lt-pick" role="group" aria-label="Which look">
+    <button type="button" id="lookA" aria-pressed="true" data-tip="A: the robots the way Bot Arena draws them today. Key: A.">A · Today</button>
+    <button type="button" id="lookB" aria-pressed="false" data-tip="B: Volt piloting a battle chassis, drawn in the story's style. Key: B.">B · New</button>
+  </div>
+  <button type="button" class="btn" id="fight" data-tip="Play a real fight between these two robots. Key: Space.">Fight!</button>
+  <button type="button" class="btn ghost" id="versus" data-tip="Show the versus card that will open each match. Key: V.">Versus card</button>
+  <button type="button" class="btn ghost" id="sound" data-tip="Turn sound effects on or off on this device.">Sound on</button>
+</header>
+<main>
+  <div class="lt-stage" id="stage">
+    <canvas id="arena" aria-label="Two robots in the Bot Arena."></canvas>
+    <canvas id="vs" aria-label="The versus card: the two robots face each other before the match."></canvas>
+    <div class="lt-hp a"><span id="na"></span><i><b id="hpa"></b></i></div>
+    <div class="lt-hp b"><span id="nb"></span><i><b id="hpb"></b></i></div>
+    <div class="lt-letter" id="letter">A</div>
+  </div>
+</main>
+<script src="/js/engine.js"></script>
+<script src="/js/battle.js"></script>
+<script src="/js/tips.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id), E = window.Engine, { COLORS, PARTS, drawBot, ease, bigText, RM } = E;
+  // Volt (treads, hammer) against a classmate's Volt (wheels, spinner): the test screen in docs/game-art-plan.md
+  const A = { name: "VOLT-7", color: 0, body: 1, sensor: 1, brain: 0, tool: 1 };
+  const B = { name: "SPARKS", color: 1, body: 0, sensor: 0, brain: 1, tool: 2 };
+  let look = "A", packB = null, vsOn = false, vsT = 0;
+  const hp = (v) => { $("hpa").style.width = v[0] + "%"; $("hpb").style.width = v[1] + "%"; };
+  const stage = new BattleStage($("arena"), { onHP: hp, onDone() { $("fight").disabled = false; $("fight").textContent = "Fight again"; } });
+  $("na").textContent = A.name; $("nb").textContent = B.name;
+  $("hpa").style.background = COLORS[A.color]; $("hpb").style.background = COLORS[B.color];
+  stage.setBots(A, B);
+
+  function setLook(l) {
+    look = l; $("letter").textContent = l;
+    $("lookA").setAttribute("aria-pressed", l === "A"); $("lookB").setAttribute("aria-pressed", l === "B");
+    if (l === "A") { E.setArt(null); return; }
+    if (packB) { E.setArt(packB); return; }
+    E.loadArt("/assets/arena/manifest.json").then((p) => { packB = p; if (look !== "B") E.setArt(null); });
+  }
+  function fight() {
+    vs(false);
+    $("fight").disabled = true;
+    const sim = E.simulate(A, B, (Math.random() * 1e9) | 0);
+    stage.play(sim.events);
+  }
+  // The versus card (MOM-1 builds the real one): the arena dimmed, each side in its robot's color, the robots slide in,
+  // VS lands. Reduced motion: everything is simply there.
+  function vs(on) {
+    vsOn = on; vsT = 0; $("stage").classList.toggle("vs", on);
+    $("versus").textContent = on ? "Back to the arena" : "Versus card";
+  }
+  const vc = $("vs"), vctx = vc.getContext("2d");
+  function drawVs(now) {
+    requestAnimationFrame(drawVs);
+    if (!vsOn) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = vc.clientWidth * dpr, h = vc.clientHeight * dpr;
+    if (vc.width !== w || vc.height !== h) { vc.width = w; vc.height = h; }
+    const t = now / 1000; vsT += 1 / 60;
+    const g = vctx, k = RM ? 1 : ease.out(Math.min(1, vsT / 0.55)), slam = RM ? 1 : Math.min(1, Math.max(0, (vsT - 0.45) / 0.3));
+    g.clearRect(0, 0, w, h);
+    const bg = E.paint("/assets/scenes/arena.webp");
+    if (bg) { const sc = Math.max(w / bg.naturalWidth, h / bg.naturalHeight); g.drawImage(bg, (w - bg.naturalWidth * sc) / 2, (h - bg.naturalHeight * sc) / 2, bg.naturalWidth * sc, bg.naturalHeight * sc); }
+    else { g.fillStyle = "#1b1a21"; g.fillRect(0, 0, w, h); }
+    g.fillStyle = "rgba(10,9,14,.62)"; g.fillRect(0, 0, w, h);
+    const tilt = w * 0.06;
+    [[A, 0], [B, 1]].forEach(([bot, side]) => {
+      g.save(); g.globalAlpha = 0.34; g.fillStyle = COLORS[bot.color]; g.beginPath();
+      if (side === 0) { g.moveTo(0, 0); g.lineTo(w / 2 + tilt, 0); g.lineTo(w / 2 - tilt, h); g.lineTo(0, h); }
+      else { g.moveTo(w, 0); g.lineTo(w / 2 + tilt + 8 * dpr, 0); g.lineTo(w / 2 - tilt + 8 * dpr, h); g.lineTo(w, h); }
+      g.fill(); g.restore();
+      const s = h * 0.17, dir = side === 0 ? 1 : -1, home = side === 0 ? w * 0.26 : w * 0.74, x = home - dir * (1 - k) * w * 0.5, gy = h * 0.8;
+      drawBot(g, bot, x, gy, s, dir, t, {});
+      const nx = side === 0 ? w * 0.26 : w * 0.74;
+      bigText(g, bot.name, nx, h * 0.9, Math.round(h * 0.075), COLORS[bot.color], 1, k);
+      g.save(); g.globalAlpha = k; g.font = `600 ${Math.round(h * 0.034)}px "Barlow Semi Condensed", sans-serif`; g.textAlign = "center"; g.fillStyle = "#e9e6ee";
+      g.fillText(`${PARTS.body[bot.body].n} · ${PARTS.tool[bot.tool].n}`, nx, h * 0.965); g.restore();
+    });
+    g.save(); g.strokeStyle = "#141316"; g.lineWidth = 10 * dpr; g.beginPath(); g.moveTo(w / 2 + tilt + 4 * dpr, 0); g.lineTo(w / 2 - tilt + 4 * dpr, h); g.stroke(); g.restore();
+    if (slam > 0) bigText(g, "VS", w / 2 + 4 * dpr, h * 0.47, Math.round(h * 0.2), "#ffd23f", RM ? 1 : 1 + 1.4 * (1 - ease.out(slam)), slam);
+    bigText(g, "ROUND 1", w / 2, h * 0.1, Math.round(h * 0.05), "#e9e6ee", 1, k);
+  }
+  requestAnimationFrame(drawVs);
+
+  $("lookA").onclick = () => setLook("A");
+  $("lookB").onclick = () => setLook("B");
+  $("fight").onclick = fight;
+  $("versus").onclick = () => vs(!vsOn);
+  E.Sound.button($("sound"));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, textarea, select")) return;
+    const k = e.key.toLowerCase();
+    if (k === "a") setLook("A"); else if (k === "b") setLook("B"); else if (k === "v") vs(!vsOn);
+    else if (k === " " && !$("fight").disabled) { e.preventDefault(); fight(); }
+  });
+  hp([100, 100]);
+  window.__look = { setLook, fight, vs, stage, get look() { return look; } }; // for the browser check
+})();
+</script>
+</body>
+</html>

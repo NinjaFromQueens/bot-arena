@@ -1005,7 +1005,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
   // tool from the hand, pointing along the arm. drawBot uses a picture when one has loaded, and code otherwise.
   // tint: the picture is a gray template colored with the robot's color. See public/art-sample/README.md.
   let art = null;
-  const ART_KEY = /^(body|sensor|tool)\.\d$/, TORSO_Y = [-0.48, -0.5, -0.74, -0.48], tinted = new Map();
+  const ART_KEY = /^((body|sensor|tool)\.\d|hull|pilot)$/, TORSO_Y = [-0.48, -0.5, -0.74, -0.48], tinted = new Map();
   const setArt = (pack) => { art = pack; tinted.clear(); };
   function artReady(key) { const p = art && art.parts && art.parts[key]; return p && p.img && p.img.complete && p.img.naturalWidth ? p : null; }
   function artPart(ctx, key, s, col) {
@@ -1054,7 +1054,8 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
     ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = ink;
 
     let torsoBottom;
-    if (artPart(ctx, "body." + b.body, s, col)) torsoBottom = TORSO_Y[b.body] * s;
+    const bodyArt = artReady("body." + b.body); // a body picture's pivot is where the torso (or hull) sits, when it isn't TORSO_Y
+    if (artPart(ctx, "body." + b.body, s, col)) torsoBottom = (bodyArt.pivot ? bodyArt.pivot[1] : TORSO_Y[b.body]) * s;
     else if (b.body === 0) {
       [-0.55, 0.55].forEach((wx) => {
         ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(wx * s, -0.32 * s, 0.32 * s, 0, 7); ctx.fill(); ctx.stroke();
@@ -1099,82 +1100,97 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
     }
     ctx.translate(0, bob);
 
-    const tw = 1.3 * s, th = 0.95 * s, ty = torsoBottom - th;
-    const g = ctx.createLinearGradient(0, ty, 0, ty + th);
-    g.addColorStop(0, shade(col, 0.28)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -0.3));
-    ctx.fillStyle = g; rr(ctx, -tw / 2, ty, tw, th, 0.16 * s); ctx.fill(); ctx.stroke();
-    if (o.hurt) { ctx.globalAlpha = o.hurt * 0.8; ctx.fillStyle = "#fff"; rr(ctx, -tw / 2, ty, tw, th, 0.16 * s); ctx.fill(); ctx.globalAlpha = 1; }
-    ctx.fillStyle = "rgba(0,0,0,.25)"; rr(ctx, -tw / 2 + 0.14 * s, ty + 0.42 * th, tw - 0.28 * s, 0.4 * th, 0.07 * s); ctx.fill();
-    for (let k = 0; k < 3; k++) {
-      const on = (Math.floor(t * 3) + k) % 3 === 0;
-      ctx.fillStyle = on ? BRAIN_COL[b.brain] : "rgba(255,255,255,.18)";
-      ctx.beginPath(); ctx.arc(-0.3 * s + k * 0.2 * s, ty + 0.62 * th, 0.055 * s, 0, 7); ctx.fill();
-    }
-    ctx.fillStyle = "rgba(255,255,255,.35)"; rr(ctx, -tw / 2 + 0.1 * s, ty + 0.08 * s, tw * 0.45, 0.07 * s, 0.03 * s); ctx.fill();
-    ctx.fillStyle = ink; [-1, 1].forEach((sx) => { ctx.beginPath(); ctx.arc(sx * (tw / 2 - 0.1 * s), ty + 0.24 * s, 0.03 * s, 0, 7); ctx.fill(); });
-    const dmg = o.damage || 0;
-    if (dmg > 0.15) {
-      // battle scars: the same spots every frame (seeded by the parts), more of them as health drops
-      let seed = b.body * 7 + b.sensor * 13 + b.tool * 17 + b.color * 31 + 1;
-      const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-      const n = Math.min(7, Math.floor((dmg - 0.1) * 9));
-      ctx.save(); rr(ctx, -tw / 2, ty, tw, th, 0.16 * s); ctx.clip();
-      for (let k = 0; k < n; k++) {
-        const cx = -tw / 2 + (0.15 + rand() * 0.7) * tw, cy = ty + (0.12 + rand() * 0.76) * th, a = rand() * Math.PI, L = (0.12 + rand() * 0.16) * s;
-        if (k % 3 === 2) { ctx.fillStyle = "rgba(20,19,22,.35)"; ctx.beginPath(); ctx.ellipse(cx, cy, 0.09 * s, 0.06 * s, a, 0, 7); ctx.fill(); }
-        else { ctx.strokeStyle = "rgba(20,19,22,.55)"; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * L / 2, cy - Math.sin(a) * L / 2); ctx.lineTo(cx + Math.cos(a) * L / 2, cy + Math.sin(a) * L / 2); ctx.stroke(); }
-      }
-      ctx.restore(); ctx.strokeStyle = ink; ctx.lineWidth = lw;
-    }
-
-    const hw = 0.82 * s, hh = 0.56 * s, hy = ty - hh - 0.1 * s;
-    ctx.fillStyle = metal; rr(ctx, -0.1 * s, ty - 0.13 * s, 0.2 * s, 0.16 * s, 0.03 * s); ctx.fill(); ctx.stroke();
-    ctx.save(); ctx.translate(0, hy + hh / 2); const headArt = artPart(ctx, "sensor." + b.sensor, s, col); ctx.restore();
-    if (!headArt) { const hg = ctx.createLinearGradient(0, hy, 0, hy + hh); hg.addColorStop(0, "#ece8f0"); hg.addColorStop(1, "#a9a5b2"); ctx.fillStyle = hg; rr(ctx, -hw / 2, hy, hw, hh, 0.14 * s); ctx.fill(); ctx.stroke(); }
-    ctx.beginPath(); ctx.moveTo(-0.18 * s, hy); ctx.lineTo(-0.24 * s, hy - 0.22 * s); ctx.stroke();
-    ctx.save(); ctx.shadowColor = BRAIN_COL[b.brain]; ctx.shadowBlur = 10 + 6 * Math.sin(t * 5);
-    ctx.fillStyle = BRAIN_COL[b.brain]; ctx.beginPath(); ctx.arc(-0.24 * s, hy - 0.26 * s, 0.07 * s, 0, 7); ctx.fill(); ctx.restore();
-    const blink = (t % 3.7) < 0.12 || (dmg > 0.82 && (t * 11) % 1 < 0.35) ? 0.15 : 1; // nearly knocked out: the eye flickers
-    if (headArt) { /* the picture is the head and its sensor */ } else if (b.sensor === 0) {
-      ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(0.12 * s, hy + hh / 2, 0.2 * s, 0, 7); ctx.fill(); ctx.stroke();
-      ctx.save(); ctx.translate(0.12 * s, hy + hh / 2); ctx.scale(1, blink);
-      const eg = ctx.createRadialGradient(-0.03 * s, -0.03 * s, 0, 0, 0, 0.11 * s); eg.addColorStop(0, "#bfe6ff"); eg.addColorStop(1, "#1d7fc4");
-      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(0, 0, 0.11 * s, 0, 7); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-0.04 * s, -0.04 * s, 0.03 * s, 0, 7); ctx.fill(); ctx.restore();
-    } else if (b.sensor === 1) {
-      [-0.1, 0.22].forEach((ex) => {
-        ctx.fillStyle = "#c9c5d1"; ctx.beginPath(); ctx.arc(ex * s, hy + hh / 2, 0.15 * s, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(ex * s, hy + hh / 2, 0.1 * s, 0, 7); ctx.fill();
-        ctx.strokeStyle = "#555"; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.arc(ex * s, hy + hh / 2, 0.06 * s, 0, 7); ctx.stroke();
-        ctx.strokeStyle = ink; ctx.lineWidth = lw;
-      });
-    } else if (b.sensor === 2) {
-      ctx.save(); ctx.translate(0.12 * s, hy + hh * 0.42); ctx.scale(1, blink);
-      ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(0, 0, 0.075 * s, 0, 7); ctx.fill(); ctx.restore();
-      ctx.lineWidth = lw * 0.8;
-      [-0.22, 0, 0.22].forEach((a, k) => {
-        const wig = Math.sin(t * 6 + k) * 0.04 * s;
-        ctx.beginPath(); ctx.moveTo(hw / 2 - 0.02 * s, hy + hh * 0.66); ctx.quadraticCurveTo(hw / 2 + 0.2 * s, hy + hh * 0.66 + a * s * 0.5 + wig, hw / 2 + 0.38 * s, hy + hh * 0.66 + a * s + wig); ctx.stroke();
-      });
-      ctx.lineWidth = lw;
+    // Volt piloting a battle chassis (BA-1), when the pack has both pictures: the hull takes the robot's color, Volt keeps
+    // its own. Both boxes are measured from where the hull sits on the body. hull.pivot = [shoulder x, shoulder y, seat
+    // line y]: the hull is drawn again below the seat line, so Volt sits inside it. pilot.pivot = Volt's eye.
+    const hullArt = artReady("hull"), pilotArt = hullArt && artReady("pilot");
+    let tw = 1.3 * s, th = 0.95 * s, ty = torsoBottom - th, hw = 0.82 * s, hh = 0.56 * s, hy = ty - hh - 0.1 * s, shoulder = null, eyeX = 0.12 * s;
+    if (pilotArt) {
+      const hb = hullArt.box, pb = pilotArt.box;
+      const hp = hullArt.pivot || [hb[0] + hb[2], hb[1] + hb[3] / 2, hb[1] + hb[3] / 2], ep = pilotArt.pivot || [pb[0] + pb[2] * 0.75, pb[1] + pb[3] * 0.45];
+      ctx.save(); ctx.translate(0, torsoBottom);
+      if (o.hurt) ctx.filter = `brightness(${1 + o.hurt * 1.6})`;
+      artPart(ctx, "hull", s, col); artPart(ctx, "pilot", s, col);
+      ctx.beginPath(); ctx.rect(hb[0] * s, hp[2] * s, hb[2] * s, (hb[1] + hb[3] - hp[2]) * s); ctx.clip(); artPart(ctx, "hull", s, col);
+      ctx.restore();
+      ty = torsoBottom + Math.min(hb[1], pb[1]) * s; th = torsoBottom - ty; tw = hb[2] * s;
+      shoulder = [hp[0] * s, torsoBottom + hp[1] * s]; eyeX = ep[0] * s; hy = torsoBottom + ep[1] * s - hh / 2;
     } else {
-      // lidar: a dark visor with a scanning laser dot, and a spinning turret on top
-      ctx.fillStyle = "#222126"; rr(ctx, -hw / 2 + 0.08 * s, hy + hh * 0.3, hw - 0.16 * s, hh * 0.34, 0.08 * s); ctx.fill(); ctx.stroke();
-      ctx.save(); ctx.shadowColor = "#ff5d5d"; ctx.shadowBlur = 8; ctx.fillStyle = blink < 1 ? "#7a2b2b" : "#ff5d5d";
-      ctx.beginPath(); ctx.arc(Math.sin(t * 3) * (hw / 2 - 0.17 * s), hy + hh * 0.47, 0.05 * s, 0, 7); ctx.fill(); ctx.restore();
-      ctx.fillStyle = "#3a3940"; rr(ctx, 0.04 * s, hy - 0.17 * s, 0.28 * s, 0.17 * s, 0.05 * s); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#c9c5d1"; ctx.fillRect(0.07 * s + ((t * 5) % 1) * 0.2 * s, hy - 0.15 * s, 0.03 * s, 0.13 * s);
-    }
-    if (!headArt) { ctx.fillStyle = "rgba(255,255,255,.5)"; rr(ctx, -hw / 2 + 0.08 * s, hy + 0.06 * s, hw * 0.35, 0.05 * s, 0.02 * s); ctx.fill(); }
-    if (dmg > 0.6) { // cracked visor
-      ctx.strokeStyle = "rgba(20,19,22,.7)"; ctx.lineWidth = lw * 0.7; ctx.beginPath();
-      ctx.moveTo(-hw / 2 + 0.1 * s, hy + 0.08 * s); ctx.lineTo(-hw / 2 + 0.2 * s, hy + 0.2 * s); ctx.lineTo(-hw / 2 + 0.16 * s, hy + 0.28 * s); ctx.lineTo(-hw / 2 + 0.27 * s, hy + 0.4 * s); ctx.stroke();
-      ctx.strokeStyle = ink; ctx.lineWidth = lw;
+      const g = ctx.createLinearGradient(0, ty, 0, ty + th);
+      g.addColorStop(0, shade(col, 0.28)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -0.3));
+      ctx.fillStyle = g; rr(ctx, -tw / 2, ty, tw, th, 0.16 * s); ctx.fill(); ctx.stroke();
+      if (o.hurt) { ctx.globalAlpha = o.hurt * 0.8; ctx.fillStyle = "#fff"; rr(ctx, -tw / 2, ty, tw, th, 0.16 * s); ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.fillStyle = "rgba(0,0,0,.25)"; rr(ctx, -tw / 2 + 0.14 * s, ty + 0.42 * th, tw - 0.28 * s, 0.4 * th, 0.07 * s); ctx.fill();
+      for (let k = 0; k < 3; k++) {
+        const on = (Math.floor(t * 3) + k) % 3 === 0;
+        ctx.fillStyle = on ? BRAIN_COL[b.brain] : "rgba(255,255,255,.18)";
+        ctx.beginPath(); ctx.arc(-0.3 * s + k * 0.2 * s, ty + 0.62 * th, 0.055 * s, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(255,255,255,.35)"; rr(ctx, -tw / 2 + 0.1 * s, ty + 0.08 * s, tw * 0.45, 0.07 * s, 0.03 * s); ctx.fill();
+      ctx.fillStyle = ink; [-1, 1].forEach((sx) => { ctx.beginPath(); ctx.arc(sx * (tw / 2 - 0.1 * s), ty + 0.24 * s, 0.03 * s, 0, 7); ctx.fill(); });
+      const dmg = o.damage || 0;
+      if (dmg > 0.15) {
+        // battle scars: the same spots every frame (seeded by the parts), more of them as health drops
+        let seed = b.body * 7 + b.sensor * 13 + b.tool * 17 + b.color * 31 + 1;
+        const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+        const n = Math.min(7, Math.floor((dmg - 0.1) * 9));
+        ctx.save(); rr(ctx, -tw / 2, ty, tw, th, 0.16 * s); ctx.clip();
+        for (let k = 0; k < n; k++) {
+          const cx = -tw / 2 + (0.15 + rand() * 0.7) * tw, cy = ty + (0.12 + rand() * 0.76) * th, a = rand() * Math.PI, L = (0.12 + rand() * 0.16) * s;
+          if (k % 3 === 2) { ctx.fillStyle = "rgba(20,19,22,.35)"; ctx.beginPath(); ctx.ellipse(cx, cy, 0.09 * s, 0.06 * s, a, 0, 7); ctx.fill(); }
+          else { ctx.strokeStyle = "rgba(20,19,22,.55)"; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * L / 2, cy - Math.sin(a) * L / 2); ctx.lineTo(cx + Math.cos(a) * L / 2, cy + Math.sin(a) * L / 2); ctx.stroke(); }
+        }
+        ctx.restore(); ctx.strokeStyle = ink; ctx.lineWidth = lw;
+      }
+
+      ctx.fillStyle = metal; rr(ctx, -0.1 * s, ty - 0.13 * s, 0.2 * s, 0.16 * s, 0.03 * s); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(0, hy + hh / 2); const headArt = artPart(ctx, "sensor." + b.sensor, s, col); ctx.restore();
+      if (!headArt) { const hg = ctx.createLinearGradient(0, hy, 0, hy + hh); hg.addColorStop(0, "#ece8f0"); hg.addColorStop(1, "#a9a5b2"); ctx.fillStyle = hg; rr(ctx, -hw / 2, hy, hw, hh, 0.14 * s); ctx.fill(); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(-0.18 * s, hy); ctx.lineTo(-0.24 * s, hy - 0.22 * s); ctx.stroke();
+      ctx.save(); ctx.shadowColor = BRAIN_COL[b.brain]; ctx.shadowBlur = 10 + 6 * Math.sin(t * 5);
+      ctx.fillStyle = BRAIN_COL[b.brain]; ctx.beginPath(); ctx.arc(-0.24 * s, hy - 0.26 * s, 0.07 * s, 0, 7); ctx.fill(); ctx.restore();
+      const blink = (t % 3.7) < 0.12 || (dmg > 0.82 && (t * 11) % 1 < 0.35) ? 0.15 : 1; // nearly knocked out: the eye flickers
+      if (headArt) { /* the picture is the head and its sensor */ } else if (b.sensor === 0) {
+        ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(0.12 * s, hy + hh / 2, 0.2 * s, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.translate(0.12 * s, hy + hh / 2); ctx.scale(1, blink);
+        const eg = ctx.createRadialGradient(-0.03 * s, -0.03 * s, 0, 0, 0, 0.11 * s); eg.addColorStop(0, "#bfe6ff"); eg.addColorStop(1, "#1d7fc4");
+        ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(0, 0, 0.11 * s, 0, 7); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-0.04 * s, -0.04 * s, 0.03 * s, 0, 7); ctx.fill(); ctx.restore();
+      } else if (b.sensor === 1) {
+        [-0.1, 0.22].forEach((ex) => {
+          ctx.fillStyle = "#c9c5d1"; ctx.beginPath(); ctx.arc(ex * s, hy + hh / 2, 0.15 * s, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(ex * s, hy + hh / 2, 0.1 * s, 0, 7); ctx.fill();
+          ctx.strokeStyle = "#555"; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.arc(ex * s, hy + hh / 2, 0.06 * s, 0, 7); ctx.stroke();
+          ctx.strokeStyle = ink; ctx.lineWidth = lw;
+        });
+      } else if (b.sensor === 2) {
+        ctx.save(); ctx.translate(0.12 * s, hy + hh * 0.42); ctx.scale(1, blink);
+        ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(0, 0, 0.075 * s, 0, 7); ctx.fill(); ctx.restore();
+        ctx.lineWidth = lw * 0.8;
+        [-0.22, 0, 0.22].forEach((a, k) => {
+          const wig = Math.sin(t * 6 + k) * 0.04 * s;
+          ctx.beginPath(); ctx.moveTo(hw / 2 - 0.02 * s, hy + hh * 0.66); ctx.quadraticCurveTo(hw / 2 + 0.2 * s, hy + hh * 0.66 + a * s * 0.5 + wig, hw / 2 + 0.38 * s, hy + hh * 0.66 + a * s + wig); ctx.stroke();
+        });
+        ctx.lineWidth = lw;
+      } else {
+        // lidar: a dark visor with a scanning laser dot, and a spinning turret on top
+        ctx.fillStyle = "#222126"; rr(ctx, -hw / 2 + 0.08 * s, hy + hh * 0.3, hw - 0.16 * s, hh * 0.34, 0.08 * s); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.shadowColor = "#ff5d5d"; ctx.shadowBlur = 8; ctx.fillStyle = blink < 1 ? "#7a2b2b" : "#ff5d5d";
+        ctx.beginPath(); ctx.arc(Math.sin(t * 3) * (hw / 2 - 0.17 * s), hy + hh * 0.47, 0.05 * s, 0, 7); ctx.fill(); ctx.restore();
+        ctx.fillStyle = "#3a3940"; rr(ctx, 0.04 * s, hy - 0.17 * s, 0.28 * s, 0.17 * s, 0.05 * s); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#c9c5d1"; ctx.fillRect(0.07 * s + ((t * 5) % 1) * 0.2 * s, hy - 0.15 * s, 0.03 * s, 0.13 * s);
+      }
+      if (!headArt) { ctx.fillStyle = "rgba(255,255,255,.5)"; rr(ctx, -hw / 2 + 0.08 * s, hy + 0.06 * s, hw * 0.35, 0.05 * s, 0.02 * s); ctx.fill(); }
+      if (dmg > 0.6) { // cracked visor
+        ctx.strokeStyle = "rgba(20,19,22,.7)"; ctx.lineWidth = lw * 0.7; ctx.beginPath();
+        ctx.moveTo(-hw / 2 + 0.1 * s, hy + 0.08 * s); ctx.lineTo(-hw / 2 + 0.2 * s, hy + 0.2 * s); ctx.lineTo(-hw / 2 + 0.16 * s, hy + 0.28 * s); ctx.lineTo(-hw / 2 + 0.27 * s, hy + 0.4 * s); ctx.stroke();
+        ctx.strokeStyle = ink; ctx.lineWidth = lw;
+      }
     }
 
     const l = o.lunge || 0, reach = (o.reach ?? Math.sin(l * Math.PI)) * 0.5 * s;
     const armA = o.pose === "win" ? -1.05 + Math.sin(t * 8) * 0.2 : 0.11; // a winner pumps its tool in the air
-    const sx = tw / 2 - 0.06 * s, sy = ty + 0.32 * th, len = 0.45 * s + reach, ex = sx + Math.cos(armA) * len, ey = sy + Math.sin(armA) * len;
+    const [sx, sy] = shoulder || [tw / 2 - 0.06 * s, ty + 0.32 * th], len = 0.45 * s + reach, ex = sx + Math.cos(armA) * len, ey = sy + Math.sin(armA) * len;
     ctx.strokeStyle = ink; ctx.lineWidth = s * 0.16; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
     ctx.strokeStyle = metal; ctx.lineWidth = s * 0.1; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
     ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(sx, sy, 0.07 * s, 0, 7); ctx.fill();
@@ -1235,7 +1251,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       ctx.globalAlpha = 0.8; ctx.stroke(); ctx.restore();
     }
     ctx.restore();
-    return { headX: x + dir * 0.12 * s, headY: gy + hy + bob + hh / 2 };
+    return { headX: x + dir * eyeX, headY: gy + hy + bob + hh / 2 };
   }
 
   // Small static portrait of a bot on a canvas element (lobby cards, roster rows).

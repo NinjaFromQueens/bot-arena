@@ -29,7 +29,8 @@ Put the pictures in `public/art/` and list them in `public/art/manifest.json`:
   - **sensor:** the middle of the head. The coded head is about 0.82 wide and 0.56 tall.
   - **tool:** the hand, with the tool pointing right along the arm. Put the end that's held at the left edge, halfway down (`y` is minus half the height).
 - **tint** (optional): draw the picture in grays and it's colored with the robot's color (light grays take the most color; black stays black).
-- **pivot** (optional, spinners): the point the picture spins around, in the same units as the box. It defaults to the middle of the box.
+- **pivot** (optional, spinners): the point the picture spins around, in the same units as the box. It defaults to the middle of the box. On a **body**, `[0, y]` is where the torso sits on it (otherwise the coded body's height).
+- **hull** and **pilot** (optional, together): Volt piloting a battle chassis instead of the coded torso and head. Both boxes start where the hull sits on the body. The hull is usually a gray template with `tint`; its pivot is `[shoulder x, shoulder y, seat line y]`, and the hull is drawn again below the seat line so the pilot sits inside it. The pilot's pivot is its eye (where sensor effects aim). `public/assets/arena/` is a pack that uses them (the Bot Arena look test).
 - Pictures should have **see-through backgrounds** (PNG or SVG), face **right**, and be about 200 to 600 pixels wide.
 
 Art from Higgsfield or Canva works the same way: export a transparent PNG for each part, crop it tight, and add a line to the manifest. Check the result in practice mode before class.
