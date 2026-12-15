@@ -187,6 +187,12 @@
    "made": true,
    "job": "e28e8e0c-9fa1-43b4-8839-eee7424c4f63"
   },
+  "boss_gridlock": {
+   "file": "/assets/bosses/gridlock.webp",
+   "kind": "image",
+   "made": true,
+   "job": "8891a7b6-77b2-4eab-9b1e-c5692d8791d0"
+  },
   "boss_loader": {
    "file": "/assets/bosses/loader.webp",
    "kind": "image",
@@ -233,6 +239,14 @@
    "job": "faa4a936-1a87-40a2-9809-80330735caaf",
    "batch": "ep1-6",
    "credits": 7.5
+  },
+  "boss_gridlock_intro": {
+   "file": "/assets/bosses/gridlock_intro.webm",
+   "kind": "video",
+   "made": false,
+   "from": "boss_gridlock",
+   "secs": 5,
+   "prompt": "Gridlock powers up on the dark rooftop beside the transformer: blue light runs up the cables plugged into the ground, along its body and into the insulator stacks on its shoulders, and its visor lights as it turns toward the camera"
   },
   "boss_loader_intro": {
    "file": "/assets/bosses/loader_intro.mp4",
