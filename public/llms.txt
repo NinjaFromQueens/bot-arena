@@ -7,6 +7,7 @@
 - [Home](https://circuitrebels.org/): What Circuit Rebels is, the doors for students and teachers, and how it runs in class
 - [Robot lessons](https://circuitrebels.org/learn): 25 five-minute lessons on sensors, motors, robot arms, forces, electricity and energy, and if-then rules, each ending in a game challenge
 - [Free robotics curriculum for middle school (for teachers)](https://circuitrebels.org/curriculum): The free curriculum for grades 5 to 8 with no kits needed: every lesson and its game, how a class period runs, what teachers see, reading levels, the standards each lesson connects to, and student privacy
+- [Free robotics, physics and electricity games](https://circuitrebels.org/games/): Every game with how to play, its controls, what it teaches, its missions and the lessons that lead to it: Robot Racer, Flying Car Lab, Power Lab, Bot Arena, Repair Bench, the Archive run and Echo Lab
 - [LED resistor calculator](https://circuitrebels.org/tools/led-resistor-calculator): Free calculator: the resistor an LED needs from the supply voltage, the LED's color or forward voltage and the current, with the wattage, the math, a chart and forward voltages by color
 - [Battery life calculator](https://circuitrebels.org/tools/battery-life-calculator): Free calculator: how many hours a battery lasts, from its capacity in mAh, Ah or Wh and the device's draw in mA, A or W, with the math and why mAh alone can mislead
 - [The story map](https://circuitrebels.org/map): Neo Harbor, the story's world: each episode's missions, played alone or with a class

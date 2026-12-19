@@ -1,0 +1,16 @@
+/* The game pages (/games/, lib/gamepages.js), on top of blog.css and lessons.css */
+.gm-pic { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
+.gm-pic img { display: block; width: 100%; height: auto; }
+.gm-facts { margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.gm-facts div { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); min-width: 0; }
+.gm-facts dt { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-hi); }
+.gm-facts dd { margin: 4px 0 0; font-size: 17px; color: var(--fg); overflow-wrap: anywhere; }
+.gm-steps { margin: 0; padding-left: 26px; display: grid; gap: 10px; font-size: 18px; }
+.gm-steps li::marker { font-family: var(--display); font-weight: 700; color: var(--orange-hi); }
+.gm h3 { margin: 18px 0 8px; }
+.gm-keys th { white-space: nowrap; font-family: var(--mono); font-size: 15px; }
+.gm-note { margin: 0 0 14px; font-size: 17px; color: var(--soft); }
+.gm .ls-item .ls-art.cover img { object-fit: cover; }
+@media (max-width: 520px) {
+  .gm-keys th { white-space: normal; }
+}

@@ -1,0 +1,184 @@
+{
+  "index": {
+    "title": "Free robotics, physics and electricity games for students",
+    "summary": "Free browser games for grades 5 to 8: build robots, tune race cars, fly a flying car and wire circuits. Every game explains the science behind it.",
+    "answer": "Circuit Rebels has free browser games where students learn robotics, physics and electricity by playing: build and battle robots, tune a robot car's gears, design a flying car, wire circuits, aim solar panels and check whether photos are real. Every game asks for a prediction first, then explains the result. No sign-up or downloads."
+  },
+  "groups": [
+    { "id": "physics", "name": "Physics and engineering" },
+    { "id": "power", "name": "Electricity and energy" },
+    { "id": "robots", "name": "Robots: sense, think and act" },
+    { "id": "media", "name": "Media literacy" }
+  ],
+  "games": [
+    {
+      "id": "racer", "slug": "robot-racer", "name": "Robot Racer", "href": "/race", "mission": "racer", "group": "physics",
+      "title": "Robot Racer: a free gear ratio racing game for students",
+      "summary": "Free browser racing game for grades 5 to 8: pick a gear ratio and tires for a robot car, race three tracks, and see where you lost time.",
+      "answer": "Robot Racer is a free browser game where students tune a robot car's gear ratio and tires, then race the clock on three tracks. More gearing climbs steep hills but tops out slower; less gearing is fast on straights and stalls on climbs. A lap report shows where you lost time and what to change.",
+      "pic": { "src": "/img/home/game-robot-racer.webp", "w": 800, "h": 450, "alt": "A robot kart climbs a neon track in Robot Racer, with a speed dial and a hill profile on screen." },
+      "skills": ["Gear ratios", "Torque and speed", "Friction and grip", "Reading a speed graph"],
+      "how": [
+        "In the garage, pick a gear ratio (4:1, 6:1, 8:1 or 12:1) and tires (slick, sport or grippy). The garage shows how your choice changes top speed, climbing and grip.",
+        "Drive a lap of Garage Circuit, Desert Speedway or Neon Peaks. Match the computer driver's best lap for a gold medal.",
+        "Read the lap report: it shows where you lost time and suggests one change to try. Then race again against your ghost."
+      ],
+      "controls": [["↑ or W", "Gas"], ["↓ or S", "Brake"], ["← → or A D", "Steer"], ["Enter", "Start the race from the garage"], ["Touch", "On-screen buttons on phones and tablets"]],
+      "teaches": [
+        "A DC motor spins fast but pushes weakly. Gears trade that speed for pushing force: with more gearing (8:1 or 12:1) the wheels turn slower but push harder, so the car can climb a steep hill. With less gearing (4:1) it reaches a higher top speed, but it can stall on a climb.",
+        "Each track rewards a different choice. For the computer driver, 4:1 is fastest on Desert Speedway's long straights, 6:1 on Garage Circuit's hill after a hairpin, and 8:1 on Neon Peaks' steep climbs. Tires trade grip for rolling: grippy tires hold the corners but slow you down on the straights."
+      ],
+      "inClass": "Students race on their own devices while the board shows the class's fastest laps on each track. Race Day turns it into a Grand Prix: the whole class races the same track at once, and the board shows everyone live.",
+      "faq": [
+        { "q": "Which gear ratio is best in Robot Racer?", "a": "It depends on the track. For the computer driver, 4:1 is fastest on Desert Speedway, 6:1 on Garage Circuit and 8:1 on Neon Peaks, where 4:1 stalls on the climbs. The lap report only suggests a change that really is faster." },
+        { "q": "What do the medals mean?", "a": "Gold is the computer driver's best lap on that track. Silver is within 10% of it, and bronze within 25%." },
+        { "q": "Can a whole class race at once?", "a": "Yes. A teacher hosts a class game on the board and picks Race Day. Everyone tunes their car in the garage, then races the same track at the same time while the board shows the race live." },
+        { "q": "Is Robot Racer free, and does it need an account?", "a": "It's free and runs in any browser, including Chromebooks, tablets and phones. Students can race without signing up. Teachers can turn on class accounts to save progress across devices." }
+      ]
+    },
+    {
+      "id": "lab", "slug": "flying-car-lab", "name": "Flying Car Lab", "href": "/lab", "mission": "lab", "group": "physics",
+      "title": "Flying Car Lab: a free thrust and weight physics game for students",
+      "summary": "Free browser physics game: design a flying car from materials, air tanks and thrusters, fly its missions, and read why each flight worked or crashed.",
+      "answer": "Flying Car Lab is a free browser game where students design a flying car, then fly missions like hopping a parked car or clearing a semi truck. They choose the body material, air tanks and thrusters, and every flight ends with a report explaining the thrust, weight and landing behind the result.",
+      "pic": { "src": "/img/home/game-flying-car-lab.webp", "w": 800, "h": 450, "alt": "A flying car follows a dotted arc to its landing zone in the Flying Car Lab." },
+      "skills": ["Thrust and weight", "Forces", "Energy", "The engineering design process"],
+      "how": [
+        "Pick a mission, then design the car: its body (plastic, aluminum, steel or carbon fiber), how many air tanks, how many thrusters lift and push, the takeoff speed and a flight computer.",
+        "Predict whether your design will complete the mission, then press Launch (or Enter) and watch it fly.",
+        "Read the flight report: it explains what happened and suggests one change to try. Then launch again."
+      ],
+      "controls": [["Sliders and buttons", "Design the car"], ["Launch or Enter", "Fly the mission"]],
+      "teaches": [
+        "A flying car lifts off only when its thrust is bigger than its weight: a thrust-to-weight ratio above 1. Every part adds weight, so a stronger body or more air tanks can cost some of the lift they were meant to give.",
+        "Flying higher isn't always better, because a car falling from higher up lands harder. Students also practice the engineering design process: design, test, read the results, and change one thing at a time."
+      ],
+      "inClass": "Teachers can run a Flying Car challenge on the board: students send in designs from their own devices, every design is flown, and the board replays them in order. The Speed Run tab is a flying car math race against the clock.",
+      "faq": [
+        { "q": "What is thrust-to-weight ratio?", "a": "Thrust divided by weight. Above 1, the thrusters push up harder than gravity pulls down, so the car lifts off. Below 1, it stays on the ground. The free lesson Thrust vs. weight works through it." },
+        { "q": "Why did my flying car crash?", "a": "The flight report says why, like not enough thrust to lift off, running out of air, or a landing that was too hard. It suggests one change to try next, so you can test one idea at a time." },
+        { "q": "Is Flying Car Lab free, and does it need an account?", "a": "It's free and runs in any browser, including Chromebooks, tablets and phones. Students can play without signing up." }
+      ]
+    },
+    {
+      "id": "power", "slug": "power-lab", "name": "Power Lab", "href": "/power", "mission": "power", "group": "power",
+      "title": "Power Lab: a free circuit and solar power simulator for students",
+      "summary": "Free browser circuit simulator for grades 5 to 8: build circuits, pick an LED's resistor, aim solar panels and keep a workshop's lights on overnight.",
+      "answer": "Power Lab is a free browser game where students wire circuits, choose a resistor so an LED doesn't burn out, aim solar panels at the sun and plan a battery to last the night. Each mission starts with a prediction, runs on a tested electricity model, and explains the result with one change to try.",
+      "pic": { "src": "/img/home/game-power-lab.webp", "w": 800, "h": 450, "alt": "Two solar panels on a hidden rooftop tilt toward the morning sun in the Power Lab, while a battery bar fills toward its target." },
+      "skills": ["Circuits", "Ohm's law", "Solar energy", "Batteries and energy"],
+      "how": [
+        "Pick a mission: a Build bench, where you test one idea, or a Workshop mission from the story.",
+        "Make your choices: put parts in the circuit, switch between series and parallel, pick a resistor from the drawer, tilt and turn a solar panel, or switch devices on and off. Then predict what will happen.",
+        "Run it: connect the battery, read the meter, or play the day. The lab shows the current flowing, the panel's watts or the battery's charge hour by hour, then explains why it happened."
+      ],
+      "controls": [["Drag, or tap then tap", "Put a part in a slot"], ["Tap a switch", "Flip it"], ["Run buttons", "Connect the battery, read the meter, run the night"]],
+      "teaches": [
+        "A lamp lights only when the circuit is a closed loop. In series, one broken bulb puts every bulb out; in parallel, the others stay lit. Ohm's law (volts = amps × ohms) picks the resistor that keeps an LED bright without burning it out.",
+        "A solar panel makes the most power when it faces the sun, and over a whole day panels facing south at 35° collect more than flat ones. Watts are how fast energy is used and watt-hours are how much: a battery's watt-hours divided by the load's watts is how many hours it lasts."
+      ],
+      "inClass": "Story missions run on the board from Mission Control, and in a class game every mission run reports to the board: who predicted right and who met the goal. For real projects, the free LED resistor and battery life calculators use the same model.",
+      "faq": [
+        { "q": "Is the Power Lab a real circuit simulator?", "a": "It runs on a tested school model of electricity: current, volts and power from Ohm's law, with series and parallel circuits, bulbs, resistors and LEDs. Like most school models, it treats a resistor's resistance as fixed, so it doesn't change as parts warm up." },
+        { "q": "Why does an LED burn out?", "a": "Too much current. On Volt's 6 V battery in the lab, a 10 or 47 Ω resistor lets too much current through and the LED pops, while 180 or 330 Ω keeps it safe and bright. The LED resistor calculator works out the size for any LED." },
+        { "q": "Is the Power Lab free, and does it need an account?", "a": "It's free and runs in any browser, including Chromebooks, tablets and phones. Students can play without signing up." }
+      ]
+    },
+    {
+      "id": "practice", "slug": "bot-arena", "name": "Bot Arena", "href": "/practice", "mission": "challenge", "missionHash": "#challenges", "group": "robots",
+      "title": "Bot Arena: a free build-a-robot battle game for students",
+      "summary": "Free browser robot game: build a robot from a body, sensor, brain and tool, battle it, and program its brain with if-then rules. Class tournaments too.",
+      "answer": "Bot Arena is a free browser game where students build a robot from four parts (a body, a sensor, a brain and a tool), then battle it. Every part is a trade-off, so no build wins every fight. After each battle the game explains why it was won, and Brain Challenges have students program if-then rules.",
+      "pic": { "src": "/img/home/game-bot-arena.webp", "w": 800, "h": 371, "alt": "Two student-built robots face off in the Bot Arena while a touch sensor takes aim." },
+      "skills": ["Sensors", "If-then rules", "Trade-offs", "Chance and probability"],
+      "how": [
+        "Build: pick a body (wheels, treads, legs or wedge), a sensor (camera, ultrasonic, touch or lidar), a brain (aggressive, defensive, smart or custom) and a tool (gripper, hammer, spinner, flipper or drill).",
+        "Battle: send your robot to the Arena and press Fight!, or copy its bot code and trade codes with a friend to battle each other's robots.",
+        "Read why: after each fight the game explains what decided it and gives a tip. Then open Brain Challenges, write if-then rules for the custom brain, and run ten fights against a boss robot."
+      ],
+      "controls": [["Tap or click", "Pick parts, then press Fight!"], ["Copy", "Copy your robot's bot code to share"], ["Run 10 fights", "Test your if-then rules in Brain Challenges"]],
+      "teaches": [
+        "Robots sense, think and act. In Bot Arena the sensor decides how well a robot aims, the brain decides what it does each turn, and the body and tool decide how it moves and hits. Every part has a counter: a wedge can't be flipped, and a drill gets through armor.",
+        "With the custom brain, students write if-then rules from a short menu, like IF the enemy's health is below a number, DO a power attack. The first true rule runs each turn, so the order matters, and good rules beat no rules."
+      ],
+      "inClass": "Host a robot tournament on the board: students build on their own devices, robots battle on the board one match at a time, and the class predicts each winner. After a fight, each robot's builder sees why it won or lost.",
+      "faq": [
+        { "q": "What's the best robot in Bot Arena?", "a": "There isn't one. The parts are balanced so each one wins about half its fights, and each has a counter. Picking a robot that beats the one you're facing is the skill." },
+        { "q": "What are bot codes?", "a": "A short code that holds a robot's parts and rules. Copy yours and give it to a friend, and they can battle your robot on their own device. No accounts needed." },
+        { "q": "What are Brain Challenges?", "a": "Puzzles where your robot has the custom brain. You write up to three if-then rules, predict how many of ten fights they'll win against a boss robot, then run the fights to find out." }
+      ]
+    },
+    {
+      "id": "repair", "slug": "repair-bench", "name": "Repair Bench", "href": "/repair", "mission": "repair", "group": "robots",
+      "title": "Repair Bench: a free sense, think, act robot game for students",
+      "summary": "Free browser game for a first robotics lesson: sort salvaged parts into sense, think and act, then pick the right three to wake up Volt the robot.",
+      "answer": "Repair Bench is a free browser game where students sort salvaged robot parts into what senses, what thinks and what acts, then repair Volt, a broken robot, with one working part of each kind. Some parts look fine but are damaged, so a close look matters. It goes with the first lesson, What makes a robot?",
+      "pic": { "src": "/img/games/repair-bench.webp", "w": 800, "h": 450, "alt": "The rebels' Workshop in an old subway station: workbenches, chalkboards, string lights and a train track running through it." },
+      "skills": ["Sense, think and act", "Sorting and classifying", "Troubleshooting"],
+      "how": [
+        "Sort the salvage: drag each part (or tap it, then a bin) into Sense, Think, Act or None of these.",
+        "Press Check the bins. Each part is marked, and every wrong one comes with a reason.",
+        "Wake up Volt: put a part in its Sense, Think and Act sockets, predict whether Volt will wake up, then press Power on. The sockets light in order up to the first one that fails."
+      ],
+      "controls": [["Drag, or tap then tap", "Move a part to a bin or a socket"], ["🔍", "Take a close look at a part"], ["Power on", "Test your repair"]],
+      "teaches": [
+        "Every robot does three jobs: it senses the world, thinks about what it sensed, and acts. A camera or a touch sensor senses, a controller board thinks, and wheels or a gripper act. A battery powers all three but isn't any of them.",
+        "A part only helps if it works. A cracked camera or a burnt board can't do its job, which is why engineers test each part and check a repair in order."
+      ],
+      "inClass": "Students can play it on their own after the lesson, or the class plays it together as the first story mission, run on the board from Mission Control.",
+      "faq": [
+        { "q": "What are the three parts of a robot?", "a": "Sense, think and act. Sensors take in the world (a camera, a touch sensor), a controller decides what to do, and motors or tools act (wheels, a gripper). The free lesson What makes a robot? explains it with examples." },
+        { "q": "Why won't Volt wake up?", "a": "One socket has the wrong kind of part, a damaged part, or nothing in it. Volt checks Sense, then Think, then Act, and stops at the first socket that fails, so the first one that doesn't light is the one to fix." },
+        { "q": "Is Repair Bench free, and does it need an account?", "a": "It's free and runs in any browser, including Chromebooks, tablets and phones. Students can play without signing up." }
+      ]
+    },
+    {
+      "id": "archive", "slug": "archive-run", "name": "The Archive run", "href": "/archive", "mission": "archive", "group": "robots",
+      "title": "The Archive run: a free robot sensor game (ultrasonic and lidar)",
+      "summary": "Free browser game: choose Volt's sensor to get through a dark archive. Test what fools ultrasonic and lidar, then combine two sensors to beat a guard.",
+      "answer": "The Archive run is a free browser game where students choose a sensor for Volt, a small robot, to get through a dark archive without bumping into anything. Test benches show what each sensor can miss: soft curtains fool ultrasonic, glass fools lidar, and cameras need light. Later rooms need two sensors working together.",
+      "pic": { "src": "/img/games/archive-run.webp", "w": 800, "h": 450, "alt": "The Archive: tall bookshelves under arched ceilings, a reading desk and a beam of light from above." },
+      "skills": ["Sensors", "Ultrasonic and lidar", "Sensor fusion", "Making predictions"],
+      "how": [
+        "On a test bench, pick a sensor (camera, ultrasonic, touch whisker or lidar) and predict whether it will find the target.",
+        "On a run, pick Volt's sensor and predict whether Volt gets through. Volt goes around what its sensor notices and bumps into what it misses.",
+        "Read the report: what happened at each checkpoint, and one sensor swap to try. In the last rooms, Volt switches on two sensors at once."
+      ],
+      "controls": [["Tap or click", "Pick a sensor, then run"]],
+      "teaches": [
+        "No sensor notices everything. An ultrasonic sensor times an echo of sound, so soft curtains that soak up sound and surfaces tilted away from it can hide, and past about 4 m the echo is too weak. Lidar times a pulse of light, so it reaches far but looks straight through clear glass. A camera needs light, and a touch sensor only feels what it bumps.",
+        "Robots combine sensors so one covers what the other misses. That's called sensor fusion, and it's how Volt gets past the hardest rooms."
+      ],
+      "inClass": "In story mode it's the middle of the first episode and its boss, and the class can play it together from Mission Control. In a class game every run reports to the board.",
+      "faq": [
+        { "q": "What can't an ultrasonic sensor detect?", "a": "Soft things that soak up sound, like velvet curtains, surfaces tilted so the echo bounces away, and anything past its range (about 4 m in the game). The free lesson Ultrasonic: seeing with sound explains why." },
+        { "q": "Can lidar see glass?", "a": "Usually not. Lidar times a pulse of light, and clear glass lets the light through, so to the lidar the glass isn't there. That's why the security wing needs a different sensor." },
+        { "q": "What is sensor fusion?", "a": "Using two or more sensors together so each covers the other's blind spots. In the Archive's hall of glass cases and velvet curtains, only ultrasonic and lidar together get Volt through." }
+      ]
+    },
+    {
+      "id": "echo", "slug": "echo-lab", "name": "Echo Lab", "href": "/echo", "mission": "echo", "group": "media",
+      "title": "Echo Lab: a free real or fake photo game for media literacy",
+      "summary": "Free browser game for media literacy: check dates, shadows and copies to decide if a photo is real or altered, and back every call with evidence.",
+      "answer": "Echo Lab is a free browser game where students decide whether a photo is real or altered. They make a first call, then check the evidence: something too new for the photo's date, a shadow pointing the wrong way, a copy that disagrees with the rest. A call counts as backed only when a checked clue supports it.",
+      "pic": { "src": "/img/games/echo-lab.webp", "w": 800, "h": 450, "alt": "A family picnic in a sunny park, with kites in the sky and the city behind the trees: one of Echo Lab's photos to check." },
+      "skills": ["Media literacy", "Evidence and reasoning", "Light and shadows"],
+      "how": [
+        "Look at the photo and make your first call: real or altered?",
+        "Check the clues: tap the circles on the photo, use Show the light to compare the shadows, and Compare copies to see what most copies show. Operatives can read the file's edit record too.",
+        "Make your verdict. The game shows whether you were right, which clue proves it, and whether the clues you checked backed your call."
+      ],
+      "controls": [["Tap a circle", "Check that clue"], ["Show the light", "Draw the direction of each shadow"], ["Compare copies", "Open the light table; Blink flips between copies"], ["Lens", "Hover, or press and hold, to look closer"]],
+      "teaches": [
+        "Altered pictures leave clues. Something in the photo can be too new for its date, like an object that hadn't been invented yet. Shadows all point away from the same light, so one pointing a different way was likely pasted in. And when several copies of a picture exist, the one that disagrees with most of the others is the likely fake.",
+        "Good fact-checkers make a first guess, then let the evidence decide, and they can say which clue proves their answer."
+      ],
+      "inClass": "Echo Lab's missions run as story missions from Mission Control, and in a class game every verdict reports to the board.",
+      "faq": [
+        { "q": "How can you tell if a photo has been altered?", "a": "Look for clues that don't fit: something in it that's too new for the date, a shadow pointing a different way from the others, or a copy that shows something different from most copies. One clue that proves it beats a feeling." },
+        { "q": "What lesson goes with Echo Lab?", "a": "The free 5-minute lesson Real or altered? teaches the checks the game uses, then sends students into Echo Lab to try them." },
+        { "q": "Is Echo Lab free, and does it need an account?", "a": "It's free and runs in any browser, including Chromebooks, tablets and phones. Students can play without signing up." }
+      ]
+    }
+  ]
+}

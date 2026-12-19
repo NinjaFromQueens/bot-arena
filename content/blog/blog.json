@@ -57,6 +57,11 @@
       "about": "The free curriculum for grades 5 to 8 with no kits needed: every lesson and its game, how a class period runs, what teachers see, reading levels, the standards each lesson connects to, and student privacy"
     },
     {
+      "name": "Free robotics, physics and electricity games",
+      "path": "/games/",
+      "about": "Every game with how to play, its controls, what it teaches, its missions and the lessons that lead to it: Robot Racer, Flying Car Lab, Power Lab, Bot Arena, Repair Bench, the Archive run and Echo Lab"
+    },
+    {
       "name": "LED resistor calculator",
       "path": "/tools/led-resistor-calculator",
       "about": "Free calculator: the resistor an LED needs from the supply voltage, the LED's color or forward voltage and the current, with the wattage, the math, a chart and forward voltages by color"

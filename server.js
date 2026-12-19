@@ -33,6 +33,8 @@ require("./lib/lessonpages").mount({ app, stamp: site.stamp, keep: !!process.env
 require("./lib/curriculum").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
 // the free calculators (/tools/): LED resistor and battery life, on power.js
 require("./lib/tools").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
+// the game pages (/games/): a page per game with how to play, its controls, what it teaches and its missions (SEO-6)
+require("./lib/gamepages").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
 app.use(express.static(pub, { extensions: ["html"] }));
 // the mission files, read once (they only change with a deploy); the games' models work out every answer
 Missions.register("racer", Race.MISSION); Missions.register("lab", Flight.MISSION); Missions.register("challenge", Challenges.MISSION);

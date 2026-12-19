@@ -20,6 +20,7 @@ body.hp { --soft: #cfc9d6; background-image: none; font-size: 18px; line-height:
 .hp-more { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--orange-hi); text-decoration: none; }
 .hp-more:hover, .hp-more:focus-visible { text-decoration: underline; }
 .hp-more::after { content: "→"; margin-left: 8px; }
+.hp-allgames { margin: 20px 0 0; text-align: center; }
 
 /* navbar */
 .hp-nav { position: sticky; top: 0; z-index: 30; background: #141316f2; border-bottom: 1px solid var(--line); }
