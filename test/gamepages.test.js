@@ -69,6 +69,7 @@ for (const g of out.list) {
     assert(lessonSlugs.has(L.page.slug) && html.includes(`href="/lessons/${L.page.slug}"`), `${g.name}'s page links the lesson page for ${id}`);
   }
   assert(html.includes(`href="${spec.href}"`) && page(spec.href), `${g.name}'s Play button opens ${spec.href}`);
+  assert(/<meta name="description" content="[^"]{40,}">/.test(fs.readFileSync(path.join(PUB, `${spec.href.slice(1)}.html`), "utf8")), `${spec.href} has a search description`);
   assert(text(html).includes(`${g.lessons.length} free lesson`), `${g.name}'s facts count its lessons`);
 }
 // every lesson that ends in one of these games is on that game's page
