@@ -104,3 +104,8 @@
   .cu-t2 td:last-child::before { content: "Lessons: "; color: var(--muted); }
 }
 .cu .ls-group > p { margin: 0 0 14px; }
+
+/* the privacy page's contents list (lib/privacy.js): two columns where there's room */
+.pv-toc ul { display: block; columns: 2; column-gap: 32px; }
+.pv-toc li { margin-bottom: 6px; break-inside: avoid; }
+@media (max-width: 560px) { .pv-toc ul { columns: 1; } }

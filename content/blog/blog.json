@@ -62,6 +62,11 @@
       "about": "Every game with how to play, its controls, what it teaches, its missions and the lessons that lead to it: Robot Racer, Flying Car Lab, Power Lab, Bot Arena, Repair Bench, the Archive run and Echo Lab"
     },
     {
+      "name": "Privacy policy",
+      "path": "/privacy",
+      "about": "What Circuit Rebels collects and why: no ads, no tracking, no student emails, names saved only with optional class accounts, the services that run the site, COPPA, FERPA and New York Education Law 2-d, and how to delete data"
+    },
+    {
       "name": "LED resistor calculator",
       "path": "/tools/led-resistor-calculator",
       "about": "Free calculator: the resistor an LED needs from the supply voltage, the LED's color or forward voltage and the current, with the wattage, the math, a chart and forward voltages by color"

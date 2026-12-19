@@ -31,6 +31,8 @@ const site = require("./lib/pages")({ app, pub, version: process.env.RENDER_GIT_
 require("./lib/lessonpages").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
 // the teacher page (/curriculum): the free curriculum for teachers, its lesson tables made from the same files
 require("./lib/curriculum").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
+// the privacy policy (/privacy): what's collected, where it goes and how long it stays, checked against the code by its test
+require("./lib/privacy").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
 // the free calculators (/tools/): LED resistor and battery life, on power.js
 require("./lib/tools").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
 // the game pages (/games/): a page per game with how to play, its controls, what it teaches and its missions (SEO-6)
