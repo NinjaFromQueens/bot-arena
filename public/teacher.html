@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Teacher dashboard · Circuit Rebels</title>
 <link rel="icon" href="/img/logo.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/style.css">
 <style>
   /* Teacher dashboard: sign in with Google, classes, each class's roster and progress, login cards, spreadsheet. */
@@ -15,6 +15,7 @@
   .lead { color: var(--muted); font-size: 16px; max-width: 70ch; margin: 4px 0 0; }
   .signin { display: grid; gap: 12px; justify-items: start; max-width: 640px; }
   .privacy { font-size: 13px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+  .delme { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 10px; justify-items: start; }
   .newclass { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
   .newclass input { max-width: 280px; }
   .classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
@@ -102,6 +103,10 @@
         <button class="btn" type="submit" data-tip="Make a new class with its own sign-in code.">Make a class</button>
       </form>
       <div class="classes" id="classes"></div>
+      <div class="delme">
+        <p class="privacy">Done with Circuit Rebels? Deleting your account deletes every class, every student and all their progress, and signs your students out. It can't be undone. <a href="/privacy" style="color:inherit" data-tip="What we collect, where it goes, how long it stays, and how to delete it.">Privacy policy</a></p>
+        <button class="btn ghost" type="button" id="delme" data-tip="Delete your teacher account, all your classes and all your students' progress. This can't be undone. Click twice to confirm.">Delete my account</button>
+      </div>
     </div>
   </section>
 

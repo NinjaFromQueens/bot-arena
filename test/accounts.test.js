@@ -153,5 +153,21 @@ function client() { // a browser: keeps its cookie, sends this site's Origin on 
   assert.strictEqual((await teacher("/classes")).body.classes.length, 0, "no classes left");
   r = await teacher("/logout", "POST");
   assert(r.body.ok && (await teacher("/me")).body.user === null, "signed out");
+
+  // a teacher deletes their own account: every class, student and saved progress goes, and everyone is signed out
+  r = await other("/classes", "POST", { name: "Robotics club" });
+  const club = r.body.class;
+  const ava = (await other(`/classes/${club.id}/students`, "POST", { names: ["Ava K."] })).body.students[0], ava3 = client();
+  assert((await ava3("/student/login", "POST", { code: club.code, studentId: ava.id, pics: ava.pics })).body.ok, "Ava signs in");
+  assert((await ava3("/progress/cr-tier", "PUT", { value: "cadet" })).body.ok, "and saves something");
+  assert.strictEqual((await ava3("/me", "DELETE")).status, 401, "a student can't delete a teacher's account");
+  assert.strictEqual((await other("/me", "DELETE", undefined, { Origin: "http://evil.example" })).status, 403, "another site can't delete it");
+  r = await other("/me", "DELETE");
+  assert(r.body.ok && r.body.students === 1 && /Max-Age=0/.test(r.setCookie), "Mr Lee deletes his account and is signed out");
+  assert.strictEqual((await other("/me")).body.user, null, "nobody is signed in on that browser");
+  assert.strictEqual((await ava3("/progress")).status, 401, "Ava is signed out too");
+  assert.strictEqual((await kid("/student/lookup", "POST", { code: club.code })).status, 404, "the class code stops working");
+  await other("/dev", "POST", { name: "Mr Lee" });
+  assert.strictEqual((await other("/classes")).body.classes.length, 0, "signing in again starts a fresh, empty account");
   console.log("Accounts tests passed");
 })().catch((e) => { console.error(e.message || e); console.error("server log:\n" + log); process.exitCode = 1; }).finally(() => server.kill());

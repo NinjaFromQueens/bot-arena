@@ -37,6 +37,8 @@ require("./lib/privacy").mount({ app, stamp: site.stamp, keep: !!process.env.REN
 require("./lib/tools").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
 // the game pages (/games/): a page per game with how to play, its controls, what it teaches and its missions (SEO-6)
 require("./lib/gamepages").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
+// the offline copies (pages opened from a file) load the fonts from here, and a font from another origin needs this header
+app.use("/fonts", (_req, res, next) => { res.set("Access-Control-Allow-Origin", "*"); next(); });
 app.use(express.static(pub, { extensions: ["html"] }));
 // the mission files, read once (they only change with a deploy); the games' models work out every answer
 Missions.register("racer", Race.MISSION); Missions.register("lab", Flight.MISSION); Missions.register("challenge", Challenges.MISSION);

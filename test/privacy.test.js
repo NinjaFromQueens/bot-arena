@@ -50,7 +50,11 @@ assert(/HttpOnly/.test(acc) && words.includes("Page scripts can't read it"), "th
 assert(/token_hash/.test(db) && /sha256/.test(acc) && words.includes("scrambled copy (a hash)"), "only a hash of the token is stored");
 assert(/TEACHER_SECS = 14 \* 86400/.test(acc) && words.includes("14 days for teachers"), "teachers stay signed in 14 days");
 assert(/STUDENT_SECS = 12 \* 3600/.test(acc) && words.includes("12 hours for students"), "students stay signed in 12 hours");
-assert((acc.match(/Set-Cookie/g) || []).length === 2, "accounts.js sets one cookie (sign in, sign out)");
+const cookies = [...acc.matchAll(/Set-Cookie", `([^=]*)=/g)].map((m) => m[1]);
+assert(cookies.length >= 3 && cookies.every((c) => c === "${COOKIE}"), "accounts.js sets one cookie (sign in, sign out, account deleted): " + cookies.join(", "));
+assert(/api\.delete\("\/me", need\("teacher"\)/.test(acc) && /DELETE FROM teachers WHERE id/.test(acc) && /id="delme"/.test(read("public/teacher.html")) && /"\/me", "DELETE"/.test(read("public/js/teacher.js")),
+  "teachers can delete their own account from the teacher page");
+assert(words.includes("press Delete my account under your classes") && !/email us\.? to delete|To delete your teacher account and everything in it, email us/.test(words), "the page says how, not \"email us\"");
 
 // 5. class games: in memory only, cleared after 6 idle hours
 const srv = read("server.js");
@@ -77,6 +81,18 @@ for (const f of files) {
 }
 for (const h of named) assert(seen.has(h), `/privacy names ${h}, which no page uses any more`);
 for (const s of Privacy.SERVICES) assert(words.includes(s.name), `the page names ${s.name}`);
+// "the pages students use load nothing from Google or YouTube": each page and every script it loads
+const OUTSIDE = /fonts\.googleapis|fonts\.gstatic|accounts\.google|docs\.google|youtube-nocookie|youtube\.com\/embed|apis\.google/;
+for (const p of Privacy.STUDENT_PAGES) {
+  const h = fs.readFileSync(path.join(PUB, p + ".html"), "utf8");
+  assert(!OUTSIDE.test(h), `${p}.html loads nothing from Google or YouTube`);
+  for (const [, js] of h.matchAll(/<script src="\/js\/([\w-]+\.js)"/g)) assert(!OUTSIDE.test(fs.readFileSync(path.join(PUB, "js", js), "utf8")), `${js} (on ${p}) loads nothing from Google or YouTube`);
+  assert(h.includes('<link rel="stylesheet" href="/css/fonts.css">'), `${p}.html uses our own fonts`);
+}
+assert(words.includes("load nothing from Google or YouTube"), "the page says so");
+const fontCss = fs.readFileSync(path.join(PUB, "css/fonts.css"), "utf8");
+for (const [, f] of fontCss.matchAll(/url\(\/fonts\/([\w.-]+)\)/g)) assert(fs.existsSync(path.join(PUB, "fonts", f)), `fonts.css's ${f} is there`);
+for (const n of ["ChakraPetch", "BarlowSemiCondensed", "JetBrainsMono"]) assert(/SIL OPEN FONT LICENSE/i.test(fs.readFileSync(path.join(PUB, "fonts", `OFL-${n}.txt`), "utf8")), `${n}'s license travels with it`);
 const home = read("public/index.html");
 assert(/youtube-nocookie\.com\/embed/.test(home), "Episode 0 plays in the privacy-enhanced player");
 assert(/accounts\.google\.com\/gsi\/client/.test(read("public/js/teacher.js")) && !/accounts\.google\.com/.test(read("public/login.html") + read("public/js/login.js")), "Google sign-in is on the teacher page only");

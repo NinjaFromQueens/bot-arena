@@ -28,7 +28,9 @@ function bundle(page, links, data) {
   if (data) html = html.replace(/<script src="\/js\//, (m) => `<script>\n${Object.entries(data).map(([k, v]) => `window.${k} = ${JSON.stringify(v).replace(/<\/script/gi, "<\\/script")};`).join("\n")}\n</script>\n${m}`);
   // inline local scripts and the shared stylesheets
   html = html.replace(/<script src="\/js\/([\w-]+\.js)"><\/script>/g, (_m, f) => `<script>\n${read("js/" + f).replace(/<\/script/gi, "<\\/script")}\n</script>`);
-  html = html.replace(/<link rel="stylesheet" href="\/css\/([\w-]+\.css)">/g, (_m, f) => `<style>\n${read("css/" + f)}\n</style>`);
+  // fonts.css's files can't be inlined cheaply, so a copy fetches them from the live site (the server allows that) and falls back
+  // to the device's fonts when there's no internet, as it did when they came from Google Fonts
+  html = html.replace(/<link rel="stylesheet" href="\/css\/([\w-]+\.css)">/g, (_m, f) => `<style>\n${read("css/" + f).replace(/url\(\/fonts\//g, "url(https://circuitrebels.org/fonts/")}\n</style>`);
   html = html.replace(/(href|src)="\/img\/logo\.svg"/g, `$1="${logo}"`);
   // the crew's small portraits (the guides on the cards and bands) go in as pictures too, so the copies show them
   html = html.replace(/\/img\/home\/(crew-[a-z]+\.webp)/g, (_m, f) => "data:image/webp;base64," + fs.readFileSync(path.join(pub, "img/home", f)).toString("base64"));

@@ -52,6 +52,11 @@
   }
   $("devform").addEventListener("submit", async (e) => { e.preventDefault(); const r = await api("/dev", "POST", { name: $("devname").value }); if (!r.ok) return say(r.error); start(); });
   $("signout").onclick = async () => { await api("/logout", "POST"); location.hash = ""; location.reload(); };
+  twice($("delme"), "Click again to delete everything", async () => {
+    const r = await api("/me", "DELETE");
+    if (!r.ok) return say(r.error);
+    location.hash = ""; location.reload();
+  });
 
   // ---------------- classes ----------------
   const route = () => (location.hash.length > 1 ? openClass(location.hash.slice(1)) : listClasses());
