@@ -28,6 +28,14 @@
   .lt-hp i b { display: block; height: 100%; width: 100%; transition: width .25s; }
   .lt-hp.b i b { margin-left: auto; }
   .lt-stage.vs .lt-hp { display: none; }
+  /* KIT-0: the two master robot candidates at fight size, painted by mask (docs/bot-arena-design-plan.md section 5) */
+  #kit { display: none; }
+  .lt-stage.kit #kit { display: block; }
+  .lt-stage.kit #arena, .lt-stage.kit .lt-hp { display: none; }
+  .lt-stage.gray { filter: grayscale(1); }
+  .kitonly { display: none; }
+  body.kitmode .kitonly { display: inline-flex; }
+  body.kitmode .fightonly { display: none; }
 </style>
 </head>
 <body>
@@ -37,14 +45,21 @@
     <button type="button" id="lookA" aria-pressed="true" data-tip="A: the robots the way Bot Arena draws them today. Key: A.">A · Today</button>
     <button type="button" id="lookB" aria-pressed="false" data-tip="B: Volt piloting a battle chassis, drawn in the story's style. Key: B.">B · New</button>
   </div>
-  <button type="button" class="btn" id="fight" data-tip="Play a real fight between these two robots. Key: Space.">Fight!</button>
-  <button type="button" class="btn ghost" id="versus" data-tip="Show the versus card that will open each match. Key: V.">Versus card</button>
+  <div class="lt-pick" role="group" aria-label="Master robot">
+    <button type="button" id="kit1" aria-pressed="false" data-tip="Master robot 1, Chunky: a big Volt in a short, round tub with bold lines. Key: 1.">1 · Chunky</button>
+    <button type="button" id="kit2" aria-pressed="false" data-tip="Master robot 2, Workshop: a smaller Volt in a longer scrap-built hull with more detail. Key: 2.">2 · Workshop</button>
+  </div>
+  <button type="button" class="btn fightonly" id="fight" data-tip="Play a real fight between these two robots. Key: Space.">Fight!</button>
+  <button type="button" class="btn ghost fightonly" id="versus" data-tip="Show the versus card that will open each match. Key: V.">Versus card</button>
+  <button type="button" class="btn kitonly" id="paint" data-tip="Repaint both robots with the next pair of paints. The pink panels in the picture are where the paint goes. Key: P.">Next paint</button>
+  <button type="button" class="btn ghost kitonly" id="gray" aria-pressed="false" data-tip="Show the screen in gray, to check the robots still stand out from the arena without color. Key: G.">Grayscale</button>
   <button type="button" class="btn ghost" id="sound" data-tip="Turn sound effects on or off on this device.">Sound on</button>
 </header>
 <main>
   <div class="lt-stage" id="stage">
     <canvas id="arena" aria-label="Two robots in the Bot Arena."></canvas>
     <canvas id="vs" aria-label="The versus card: the two robots face each other before the match."></canvas>
+    <canvas id="kit" aria-label="Two copies of the chosen master robot facing each other in the arena, each in its own paint."></canvas>
     <div class="lt-hp a"><span id="na"></span><i><b id="hpa"></b></i></div>
     <div class="lt-hp b"><span id="nb"></span><i><b id="hpb"></b></i></div>
     <div class="lt-letter" id="letter">A</div>
@@ -67,6 +82,7 @@
   stage.setBots(A, B);
 
   function setLook(l) {
+    setKit(0);
     look = l; $("letter").textContent = l;
     $("lookA").setAttribute("aria-pressed", l === "A"); $("lookB").setAttribute("aria-pressed", l === "B");
     if (l === "A") { E.setArt(null); return; }
@@ -117,19 +133,113 @@
   }
   requestAnimationFrame(drawVs);
 
+  // KIT-0: a master robot candidate is one picture with its paint panels in flat magenta. Each panel pixel gets a paint
+  // level (shadow, base, light), and each paint has its own shade per level with the shadow's hue shifted, so yellow
+  // doesn't go olive (rule K12). Ink, steel, Volt and the scratches are never tinted.
+  const PAINT = [...COLORS, "#f4f1ea", "#2b2a30", "#a9a6b0", "#9be15d", "#2ec4b6", "#d4a017"]; // the Racer's paint list
+  const PAINT_NAMES = ["Orange", "Blue", "Green", "Purple", "Yellow", "Pink", "White", "Black", "Silver", "Lime", "Teal", "Gold"];
+  const PAIRS = [[1, 0], [4, 3], [2, 5], [7, 6], [10, 11], [8, 9]]; // left and right paints, every paint once
+  let kit = 0, pair = 0, gray = false;
+  const kits = {}, painted = {};
+  function hsl(hex) {
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0, s = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    return [h, s, l];
+  }
+  function rgb(h, s, l) {
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
+  }
+  function shades(hex) {
+    const [h, s, l] = hsl(hex), warm = h >= 20 && h <= 100;
+    const sh = (h + (warm ? -12 : 10) + 360) % 360;
+    return { base: rgb(h, s, l), shadow: rgb(sh, Math.min(1, s * 1.08), l * 0.7), light: rgb(h, s, l + (1 - l) * 0.38) };
+  }
+  function paintKit(n, p) {
+    const key = n + ":" + p;
+    if (painted[key]) return painted[key];
+    const k = kits[n], img = k && E.paint(k.file);
+    if (!img) return null;
+    const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height), px = d.data, P = shades(PAINT[p]);
+    for (let i = 0; i < px.length; i += 4) {
+      const r = px[i], gr = px[i + 1], b = px[i + 2], mx = Math.max(r, b), mn = Math.min(r, b);
+      if (px[i + 3] < 8 || mn - gr < 60 || Math.abs(r - b) > 0.35 * mx) continue;
+      const v = mx / 255, w = gr / 255;
+      const lv = w > 0.22 ? "light" : v > 0.82 ? "base" : "shadow", rel = lv === "shadow" ? Math.min(1.08, v / 0.69) : Math.min(1.05, v);
+      const q = P[lv], wm = lv === "light" ? 0 : w;
+      px[i] = q[0] * rel * (1 - wm) + 225 * wm; px[i + 1] = q[1] * rel * (1 - wm) + 225 * wm; px[i + 2] = q[2] * rel * (1 - wm) + 225 * wm;
+    }
+    g.putImageData(d, 0, 0);
+    return (painted[key] = c);
+  }
+  function setKit(n) {
+    kit = n; document.body.classList.toggle("kitmode", n > 0); $("stage").classList.toggle("kit", n > 0);
+    $("kit1").setAttribute("aria-pressed", n === 1); $("kit2").setAttribute("aria-pressed", n === 2);
+    if (!n) { $("stage").classList.remove("gray"); return; }
+    vs(false); $("letter").textContent = n;
+    $("lookA").setAttribute("aria-pressed", false); $("lookB").setAttribute("aria-pressed", false);
+    $("stage").classList.toggle("gray", gray);
+    if (!kits[n]) fetch("/assets/arena/master_" + n + ".json").then((r) => r.json()).then((m) => { kits[n] = m; E.paint(m.file); });
+  }
+  const kc = $("kit"), kctx = kc.getContext("2d");
+  function drawKit(now) {
+    requestAnimationFrame(drawKit);
+    if (!kit) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = kc.clientWidth * dpr, h = kc.clientHeight * dpr;
+    if (kc.width !== w || kc.height !== h) { kc.width = w; kc.height = h; }
+    const g = kctx, t = now / 1000;
+    g.clearRect(0, 0, w, h);
+    const bg = E.paint("/assets/scenes/arena.webp");
+    if (bg) { // as BattleStage.backdrop: the stage centre (66% down the picture) on the floor line, dimmed
+      const iw = bg.naturalWidth, ih = bg.naturalHeight, sc = Math.max(w / iw, h / ih), dw = iw * sc, dh = ih * sc;
+      g.drawImage(bg, (w - dw) / 2, Math.min(0, Math.max(h - dh, h * 0.66 - 0.66 * dh)), dw, dh);
+      const dim = g.createLinearGradient(0, 0, 0, h);
+      dim.addColorStop(0, "rgba(10,9,14,.62)"); dim.addColorStop(0.55, "rgba(10,9,14,.4)"); dim.addColorStop(1, "rgba(10,9,14,.5)");
+      g.fillStyle = dim; g.fillRect(0, 0, w, h);
+    } else { g.fillStyle = "#1b1a21"; g.fillRect(0, 0, w, h); }
+    const k = kits[kit], s = Math.min(w / 8.5, h / 3.3), gy = h * 0.82; // BattleStage.pos: the same size and floor
+    if (!k) return;
+    PAIRS[pair].forEach((p, side) => {
+      const c = paintKit(kit, p); if (!c) return;
+      const sc = (s * 2.2) / (k.ku * 100), dir = side === 0 ? 1 : -1, x = side === 0 ? w * 0.28 : w * 0.72;
+      const bob = RM ? 0 : Math.sin(t * 3 + side * 1.7) * s * 0.025, dw = k.w * sc, dh = k.h * sc;
+      g.save(); g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(x, gy + 2 * dpr, dw * 0.42, s * 0.12, 0, 0, 7); g.fill(); g.restore();
+      g.save(); g.translate(x, gy + bob); g.scale(dir, 1); g.drawImage(c, -dw / 2, -k.ground * sc, dw, dh); g.restore();
+      g.save(); g.font = `600 ${Math.round(h * 0.034)}px "Barlow Semi Condensed", sans-serif`; g.textAlign = "center";
+      g.fillStyle = PAINT[p]; g.fillRect(x - h * 0.075, gy + h * 0.06, h * 0.026, h * 0.026);
+      g.fillStyle = "#e9e6ee"; g.textAlign = "left"; g.fillText(PAINT_NAMES[p], x - h * 0.04, gy + h * 0.083); g.restore();
+    });
+  }
+  requestAnimationFrame(drawKit);
+  function nextPaint() { pair = (pair + 1) % PAIRS.length; }
+  function setGray(on) { gray = on; $("gray").setAttribute("aria-pressed", on); $("stage").classList.toggle("gray", on && kit > 0); }
+
   $("lookA").onclick = () => setLook("A");
   $("lookB").onclick = () => setLook("B");
+  $("kit1").onclick = () => setKit(1);
+  $("kit2").onclick = () => setKit(2);
+  $("paint").onclick = nextPaint;
+  $("gray").onclick = () => setGray(!gray);
   $("fight").onclick = fight;
   $("versus").onclick = () => vs(!vsOn);
   E.Sound.button($("sound"));
   document.addEventListener("keydown", (e) => {
     if (e.target.closest && e.target.closest("input, textarea, select")) return;
     const k = e.key.toLowerCase();
-    if (k === "a") setLook("A"); else if (k === "b") setLook("B"); else if (k === "v") vs(!vsOn);
+    if (k === "a") setLook("A"); else if (k === "b") setLook("B");
+    else if (k === "1" || k === "2") setKit(+k);
+    else if (kit && k === "p") nextPaint(); else if (kit && k === "g") setGray(!gray);
+    else if (kit) return;
+    else if (k === "v") vs(!vsOn);
     else if (k === " " && !$("fight").disabled) { e.preventDefault(); fight(); }
   });
   hp([100, 100]);
-  window.__look = { setLook, fight, vs, stage, get look() { return look; } }; // for the browser check
+  window.__look = { setLook, setKit, nextPaint, setGray, fight, vs, stage, paintKit, get look() { return look; }, get kit() { return kit; } }; // for the browser check
 })();
 </script>
 </body>

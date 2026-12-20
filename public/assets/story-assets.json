@@ -2138,6 +2138,38 @@
    "prompt": "Hand-drawn 2D animated adventure series look: clean confident ink outlines with varied line weight, flat cel shading with one soft shadow tone, anime-influenced western cartoon feel, kid-friendly, original design, no text, no logos. Drawn in the same ink and paint style as the reference robot part. A robot's spinning weapon: a round steel disc with three hooked teeth, seen flat face-on, on a small motor hub at its exact center, with a short bracket reaching out to the left where it bolts to a robot arm. Dark gunmetal and worn black rubber with brass bolts, scuffed and patched, hand-made in a kids' scrap workshop; no orange or teal paint, so it fits a robot of any color. One robot part alone, centered, transparent background.",
    "job": "e597a879-4d46-4df7-b0d9-08d0bd87eb26",
    "credits": 1.25
+  },
+  "arena_master_1": {
+   "file": "/assets/arena/master_1.webp",
+   "kind": "image",
+   "made": true,
+   "game": "arena",
+   "batch": "kit-0",
+   "aspect": "1:1",
+   "refs": [
+    "char_volt_sheet",
+    "arena_pilot_volt",
+    "3380e3d0-66aa-46d2-9f49-a492c43e61d2"
+   ],
+   "prompt": "Hand-drawn 2D animated adventure series look: clean confident ink outlines with varied line weight, flat cel shading with one soft shadow tone, anime-influenced western cartoon feel, kid-friendly, original design, no text, no logos. A small battle robot for a kids' robot-building game, one whole robot in one picture. The third reference image is only a layout guide: copy where each piece sits and how big it is, not its flat look, and draw none of its guide shapes as they are. Exact side view facing right, like a technical side drawing: wheels are perfect circles, one flat ground line, no top surfaces visible, you can't see into the seat. Volt, the egg-shaped scrap robot from the first two references, sits in the cockpit: only its head and shoulders show above a dark steel cockpit rim, its big round blue porthole eye at the front facing right, the antenna with a glowing blue bulb, orange and teal riveted patch panels and the X bandage patch; no arms, no mouth. The chassis: a short, wide, rounded tub with soft corners, like a bumper car, riding on a pair of rubber tank treads with round road wheels. A steel arm bolted to the front of the hull at a round shoulder joint holds a blocky battle hammer raised up, ready. A small boxy camera with an electric-blue lens sits on the front of the hull beside Volt, looking forward. The hull's paint panels are pure flat magenta (#FF00FF) with one darker magenta shadow tone, no texture, no gradient, no highlights: the upper band of the hull and its nose, about a third of the robot. Everything else is bare warm mid-gray steel, dark rubber and electric-blue glass, with dark ink lines; no other colors on the chassis. Leave room for later parts: a plain bolted strip along the lower side of the hull and on its nose where armor plates will go, and an empty bracket on the back of the hull for a battery pack; don't draw any plates or a battery. A round blank badge plate on the hull's side. Light from the upper left, one shadow tone on lower-right faces, no ground shadow. Few details, big plain areas, bold outlines that read from across a classroom. Hand-made in a kids' workshop, friendly and round; only the hammer has hard edges. One robot alone, centered, full body, transparent background.",
+   "job": "3dbdf404-a081-4622-8dca-f780b3a6bf82",
+   "credits": 2
+  },
+  "arena_master_2": {
+   "file": "/assets/arena/master_2.webp",
+   "kind": "image",
+   "made": true,
+   "game": "arena",
+   "batch": "kit-0",
+   "aspect": "1:1",
+   "refs": [
+    "char_volt_sheet",
+    "arena_pilot_volt",
+    "da2c86e6-0ee2-4f74-9d06-f638b779aacf"
+   ],
+   "prompt": "Hand-drawn 2D animated adventure series look: clean confident ink outlines with varied line weight, flat cel shading with one soft shadow tone, anime-influenced western cartoon feel, kid-friendly, original design, no text, no logos. A small battle robot for a kids' robot-building game, one whole robot in one picture. The third reference image is only a layout guide: copy where each piece sits and how big it is, not its flat look, and draw none of its guide shapes as they are. Exact side view facing right, like a technical side drawing: wheels are perfect circles, one flat ground line, no top surfaces visible, you can't see into the seat. Volt, the egg-shaped scrap robot from the first two references, sits in the cockpit: only its head and shoulders show above a dark steel cockpit rim, its big round blue porthole eye at the front facing right, the antenna with a glowing blue bulb, orange and teal riveted patch panels and the X bandage patch; no arms, no mouth. The chassis: a long, low hull with rounded ends, built from riveted scrap plates with a few welded patches, like a little tracked workshop tractor, riding on a pair of rubber tank treads with round road wheels. A steel arm bolted to the front of the hull at a round shoulder joint holds a blocky battle hammer raised up, ready. A small boxy camera with an electric-blue lens sits on the front of the hull beside Volt, looking forward. The hull's paint panels are pure flat magenta (#FF00FF) with one darker magenta shadow tone, no texture, no gradient, no highlights: the upper band of the hull and its nose, about a third of the robot. Everything else is bare warm mid-gray steel, dark rubber and electric-blue glass, with dark ink lines; no other colors on the chassis. Leave room for later parts: a plain bolted strip along the lower side of the hull and on its nose where armor plates will go, and an empty bracket on the back of the hull for a battery pack; don't draw any plates or a battery. A round blank badge plate on the hull's side. Light from the upper left, one shadow tone on lower-right faces, no ground shadow. More scrap detail at the joints, the bolts and the hammer, but still big plain areas on the panels; outlines a little thinner. Hand-made in a kids' workshop, friendly and round; only the hammer has hard edges. One robot alone, centered, full body, transparent background.",
+   "job": "c4b97ac0-f2b6-4a94-b6ae-cc51bf003b6c",
+   "credits": 2
   }
  }
 }
