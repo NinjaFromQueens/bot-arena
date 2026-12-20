@@ -12,33 +12,37 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  // The numbers the prototype settled on after the Dec 16 review (bestK7a). Claims they must keep: test/arena2.test.js.
+  // Tuned with test/tune2.js from the prototype's numbers (bestK7a), Dec 20; Treads' push set by hand so "ALWAYS push" on
+  // Treads stays under 60%. The claims they must keep are in test/arena2-meta.js; check with npm run balance2.
   const K = {
-    wheelsSpd: 5, wheelsPush: 1.5, wheelsDodge: 2.4, wheelsDef: 0.076,
-    treadsSpd: 0.76, treadsPush: 13.6, treadsDodge: 0.08, treadsDef: 0.173,
-    legsSpd: 4.1, legsPush: 2.8, legsDodge: 3.6, legsDef: 0.144,
-    wedgeSpd: 2.2, wedgePush: 8.7, wedgeDodge: 0.179, wedgeDef: 0, ramp: 0.48,
-    sixSpd: 4.1, sixPush: 6.1, sixDodge: 3, sixDef: 0.04,
-    invSpd: 2.7, invPush: 2.5, invDodge: 2.8, invDef: 0.04,
+    wheelsSpd: 5, wheelsPush: 1.5, wheelsDodge: 2.4, wheelsDef: 0.119,
+    treadsSpd: 0.76, treadsPush: 12, treadsDodge: 0.08, treadsDef: 0.173,
+    legsSpd: 4.1, legsPush: 2.8, legsDodge: 6.3, legsDef: 0.158,
+    wedgeSpd: 2.2, wedgePush: 8.2, wedgeDodge: 0.179, wedgeDef: 0, ramp: 0.48,
+    sixSpd: 4.1, sixPush: 6.1, sixDodge: 3, sixDef: 0.063,
+    invSpd: 2.7, invPush: 2.5, invDodge: 2.8, invDef: 0.15,
     camAim: 6.4, usAim: 3.4, usDodge: 4.6, touchAim: 3, touchDef: 0.1, lidarAim: 5.3, lidarTrack: 0.354, irAim: 4.5,
-    gripDmg: 13.9, gripAcc: 20.9, grab: 0.177,
-    hamDmg: 37, hamAcc: -21, windup: 2.2,
-    spinDmg: 40.9, spinAcc: 4.4,
-    flipDmg: 12.1, flipAcc: 4.4, flip: 0.787,
-    drillDmg: 20.2, drillAcc: 0.136, pierce: 0.6,
-    drumDmg: 38.6, drumAcc: 0.231, drumLow: 1.15,
-    plowDmg: 13.3, plowAcc: 15.3, plowPush: 3.4, ram: 1.8,
-    steel: 0.2, titanium: 0.138, plastic: 0.02, soak: 8.7,
-    batS: 11.7, batM: 20.2, batL: 28.6,
-    base: 55, aimK: 2.9, dodgeK: 0.912, aimFirst: 17.3, power: 14.8, powerAcc: 23.7, counter: 21.6, shield: 0.35, blind: 36.5,
-    pushNeed: 2.5, pushTwo: 6.7, pushShield: 0.8, pushHeavy: 4.1, pushUnder: 0.53, pushOver: 2.7, heldPush: 1.7, defPush: 0.95,
-    sideBase: 68.5, sideSpd: 0.512, sideDodge: 0.111, // sidestep: the chance to get out of the way
+    gripDmg: 12.4, gripAcc: 20.9, grab: 0.177,
+    hamDmg: 36.2, hamAcc: -21, windup: 2.2,
+    spinDmg: 36.8, spinAcc: 3.9,
+    flipDmg: 10.5, flipAcc: 4.4, flip: 0.787,
+    drillDmg: 16.4, drillAcc: 0.136, pierce: 0.6,
+    drumDmg: 29.6, drumAcc: 0.231, drumLow: 1.3,
+    plowDmg: 11.6, plowAcc: 15.3, plowPush: 3.4, ram: 1.8,
+    steel: 0.131, titanium: 0.08, plastic: 0.029, soak: 8.7,
+    batS: 15, batM: 19, batL: 29,
+    base: 44.2, aimK: 2.9, dodgeK: 0.95, aimFirst: 23, power: 16.5, powerAcc: 21.1, counter: 23.8, shield: 0.315, blind: 8.6,
+    pushNeed: 1.8, pushTwo: 4.7, pushShield: 0.8, pushHeavy: 4.1, pushUnder: 0.53, pushOver: 2.7, heldPush: 1.7, defPush: 0.95,
+    sideBase: 67.2, sideSpd: 0.512, sideDodge: 0.111, // sidestep: the chance to get out of the way
     again: 0.65, // guard break: the same stance twice in a row works this much as well
     brace: 1.6, // charge up with a tool that has no spin or wind-up: the next hit lands this much harder
-    pushAgain: 4.8, // a second push in a row: the enemy has dug in
-    iniDice: 3.1, hitMin: 10, hitMax: 95,
-    dmgVar: 0.4, crit: 0.1, critX: 2, pushDice: 6, edgeSave: 0.045,
-    shrinkAt: 8, turns: 12, scale: 1.4,
+    braceWh: 1, // and that brace costs this much, not a full charge-up
+    powerWh: 2.5, pushWh: 1.5, // what a power attack and a push cost (the other moves' costs are in COST)
+    pushAgain: 6.8, // a second push in a row: the enemy has dug in
+    iniDice: 3.1, hitMin: 10, hitMax: 68.4,
+    spin1: 0.11, spin2: 0.479, // a spinner at speed 1 and 2 hits this share of its full-speed hit
+    dmgVar: 0.396, crit: 0.097, critX: 2, pushDice: 6, edgeSave: 0.045,
+    shrinkAt: 8, turns: 12, scale: 1.5,
   };
 
   // front: how low the front is (0 = lowest). It decides who gets underneath for pushes and flips.
@@ -50,7 +54,7 @@
         { n: "Treads", d: "Strongest push, can't be grabbed", tip: "The strongest pusher and the toughest drive, and grippers can't grab it. It's the slowest, so it nearly always moves last.", wt: 34, spd: K.treadsSpd, push: K.treadsPush, def: K.treadsDef, dodge: K.treadsDodge, front: 2, heavy: true },
         { n: "Legs", d: "Best dodge", tip: "Dodges better than any other drive. Its tall front lets wedges and flippers get underneath.", wt: 26, spd: K.legsSpd, push: K.legsPush, def: K.legsDef, dodge: K.legsDodge, front: 3 },
         { n: "Wedge", d: "Lowest front, spinners glance off", tip: "The lowest front gets under everything, and flat spinners glance off it. Drums hit low fronts harder.", wt: 26, spd: K.wedgeSpd, push: K.wedgePush, def: K.wedgeDef, dodge: K.wedgeDodge, front: 0, ramp: K.ramp, slope: 35 },
-        { n: "Six-wheel", d: "Steady all-rounder", tip: "A low front, good speed and a fair push: no big strength and no big weakness.", wt: 28, spd: K.sixSpd, push: K.sixPush, def: K.sixDef, dodge: K.sixDodge, front: 1 },
+        { n: "Six-wheel", d: "Grips the floor", tip: "Six wheels grip the floor, so a push can never shove it two spots at once. A steady all-rounder with a low front.", wt: 28, spd: K.sixSpd, push: K.sixPush, def: K.sixDef, dodge: K.sixDodge, front: 1, grip: true },
         { n: "Invertible", d: "Drives upside down", tip: "Drives upside down, so a flip never costs it a turn. It's slow and a weak pusher.", wt: 24, spd: K.invSpd, push: K.invPush, def: K.invDef, dodge: K.invDodge, front: 1, invert: true },
       ],
       // What each sensor misses comes from the sensor lessons (sensors.js); test/arena2.test.js checks they agree.
@@ -64,14 +68,14 @@
       // The brain slot is the plan. A preset is a plan in the same rule words students use (see PLANS below).
       brain: [
         { n: "Bull", style: "Aggressive", d: "Rushes in and hits", tip: "Aggressive: it attacks every turn, and a power attack smashes a raised shield.", wt: 0 },
-        { n: "Turtle", style: "Defensive", d: "Shields, then hits back", tip: "Defensive: it raises its shield when the enemy charges up, and pushes when it's near a pit.", wt: 0 },
-        { n: "Owl", style: "Smart", d: "Gets ready, then strikes", tip: "Smart: it charges up from far away and aims first when the shot is hard, then strikes hard.", wt: 0 },
+        { n: "Turtle", style: "Defensive", d: "Shields, then hits back", tip: "Defensive: it raises its shield when the enemy is ready to strike, then hits back. Near a pit, it pushes. With room for 3 rules, it also charges up while the enemy is out of reach.", wt: 0 },
+        { n: "Owl", style: "Smart", d: "Gets ready, then strikes", tip: "Smart: it charges up from far away, then strikes hard once it's ready. With room for 3 rules, it also aims first when the shot is hard.", wt: 0 },
         { n: "Custom", style: "Your own", d: "Follows your rules", tip: "Does what your if-then rules say, checked top to bottom every turn.", wt: 0, custom: true },
-        { n: "Fox", style: "Passive", d: "Dodges, sets a trap", tip: "Passive, with a trap: it sidesteps charges and pushes, so a pusher can lunge past it into the pit.", wt: 0 },
+        { n: "Fox", style: "Passive", d: "Dodges, sets a trap", tip: "Passive, with a trap: it sidesteps big hits and pushes, so a pusher can lunge past it into the pit.", wt: 0 },
         { n: "Octopus", style: "Control", d: "Pushes toward the pit", tip: "Control: it pushes the enemy toward the pit.", wt: 0 },
       ],
       tool: [
-        { n: "Gripper", d: "Accurate, grabs", tip: "Rarely misses, and a grab makes the enemy lose its next move. It can't grab treads.", wt: 10, dmg: K.gripDmg, acc: K.gripAcc, grab: K.grab },
+        { n: "Gripper", d: "Accurate, grabs", tip: "The most accurate tool, and a grab makes the enemy lose its next move. It can't grab treads.", wt: 10, dmg: K.gripDmg, acc: K.gripAcc, grab: K.grab },
         { n: "Hammer", d: "Huge hits, often misses", tip: "Misses a lot, but Charge up raises it for a hit more than twice as hard.", wt: 24, dmg: K.hamDmg, acc: K.hamAcc, windup: K.windup },
         { n: "Spinner", d: "Spins up, hits harder", tip: "Spins faster every turn, and the faster it spins the harder it hits. A hit, a miss or a push slows it down.", wt: 20, dmg: K.spinDmg, acc: K.spinAcc, spin: true, flat: true },
         { n: "Flipper", d: "Flips, costs a turn", tip: "Three shots of air: a flip throws the enemy back a spot and costs it a turn. It can't get under a lower front.", wt: 14, dmg: K.flipDmg, acc: K.flipAcc, flip: K.flip, gas: 3 },
@@ -102,10 +106,17 @@
 
   const MAXW = 75;
   const SLOTS = ["body", "sensor", "brain", "tool", "armor", "battery"];
-  const SPIN = [0, 0.11, 0.44, 1]; // a spinner's energy grows with its speed squared
+  const SPIN = (s) => [0, K.spin1, K.spin2, 1][s]; // how hard a spinner hits at each speed (its energy grows with speed squared)
   // Battery: every move but aim first costs watt-hours, like the Power Lab's (E4, M12)
-  const COST = { attack: 1, power: 2, aim: 0, shield: 1, close: 1, back: 1, charge: 2, push: 2, side: 1, counter: 1 };
+  const COST = { attack: 1, aim: 0, shield: 1, close: 1, back: 1, charge: 2, side: 1, counter: 1 }; // a power attack and a push cost K.powerWh and K.pushWh
   const SPIN_WH = 0.5; // a spinner spends this every turn it spins up
+  // What a move costs this robot: bracing a tool with no spin or wind-up is cheaper than a full charge-up
+  function costOf(k, tool) {
+    if (k === "charge" && tool && !tool.spin && !tool.windup) return K.braceWh;
+    if (k === "power") return K.powerWh;
+    if (k === "push") return K.pushWh;
+    return COST[k];
+  }
 
   // One rule language: IF something is true, DO a move; the first true rule wins; otherwise attack.
   // Positions 0-4 of IF and 0-3 of DO are Classic's words, so Classic codes keep their meaning.
@@ -118,9 +129,9 @@
     { n: "the enemy's shield is up" },
     { n: "the enemy is out of reach" },
     { n: "battery below half", v: ["mine", "the enemy's"], say: ["my battery is below half", "the enemy's battery is below half"] },
-    { n: "charged up", v: ["me", "the enemy"], say: ["I'm charged up", "the enemy is charged up"] },
+    { n: "ready to strike", v: ["me", "the enemy"], say: ["I'm ready to strike", "the enemy is ready to strike"] }, // aimed or charged up
     { n: "near a pit", v: ["me", "the enemy"], say: ["I'm near a pit", "the enemy is near a pit"] },
-    { n: "the enemy's last move was", v: ["an attack", "a shield", "a push", "a charge-up", "a sidestep"] },
+    { n: "the enemy's last move was", v: ["an attack", "a shield", "a push", "getting ready", "a sidestep"] }, // getting ready: aim first or charge up
   ];
   const DO = ["attack", "power attack", "aim first", "shield", "close in", "back off", "charge up", "push", "sidestep"];
   const MOVES = ["attack", "power", "aim", "shield", "close", "back", "charge", "push", "side"]; // DO's keys, same order
@@ -130,11 +141,11 @@
   // Each preset in versions that fit a cap: the longest version that fits is used. "Otherwise: attack" is never a rule.
   const PLANS = [
     { 2: [R(4, 0, 1)] }, // Bull: IF the enemy's shield is up -> power attack
-    { 2: [R(7, 1, 3), R(8, 0, 7)] }, // Turtle: IF the enemy is charged up -> shield; IF I'm near a pit -> push
-    { 2: [R(5, 0, 6), R(7, 0, 1)], 3: [R(5, 0, 6), R(3, 0, 2), R(7, 0, 1)] }, // Owl
+    { 2: [R(7, 1, 3), R(8, 0, 7)], 3: [R(7, 1, 3), R(8, 0, 7), R(5, 0, 6)] }, // Turtle: IF the enemy is ready to strike -> shield; IF I'm near a pit -> push; IF the enemy is out of reach -> charge up
+    { 2: [R(5, 0, 6), R(7, 0, 1)], 3: [R(5, 0, 6), R(7, 0, 1), R(3, 2, 2)] }, // Owl: strike when ready before aiming, and aim only when the shot is hard (below 40%), or it aims forever
     null, // Custom: the robot's own rules
     { 2: [R(7, 1, 8), R(8, 0, 8)], 3: [R(7, 1, 8), R(9, 2, 8), R(8, 0, 8)], 5: [R(7, 1, 8), R(9, 2, 8), R(8, 0, 8), R(6, 1, 1)] }, // Fox
-    { 2: [R(8, 1, 7), R(7, 1, 7)] }, // Octopus: IF the enemy is near a pit -> push; IF the enemy is charged up -> push
+    { 2: [R(8, 1, 7), R(7, 1, 7)] }, // Octopus: IF the enemy is near a pit -> push; IF the enemy is ready to strike -> push
   ];
   function presetRules(brain, cap = 5) {
     const p = PLANS[brain];
@@ -202,7 +213,7 @@
     const bots = [A, B];
     const P = bots.map((b) => ({ body: PARTS.body[b.body], sensor: PARTS.sensor[b.sensor], tool: PARTS.tool[b.tool], armor: PARTS.armor[b.armor], bat: PARTS.battery[b.battery], wt: weight(b), rules: rulesOf(b, cap) }));
     const S = bots.map((b, i) => ({
-      pos: i === 0 ? 3 : 5, hp: 100, wh: P[i].bat.wh, spin: P[i].tool.spin ? 1 : 0, raised: false, aimed: false,
+      pos: i === 0 ? 3 : 5, hp: 100, wh: P[i].bat.wh, spin: P[i].tool.spin ? 1 : 0, raised: false, aimed: false, revved: false,
       shield: false, side: false, sideOk: 0, shieldX: 1, counter: false, prev: "", held: false, flipped: false, saved: false, last: -1,
       gas: P[i].tool.gas || 0, soak: P[i].armor.soak || 0, see: true, fired: -1, pushedLast: false, stats: { dmg: 0, attacks: 0, control: 0 },
     }));
@@ -212,7 +223,7 @@
     const dirTo = (i) => Math.sign(S[1 - i].pos - S[i].pos);
     const sag = (i) => (S[i].wh <= 0 ? 2 : S[i].wh < P[i].bat.wh * 0.25 ? 1 : 0);
     const speed = (i) => P[i].body.spd - sag(i) * 2;
-    const charged = (i) => (P[i].tool.spin && S[i].spin >= 3) || S[i].raised || S[i].aimed;
+    const charged = (i) => S[i].raised || S[i].aimed || S[i].revved; // ready to strike: aimed or charged up (a spinner just spun up). A spinner merely at full speed doesn't count, or a defender reacting to it never stops sidestepping or shielding
     const nearPit = (i) => S[i].pos <= lo || S[i].pos >= hi;
     const r1 = (x) => Math.round(x * 10) / 10;
     const snap = () => ({ pos: [S[0].pos, S[1].pos], hp: [Math.max(0, S[0].hp), Math.max(0, S[1].hp)], wh: [r1(Math.max(0, S[0].wh)), r1(Math.max(0, S[1].wh))] });
@@ -226,7 +237,7 @@
       if (S[i].aimed) c += K.aimFirst;
       return clamp(c, K.hitMin, K.hitMax);
     }
-    const spend = (i, k) => { S[i].wh = Math.max(0, S[i].wh - COST[k]); };
+    const spend = (i, k) => { S[i].wh = Math.max(0, S[i].wh - costOf(k, P[i].tool)); };
     function move(i, toward, steps) {
       const d = toward ? dirTo(i) : -dirTo(i);
       for (let k = 0; k < steps; k++) {
@@ -257,7 +268,7 @@
       cur.chance = Math.round(clamp(c, 5, K.hitMax));
       S[i].stats.attacks++;
       const wasRaised = S[i].raised;
-      S[i].aimed = false; S[i].raised = false;
+      S[i].aimed = false; S[i].raised = false; S[i].revved = false;
       if (S[o].side && rnd() < S[o].sideOk) {
         S[o].stats.control++; cur.dodged = true;
         if (T.spin) S[i].spin = Math.max(1, S[i].spin - 1);
@@ -272,7 +283,7 @@
       let d = T.dmg * K.scale * (1 - K.dmgVar / 2 + rnd() * K.dmgVar);
       const crit = rnd() < K.crit;
       if (crit) d *= K.critX;
-      if (T.spin) { d *= SPIN[S[i].spin]; cur.spin = S[i].spin; }
+      if (T.spin) { d *= SPIN(S[i].spin); cur.spin = S[i].spin; }
       if (wasRaised) { d *= T.windup || K.brace; cur.charged = true; }
       if (power) d += K.power;
       if (counter) d += K.counter;
@@ -299,7 +310,7 @@
         S[i].gas--; cur.gas = S[i].gas;
         if (op.body.front >= me.body.front && !blocked && rnd() < T.flip) {
           if (!op.body.invert) S[o].flipped = true; else cur.lands = true;
-          if (op.tool.spin) S[o].spin = 0;
+          if (op.tool.spin) { S[o].spin = 0; S[o].revved = false; }
           S[i].stats.control += 2;
           cur.flip = true;
           if (shove(i, 1)) return;
@@ -330,8 +341,9 @@
       if (S[o].held) p += K.heldPush;
       if (p <= q) { cur.fail = true; return; }
       S[i].stats.control += 1;
-      if (op.tool.spin) S[o].spin = Math.max(0, S[o].spin - 1);
+      if (op.tool.spin) { S[o].spin = Math.max(0, S[o].spin - 1); S[o].revved = false; }
       cur.pushed = p - q >= K.pushTwo ? 2 : 1;
+      if (cur.pushed === 2 && op.body.grip) { cur.pushed = 1; cur.grip = true; } // six wheels grip the floor
       shove(i, cur.pushed);
     }
     function state(i) {
@@ -379,9 +391,9 @@
       // already aimed or charged: the robot swings instead of waiting again
       if ((a === "aim" && S[i].aimed) || (a === "charge" && (S[i].raised || (P[i].tool.spin && S[i].spin >= 3)))) { a = dist() > 1 ? "close" : "attack"; cur.why = "ready"; }
       // an aim or a wind-up lasts one turn: anything but a swing loses it
-      if (a !== "attack" && a !== "power" && a !== "counter" && a !== "aim" && a !== "charge") { S[i].aimed = false; S[i].raised = false; }
+      if (a !== "attack" && a !== "power" && a !== "counter" && a !== "aim" && a !== "charge") { S[i].aimed = false; S[i].raised = false; S[i].revved = false; }
       if (a === "charge") S[i].aimed = false;
-      if (a === "aim") S[i].raised = false;
+      if (a === "aim") { S[i].raised = false; S[i].revved = false; }
       cur.move = a;
       spend(i, a);
       S[i].last = LASTKIND[a] != null ? LASTKIND[a] : -1;
@@ -398,7 +410,7 @@
         if (prev === "side") cur.again = true;
       }
       else if (a === "aim") { stanceUsed(o); S[i].aimed = true; }
-      else if (a === "charge") { stanceUsed(o); if (P[i].tool.spin) { S[i].spin = Math.min(3, S[i].spin + 1); cur.spin = S[i].spin; } else S[i].raised = true; }
+      else if (a === "charge") { stanceUsed(o); if (P[i].tool.spin) { S[i].spin = Math.min(3, S[i].spin + 1); cur.spin = S[i].spin; S[i].revved = true; } else S[i].raised = true; }
       else if (a === "attack" || a === "power") hit(i, a === "power", false);
       else if (a === "counter") { S[i].counter = false; hit(i, false, true); }
       else if (a === "push") push(i);
@@ -440,5 +452,5 @@
     return { ...result, turns: played, half, hp: [Math.max(0, S[0].hp), Math.max(0, S[1].hp)], wh: [r1(Math.max(0, S[0].wh)), r1(Math.max(0, S[1].wh))], events: ev };
   }
 
-  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, COST, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, rng, simulate };
+  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, costOf, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, rng, simulate };
 });
