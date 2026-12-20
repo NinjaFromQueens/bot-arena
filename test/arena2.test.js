@@ -1,0 +1,144 @@
+// New rules (BAT-1, docs/bot-arena-battle-plan.md section 12): the engine's data, determinism, what every fight's
+// events promise the board, the sensor rules against the sensor lessons, and that Classic doesn't change.
+// Balance, claims, the pit stop and the arenas' effects are in the balance checks (BAT-1's second session).
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const A = require("../public/js/arena2.js");
+const E = require("../public/js/engine.js");
+const Sensors = require("../public/js/sensors.js");
+
+// ---- the data ----
+const COUNTS = { body: 6, sensor: 5, brain: 6, tool: 7, armor: 4, battery: 3 };
+for (const s of A.SLOTS) {
+  assert.strictEqual(A.PARTS[s].length, COUNTS[s], `${s}: ${A.PARTS[s].length} parts, the plan has ${COUNTS[s]}`);
+  for (const p of A.PARTS[s]) {
+    assert(p.n && p.d && p.tip, `${s} ${p.n}: every part needs a name, a short line and a tip`);
+    assert(Number.isFinite(p.wt) && p.wt >= 0, `${p.n}: weight`);
+    assert(!/\bkill|fire\b/i.test(p.tip + p.d), `${p.n}: keep the words kid-safe`);
+  }
+}
+// Classic's parts keep their places, so a Classic code means the same parts in New rules
+for (const s of ["body", "sensor", "tool"]) E.PARTS[s].forEach((p, i) => assert.strictEqual(A.PARTS[s][i].n, p.n, `${s} ${i}: ${A.PARTS[s][i].n} must stay where Classic's ${p.n} is`));
+["Bull", "Turtle", "Owl", "Custom", "Fox", "Octopus"].forEach((n, i) => assert.strictEqual(A.PARTS.brain[i].n, n, `plan ${i} must be ${n}`));
+assert(A.PARTS.brain[3].custom, "plan 3 stays Custom, as in Classic");
+// the counts the plan states
+let sets = 0;
+for (let body = 0; body < 6; body++) for (let sensor = 0; sensor < 5; sensor++) for (let tool = 0; tool < 7; tool++) for (let armor = 0; armor < 4; armor++) for (let battery = 0; battery < 3; battery++)
+  if (A.legal({ body, sensor, brain: 0, tool, armor, battery })) sets++;
+assert.strictEqual(sets, 2371, `legal part sets at 75 kg: ${sets}; the plan says 2,371`);
+const cards = A.IF.reduce((n, c) => n + (c.v ? c.v.length : 1), 0) * A.DO.length;
+assert.strictEqual(cards, 207, `rule cards: ${cards}; the plan says 207`);
+assert.strictEqual(A.MOVES.length, A.DO.length, "a key for every move");
+// Classic's words keep their positions in New rules
+E.RULES.IF.forEach((c, i) => assert.strictEqual(A.IF[i].n, c.n, `IF ${i} must stay "${c.n}"`));
+E.RULES.DO.forEach((d, i) => assert.strictEqual(A.DO[i], d, `DO ${i} must stay "${d}"`));
+// every rule card reads as a sentence
+for (let c = 0; c < A.IF.length; c++) for (let v = 0; v < (A.IF[c].v ? A.IF[c].v.length : 1); v++) for (let a = 0; a < A.DO.length; a++) {
+  const t = A.ruleText({ c, v, a });
+  assert(/^(IF .+ → |ALWAYS )/.test(t) && t.endsWith(A.DO[a]) && !/undefined/.test(t), `rule text: ${t}`);
+}
+
+// ---- the presets ----
+const valid = (r) => Number.isInteger(r.c) && A.IF[r.c] && Number.isInteger(r.v) && r.v >= 0 && r.v < (A.IF[r.c].v ? A.IF[r.c].v.length : 1) && Number.isInteger(r.a) && r.a >= 0 && r.a < A.DO.length;
+A.PLANS.forEach((p, b) => {
+  if (!p) return assert(A.PARTS.brain[b].custom, "only Custom has no preset");
+  for (const [k, rules] of Object.entries(p)) {
+    assert(rules.length <= +k, `${A.PARTS.brain[b].n}'s ${k}-rule version has ${rules.length} rules`);
+    for (const r of rules) assert(valid(r), `${A.PARTS.brain[b].n}: a rule outside the vocabulary`);
+    assert(!(rules[rules.length - 1].c === 0 && rules[rules.length - 1].a === 0), `${A.PARTS.brain[b].n}: "Otherwise: attack" is shown by the editor, never a rule`);
+  }
+  for (const cap of A.CAPS) assert(A.presetRules(b, cap).length <= cap, `${A.PARTS.brain[b].n} at a ${cap}-rule cap`);
+});
+
+// ---- the sensor rules agree with the sensor lessons (sensors.js) ----
+// Spots are half a meter apart. Two limits of a 7-spot floor, named in the plan: next to each other counts as
+// touching, and a wedge's slope only hides it from ultrasonic at range (up close the rest of the robot echoes).
+const SLOPE = A.PARTS.body.find((b) => b.slope).slope;
+assert(SLOPE > Sensors.SENSORS.ultrasonic.cone, "the wedge's front must slope past the ultrasonic cone to hide from it");
+const KEY = { Camera: "camera", Ultrasonic: "ultrasonic", Touch: "touch", Lidar: "lidar", Infrared: "infrared" };
+for (const ar of A.ARENAS) for (const sensor of A.PARTS.sensor) for (const enemy of A.PARTS.body) for (let d = 1; d <= 6; d++) {
+  const k = KEY[sensor.n], m = d * A.SPOT;
+  const surface = k === "ultrasonic" && ar.foam ? "soft" : k === "infrared" && ar.black ? "black" : "wall";
+  const tilt = k === "ultrasonic" && enemy.slope && d > 1 ? enemy.slope : 0;
+  const want = Sensors.read(k, surface, k === "touch" && d === 1 ? 0 : m, tilt, { light: !ar.dark }).ok;
+  assert.strictEqual(A.canSee(sensor, enemy, d, ar), want, `${sensor.n} vs ${enemy.n} ${d} spots away in ${ar.n}: the sensor lesson says ${want ? "it sees" : "it can't"}`);
+}
+// each arena blinds exactly the sensor it names, at every distance
+const blinds = { normal: [], dark: ["Camera"], foam: ["Ultrasonic"], black: ["Infrared"] };
+for (const ar of A.ARENAS) for (const sensor of A.PARTS.sensor) {
+  const normal = A.ARENAS[0], wheels = A.PARTS.body[0];
+  const lost = [1, 2, 3, 4, 5, 6].some((d) => A.canSee(sensor, wheels, d, normal) && !A.canSee(sensor, wheels, d, ar));
+  assert.strictEqual(lost, blinds[ar.id].includes(sensor.n), `${ar.n} should ${blinds[ar.id].includes(sensor.n) ? "" : "not "}blind the ${sensor.n}`);
+}
+
+// ---- fights ----
+const r = A.rng(31);
+const pick = (n) => Math.floor(r() * n);
+function robot() {
+  for (;;) {
+    const b = { body: pick(6), sensor: pick(5), brain: pick(6), tool: pick(7), armor: pick(4), battery: pick(3) };
+    if (!A.legal(b)) continue;
+    if (A.PARTS.brain[b.brain].custom) b.rules = Array.from({ length: pick(6) }, () => { const c = pick(A.IF.length); return { c, v: A.IF[c].v ? pick(A.IF[c].v.length) : 0, a: pick(A.DO.length) }; });
+    return b;
+  }
+}
+const MOVE = new Set([...A.MOVES, "counter", "right", "held"]);
+const tally = { ko: 0, pit: 0, judges: 0 };
+let differ = 0;
+for (let f = 0; f < 3000; f++) {
+  const a = robot(), b = robot(), arena = A.ARENAS[f % 4].id, cap = A.CAPS[f % 4], seed = 5000 + f;
+  const x = A.simulate(a, b, seed, { arena, cap });
+  // determinism: the same seed gives the same fight, event for event
+  assert.strictEqual(JSON.stringify(A.simulate(a, b, seed, { arena, cap })), JSON.stringify(x), `fight ${f}: the same seed must give the same fight`);
+  if (JSON.stringify(A.simulate(a, b, seed + 1, { arena, cap }).events) !== JSON.stringify(x.events)) differ++;
+  assert(x.winner === 0 || x.winner === 1, "a winner");
+  assert(x.how in tally, `how: ${x.how}`);
+  tally[x.how]++;
+  assert(x.turns >= 1 && x.turns <= A.K.turns, `turns: ${x.turns}`);
+  const loser = 1 - x.winner, last = x.events[x.events.length - 1];
+  assert(last.k === "end" && last.winner === x.winner && last.how === x.how, "the last event is the end");
+  if (x.how === "ko") assert(x.hp[loser] === 0 && x.hp[x.winner] > 0, "a knockout leaves the loser at 0 health");
+  if (x.how === "pit") assert(x.events.some((e) => e.k === "pit" && e.i === loser && e.by === x.winner), "a pit win has the loser's fall");
+  if (x.how === "judges") assert(x.turns === A.K.turns && x.hp[0] > 0 && x.hp[1] > 0 && x.pts && x.card, "the judges decide only after every turn, with a card");
+  let lastTurn = -1;
+  for (const e of x.events) {
+    assert(e.t >= lastTurn && e.t < A.K.turns, "events in turn order");
+    lastTurn = e.t;
+    if (e.k === "turn") {
+      assert(e.pos[0] !== e.pos[1], "two robots never share a spot");
+      for (const p of e.pos) assert(p >= e.floor[0] && p <= e.floor[1], "robots start a turn on the floor");
+      for (const w of e.wh) assert(w >= 0, "battery never below empty");
+    }
+    if (e.k === "think") assert(MOVE.has(e.move) && (e.rule === -1 || e.rule === "counter" || Number.isInteger(e.rule)), `think: ${e.move} ${e.rule}`);
+    if (e.k === "act") {
+      assert(MOVE.has(e.move) && MOVE.has(e.want), `act: ${e.want} -> ${e.move}`);
+      assert(e.pos && e.hp && e.wh, "every act carries where things stand after it");
+      if (e.hit) assert(Number.isInteger(e.dmg) && e.dmg >= 1, "a hit does at least 1 damage");
+    }
+  }
+}
+assert(differ > 2700, `a different seed should usually give a different fight (${differ} of 3000)`);
+for (const k in tally) assert(tally[k] > 0, `some fights should end by ${k}`);
+// only the seeded dice: Math.random never appears in the engine
+assert(!/Math\.random/.test(fs.readFileSync(path.join(__dirname, "../public/js/arena2.js"), "utf8")), "arena2.js must only use the seeded dice");
+// setK changes the numbers everywhere PARTS is used, and puts them back
+const held = A.PARTS.body;
+A.setK({ wheelsSpd: 9 });
+assert(held === A.PARTS.body && A.PARTS.body[0].spd === 9, "setK rebuilds PARTS in place");
+A.setK({ wheelsSpd: 5 });
+
+// ---- Classic doesn't change (plan section 13): 400 Classic fights, fingerprinted ----
+const h = crypto.createHash("sha256"), rc = E.rng(77), pc = (n) => Math.floor(rc() * n);
+for (let n = 0; n < 400;) {
+  const mk = () => E.sanitizeBot({ name: "B", body: pc(4), sensor: pc(4), brain: pc(4), tool: pc(5), color: 0 });
+  const a = mk(), b = mk();
+  if (!a || !b) continue;
+  const s = E.simulate(a, b, 1000 + n);
+  h.update(JSON.stringify([s.winner, s.events]));
+  n++;
+}
+assert.strictEqual(h.digest("hex"), "339acd808db33065a9b6ee4799ef143adc58f4661bd94d66809a1f986cbf05ce", "Classic fights changed. New rules live in arena2.js; Classic's Engine.simulate stays exactly as it is (if a Classic change was meant, update this fingerprint and run npm run balance)");
+
+console.log(`New rules tests passed (3,000 fights: KO ${tally.ko}, pit ${tally.pit}, judges ${tally.judges})`);

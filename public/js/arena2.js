@@ -1,0 +1,444 @@
+/*
+ * Bot Arena's New rules (BAT-1, docs/bot-arena-battle-plan.md), shared by the server and the browser
+ * like engine.js. Classic (Engine.simulate) doesn't change: a room picks one or the other.
+ * - A floor of seven spots with a pit past each end; nine moves; battery in Wh; what a robot's sensor
+ *   can see decides what its rules know; knockout, pit or the judges after 12 turns.
+ * - Every number lives in K, and PARTS reads them, so a tuner changes K with setK.
+ * - simulate(a, b, seed, opts) only uses the seeded dice: the server decides and the board replays.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.Arena2 = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  // The numbers the prototype settled on after the Dec 16 review (bestK7a). Claims they must keep: test/arena2.test.js.
+  const K = {
+    wheelsSpd: 5, wheelsPush: 1.5, wheelsDodge: 2.4, wheelsDef: 0.076,
+    treadsSpd: 0.76, treadsPush: 13.6, treadsDodge: 0.08, treadsDef: 0.173,
+    legsSpd: 4.1, legsPush: 2.8, legsDodge: 3.6, legsDef: 0.144,
+    wedgeSpd: 2.2, wedgePush: 8.7, wedgeDodge: 0.179, wedgeDef: 0, ramp: 0.48,
+    sixSpd: 4.1, sixPush: 6.1, sixDodge: 3, sixDef: 0.04,
+    invSpd: 2.7, invPush: 2.5, invDodge: 2.8, invDef: 0.04,
+    camAim: 6.4, usAim: 3.4, usDodge: 4.6, touchAim: 3, touchDef: 0.1, lidarAim: 5.3, lidarTrack: 0.354, irAim: 4.5,
+    gripDmg: 13.9, gripAcc: 20.9, grab: 0.177,
+    hamDmg: 37, hamAcc: -21, windup: 2.2,
+    spinDmg: 40.9, spinAcc: 4.4,
+    flipDmg: 12.1, flipAcc: 4.4, flip: 0.787,
+    drillDmg: 20.2, drillAcc: 0.136, pierce: 0.6,
+    drumDmg: 38.6, drumAcc: 0.231, drumLow: 1.15,
+    plowDmg: 13.3, plowAcc: 15.3, plowPush: 3.4, ram: 1.8,
+    steel: 0.2, titanium: 0.138, plastic: 0.02, soak: 8.7,
+    batS: 11.7, batM: 20.2, batL: 28.6,
+    base: 55, aimK: 2.9, dodgeK: 0.912, aimFirst: 17.3, power: 14.8, powerAcc: 23.7, counter: 21.6, shield: 0.35, blind: 36.5,
+    pushNeed: 2.5, pushTwo: 6.7, pushShield: 0.8, pushHeavy: 4.1, pushUnder: 0.53, pushOver: 2.7, heldPush: 1.7, defPush: 0.95,
+    sideBase: 68.5, sideSpd: 0.512, sideDodge: 0.111, // sidestep: the chance to get out of the way
+    again: 0.65, // guard break: the same stance twice in a row works this much as well
+    brace: 1.6, // charge up with a tool that has no spin or wind-up: the next hit lands this much harder
+    pushAgain: 4.8, // a second push in a row: the enemy has dug in
+    iniDice: 3.1, hitMin: 10, hitMax: 95,
+    dmgVar: 0.4, crit: 0.1, critX: 2, pushDice: 6, edgeSave: 0.045,
+    shrinkAt: 8, turns: 12, scale: 1.4,
+  };
+
+  // front: how low the front is (0 = lowest). It decides who gets underneath for pushes and flips.
+  // Positions never change (codes store them): new parts go at the END of their slot.
+  function build() {
+    return {
+      body: [
+        { n: "Wheels", d: "Fastest", tip: "The fastest drive: it usually moves first and can close in two spots at once. It's light, so pushers shove it around.", wt: 20, spd: K.wheelsSpd, push: K.wheelsPush, def: K.wheelsDef, dodge: K.wheelsDodge, front: 2 },
+        { n: "Treads", d: "Strongest push, can't be grabbed", tip: "The strongest pusher and the toughest drive, and grippers can't grab it. It's the slowest, so it nearly always moves last.", wt: 34, spd: K.treadsSpd, push: K.treadsPush, def: K.treadsDef, dodge: K.treadsDodge, front: 2, heavy: true },
+        { n: "Legs", d: "Best dodge", tip: "Dodges better than any other drive. Its tall front lets wedges and flippers get underneath.", wt: 26, spd: K.legsSpd, push: K.legsPush, def: K.legsDef, dodge: K.legsDodge, front: 3 },
+        { n: "Wedge", d: "Lowest front, spinners glance off", tip: "The lowest front gets under everything, and flat spinners glance off it. Drums hit low fronts harder.", wt: 26, spd: K.wedgeSpd, push: K.wedgePush, def: K.wedgeDef, dodge: K.wedgeDodge, front: 0, ramp: K.ramp, slope: 35 },
+        { n: "Six-wheel", d: "Steady all-rounder", tip: "A low front, good speed and a fair push: no big strength and no big weakness.", wt: 28, spd: K.sixSpd, push: K.sixPush, def: K.sixDef, dodge: K.sixDodge, front: 1 },
+        { n: "Invertible", d: "Drives upside down", tip: "Drives upside down, so a flip never costs it a turn. It's slow and a weak pusher.", wt: 24, spd: K.invSpd, push: K.invPush, def: K.invDef, dodge: K.invDodge, front: 1, invert: true },
+      ],
+      // What each sensor misses comes from the sensor lessons (sensors.js); test/arena2.test.js checks they agree.
+      sensor: [
+        { n: "Camera", d: "Best aim, needs light", tip: "Aims best, but it needs light: in Lights out it can't see.", wt: 8, aim: K.camAim, needLight: true },
+        { n: "Ultrasonic", d: "Hears it coming, dodges", tip: "Hears the enemy coming, so it dodges better. Soft foam soaks up its sound, and a wedge's sloped front hides from it at range.", wt: 5, aim: K.usAim, dodge: K.usDodge, tilt: true },
+        { n: "Touch", d: "Light, a little armor", tip: "Light, and its bumper adds a little armor, but it only feels the enemy when they touch.", wt: 2, aim: K.touchAim, def: K.touchDef, contact: true },
+        { n: "Lidar", d: "Tracks dodgers", tip: "Tracks dodgers: part of their dodge doesn't work against it. The heaviest sensor.", wt: 10, aim: K.lidarAim, track: K.lidarTrack },
+        { n: "Infrared", d: "Light, only up close", tip: "Light and cheap, but it only sees the enemy up close, and black rubber soaks up its light.", wt: 3, aim: K.irAim, near: true },
+      ],
+      // The brain slot is the plan. A preset is a plan in the same rule words students use (see PLANS below).
+      brain: [
+        { n: "Bull", style: "Aggressive", d: "Rushes in and hits", tip: "Aggressive: it attacks every turn, and a power attack smashes a raised shield.", wt: 0 },
+        { n: "Turtle", style: "Defensive", d: "Shields, then hits back", tip: "Defensive: it raises its shield when the enemy charges up, and pushes when it's near a pit.", wt: 0 },
+        { n: "Owl", style: "Smart", d: "Gets ready, then strikes", tip: "Smart: it charges up from far away and aims first when the shot is hard, then strikes hard.", wt: 0 },
+        { n: "Custom", style: "Your own", d: "Follows your rules", tip: "Does what your if-then rules say, checked top to bottom every turn.", wt: 0, custom: true },
+        { n: "Fox", style: "Passive", d: "Dodges, sets a trap", tip: "Passive, with a trap: it sidesteps charges and pushes, so a pusher can lunge past it into the pit.", wt: 0 },
+        { n: "Octopus", style: "Control", d: "Pushes toward the pit", tip: "Control: it pushes the enemy toward the pit.", wt: 0 },
+      ],
+      tool: [
+        { n: "Gripper", d: "Accurate, grabs", tip: "Rarely misses, and a grab makes the enemy lose its next move. It can't grab treads.", wt: 10, dmg: K.gripDmg, acc: K.gripAcc, grab: K.grab },
+        { n: "Hammer", d: "Huge hits, often misses", tip: "Misses a lot, but Charge up raises it for a hit more than twice as hard.", wt: 24, dmg: K.hamDmg, acc: K.hamAcc, windup: K.windup },
+        { n: "Spinner", d: "Spins up, hits harder", tip: "Spins faster every turn, and the faster it spins the harder it hits. A hit, a miss or a push slows it down.", wt: 20, dmg: K.spinDmg, acc: K.spinAcc, spin: true, flat: true },
+        { n: "Flipper", d: "Flips, costs a turn", tip: "Three shots of air: a flip throws the enemy back a spot and costs it a turn. It can't get under a lower front.", wt: 14, dmg: K.flipDmg, acc: K.flipAcc, flip: K.flip, gas: 3 },
+        { n: "Drill", d: "Goes through armor", tip: "Goes through part of any armor, and almost all of titanium.", wt: 18, dmg: K.drillDmg, acc: K.drillAcc, pierce: K.pierce },
+        { n: "Drum", d: "Upright spinner", tip: "A spinner that stands up: it spins up, hits low fronts harder and knocks a raised hammer down.", wt: 22, dmg: K.drumDmg, acc: K.drumAcc, spin: true, vert: true },
+        { n: "Plow", d: "Accurate, pushes hard", tip: "Accurate, and it pushes much harder. Its ram hurts more the heavier and faster your robot is.", wt: 12, dmg: K.plowDmg, acc: K.plowAcc, pushBonus: K.plowPush, ram: true },
+      ],
+      armor: [
+        { n: "No armor", d: "Weight for other parts", tip: "No weight at all, so there's more left for everything else.", wt: 0, def: 0 },
+        { n: "Steel", d: "Stops the most", tip: "Stops the most of every hit, but it's the heaviest armor.", wt: 14, def: K.steel },
+        { n: "Titanium", d: "Light and strong", tip: "Light and strong, but drills go almost straight through it.", wt: 8, def: K.titanium, pierceWeak: true },
+        { n: "Plastic", d: "Soaks up big hits", tip: "Soaks up spinner, drum and hammer hits until it's used up.", wt: 6, def: K.plastic, soak: K.soak },
+      ],
+      battery: [
+        { n: "Small", d: "Light", tip: "Light, but power attacks and charge-ups drain it fast.", wt: 3, wh: K.batS },
+        { n: "Standard", d: "Most fights", tip: "Enough watt-hours for most fights.", wt: 5, wh: K.batM },
+        { n: "Big", d: "The whole fight", tip: "Lasts the whole fight with charge-ups to spare, but it's the heaviest.", wt: 8, wh: K.batL },
+      ],
+    };
+  }
+  const PARTS = build();
+  // Change numbers (the tuner, tests) and rebuild PARTS in place, so anything holding PARTS sees them.
+  function setK(o) {
+    Object.assign(K, o || {});
+    const p = build();
+    for (const s in p) PARTS[s].splice(0, PARTS[s].length, ...p[s]);
+  }
+
+  const MAXW = 75;
+  const SLOTS = ["body", "sensor", "brain", "tool", "armor", "battery"];
+  const SPIN = [0, 0.11, 0.44, 1]; // a spinner's energy grows with its speed squared
+  // Battery: every move but aim first costs watt-hours, like the Power Lab's (E4, M12)
+  const COST = { attack: 1, power: 2, aim: 0, shield: 1, close: 1, back: 1, charge: 2, push: 2, side: 1, counter: 1 };
+  const SPIN_WH = 0.5; // a spinner spends this every turn it spins up
+
+  // One rule language: IF something is true, DO a move; the first true rule wins; otherwise attack.
+  // Positions 0-4 of IF and 0-3 of DO are Classic's words, so Classic codes keep their meaning.
+  // Never reorder these: codes store positions.
+  const IF = [
+    { n: "always" },
+    { n: "my health is below", v: [75, 50, 25] },
+    { n: "the enemy's health is below", v: [75, 50, 25] },
+    { n: "my hit chance is below", v: [80, 60, 40], pct: true },
+    { n: "the enemy's shield is up" },
+    { n: "the enemy is out of reach" },
+    { n: "battery below half", v: ["mine", "the enemy's"], say: ["my battery is below half", "the enemy's battery is below half"] },
+    { n: "charged up", v: ["me", "the enemy"], say: ["I'm charged up", "the enemy is charged up"] },
+    { n: "near a pit", v: ["me", "the enemy"], say: ["I'm near a pit", "the enemy is near a pit"] },
+    { n: "the enemy's last move was", v: ["an attack", "a shield", "a push", "a charge-up", "a sidestep"] },
+  ];
+  const DO = ["attack", "power attack", "aim first", "shield", "close in", "back off", "charge up", "push", "sidestep"];
+  const MOVES = ["attack", "power", "aim", "shield", "close", "back", "charge", "push", "side"]; // DO's keys, same order
+  const LASTKIND = { attack: 0, power: 0, counter: 0, shield: 1, push: 2, charge: 3, aim: 3, side: 4 };
+  const CAPS = [2, 3, 5, 8]; // the room's brain class: how many rules a plan may have
+  const R = (c, v, a) => ({ c, v, a });
+  // Each preset in versions that fit a cap: the longest version that fits is used. "Otherwise: attack" is never a rule.
+  const PLANS = [
+    { 2: [R(4, 0, 1)] }, // Bull: IF the enemy's shield is up -> power attack
+    { 2: [R(7, 1, 3), R(8, 0, 7)] }, // Turtle: IF the enemy is charged up -> shield; IF I'm near a pit -> push
+    { 2: [R(5, 0, 6), R(7, 0, 1)], 3: [R(5, 0, 6), R(3, 0, 2), R(7, 0, 1)] }, // Owl
+    null, // Custom: the robot's own rules
+    { 2: [R(7, 1, 8), R(8, 0, 8)], 3: [R(7, 1, 8), R(9, 2, 8), R(8, 0, 8)], 5: [R(7, 1, 8), R(9, 2, 8), R(8, 0, 8), R(6, 1, 1)] }, // Fox
+    { 2: [R(8, 1, 7), R(7, 1, 7)] }, // Octopus: IF the enemy is near a pit -> push; IF the enemy is charged up -> push
+  ];
+  function presetRules(brain, cap = 5) {
+    const p = PLANS[brain];
+    if (!p) return [];
+    let best = null;
+    for (const k of Object.keys(p).map(Number).sort((x, y) => x - y)) if (k <= cap || !best) best = p[k];
+    return best.map((r) => ({ ...r }));
+  }
+  function rulesOf(b, cap = 5) {
+    if (PARTS.brain[b.brain] && PARTS.brain[b.brain].custom) return Array.isArray(b.rules) ? b.rules : [];
+    return presetRules(b.brain, cap);
+  }
+  function ruleText(r) {
+    const c = IF[r.c];
+    let w = c.say ? c.say[r.v] : c.n;
+    if (c.v && !c.say) w += " " + c.v[r.v] + (c.pct ? "%" : "");
+    return r.c === 0 ? `ALWAYS ${DO[r.a]}` : `IF ${w} → ${DO[r.a]}`;
+  }
+
+  // Arena of the day: announced before building. Each one blinds one sensor, by the sensor lessons' rules.
+  const ARENAS = [
+    { id: "normal", n: "Normal", d: "Nothing changes." },
+    { id: "dark", n: "Lights out", d: "A camera needs light.", dark: true },
+    { id: "foam", n: "Foam bumpers", d: "Soft foam soaks up sound, so ultrasonic can't hear the enemy.", foam: true },
+    { id: "black", n: "Black rubber", d: "Black rubber soaks up infrared light.", black: true },
+  ];
+  const arenaOf = (a) => ARENAS.find((x) => x.id === a) || (a && typeof a === "object" ? a : ARENAS[0]);
+
+  // What a sensor can see of the enemy d spots away (about half a meter each, SPOT). From the sensor lessons
+  // (sensors.js, checked by test/arena2.test.js): the camera needs light; ultrasonic misses soft foam, and a
+  // wedge's front sloped past its cone at range; infrared misses black rubber and reaches about 0.8 m, one spot.
+  // Next to each other counts as touching, so touch feels the enemy only there.
+  const SPOT = 0.5;
+  function canSee(sensor, enemyBody, d, arena) {
+    if (sensor.contact && d > 1) return false;
+    if (sensor.near && (d > 1 || arena.black)) return false;
+    if (sensor.needLight && arena.dark) return false;
+    if (sensor.tilt && (arena.foam || (enemyBody.slope && d > 1))) return false;
+    return true;
+  }
+
+  const WEIGHT_CLASSES = [{ kg: 50, n: "Lightweight" }, { kg: 75, n: "Standard" }, { kg: 100, n: "Open" }];
+  const weight = (b) => SLOTS.reduce((s, k) => s + PARTS[k][b[k] | 0].wt, 0);
+  const legal = (b, maxw = MAXW) => weight(b) <= maxw;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // A fight. opts: arena (an ARENAS id), cap (the room's brain class; picks the presets' versions).
+  // Spots 1-7, pits past each end, start on 3 and 5; from the 9th turn the floor shrinks to 2-6.
+  // Events (t = turn from 0): turn (a snapshot), think (what each robot chose and which rule: -1 = Otherwise,
+  // "counter" = the free counterattack), act (what it did and what happened), shrink, pit, save (edge save), end.
+  function simulate(A, B, seed, opts = {}) {
+    const rnd = rng(seed);
+    const arena = arenaOf(opts.arena);
+    const cap = opts.cap || 5;
+    const bots = [A, B];
+    const P = bots.map((b) => ({ body: PARTS.body[b.body], sensor: PARTS.sensor[b.sensor], tool: PARTS.tool[b.tool], armor: PARTS.armor[b.armor], bat: PARTS.battery[b.battery], wt: weight(b), rules: rulesOf(b, cap) }));
+    const S = bots.map((b, i) => ({
+      pos: i === 0 ? 3 : 5, hp: 100, wh: P[i].bat.wh, spin: P[i].tool.spin ? 1 : 0, raised: false, aimed: false,
+      shield: false, side: false, sideOk: 0, shieldX: 1, counter: false, prev: "", held: false, flipped: false, saved: false, last: -1,
+      gas: P[i].tool.gas || 0, soak: P[i].armor.soak || 0, see: true, fired: -1, pushedLast: false, stats: { dmg: 0, attacks: 0, control: 0 },
+    }));
+    const ev = [];
+    let result = null, lo = 1, hi = 7, turn = 0, cur = null;
+    const dist = () => Math.abs(S[0].pos - S[1].pos);
+    const dirTo = (i) => Math.sign(S[1 - i].pos - S[i].pos);
+    const sag = (i) => (S[i].wh <= 0 ? 2 : S[i].wh < P[i].bat.wh * 0.25 ? 1 : 0);
+    const speed = (i) => P[i].body.spd - sag(i) * 2;
+    const charged = (i) => (P[i].tool.spin && S[i].spin >= 3) || S[i].raised || S[i].aimed;
+    const nearPit = (i) => S[i].pos <= lo || S[i].pos >= hi;
+    const r1 = (x) => Math.round(x * 10) / 10;
+    const snap = () => ({ pos: [S[0].pos, S[1].pos], hp: [Math.max(0, S[0].hp), Math.max(0, S[1].hp)], wh: [r1(Math.max(0, S[0].wh)), r1(Math.max(0, S[1].wh))] });
+    const sees = (i) => canSee(P[i].sensor, P[1 - i].body, dist(), arena);
+    // A sensor that can't see gives no aim, tracking or dodge help
+    function chance(i) {
+      const o = 1 - i, me = P[i], op = P[o];
+      const seeMe = sees(i), seeOp = sees(o);
+      const dodge = S[o].held || S[o].flipped ? 0 : op.body.dodge + (seeOp ? op.sensor.dodge || 0 : 0) - (op.tool.vert && S[o].spin >= 2 ? 3 : 0);
+      let c = K.base + (seeMe ? me.sensor.aim * K.aimK : 0) + (me.tool.acc || 0) - Math.max(0, dodge) * (1 - (seeMe ? me.sensor.track || 0 : 0)) * K.dodgeK;
+      if (S[i].aimed) c += K.aimFirst;
+      return clamp(c, K.hitMin, K.hitMax);
+    }
+    const spend = (i, k) => { S[i].wh = Math.max(0, S[i].wh - COST[k]); };
+    function move(i, toward, steps) {
+      const d = toward ? dirTo(i) : -dirTo(i);
+      for (let k = 0; k < steps; k++) {
+        const nx = S[i].pos + d;
+        if (nx === S[1 - i].pos || nx < lo || nx > hi) break;
+        S[i].pos = nx;
+      }
+    }
+    function fall(o, by) { result = { winner: by, how: "pit" }; ev.push({ t: turn, k: "pit", i: o, by }); }
+    function shove(i, steps) { // push the enemy away from i; true if it went in a pit
+      const o = 1 - i, d = dirTo(i);
+      for (let k = 0; k < steps; k++) {
+        S[o].pos += d;
+        if (S[o].pos < lo || S[o].pos > hi) {
+          if (!S[o].saved && rnd() < K.edgeSave) { S[o].saved = true; S[o].pos -= d; ev.push({ t: turn, k: "save", i: o }); return false; }
+          fall(o, i); return true;
+        }
+        if (S[i].pos + d !== S[o].pos) S[i].pos += d;
+      }
+      return false;
+    }
+    // a stance (shield or sidestep) lasts until the enemy's next move, whatever it is
+    function stanceUsed(o) { S[o].shield = false; S[o].side = false; }
+    function hit(i, power, counter) {
+      const o = 1 - i, me = P[i], op = P[o], T = me.tool;
+      let c = chance(i) - (power ? K.powerAcc : 0);
+      if (!sees(i)) { c -= K.blind; cur.blind = true; } // checked again at the moment of the swing
+      cur.chance = Math.round(clamp(c, 5, K.hitMax));
+      S[i].stats.attacks++;
+      const wasRaised = S[i].raised;
+      S[i].aimed = false; S[i].raised = false;
+      if (S[o].side && rnd() < S[o].sideOk) {
+        S[o].stats.control++; cur.dodged = true;
+        if (T.spin) S[i].spin = Math.max(1, S[i].spin - 1);
+        stanceUsed(o); return;
+      }
+      if (rnd() * 100 >= clamp(c, 5, K.hitMax)) {
+        cur.miss = true;
+        if (T.spin) S[i].spin = Math.max(1, S[i].spin - 1);
+        stanceUsed(o);
+        return;
+      }
+      let d = T.dmg * K.scale * (1 - K.dmgVar / 2 + rnd() * K.dmgVar);
+      const crit = rnd() < K.crit;
+      if (crit) d *= K.critX;
+      if (T.spin) { d *= SPIN[S[i].spin]; cur.spin = S[i].spin; }
+      if (wasRaised) { d *= T.windup || K.brace; cur.charged = true; }
+      if (power) d += K.power;
+      if (counter) d += K.counter;
+      if (sag(i)) { d *= sag(i) === 2 ? 0.5 : 0.8; cur.sag = sag(i); }
+      if (T.flat && op.body.ramp) { d *= op.body.ramp; cur.glance = true; }
+      if (T.vert && op.body.front <= 1) { d *= K.drumLow; cur.low = true; }
+      let armor = op.armor.def + op.body.def + (op.sensor.def || 0);
+      if (T.pierce) { armor *= op.armor.pierceWeak ? 0.2 : 1 - T.pierce; cur.pierce = true; }
+      d *= 1 - armor;
+      if (S[o].soak > 0 && (T.spin || T.windup)) { const s = Math.min(S[o].soak, d * 0.6); S[o].soak -= s; d -= s; cur.soak = Math.round(s); }
+      const blocked = S[o].shield && !power;
+      if (blocked) { d *= 1 - (1 - K.shield) * S[o].shieldX; cur.blocked = true; if (S[o].shieldX < 1) cur.cracked = true; }
+      else if (power && S[o].shield) cur.smash = true;
+      d = Math.max(1, Math.round(d));
+      if (blocked) S[o].counter = true;
+      stanceUsed(o);
+      S[o].hp -= d; S[i].stats.dmg += d;
+      cur.hit = true; cur.dmg = d;
+      if (crit) cur.crit = true;
+      if (T.spin) S[i].spin = 1;
+      if (T.vert && S[o].raised) { S[o].raised = false; cur.knock = true; }
+      if (T.grab && !op.body.heavy && rnd() < T.grab) { S[o].held = true; S[i].stats.control++; cur.grab = true; }
+      if (T.flip && S[i].gas > 0) {
+        S[i].gas--; cur.gas = S[i].gas;
+        if (op.body.front >= me.body.front && !blocked && rnd() < T.flip) {
+          if (!op.body.invert) S[o].flipped = true; else cur.lands = true;
+          if (op.tool.spin) S[o].spin = 0;
+          S[i].stats.control += 2;
+          cur.flip = true;
+          if (shove(i, 1)) return;
+        }
+      }
+      if (T.ram) { const m = Math.round((K.ram * P[i].wt * Math.max(1, speed(i))) / 100); S[o].hp -= m; S[i].stats.dmg += m; cur.ram = m; }
+    }
+    function push(i) {
+      const o = 1 - i, me = P[i], op = P[o];
+      S[i].stats.attacks++;
+      if (S[o].side && rnd() < S[o].sideOk) { // they step aside and i lunges past them
+        stanceUsed(o);
+        S[o].stats.control += 2;
+        const d = dirTo(i), past = S[o].pos + d;
+        cur.dodged = true; cur.lunge = true;
+        if (past < lo || past > hi) {
+          if (!S[i].saved && rnd() < K.edgeSave) { S[i].saved = true; ev.push({ t: turn, k: "save", i }); return; }
+          fall(i, o); return;
+        }
+        S[i].pos = past;
+        return;
+      }
+      let p = me.body.push + (me.tool.pushBonus || 0) + me.wt / 20 + (sag(i) ? -2 : 0) + rnd() * K.pushDice;
+      const q = op.body.push * K.defPush + op.wt / 20 + rnd() * K.pushDice + (S[o].shield ? K.pushShield : 0) + (op.body.heavy ? K.pushHeavy : 0) + K.pushNeed + (S[i].pushedLast ? K.pushAgain : 0);
+      if (S[i].pushedLast) cur.dug = true;
+      stanceUsed(o);
+      if (me.body.front < op.body.front) p += K.pushUnder; else if (me.body.front > op.body.front) p -= K.pushOver;
+      if (S[o].held) p += K.heldPush;
+      if (p <= q) { cur.fail = true; return; }
+      S[i].stats.control += 1;
+      if (op.tool.spin) S[o].spin = Math.max(0, S[o].spin - 1);
+      cur.pushed = p - q >= K.pushTwo ? 2 : 1;
+      shove(i, cur.pushed);
+    }
+    function state(i) {
+      const o = 1 - i;
+      return {
+        mine: S[i].hp, theirs: S[o].hp, chance: chance(i) - (S[i].see ? 0 : K.blind), shield: S[o].shield, out: dist() > 1,
+        lowMe: S[i].wh < P[i].bat.wh / 2, lowThem: S[o].wh < P[o].bat.wh / 2, last: S[o].last, see: S[i].see,
+      };
+    }
+    function ruleTrue(i, r, st) {
+      const v = IF[r.c].v ? IF[r.c].v[r.v] : 0;
+      // a robot that can't see the enemy can't read anything about it; touch and infrared do know nothing is near
+      if (!st.see && r.c === 5) return !!(P[i].sensor.contact || P[i].sensor.near) && st.out;
+      if (!st.see && (r.c === 2 || r.c === 4 || r.c === 9 || (r.c >= 6 && r.c <= 8 && r.v === 1))) return false;
+      switch (r.c) {
+        case 0: return true;
+        case 1: return st.mine < v;
+        case 2: return st.theirs < v;
+        case 3: return st.chance < v;
+        case 4: return st.shield;
+        case 5: return st.out;
+        case 6: return r.v === 0 ? st.lowMe : st.lowThem;
+        case 7: return r.v === 0 ? charged(i) : charged(1 - i);
+        case 8: return r.v === 0 ? nearPit(i) : nearPit(1 - i);
+        case 9: return st.last === r.v;
+      }
+      return false;
+    }
+    function brain(i) {
+      if (S[i].counter) { S[i].fired = "counter"; return "counter"; }
+      const rules = P[i].rules, st = state(i);
+      for (let k = 0; k < rules.length; k++) if (ruleTrue(i, rules[k], st)) { S[i].fired = k; return MOVES[rules[k].a]; }
+      S[i].fired = -1;
+      return "attack"; // Otherwise: attack
+    }
+    function act(i, want) {
+      const o = 1 - i;
+      let a = want;
+      cur = { t: turn, k: "act", i, want, move: a };
+      ev.push(cur);
+      if (S[i].flipped) { S[i].flipped = false; cur.move = "right"; cur.why = "flipped"; stanceUsed(o); Object.assign(cur, snap()); return; }
+      if (S[i].wh <= 0 && (a === "charge" || a === "power" || a === "side")) { a = "attack"; cur.why = "empty"; }
+      if ((a === "attack" || a === "power" || a === "push" || a === "counter") && dist() > 1) { if (a === "counter") S[i].counter = false; a = "close"; cur.why = "reach"; }
+      if (a === "back" && S[i].held) { a = "attack"; cur.why = "held"; }
+      // already aimed or charged: the robot swings instead of waiting again
+      if ((a === "aim" && S[i].aimed) || (a === "charge" && (S[i].raised || (P[i].tool.spin && S[i].spin >= 3)))) { a = dist() > 1 ? "close" : "attack"; cur.why = "ready"; }
+      // an aim or a wind-up lasts one turn: anything but a swing loses it
+      if (a !== "attack" && a !== "power" && a !== "counter" && a !== "aim" && a !== "charge") { S[i].aimed = false; S[i].raised = false; }
+      if (a === "charge") S[i].aimed = false;
+      if (a === "aim") S[i].raised = false;
+      cur.move = a;
+      spend(i, a);
+      S[i].last = LASTKIND[a] != null ? LASTKIND[a] : -1;
+      const prev = S[i].prev;
+      S[i].prev = a;
+      S[i].pushedLast = a === "push" && prev === "push";
+      if (a === "close") { const from = S[i].pos; move(i, true, speed(i) >= 5 && S[i].see ? 2 : 1); cur.from = from; cur.to = S[i].pos; stanceUsed(o); }
+      else if (a === "back") { const from = S[i].pos; move(i, false, speed(i) >= 5 ? 2 : 1); cur.from = from; cur.to = S[i].pos; stanceUsed(o); }
+      else if (a === "shield") { stanceUsed(o); S[i].shield = true; S[i].shieldX = prev === "shield" ? K.again : 1; if (prev === "shield") cur.again = true; }
+      else if (a === "side") {
+        stanceUsed(o); S[i].side = true;
+        const ok = (K.sideBase + (speed(i) - speed(o)) * K.sideSpd + (P[i].body.dodge + (P[i].sensor.dodge || 0)) * K.sideDodge) / 100;
+        S[i].sideOk = clamp(ok, 0.1, 0.9) * (prev === "side" ? K.again : 1);
+        if (prev === "side") cur.again = true;
+      }
+      else if (a === "aim") { stanceUsed(o); S[i].aimed = true; }
+      else if (a === "charge") { stanceUsed(o); if (P[i].tool.spin) { S[i].spin = Math.min(3, S[i].spin + 1); cur.spin = S[i].spin; } else S[i].raised = true; }
+      else if (a === "attack" || a === "power") hit(i, a === "power", false);
+      else if (a === "counter") { S[i].counter = false; hit(i, false, true); }
+      else if (a === "push") push(i);
+      if (S[o].hp <= 0 && !result) result = { winner: i, how: "ko" };
+      Object.assign(cur, snap());
+    }
+    let half = null, played = 0;
+    for (turn = 0; turn < K.turns && !result; turn++) {
+      played = turn + 1;
+      if (turn === K.turns / 2) half = [S[0].hp, S[1].hp];
+      if (turn === K.shrinkAt) {
+        lo = 2; hi = 6;
+        ev.push({ t: turn, k: "shrink", floor: [lo, hi] });
+        const out = [0, 1].map((i) => S[i].pos < lo || S[i].pos > hi);
+        if (out[0] && out[1]) for (const i of [0, 1]) S[i].pos = clamp(S[i].pos, lo, hi); // both caught: nobody falls
+        else for (let i = 0; i < 2; i++) if (out[i]) fall(i, 1 - i);
+        if (result) break;
+      }
+      for (let i = 0; i < 2; i++) if (P[i].tool.spin && S[i].wh > 0) { S[i].spin = Math.min(3, S[i].spin + 1); S[i].wh -= SPIN_WH; }
+      S[0].see = sees(0); S[1].see = sees(1);
+      ev.push({ t: turn, k: "turn", ...snap(), floor: [lo, hi], see: [S[0].see, S[1].see], spin: [S[0].spin, S[1].spin], charged: [charged(0), charged(1)] });
+      const plan = [brain(0), brain(1)];
+      for (let i = 0; i < 2; i++) ev.push({ t: turn, k: "think", i, move: plan[i], rule: S[i].fired });
+      const ini = [speed(0) + rnd() * K.iniDice, speed(1) + rnd() * K.iniDice];
+      const order = ini[0] > ini[1] || (ini[0] === ini[1] && rnd() < 0.5) ? [0, 1] : [1, 0];
+      for (const i of order) {
+        if (result) break;
+        if (S[i].held) { S[i].held = false; ev.push({ t: turn, k: "act", i, want: plan[i], move: "held", why: "held", ...snap() }); continue; }
+        act(i, plan[i]);
+      }
+    }
+    if (!result) {
+      const td = S[0].stats.dmg + S[1].stats.dmg || 1, ta = S[0].stats.attacks + S[1].stats.attacks || 1, tc = S[0].stats.control + S[1].stats.control || 1;
+      const part = (i) => [(5 * S[i].stats.dmg) / td, (3 * S[i].stats.attacks) / ta, (3 * S[i].stats.control) / tc];
+      const card = [part(0), part(1)], pts = card.map((c) => c[0] + c[1] + c[2]);
+      result = { winner: pts[0] === pts[1] ? (rnd() < 0.5 ? 0 : 1) : pts[0] > pts[1] ? 0 : 1, how: "judges", pts: pts.map(r1), card: card.map((c) => c.map(r1)) };
+    }
+    ev.push({ t: played - 1, k: "end", winner: result.winner, how: result.how });
+    return { ...result, turns: played, half, hp: [Math.max(0, S[0].hp), Math.max(0, S[1].hp)], wh: [r1(Math.max(0, S[0].wh)), r1(Math.max(0, S[1].wh))], events: ev };
+  }
+
+  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, COST, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, rng, simulate };
+});
