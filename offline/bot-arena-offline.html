@@ -2139,9 +2139,12 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       return false;
     }
     function brain(i) {
+      S[i].ok = null;
       if (S[i].counter) { S[i].fired = "counter"; return "counter"; }
       const rules = P[i].rules, st = state(i);
-      for (let k = 0; k < rules.length; k++) if (ruleTrue(i, rules[k], st)) { S[i].fired = k; return MOVES[rules[k].a]; }
+      S[i].ok = []; // every rule that was true this turn, so the fight can say why a rule didn't run (no dice: it changes nothing)
+      for (let k = 0; k < rules.length; k++) if (ruleTrue(i, rules[k], st)) S[i].ok.push(k);
+      if (S[i].ok.length) { const k = S[i].ok[0]; S[i].fired = k; return MOVES[rules[k].a]; }
       S[i].fired = -1;
       return "attack"; // Otherwise: attack
     }
@@ -2197,9 +2200,10 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       }
       for (let i = 0; i < 2; i++) if (P[i].tool.spin && S[i].wh > 0) { S[i].spin = Math.min(3, S[i].spin + 1); S[i].wh -= SPIN_WH; }
       S[0].see = sees(0); S[1].see = sees(1);
-      ev.push({ t: turn, k: "turn", ...snap(), floor: [lo, hi], see: [S[0].see, S[1].see], spin: [S[0].spin, S[1].spin], charged: [charged(0), charged(1)] });
+      const score = [0, 1].map((i) => [S[i].stats.dmg, S[i].stats.attacks, S[i].stats.control]); // the judges' tally so far: hits, pressure, control
+      ev.push({ t: turn, k: "turn", ...snap(), floor: [lo, hi], see: [S[0].see, S[1].see], spin: [S[0].spin, S[1].spin], charged: [charged(0), charged(1)], score });
       const plan = [brain(0), brain(1)];
-      for (let i = 0; i < 2; i++) ev.push({ t: turn, k: "think", i, move: plan[i], rule: S[i].fired });
+      for (let i = 0; i < 2; i++) ev.push(S[i].ok ? { t: turn, k: "think", i, move: plan[i], rule: S[i].fired, ok: S[i].ok } : { t: turn, k: "think", i, move: plan[i], rule: S[i].fired });
       const ini = [speed(0) + rnd() * K.iniDice, speed(1) + rnd() * K.iniDice];
       const order = ini[0] > ini[1] || (ini[0] === ini[1] && rnd() < 0.5) ? [0, 1] : [1, 0];
       for (const i of order) {
@@ -2214,11 +2218,244 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       const card = [part(0), part(1)], pts = card.map((c) => c[0] + c[1] + c[2]);
       result = { winner: pts[0] === pts[1] ? (rnd() < 0.5 ? 0 : 1) : pts[0] > pts[1] ? 0 : 1, how: "judges", pts: pts.map(r1), card: card.map((c) => c.map(r1)) };
     }
-    ev.push({ t: played - 1, k: "end", winner: result.winner, how: result.how });
+    ev.push(result.card ? { t: played - 1, k: "end", winner: result.winner, how: result.how, pts: result.pts, card: result.card } : { t: played - 1, k: "end", winner: result.winner, how: result.how });
     return { ...result, turns: played, half, hp: [Math.max(0, S[0].hp), Math.max(0, S[1].hp)], wh: [r1(Math.max(0, S[0].wh)), r1(Math.max(0, S[1].wh))], events: ev };
   }
 
-  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, costOf, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, SET, sanitizeBot, fromClassic, codeOf, parseCode, statsOf, DO_TIPS, OTHERWISE, CADET, cadetText, ruleNotes, rng, simulate };
+  // ---------------- reading the fight (BAT-3, battle plan §10) ----------------
+  // Words for the board's log (say), each robot's own turn-by-turn story ("Why did my robot do that?": timeline), why a
+  // rule didn't run (unused), and why the winner won with a tip for the loser (explain). Every sentence is read from the
+  // fight's events; the tips' claims about the rules are checked in test/arena2-words.test.js, like the part tips.
+  const plural = (n, w, ws) => `${n} ${n === 1 ? w : ws || w + "s"}`;
+  const ATTACKS = ["attack", "power", "counter"];
+  // what a robot can't see, and why, in the sensor lessons' words
+  function blindWhy(sensor, enemyBody, d, arena) {
+    if (sensor.contact && d > 1) return "a touch sensor only feels the enemy when they touch";
+    if (sensor.near && arena.black) return "black rubber soaks up infrared light";
+    if (sensor.near && d > 1) return "infrared only sees up close";
+    if (sensor.needLight && arena.dark) return "a camera needs light";
+    if (sensor.tilt && arena.foam) return "soft foam soaks up sound";
+    if (sensor.tilt && enemyBody.slope) return "the wedge's sloped front bounces sound away";
+    return "it couldn't see the enemy";
+  }
+  // rules about the enemy read false while a robot can't see it (out of reach too, except for touch and infrared)
+  const aboutEnemy = (r, sensor) => r.c === 2 || r.c === 4 || r.c === 9 || (r.c >= 6 && r.c <= 8 && r.v === 1) || (r.c === 5 && !sensor.contact && !sensor.near);
+  // a fired rule's reason, in the first person and the past tense
+  function because(r, k) {
+    const v = IF[r.c].v ? IF[r.c].v[r.v] : null;
+    return [`My rule ${k + 1} says ALWAYS ${DO[r.a]}`, `My health was below ${v}`, `The enemy's health was below ${v}`, `My hit chance was below ${v}%`,
+      "I saw the enemy's shield was up", "The enemy was out of reach", r.v ? "The enemy's battery was below half" : "My battery was below half",
+      r.v ? "I saw the enemy was ready to strike" : "I was ready to strike", r.v ? "The enemy was near a pit" : "I was near a pit", `The enemy's last move was ${v}`][r.c];
+  }
+  const SENSOR_WORD = ["camera", "ultrasonic sensor", "touch sensor", "lidar", "infrared sensor"]; // "my camera", "my touch sensor"
+  const DID = { attack: "attacked", power: "used a power attack", aim: "aimed first", shield: "raised my shield", close: "closed in", back: "backed off", charge: "charged up", push: "pushed", side: "got ready to sidestep", counter: "hit back" };
+  const DOES = { attack: "attacks", power: "power attacks", aim: "aims first", shield: "raises its shield", close: "closes in", back: "backs off", charge: "charges up", push: "pushes", side: "gets ready to sidestep", counter: "counterattacks" };
+  // The board's callout when a robot picks its move: the rule that fired, in the student's own words
+  function callout(rules, e, cadet) {
+    if (e.rule === "counter") return "Blocked a hit → COUNTERATTACK";
+    if (e.rule === -1 || !rules[e.rule]) return "Otherwise → ATTACK";
+    const r = rules[e.rule], t = cadet ? cadetText(r) : ruleText(r), at = t.lastIndexOf("→ ");
+    return `${e.rule + 1}. ${at >= 0 ? t.slice(0, at + 2) + t.slice(at + 2).toUpperCase() : t}`;
+  }
+  // One event as a line for the board's log, after the robot's name: { kind, me, txt } (me -1: the floor itself)
+  function say(e, bots, rules) {
+    const N = (k) => (bots[k] && bots[k].name) || "BOT", op = 1 - e.i;
+    if (e.k === "think") return { kind: "think", me: e.i, txt: e.rule === "counter" ? ": it blocked a hit, so it counterattacks." : e.rule === -1 || !rules[e.i][e.rule] ? `: no rule fits, so it attacks (${OTHERWISE}).` : `: rule ${e.rule + 1}, ${ruleText(rules[e.i][e.rule])}.` };
+    if (e.k === "shrink") return { kind: "floor", me: -1, txt: "The floor closes in: the end spots drop away!" };
+    if (e.k === "pit") return { kind: "pit", me: e.i, txt: " falls into the pit!" };
+    if (e.k === "save") return { kind: "save", me: e.i, txt: " catches itself at the edge of the pit!" };
+    if (e.k === "end") return { kind: "win", me: e.winner, txt: e.how === "ko" ? ` knocks ${N(1 - e.winner)} out!` : e.how === "pit" ? ` wins: ${N(1 - e.winner)} is in the pit!` : ` wins on the judges' card, ${e.pts[e.winner]} to ${e.pts[1 - e.winner]}.` };
+    if (e.k !== "act") return null;
+    const P = PARTS.tool[bots[e.i].tool];
+    if (e.move === "held") return { kind: "act", me: e.i, txt: " is held in the gripper and loses its move." };
+    if (e.move === "right") return { kind: "act", me: e.i, txt: " is upside down and spends its move getting back up." };
+    let t = { reach: ` wants to ${DO[MOVES.indexOf(e.want)] || "counterattack"}, but ${N(op)} is out of reach, so it `, ready: " is ready already, so it ", empty: " is out of battery, so it ", held: " can't back off while it's held, so it " }[e.why] || " ";
+    const m = e.move;
+    if (m === "close") t += e.to === e.from ? "stays put: it's right next to " + N(op) : `closes in (spot ${e.from} → ${e.to})`;
+    else if (m === "back") t += e.to === e.from ? "can't back off: the edge is right behind it" : `backs off (spot ${e.from} → ${e.to})`;
+    else if (m === "shield" || m === "side") t += DOES[m] + (e.again ? " again, so it works less well (guard break)" : "");
+    else if (m === "aim") t += "aims first";
+    else if (m === "charge") t += P.spin ? `spins up its ${P.n.toLowerCase()} (speed ${e.spin} of 3)` : P.windup ? `raises its ${P.n.toLowerCase()}` : `braces its ${P.n.toLowerCase()}`;
+    else if (m === "push") t += e.lunge ? `pushes, but ${N(op)} sidesteps and it lunges past` : e.fail ? `pushes, but ${N(op)} holds its ground${e.dug ? " (it dug in after the last push)" : ""}` : `pushes ${N(op)} ${plural(e.pushed, "spot")}${e.grip ? " (six wheels grip the floor)" : ""}`;
+    else if (ATTACKS.includes(m)) {
+      t += DOES[m];
+      if (e.dodged) t += `, but ${N(op)} sidesteps it`;
+      else if (e.miss) t += ` and misses (${e.chance}% chance)`;
+      else {
+        t += ` and hits for ${e.dmg}${e.crit ? " (critical!)" : ""}${e.charged ? " (charged up)" : ""}`;
+        if (e.smash) t += `, smashing ${N(op)}'s shield`;
+        if (e.blocked) t += `; ${N(op)}'s shield blocks most of it${e.cracked ? " (its second shield in a row: cracked)" : ""}`;
+        if (e.glance) t += "; it glances off the wedge";
+        if (e.low) t += "; extra hard on a low front";
+        if (e.soak) t += `; plastic armor soaks up ${e.soak}`;
+        if (e.ram) t += `; the ram adds ${e.ram}`;
+        if (e.knock) t += "; it knocks the raised hammer down";
+        if (e.grab) t += `; ${N(op)} is grabbed`;
+        if (e.flip) t += e.lands ? `; ${N(op)} flips over and drives on upside down` : `; ${N(op)} is flipped over`;
+        if (e.sag) t += e.sag === 2 ? " (empty battery: half damage)" : " (low battery: a weaker hit)";
+      }
+      if (e.blind) t += ` (it can't see ${N(op)})`;
+    }
+    return { kind: "act", me: e.i, txt: t + "." };
+  }
+  // "Why did my robot do that?": robot k's fight, one line per turn, in the first person. opts: { cap, arena }
+  function timeline(sim, bots, k, opts = {}) {
+    const arena = arenaOf(opts.arena), cap = opts.cap || 5, rules = rulesOf(bots[k], cap), op = 1 - k, ev = sim.events;
+    const me = { sensor: PARTS.sensor[bots[k].sensor], body: PARTS.body[bots[k].body] }, enemyBody = PARTS.body[bots[op].body];
+    const seeRules = rules.some((r) => aboutEnemy(r, me.sensor));
+    const out = [];
+    let snap = null, think = null, wasBlind = false;
+    ev.forEach((e, n) => {
+      if (e.k === "turn") { snap = e; think = null; return; }
+      if (e.k === "think" && e.i === k) { think = e; return; }
+      if (e.k === "shrink") { out.push({ t: e.t, text: "The floor closed in: the end spots dropped away." }); return; }
+      if (e.k === "save" && e.i === k) { out.push({ t: e.t, text: "I caught myself at the edge of the pit!" }); return; }
+      if (e.k === "end") {
+        const won = e.winner === k;
+        out.push({ t: e.t, text: e.how === "ko" ? (won ? "I knocked the enemy out!" : "The enemy knocked me out.") : e.how === "pit" ? (won ? "The enemy fell into the pit, so I won!" : "I fell into the pit, so I lost.")
+          : `After ${plural(sim.turns, "turn")}, the judges picked ${won ? "me" : "the enemy"}: ${e.pts[k]} to ${e.pts[op]} (hits, pressure and control).` });
+        return;
+      }
+      if (e.k !== "act" || e.i !== k) return;
+      const s = [];
+      const blind = snap && !snap.see[k]; // said once when the robot loses sight of the enemy, and again when it sees it
+      if (blind && !wasBlind) s.push(`I couldn't see the enemy: ${blindWhy(me.sensor, enemyBody, Math.abs(snap.pos[0] - snap.pos[1]), arena)}${seeRules ? ", so my rules about it read false" : ""}.`);
+      else if (!blind && wasBlind && snap) s.push("Now I could see the enemy.");
+      if (snap) wasBlind = blind;
+      const want = think ? think.move : e.want;
+      const instead = { reach: "the enemy was out of reach, so I closed in instead", ready: "I was ready already, so I " + (e.move === "close" ? "closed in" : "swung") + " instead", empty: "my battery was empty, so I attacked instead", flipped: "I was upside down, so I spent the turn getting back up", held: e.move === "held" ? "I was held in the gripper, so I lost my move" : "I was held, so I attacked instead" }[e.why];
+      const r = think && think.rule >= 0 ? rules[think.rule] : null;
+      const reason = !think ? "" : think.rule === "counter" ? "I blocked a hit" : !r ? "No rule was true" : because(r, think.rule);
+      const tag = r ? (r.c === 0 ? "" : ` (rule ${think.rule + 1})`) : think && think.rule === -1 ? " (Otherwise: attack)" : "";
+      const verb = instead ? `went to ${DO[MOVES.indexOf(want)] || "hit back"}` : DID[want] || "attacked";
+      const choice = reason ? `${reason}, so I ${verb}${tag}${instead ? ", but " + instead : ""}` : instead ? instead.replace(/^./, (c) => c.toUpperCase()) : "";
+      if (choice) s.push(choice + ".");
+      const m = e.move;
+      if (ATTACKS.includes(m)) s.push(e.dodged ? "They sidestepped it." : e.miss ? `I missed (${e.chance}% chance).` : `I hit for ${e.dmg}${e.crit ? ", a critical hit" : ""}${e.charged ? ", charged up" : ""}.` + (e.smash ? " It smashed their shield!" : "") + (e.blocked ? " Their shield blocked most of it." : "") + (e.grab ? " I grabbed them!" : "") + (e.flip && !e.lands ? " I flipped them over!" : "") + (e.sag ? " My battery was low, so the hit was weaker." : ""));
+      else if (m === "push") s.push(e.lunge ? "They sidestepped, and I lunged past them!" : e.fail ? `They held their ground${e.dug ? ": they'd dug in after my last push" : ""}.` : `I pushed them ${plural(e.pushed, "spot")}.`);
+      else if (m === "close" && e.to === e.from) s.push("I was right next to them already.");
+      else if (m === "back" && e.to === e.from) s.push("The edge was right behind me, so I couldn't.");
+      else if (m === "charge") s.push(PARTS.tool[bots[k].tool].spin ? `My spinner sped up to speed ${e.spin} of 3.` : PARTS.tool[bots[k].tool].windup ? "My hammer went up for a big hit." : "I braced for a harder hit.");
+      else if (m === "shield" || m === "side") {
+        if (e.again) s.push("It was the same stance twice in a row, so it worked less well.");
+        const next = ev.slice(n + 1).find((x) => x.k === "act" && x.i === op && x.move !== "held"); // a held enemy's lost move doesn't use the stance up
+        if (next) {
+          const att = ATTACKS.includes(next.move), shield = m === "shield";
+          s.push(next.dodged && next.lunge ? "It worked: they lunged right past me!" : next.dodged ? "It worked: I slipped out of the way!" : next.blocked ? "It worked: my shield blocked their hit." : next.smash ? "But their power attack smashed right through it."
+            : next.move === "push" && next.fail ? (shield ? "My shield helped me hold my ground." : "They couldn't push me anyway.") : next.move === "push" ? "They pushed me anyway."
+            : att && next.miss ? "They missed anyway." : att ? "They hit me anyway." : next.move === "right" ? "They were busy getting back up anyway."
+            : `They ${DID[next.move] ? DID[next.move].replace(/\bmy\b/, "their") : "moved"} instead, so my ${shield ? "shield" : "sidestep"} was wasted.`);
+        }
+      }
+      out.push({ t: e.t, rule: think ? think.rule : null, text: s.join(" ") });
+    });
+    return out;
+  }
+  // Why each of robot k's rules never ran in this fight
+  function unused(sim, bot, k, opts = {}) {
+    const cap = opts.cap || 5, all = PARTS.brain[bot.brain].custom ? bot.rules || [] : rulesOf(bot, cap), rules = all.slice(0, cap);
+    const thinks = sim.events.filter((e) => e.k === "think" && e.i === k && e.ok), fired = new Set(thinks.map((e) => e.rule)), out = [];
+    const blind = sim.events.filter((e) => e.k === "turn" && !e.see[k]).length, sensor = PARTS.sensor[bot.sensor];
+    rules.forEach((r, i) => {
+      if (fired.has(i)) return;
+      const trueOn = thinks.filter((e) => e.ok.includes(i));
+      if (trueOn.length) {
+        const first = trueOn.map((e) => e.rule).sort((x, y) => trueOn.filter((e) => e.rule === y).length - trueOn.filter((e) => e.rule === x).length)[0];
+        out.push({ rule: i, text: `Rule ${i + 1} was true on ${plural(trueOn.length, "turn")}, but rule ${first + 1} was true first${trueOn.length > 1 ? " each time" : ""}.` });
+      } else out.push({ rule: i, text: `Rule ${i + 1} never came true in this fight.` + (blind && aboutEnemy(r, sensor) ? ` It's about the enemy, and my ${SENSOR_WORD[bot.sensor]} couldn't see it on ${plural(blind, "turn")}.` : "") });
+    });
+    all.slice(cap).forEach((r, j) => out.push({ rule: cap + j, text: `Rule ${cap + j + 1} didn't count: this game allows ${plural(cap, "rule")}.` }));
+    return out;
+  }
+  // Why the winner won (up to three reasons) and a tip for each side; the same shape as Classic's explainBattle, plus each
+  // robot's timeline and unused rules. opts: { cap, arena, maxw }
+  function explain(a, b, sim, opts = {}) {
+    const bots = [a, b], w = sim.winner, l = 1 - w, cap = opts.cap || 5, arena = arenaOf(opts.arena), maxw = opts.maxw || MAXW;
+    const N = (k) => bots[k].name || "BOT";
+    const st = [0, 1].map(() => ({ swings: 0, hits: 0, dmg: 0, blocks: 0, smashes: 0, dodges: 0, lunges: 0, pushes: 0, pushFails: 0, chargedDmg: 0, chargedPower: 0, chargedPlain: 0, again: 0, sag: 0, empty: 0, blind: 0, reach: 0, closes: 0, grabs: 0, flips: 0, saves: 0 }));
+    let fall = null;
+    for (const e of sim.events) {
+      if (e.k === "turn") { for (const i of [0, 1]) if (!e.see[i]) st[i].blind++; continue; }
+      if (e.k === "save") { st[e.i].saves++; continue; }
+      if (e.k === "pit") { fall = e; continue; }
+      if (e.k !== "act" || e.move === "held" || e.move === "right") continue;
+      const s = st[e.i], o = st[1 - e.i];
+      if (e.why === "empty") s.empty++;
+      if (e.move === "close") s.closes++;
+      if (e.again) s.again++;
+      if (ATTACKS.includes(e.move)) {
+        s.swings++;
+        if (e.dodged) o.dodges++;
+        if (e.hit) { s.hits++; s.dmg += e.dmg + (e.ram || 0); if (e.sag) s.sag++; if (e.charged) { s.chargedDmg += e.dmg; if (e.move === "power") s.chargedPower++; else s.chargedPlain++; } }
+        if (e.blocked) o.blocks++; if (e.smash) s.smashes++; if (e.grab) s.grabs++; if (e.flip && !e.lands) s.flips++;
+      }
+      if (e.move === "push") { if (e.lunge) o.lunges++; else if (e.fail) s.pushFails++; else s.pushes++; }
+    }
+    const W = bots[w], L = bots[l], R = []; // [score, text, key]
+    const flipped = fall && fall.by === w && sim.events.some((e) => e.k === "act" && e.i === w && e.flip && e.t === fall.t);
+    const fits = (slot, i) => weight({ ...L, [slot]: i }) <= maxw;
+    const lunged = fall && fall.by === w && sim.events.some((e) => e.k === "act" && e.i === l && e.lunge && e.t === fall.t);
+    const shrunk = fall && sim.events.some((e) => e.k === "shrink" && e.t === fall.t) && !sim.events.some((e) => e.k === "act" && e.t === fall.t && e.i === w && e.move === "push");
+    if (sim.how === "pit") R.push([5, lunged ? `${N(l)} pushed at the edge, ${N(w)} sidestepped, and ${N(l)} lunged past it into the pit.` : shrunk ? `${N(l)} was on an end spot when the floor closed in, so it fell into the pit.` : flipped ? `${N(w)} flipped ${N(l)} into the pit.` : `${N(w)} pushed ${N(l)} into the pit.`, lunged ? "pitLunge" : shrunk ? "pitShrink" : flipped ? "pitFlip" : "pitShove"]);
+    if (sim.how === "judges") { const p = sim.pts, c = sim.card; R.push([4, `Nobody was knocked out, so the judges decided after ${K.turns} turns: ${N(w)} ${p[w]} to ${p[l]} (hits ${c[w][0]}–${c[l][0]}, pressure ${c[w][1]}–${c[l][1]}, control ${c[w][2]}–${c[l][2]}).`, "judges"]); }
+    if (st[w].dmg - st[l].dmg >= 15) R.push([1 + (st[w].dmg - st[l].dmg) / 50, `${N(w)} did ${st[w].dmg} damage to ${N(l)}'s ${st[l].dmg}.`, "dmg"]);
+    if (st[w].blocks >= 2) R.push([1.4 + st[w].blocks * 0.3, `${N(w)}'s shield blocked ${plural(st[w].blocks, "hit")}.`, "blocked"]);
+    if (st[w].dodges + st[w].lunges >= 2) R.push([1.4 + (st[w].dodges + st[w].lunges) * 0.3, `${N(w)} sidestepped ${[st[w].dodges && plural(st[w].dodges, "attack"), st[w].lunges && plural(st[w].lunges, "push", "pushes")].filter(Boolean).join(" and ")}.`, "dodged"]);
+    if (st[w].chargedDmg >= 30) R.push([1.2 + st[w].chargedDmg / 40, `${N(w)}'s charged-up hits did ${st[w].chargedDmg} damage.`, "charged"]);
+    if (st[w].pushes >= 2 && sim.how !== "pit") R.push([1 + st[w].pushes * 0.3, `${N(w)} pushed ${N(l)} ${plural(st[w].pushes, "time")}.`, "pushes"]);
+    if (st[w].smashes) R.push([1.3 + st[w].smashes * 0.4, `${N(w)}'s power attack smashed ${N(l)}'s shield${st[w].smashes > 1 ? ` ${st[w].smashes} times` : ""}.`, "smash"]);
+    if (st[l].again >= 2) R.push([1.2 + st[l].again * 0.2, `${N(l)} used the same stance twice in a row ${plural(st[l].again, "time")}, so it worked less well (guard break).`, "guard"]);
+    if (st[l].sag + st[l].empty >= 2) R.push([1.2 + (st[l].sag + st[l].empty) * 0.2, `${N(l)}'s battery ran low, so its hits got weaker.`, "battery"]);
+    if (st[l].blind >= 3) R.push([1.3 + st[l].blind * 0.3, `${N(l)}'s ${SENSOR_WORD[L.sensor]} couldn't see ${N(w)} on ${plural(st[l].blind, "turn")}.`, "blind"]);
+    if (st[l].closes >= 3 && st[w].swings > st[l].swings) R.push([1 + st[l].closes * 0.15, `${N(l)} spent ${plural(st[l].closes, "turn")} closing in.`, "reach"]);
+    if (st[w].grabs) R.push([1.2 + st[w].grabs * 0.5, `${N(w)}'s gripper grabbed ${N(l)} ${plural(st[w].grabs, "time")}, and each grab cost ${N(l)} a move.`, "grab"]);
+    if (st[w].flips) R.push([1.2 + st[w].flips * 0.5, `${N(w)} flipped ${N(l)} ${plural(st[w].flips, "time")}, and each flip cost ${N(l)} a move.`, "flip"]);
+    if (st[w].saves) R.push([1.1, `${N(w)} caught itself at the edge of the pit!`, "save"]);
+    const lead = R.filter((r) => r[2].startsWith("pit") || r[2] === "judges");
+    const rest = R.filter((r) => !lead.includes(r)).sort((x, y) => y[0] - x[0]);
+    let reasons = [...lead, ...rest].slice(0, 3).map((r) => r[1]);
+    if (!rest.length && sim.how === "ko") reasons = [`It was almost even, so a few lucky hits decided it. A rematch could go the other way!`, ...reasons].slice(0, 3);
+    // the tip goes to a cause: a pit's own lesson, otherwise the strongest reason (the judges are an outcome, not a cause)
+    const top = (lead[0] && lead[0][2] !== "judges" ? lead[0] : rest[0] || lead[0] || [0, "", "luck"])[2];
+    // the loser's tip: a rule mistake the editor warns about first, then the top reason's tip; parts only if they fit
+    const has = (r) => (rulesOf(L, cap)).some((q) => q.c === r.c && q.v === r.v && q.a === r.a);
+    const lr = rulesOf(L, cap), notes = PARTS.brain[L.brain].custom ? ruleNotes(lr, cap).filter((n) => /^This robot/.test(n.text)) : [];
+    const seeHere = PARTS.sensor.map((s, i) => i).filter((i) => i !== L.sensor && canSee(PARTS.sensor[i], PARTS.body[W.body], 3, arena) && fits("sensor", i)).sort((x, y) => PARTS.sensor[y].aim - PARTS.sensor[x].aim);
+    const TIPS = {
+      pitShove: () => !has({ c: 8, v: 0, a: 8 }) ? "Near the edge, a sidestep makes a pusher lunge past you, and at the edge it falls in. Try IF I'm near a pit → sidestep."
+        : L.body !== 1 && fits("body", 1) ? "Treads are the hardest drive to push." : "Six wheels grip the floor, so a push never moves them two spots at once.",
+      pitFlip: () => "A flip also shoves you back a spot, so against a flipper, stay away from the edge.",
+      pitLunge: () => "Pushing a robot that's at the edge is risky: if it sidesteps, you lunge past it into the pit. Watch out for robots that sidestep, like the Fox.",
+      pitShrink: () => "From turn 9 the end spots drop away, so stay off them. On an end spot, closing in moves you away from the edge.",
+      judges: () => "The judges score hits (5 points), pressure (3: attacks and pushes tried) and control (3: grabs, flips, pushes and sidesteps that worked). Attacking and pushing more raises your pressure score.",
+      blocked: () => !has({ c: 4, v: 0, a: 1 }) ? "A power attack smashes a shield. Try IF the enemy's shield is up → power attack." : "A shield lasts for one move. If you charge up or aim while it's up, the shield is wasted.",
+      dodged: () => "A sidestep lasts for your next move only. Charge up or aim first, and it has nothing to dodge.",
+      charged: () => st[w].chargedPower > st[w].chargedPlain ? "Their charged-up power attacks smash shields, but a sidestep can dodge them. Try IF the enemy is ready to strike → sidestep." : "A raised shield blocks most of the next hit. Try IF the enemy is ready to strike → shield.",
+      pushes: () => L.body !== 1 && fits("body", 1) ? "Treads are the hardest drive to push." : "A raised shield also braces you against a push.",
+      smash: () => "A power attack smashes a raised shield. Against a power attacker, sidestep instead of shielding.",
+      guard: () => "The same shield or sidestep twice in a row works only about two-thirds as well. Mix in another move.",
+      battery: () => L.battery !== 2 && fits("battery", 2) ? `A Big battery holds ${PARTS.battery[2].wh} Wh, the most of any battery.` : "Power attacks use the most watt-hours. Save them for when they count.",
+      blind: () => `${blindWhy(PARTS.sensor[L.sensor], PARTS.body[W.body], 3, arena).replace(/^./, (c) => c.toUpperCase())}.` + (seeHere.length ? ` ${/^[AEIOU]/.test(PARTS.sensor[seeHere[0]].n) ? "An" : "A"} ${PARTS.sensor[seeHere[0]].n} would see the enemy here.` : ""),
+      reach: () => L.body !== 0 && fits("body", 0) ? "Wheels can close in two spots at once." : "Every turn spent closing in is a turn the enemy can get ready. Fast drives get there first.",
+      grab: () => L.body !== 1 && fits("body", 1) ? "Grippers can't grab Treads." : "A sidestep can dodge the gripper.",
+      flip: () => L.body === 5 ? "A flip also shoves you back a spot, so stay away from the edge." : L.body !== 5 && fits("body", 5) ? "The Invertible drives upside down, so a flip never costs it a move." : "Only another Wedge can flip a Wedge.",
+      dmg: () => L.armor === 0 && fits("armor", 1) ? "Armor stops part of every hit, and Steel stops the most." : !has({ c: 7, v: 1, a: 3 }) ? "A raised shield blocks most of the next hit. Try IF the enemy is ready to strike → shield." : "Their robot hit harder this time. Try a different tool, or a rematch!",
+      save: () => "That edge save was lucky: it happens about once in 22 falls.",
+      luck: () => "It was close. A rematch could go the other way!",
+    };
+    const loserTip = notes.length ? notes[0].text : PARTS.brain[L.brain].custom && !lr.length ? `Your plan has no rules, so it always attacks (${OTHERWISE}). Add a rule, like IF the enemy's shield is up → power attack.` : (TIPS[top] || TIPS.luck)();
+    const hp = sim.hp, close = hp[w] <= 25;
+    const headline = (k) => k === w
+      ? (sim.how === "pit" ? `${N(w)} won: ${N(l)} fell into the pit!` : sim.how === "judges" ? `${N(w)} won on the judges' card!` : close ? `Close one! ${N(w)} won with ${hp[w]} health left.` : hp[w] >= 70 ? `${N(w)} won easily!` : `${N(w)} won!`)
+      : `Why ${N(w)} beat ${N(l)}`;
+    return {
+      winner: w, how: sim.how,
+      sides: [0, 1].map((k) => ({ won: k === w, headline: headline(k), reasons, tip: k === w ? "Keep it up! Every plan has a counter, so keep testing new matchups." : loserTip, timeline: timeline(sim, bots, k, { cap, arena }), unused: unused(sim, bots[k], k, { cap }) })),
+      stats: st,
+    };
+  }
+
+  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, costOf, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, SET, sanitizeBot, fromClassic, codeOf, parseCode, statsOf, DO_TIPS, OTHERWISE, CADET, cadetText, ruleNotes, rng, simulate, blindWhy, callout, say, timeline, unused, explain };
 });
 
 </script>
@@ -2541,8 +2778,8 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
   const { clamp, ease, bigText, rr, FX, drawBot, COLORS, Sound, RM } = E;
   const DUR = { sense: 0.65, think: 0.75, act: 1.0, stall: 0.8 };
   // When each tool connects, in seconds into its attack: the hammer winds up first, so it lands later.
-  const HIT = [0.2, 0.34, 0.22, 0.24, 0.3]; // gripper, hammer, spinner, flipper, drill
-  const SPARKS = [["#ffd23f", "#fff", "#ff8a50"], ["#ff8a50", "#ffd23f", "#fff"], ["#fff6c8", "#ffd23f", "#9fdcff"], ["#ffd23f", "#fff", "#c58cff"], ["#ff8a50", "#ffd23f", "#fff6c8"]];
+  const HIT = [0.2, 0.34, 0.22, 0.24, 0.3, 0.22, 0.26]; // gripper, hammer, spinner, flipper, drill, then the New rules' drum and plow
+  const SPARKS = [["#ffd23f", "#fff", "#ff8a50"], ["#ff8a50", "#ffd23f", "#fff"], ["#fff6c8", "#ffd23f", "#9fdcff"], ["#ffd23f", "#fff", "#c58cff"], ["#ff8a50", "#ffd23f", "#fff6c8"], ["#fff6c8", "#ffd23f", "#ff8a50"], ["#ffd23f", "#fff", "#aaa6b0"]];
 
   // How far the attacker has lunged at time t into its attack (0..1; negative = leaning back to wind up).
   function reachAt(tool, t) {
@@ -2568,6 +2805,13 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
     return 0.7 - 1.2 * Math.min(1, (t - 0.5) / 0.3);
   }
 
+  // Bot Arena's New rules: how long each event plays, in seconds at speed 1 (a turn is both robots' callouts at once)
+  const NDUR = { turn: 1.45, close: 0.6, back: 0.6, shield: 0.8, side: 0.8, aim: 0.8, charge: 0.85, attack: 1.0, power: 1.1, counter: 1.0, push: 1.0, held: 0.8, right: 0.9, pit: 1.5, save: 1.25, shrink: 1.6 };
+  const SWING = ["attack", "power", "counter"];
+  const PUSH_AT = 0.32; // when a push meets the enemy
+  const SIDE = ["#ff8a50", "#38a7f0"];
+  const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
   class BattleStage {
     constructor(canvas, cb = {}) {
       this.c = canvas; this.cb = cb; this.fx = new FX();
@@ -2584,19 +2828,24 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       };
       requestAnimationFrame(loop);
     }
-    setBots(a, b, banner = "") {
+    // opts { set: "new", cap, cadet, arena } plays Bot Arena's New rules (Arena2.simulate's events) on a floor of spots
+    setBots(a, b, banner = "", opts) {
       clearTimeout(this.timer);
       Object.assign(this, { bots: [a, b], state: a && b ? "idle" : "empty", hp: [100, 100], brace: [false, false], queue: [], ev: null, banner, champ: null, held: [false, false], later: [], flipT: [0, 0] });
+      this.nw = opts && opts.set === "new" && a && b && window.Arena2 ? this.nState(a, b, opts) : null;
       this.cb.onHP && this.cb.onHP(this.hp, true);
     }
-    play(events) {
+    play(events, opts) {
       if (!this.bots[0] || !this.bots[1]) return;
+      if (opts && opts.set === "new" && window.Arena2) this.nw = this.nState(this.bots[0], this.bots[1], opts);
+      if (this.nw) return this.nPlay(events);
       clearTimeout(this.timer);
       Object.assign(this, { state: "intro", introT: 0, lastCount: -1, landed: false, queue: events.slice(), ev: null, hp: [100, 100], brace: [false, false], held: [false, false], later: [] });
       this.cb.onHP && this.cb.onHP(this.hp, true);
     }
     skip() {
       if (this.state !== "intro" && this.state !== "fight") return;
+      if (this.nw) return this.nSkip();
       clearTimeout(this.timer); this.ev = null; this.later = [];
       const win = this.queue.pop();
       while (this.queue.length) this.log(this.queue.shift());
@@ -2750,8 +2999,8 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
         ctx.restore();
       }
       ctx.font = `700 ${Math.round(h * 0.04)}px "JetBrains Mono", monospace`; ctx.textAlign = "center"; ctx.fillStyle = /\bFINAL\b/.test(this.banner || "") ? "rgba(255,210,63,.4)" : "rgba(255,255,255,.18)";
-      if (this.state !== "champ") ctx.fillText(this.banner || "CIRCUIT REBELS  ·  BOT ARENA", w / 2, h * 0.135);
-      if (this.state !== "champ") {
+      if (this.state !== "champ" && !(this.nw && (this.state === "fight" || this.state === "ko"))) ctx.fillText(this.banner || "CIRCUIT REBELS  ·  BOT ARENA", w / 2, h * 0.135); // a New fight's header is its turn line
+      if (this.state !== "champ" && !this.nw) {
         ctx.strokeStyle = "rgba(244,101,36,.4)"; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
         ctx.beginPath(); ctx.moveTo(w / 2, fy); ctx.lineTo(w / 2, h); ctx.stroke(); ctx.setLineDash([]);
       }
@@ -2778,6 +3027,12 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       if (this.state === "empty") {
         bigText(ctx, "WAITING FOR BOTS", w / 2, h * 0.45, h * 0.08, "rgba(255,255,255,.35)");
         ctx.restore(); return;
+      }
+      if (this.nw) {
+        this.nDraw(ctx, w, h, t, tdt, dt);
+        ctx.restore();
+        if (this.flash > 0 && !RM) { ctx.fillStyle = `rgba(255,255,255,${0.16 * this.flash})`; ctx.fillRect(0, 0, w, h); this.flash = Math.max(0, this.flash - dt * 6); }
+        return;
       }
       const [a, b] = this.bots;
       let slide = [0, 0], countdown = null;
@@ -2956,6 +3211,528 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       bigText(ctx, b.name + (b.builder ? "  ·  " + b.builder : ""), w / 2, h * 0.19, h * 0.055, "#f4f1ea", k);
       if (Math.random() < 0.08 && !RM) this.fx.burst(Math.random() * w, -10, 6, { colors: COLORS, kind: "confetti", speed: 60, g: 160, life: 3, size: 6, drag: 0.97, angle: Math.PI / 2, spread: 1 });
     }
+
+    // ---------------- Bot Arena's New rules (BAT-3) ----------------
+    // A floor of seven spots with a pit past each end. Robots move spot to spot; a shield, a sidestep, an aim or a charge
+    // stays drawn until the fight uses it; both robots' rules show as callouts while they pick their moves; the floor
+    // closes in, robots fall, and the judges' card shows in the last turns. Like Classic, it only animates what
+    // Arena2.simulate already decided.
+    nState(a, b, o) {
+      const A2 = window.Arena2, cap = o.cap || 5, bat = (x) => A2.PARTS.battery[x.battery].wh;
+      return {
+        opts: o, cap, cadet: !!o.cadet, arena: A2.arenaOf(o.arena), rules: [A2.rulesOf(a, cap), A2.rulesOf(b, cap)], max: [bat(a), bat(b)],
+        pos: [3, 5], rx: [3, 5], dir: [1, -1], wh: [bat(a), bat(b)], spin: [a, b].map((x) => (A2.PARTS.tool[x.tool].spin ? 1 : 0)),
+        see: [true, true], ready: [null, null], stance: [null, null], weak: [false, false], held: [false, false], flipped: [false, false], gone: [false, false],
+        floor: [1, 7], dropT: 1, shrinkT: 0, turn: -1, score: null, think: null, thinkT: 0, acting: -1, how: null, card: null, pts: null,
+        spinA: [0, 0], dodge: [0, 0], hurt: [0, 0], flipAnim: [null, null], fall: null, teeter: null, cam: { c: 4, span: 10.4 }, view: null, done: new WeakSet(),
+      };
+    }
+    nPlay(events) {
+      clearTimeout(this.timer);
+      this.nw = this.nState(this.bots[0], this.bots[1], this.nw.opts);
+      Object.assign(this, { state: "intro", introT: 0, lastCount: -1, landed: false, queue: events.slice(), ev: null, hp: [100, 100], later: [] });
+      this.cb.onHP && this.cb.onHP(this.hp, true);
+    }
+    // the camera: spot u is drawn at sx(u), robots at scale s on the ground line gy
+    nView(w, h) {
+      const n = this.nw, spotW = w / n.cam.span, c = n.cam.c;
+      return { spotW, s: Math.min(spotW * 0.44, h / 3.6), gy: h * 0.8, sx: (u) => w / 2 + (u - c) * spotW };
+    }
+    nAt(k) {
+      const n = this.nw, v = n.view || this.nView(this.w, this.h), x = v.sx(n.rx[k]);
+      return { x, gy: v.gy, s: v.s, mid: v.gy - v.s * 1.2, top: v.gy - v.s * 2.75 };
+    }
+    nSay(k, items) { // labels float up from a robot, the first one lowest
+      const p = this.nAt(k);
+      let y = p.top;
+      items.filter(Boolean).slice(0, 5).forEach(([txt, col, size = 22]) => { this.fx.text(p.x, y, txt, col, size); y -= size + 8; });
+    }
+    nLog(e) {
+      const x = window.Arena2.say(e, this.bots, this.nw.rules);
+      if (x && this.cb.onLog) this.cb.onLog(x, x.me >= 0 ? this.bots[x.me] : { name: "" });
+    }
+    // what an event changes, with no animation (skip uses it alone); each event counts once
+    nApply(e) {
+      const n = this.nw;
+      if (n.done.has(e)) return;
+      n.done.add(e);
+      if (e.k === "turn") {
+        Object.assign(n, { turn: e.t, pos: e.pos.slice(), wh: e.wh.slice(), spin: e.spin.slice(), see: e.see.slice(), floor: e.floor.slice(), score: e.score });
+        for (let k = 0; k < 2; k++) if (!e.charged[k]) n.ready[k] = null;
+        this.hp = e.hp.slice();
+        return;
+      }
+      if (e.k === "shrink") { n.floor = e.floor.slice(); return; }
+      if (e.k === "pit") { n.held[e.i] = false; return; }
+      if (e.k !== "act") return;
+      const k = e.i, o = 1 - k, m = e.move, PT = window.Arena2.PARTS.tool, T = PT[this.bots[k].tool], OT = PT[this.bots[o].tool];
+      if (m === "held") n.held[k] = false; // held loses its move, and the enemy's stance stays up
+      else {
+        n.stance[o] = null; // a stance lasts until the enemy's next move, whatever it is
+        if (m === "right") n.flipped[k] = false;
+        if (m === "shield" || m === "side") { n.stance[k] = m; n.weak[k] = !!e.again; }
+        if (m === "aim") n.ready[k] = "aim";
+        else if (m === "charge") { n.ready[k] = "charge"; if (e.spin != null) n.spin[k] = e.spin; }
+        else n.ready[k] = null; // anything but aiming or charging loses an aim or a charge
+        if (SWING.includes(m)) {
+          if (T.spin) n.spin[k] = e.hit ? 1 : Math.max(1, n.spin[k] - 1);
+          if (e.grab) n.held[o] = true;
+          if (e.knock) n.ready[o] = null;
+          if (e.flip) { if (!e.lands) n.flipped[o] = true; if (OT.spin) { n.spin[o] = 0; n.ready[o] = null; } }
+        }
+        if (m === "push" && e.pushed && OT.spin) { n.spin[o] = Math.max(0, n.spin[o] - 1); n.ready[o] = null; }
+      }
+      n.pos = e.pos.slice(); n.wh = e.wh.slice(); this.hp = e.hp.slice();
+    }
+    nNext() {
+      const n = this.nw, prev = this.ev;
+      if (!n || !this.queue.length) return;
+      // frames can lag behind the timer (a busy laptop, hit-stop): finish the last move's impact and anything it left waiting
+      if (prev && prev.k === "act" && !this.impactDone && (SWING.includes(prev.move) || prev.move === "push")) { this.impactDone = true; this.nImpact(prev); }
+      this.later.forEach((l) => l.run());
+      const e = this.queue.shift();
+      this.ev = e; this.evT = 0; this.impactDone = false; this.later = [];
+      let dur = 0.25;
+      const pitNext = (k) => this.queue[0] && this.queue[0].k === "pit" && this.queue[0].i === k;
+      if (e.k === "turn") {
+        this.nApply(e); this.cb.onHP && this.cb.onHP(this.hp);
+        Object.assign(n, { think: [null, null], thinkT: 0, acting: -1 });
+        while (this.queue[0] && this.queue[0].k === "think") { const th = this.queue.shift(); n.think[th.i] = th; this.nLog(th); }
+        Sound.play("think"); dur = NDUR.turn;
+      } else if (e.k === "act") { this.nLog(e); dur = this.nAct(e); }
+      else if (e.k === "shrink") {
+        this.nLog(e); this.nApply(e);
+        Object.assign(n, { think: null, shrinkT: 1e-4, dropT: 0 });
+        this.fx.shake = Math.max(this.fx.shake, 9); Sound.play("thud");
+        const falls = [0, 1].some(pitNext);
+        for (let k = 0; k < 2; k++) if ((n.pos[k] < n.floor[0] || n.pos[k] > n.floor[1]) && !pitNext(k)) n.pos[k] = clamp(n.pos[k], n.floor[0], n.floor[1]); // both caught at the ends: both step in
+        dur = falls ? 0.45 : NDUR.shrink; // a robot on a dropping spot falls with it
+      } else if (e.k === "pit") { this.nLog(e); this.nPitStart(e); dur = NDUR.pit; }
+      else if (e.k === "save") { this.nLog(e); n.teeter = { k: e.i, t: 0 }; this.nSay(e.i, [["SAVED!", "#4fd18b", 30], ["IT CAUGHT THE EDGE", "#4fd18b", 16]]); Sound.play("whoosh"); dur = NDUR.save; }
+      else if (e.k === "end") { this.nLog(e); this.nEnd(e); return; }
+      else this.nLog(e);
+      this.timer = setTimeout(() => this.nNext(), (dur * 1000) / this.speed);
+    }
+    nAct(e) {
+      const n = this.nw, k = e.i, m = e.move, T = window.Arena2.PARTS.tool[this.bots[k].tool];
+      n.acting = k; n.wh = e.wh.slice(); // the move's watt-hours are spent as it starts
+      const pre = { empty: ["BATTERY EMPTY", "#ff5d5d", 18], reach: ["OUT OF REACH", "#aaa6b0", 18], held: ["HELD: CAN'T BACK OFF", "#c58cff", 16] }[e.why];
+      const again = e.again && ["AGAIN, SO IT WORKS LESS WELL", "#ffd23f", 15];
+      if (m === "held") { this.later.push({ at: 0.6, run: () => this.nApply(e) }); this.nSay(k, [["HELD!", "#c58cff", 24]]); return NDUR.held; }
+      if (m === "right") { this.nApply(e); n.flipAnim[k] = { from: Math.PI, to: Math.PI * 2, t: 0, d: 0.6 }; this.nSay(k, [["BACK ON ITS WHEELS", "#c58cff", 20]]); Sound.play("whoosh"); return NDUR.right; }
+      if (SWING.includes(m) || m === "push") { // what happens lands at the impact
+        this.nSay(k, [pre, m === "power" && ["POWER ATTACK!", "#ffd23f", 22], m === "counter" && ["COUNTERATTACK!", "#4fd18b", 22]]);
+        const nx = this.queue[0];
+        return nx && nx.k === "pit" ? (m === "push" ? PUSH_AT : HIT[this.bots[k].tool]) + 0.25 : NDUR[m]; // straight into the pit: no waiting at the edge
+      }
+      this.nApply(e);
+      if (m === "close" || m === "back") {
+        const stuck = e.to === e.from;
+        this.nSay(k, [pre, stuck && (m === "close" ? ["ALREADY CLOSE", "#aaa6b0", 18] : ["THE EDGE IS RIGHT BEHIND IT", "#ffd23f", 16])]);
+        if (!stuck) Sound.play("whoosh");
+      } else if (m === "shield") { const p = this.nAt(k); this.fx.ring(p.x, p.mid - p.s * 0.3, p.s * 1.6, "#4fd18b", 0.5, 5); this.nSay(k, [pre, ["SHIELD UP", "#4fd18b", 24], again]); Sound.play("scan"); }
+      else if (m === "side") { this.nSay(k, [pre, ["READY TO SIDESTEP", "#5fd4f4", 22], again]); Sound.play("whoosh"); }
+      else if (m === "aim") { this.nSay(k, [pre, ["AIMING", "#c58cff", 24]]); Sound.play("scan"); }
+      else if (m === "charge") { this.nSay(k, [pre, [T.spin ? `SPIN ${e.spin} OF 3` : T.windup ? `${T.n.toUpperCase()} RAISED` : "CHARGED UP", "#ffb347", 22]]); Sound.play("beep"); }
+      return NDUR[m] || 0.8;
+    }
+    nImpact(e) {
+      const n = this.nw, k = e.i, o = 1 - k, tool = this.bots[k].tool, p = this.nAt(o), side = n.rx[o] > n.rx[k] ? -1 : 1;
+      const hx = p.x + side * p.s * 0.6, hy = p.mid, items = [];
+      const whoosh = () => this.fx.burst(hx, hy, 6, { colors: ["#aaa6b0", "#ffffff"], speed: 520, g: 0, life: 0.3, size: 5, drag: 0.85, angle: side > 0 ? Math.PI : 0, spread: 0.35 });
+      this.nApply(e); this.cb.onHP && this.cb.onHP(this.hp);
+      if (e.move === "push") {
+        if (e.lunge) { n.dodge[o] = 1; items.push(["SIDESTEPPED!", "#5fd4f4", 26]); this.nSay(k, [["IT LUNGES PAST!", "#ffd23f", 20]]); Sound.play("whoosh"); }
+        else if (e.fail) { n.hurt[k] = 0.7; items.push(["HOLDS ITS GROUND", "#aaa6b0", 22], e.dug && ["DUG IN AFTER THE LAST PUSH", "#aaa6b0", 15]); this.fx.shake = Math.max(this.fx.shake, 4); Sound.play("thud"); }
+        else {
+          items.push([`PUSHED ${e.pushed} SPOT${e.pushed > 1 ? "S" : ""}`, "#ffb347", 24], e.grip && ["SIX WHEELS GRIP THE FLOOR", "#aaa6b0", 15]);
+          this.fx.shake = Math.max(this.fx.shake, 7); Sound.play("thud");
+          this.fx.burst(p.x, p.gy, 10, { colors: ["#4a4852"], kind: "dust", speed: 110, g: -10, life: 0.7, size: 7, drag: 0.9, angle: -Math.PI / 2, spread: 2.6 });
+        }
+        this.nSay(o, items);
+        return;
+      }
+      if (e.dodged) { n.dodge[o] = 1; whoosh(); items.push(["SIDESTEPPED!", "#5fd4f4", 26]); Sound.play("miss"); }
+      else if (e.miss) { whoosh(); items.push(["MISS", "#aaa6b0", 28]); Sound.play("miss"); }
+      else {
+        n.hurt[o] = 1; this.fx.shake = e.crit ? 16 : tool === 1 ? 11 : 8; this.freeze = e.crit ? 0.13 : 0.06;
+        this.fx.burst(hx, hy, e.crit ? 36 : 22, { colors: SPARKS[tool], speed: tool === 1 ? 380 : 320, g: 500, life: 0.6, size: 4 });
+        if (e.blocked) this.fx.ring(p.x, p.mid - p.s * 0.3, p.s * 1.5, "#4fd18b", 0.45, 6);
+        else this.fx.ring(hx, hy, p.s * (e.crit ? 1.3 : 0.8), "#ffffff", 0.3, 4);
+        if (e.smash) this.fx.burst(hx, hy, 14, { colors: ["#4fd18b", "#bff5d6", "#ffd23f"], speed: 420, g: 500, life: 0.5, size: 4 });
+        if (tool === 1) { // the hammer knocks bits loose and thumps the floor
+          this.fx.burst(hx, hy, 8, { colors: ["#55535c", "#7a7782", "#3a3940"], kind: "confetti", speed: 260, g: 700, life: 1.1, size: 4, drag: 0.95, angle: -Math.PI / 2, spread: 2.4 });
+          this.fx.burst(p.x, p.gy, 10, { colors: ["#4a4852"], kind: "dust", speed: 90, g: -10, life: 0.9, size: 7, drag: 0.9, angle: -Math.PI / 2, spread: 2.6 });
+        }
+        items.push(["-" + e.dmg, e.crit ? "#ffd23f" : "#ffffff", e.crit ? 40 : 32]);
+        if (e.crit) { items.push(["CRITICAL!", "#ff8a50", 20]); this.flash = 1; this.zoom = { k: 1, x: hx, y: hy }; this.cheer = 1; }
+        if (e.smash) items.push(["SHIELD SMASHED!", "#ffd23f", 20]);
+        if (e.blocked) items.push(e.cracked ? ["BLOCKED, BUT THE SHIELD CRACKED", "#4fd18b", 16] : ["BLOCKED!", "#4fd18b", 20]);
+        if (e.flip) { n.flipAnim[o] = e.lands ? { from: 0, to: Math.PI * 2, t: 0, d: 0.7 } : { from: 0, to: Math.PI, t: 0, d: 0.6 }; items.push(e.lands ? ["FLIPPED, BUT IT DRIVES ON", "#c58cff", 18] : ["FLIPPED!", "#c58cff", 24]); }
+        if (e.grab) items.push(["GRABBED!", "#c58cff", 22]);
+        if (e.knock) items.push(["HAMMER KNOCKED DOWN", "#ffd23f", 16]);
+        [e.charged && "CHARGED HIT", e.glance && "GLANCED OFF THE WEDGE", e.low && "LOW FRONT: EXTRA HARD", e.soak && `PLASTIC ARMOR SOAKED ${e.soak}`, e.ram && `RAM +${e.ram}`, e.sag && (e.sag === 2 ? "EMPTY BATTERY: HALF DAMAGE" : "LOW BATTERY: A WEAKER HIT")]
+          .filter(Boolean).forEach((s) => items.push([s, "#d9d5de", 15]));
+        Sound.play("hit");
+      }
+      this.nSay(o, items);
+    }
+    nPitStart(e) {
+      const n = this.nw, k = e.i, o = 1 - k;
+      let u = n.pos[k];
+      if (u >= n.floor[0] && u <= n.floor[1]) u = n.pos[o] + (Math.sign(n.pos[o] - u) || (k ? -1 : 1)); // a lunge carries it past the enemy
+      n.pos[k] = u; n.fall = { k, t: 0, drop: false }; n.think = null;
+      n.held[k] = false; n.stance[k] = null; n.ready[k] = null; n.flipAnim[k] = null;
+      Sound.play("whoosh");
+    }
+    nEnd(e) {
+      const n = this.nw, w = e.winner, judges = e.how === "judges";
+      Object.assign(n, { how: e.how, card: e.card || null, pts: e.pts || null, think: null, acting: -1, stance: [null, null], ready: [null, null], shrinkT: 0 });
+      this.state = "ko"; this.winner = w; this.koT = 0; this.cheer = 1.4;
+      if (e.how === "ko") {
+        Sound.play("ko"); this.fx.shake = 18; this.slow = 0.55; // a moment of slow motion, and the crowd goes wild
+        const p = this.nAt(1 - w);
+        this.fx.burst(p.x, p.mid, 14, { colors: ["#8f8b98", "#c9c5d1", "#55535c"], kind: "confetti", speed: 340, g: 650, life: 1.4, size: 4, drag: 0.96, angle: -Math.PI / 2, spread: 2.2 });
+        this.fx.ring(p.x, p.mid, p.s * 2, "#ff8a50", 0.5, 6);
+      } else if (judges) Sound.play("go");
+      setTimeout(() => Sound.play("win"), judges ? 1500 : 700);
+      setTimeout(() => this.confetti(80), judges ? 1500 : 500);
+      this.cb.onDone && setTimeout(() => this.cb.onDone(w), (judges ? 4200 : 1800) / this.speed);
+    }
+    nSkip() {
+      const n = this.nw, cur = this.ev;
+      clearTimeout(this.timer); this.ev = null; this.later = [];
+      if (cur && cur.k === "act") this.nApply(cur);
+      if (cur && cur.k === "pit") n.gone[cur.i] = true;
+      let end = null;
+      while (this.queue.length) {
+        const e = this.queue.shift();
+        if (e.k === "end") { end = e; break; }
+        this.nLog(e); this.nApply(e);
+        if (e.k === "pit") n.gone[e.i] = true;
+      }
+      Object.assign(n, { fall: null, teeter: null, flipAnim: [null, null], dropT: 1, rx: n.pos.slice(), dodge: [0, 0], hurt: [0, 0] });
+      this.cb.onHP && this.cb.onHP(this.hp);
+      if (end) { this.nLog(end); this.nEnd(end); }
+    }
+    nDraw(ctx, w, h, t, tdt, dt) {
+      const n = this.nw, sp = this.speed;
+      let slide = [0, 0], countdown = null;
+      if (this.state === "intro") {
+        this.introT += dt * sp;
+        const k = ease.out(clamp(this.introT / 0.6, 0, 1));
+        slide = [-(1 - k) * w * 0.5, (1 - k) * w * 0.5];
+        if (!this.landed && this.introT >= 0.6) { this.landed = true; [0, 1].forEach((j) => { const p = this.nAt(j); this.fx.burst(p.x, p.gy, 12, { colors: ["#4a4852"], kind: "dust", speed: 110, g: -10, life: 0.8, size: 7, drag: 0.9, angle: -Math.PI / 2, spread: 3 }); }); }
+        const ct = this.introT - 0.7, c = Math.floor(ct / 0.55);
+        if (ct >= 0 && c !== this.lastCount) { this.lastCount = c; Sound.play(c < 3 ? "beep" : "go"); }
+        if (ct >= 0 && c <= 3) countdown = { n: c, f: (ct % 0.55) / 0.55 };
+        if (ct > 0.55 * 4) { this.state = "fight"; this.nNext(); }
+      }
+      const e = this.ev, fight = this.state === "fight";
+      if (e && fight) {
+        this.evT += tdt * sp;
+        if (e.k === "act" && !this.impactDone && (SWING.includes(e.move) || e.move === "push") && this.evT > (e.move === "push" ? PUSH_AT : HIT[this.bots[e.i].tool])) { this.impactDone = true; this.nImpact(e); }
+        this.later = this.later.filter((l) => (this.evT >= l.at ? (l.run(), false) : true));
+      }
+      if (this.state === "ko") this.koT += tdt;
+      n.thinkT += tdt * sp;
+      if (n.shrinkT && (n.shrinkT += tdt * sp) > 1.6) n.shrinkT = 0;
+      if (n.dropT < 1) n.dropT = Math.min(1, n.dropT + tdt * sp * 0.8);
+      // the camera follows the robots with a spot and a bit to spare, so a pit next to one is in view; the whole floor during the intro and with reduced motion
+      const xs = [0, 1].filter((k) => !n.gone[k]).map((k) => n.rx[k]);
+      if (n.fall) xs.push(n.pos[n.fall.k]);
+      let lo = Math.min(...xs) - 1.7, hi = Math.max(...xs) + 1.7;
+      if (hi - lo < 5.2) { const c = (lo + hi) / 2; lo = c - 2.6; hi = c + 2.6; }
+      if (lo < -1.2) { hi += -1.2 - lo; lo = -1.2; }
+      if (hi > 9.2) { lo = Math.max(-1.2, lo - (hi - 9.2)); hi = 9.2; }
+      const whole = RM || this.state === "intro" || this.state === "idle", ck = RM ? 1 : 1 - Math.exp(-dt * 2.2);
+      n.cam.c += ((whole ? 4 : (lo + hi) / 2) - n.cam.c) * ck; n.cam.span += ((whole ? 10.4 : hi - lo) - n.cam.span) * ck;
+      const v = (n.view = this.nView(w, h));
+      for (let k = 0; k < 2; k++) {
+        n.rx[k] += (n.pos[k] - n.rx[k]) * (1 - Math.exp(-tdt * sp * 9));
+        if (!n.gone[1 - k] && Math.abs(n.rx[1 - k] - n.rx[k]) > 0.05) n.dir[k] = Math.sign(n.rx[1 - k] - n.rx[k]); // always facing the enemy, even after lunging past it
+        n.hurt[k] = Math.max(0, n.hurt[k] - tdt * 4); n.dodge[k] = Math.max(0, n.dodge[k] - tdt * 2.5);
+        const swinging = e && fight && e.k === "act" && e.i === k && SWING.includes(e.move) && this.evT < 0.7;
+        n.spinA[k] += tdt * (swinging ? 38 : 3 + n.spin[k] * 9);
+      }
+      this.nFloor(ctx, w, h, t);
+      for (const k of n.acting === 0 ? [1, 0] : [0, 1]) this.nBot(ctx, k, t, tdt, slide[k], v, e, fight); // the one moving is drawn on top
+      this.nMarks(ctx, t, v);
+      this.fx.draw(ctx);
+      this.nCallouts(ctx, w, h, v);
+      this.nGauges(ctx, w, h, t);
+      this.nTop(ctx, w, h);
+      if (n.shrinkT) { const f = n.shrinkT / 1.6; bigText(ctx, "THE FLOOR CLOSES IN!", w / 2, h * 0.42, fitSize(ctx, "THE FLOOR CLOSES IN!", h * 0.075, w * 0.9), "#ffd23f", 0.7 + ease.back(Math.min(1, f * 4)) * 0.3, f > 0.8 ? (1 - f) / 0.2 : 1); }
+      if (countdown) {
+        const { n: c, f } = countdown, lbl = c < 3 ? String(3 - c) : "FIGHT!", sc = 0.6 + ease.back(Math.min(1, f * 2.2)) * 0.5;
+        bigText(ctx, lbl, w / 2, h * 0.38, h * (c < 3 ? 0.26 : 0.17), c < 3 ? "#f4f1ea" : "#ffd23f", sc, f > 0.75 ? (1 - f) / 0.25 : 1);
+      }
+      if (this.state === "ko") this.nEndText(ctx, w, h);
+      if (this.state === "idle") bigText(ctx, "VS", w / 2, h * 0.42, h * 0.11, "rgba(255,255,255,.3)");
+    }
+    nFloor(ctx, w, h, t) {
+      const n = this.nw, { sx, spotW, gy } = n.view, ar = n.arena, lo = n.floor[0], hi = n.floor[1];
+      if (ar.dark) { ctx.fillStyle = "rgba(3,3,9,.6)"; ctx.fillRect(0, 0, w, h); } // lights out
+      const yb = gy - h * 0.035, yf = gy + h * 0.025, yd = yf + h * 0.045; // the tiles' back edge, front edge and bottom
+      const p0 = sx(-0.5), p1 = sx(8.5);
+      const g = ctx.createLinearGradient(0, yb, 0, h); g.addColorStop(0, "#09080c"); g.addColorStop(1, "#000");
+      ctx.fillStyle = g; ctx.fillRect(p0, yb, p1 - p0, h - yb); // the pits: one dark shaft under the floor, with the tiles drawn over it
+      [[Math.min(0, p0) - 2, p0], [p1, Math.max(w, p1) + 2]].forEach(([x0, x1], j) => { // the arena wall past each pit (foam bumpers in Foam bumpers)
+        if (x1 <= x0) return;
+        const top = ar.foam ? yb - h * 0.08 : yb - h * 0.02;
+        ctx.fillStyle = ar.foam ? "#b8678e" : "#25232b"; ctx.fillRect(x0, top, x1 - x0, h - top);
+        ctx.fillStyle = ar.foam ? "#e3a2c2" : "#36333d"; ctx.fillRect(x0, top, x1 - x0, h * 0.012);
+        if (ar.foam) { ctx.fillStyle = "rgba(255,255,255,.14)"; for (let y = top + h * 0.03; y < h; y += h * 0.035) for (let x = x0 + ((y / (h * 0.035)) % 2) * 6; x < x1; x += 12) ctx.fillRect(x, y, 2, 2); }
+        const sw = Math.min(spotW * 0.12, 14), ex = j ? x0 : x1 - sw;
+        this.nStripes(ctx, ex, top, sw, h * 0.06);
+      });
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let u = 1; u <= 7; u++) {
+        let dy = 0, al = 1;
+        if (u < lo || u > hi) { if (n.dropT >= 1) continue; dy = n.dropT * n.dropT * h * 0.45; al = 1 - n.dropT; } // the end spots drop away
+        const x0 = sx(u - 0.5) + 1.5, tw = spotW - 3;
+        ctx.globalAlpha = al * (ar.dark ? 0.7 : 1);
+        ctx.fillStyle = ar.black ? "#1a191d" : "#46434f"; ctx.fillRect(x0, yb + dy, tw, yf - yb);
+        ctx.fillStyle = ar.black ? "#0e0d10" : "#2c2a32"; ctx.fillRect(x0, yf + dy, tw, yd - yf);
+        ctx.fillStyle = ar.black ? "rgba(255,255,255,.06)" : "rgba(255,255,255,.12)"; ctx.fillRect(x0, yf + dy - 1, tw, 2);
+        ctx.font = `700 ${Math.max(10, Math.round(h * 0.024))}px "JetBrains Mono", monospace`; ctx.fillStyle = "rgba(255,255,255,.35)";
+        ctx.fillText(String(u), x0 + tw / 2, (yf + yd) / 2 + dy); // its number, to find the log's "spot 3 → 4"
+        if (u === lo || u === hi) { // the edge spots: hazard stripes on the pit side, and red while a robot stands there
+          const sw = Math.min(spotW * 0.14, 18);
+          this.nStripes(ctx, u === lo ? x0 : x0 + tw - sw, yb + dy, sw, yf - yb);
+          if ([0, 1].some((k) => !n.gone[k] && n.pos[k] === u)) { ctx.fillStyle = `rgba(255,70,70,${RM ? 0.24 : 0.17 + 0.12 * Math.sin(t * 7)})`; ctx.fillRect(x0, yb + dy, tw, yf - yb); }
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.font = `700 ${Math.max(11, Math.round(h * 0.03))}px "Chakra Petch", Arial, sans-serif`; ctx.fillStyle = "rgba(255,93,93,.6)";
+      ctx.fillText("PIT", (p0 + sx(lo - 0.5)) / 2, yd + h * 0.07); ctx.fillText("PIT", (sx(hi + 0.5) + p1) / 2, yd + h * 0.07);
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    }
+    nStripes(ctx, x, y, w, h) {
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.fillStyle = "#1c1a14"; ctx.fillRect(x, y, w, h); ctx.fillStyle = "#ffd23f";
+      const d = Math.max(6, w * 0.6);
+      for (let k = -h; k < w + h; k += d * 2) { ctx.beginPath(); ctx.moveTo(x + k, y + h); ctx.lineTo(x + k + d, y + h); ctx.lineTo(x + k + d + h, y); ctx.lineTo(x + k + h, y); ctx.fill(); }
+      ctx.restore();
+    }
+    nBot(ctx, k, t, tdt, slide, v, e, fight) {
+      const n = this.nw, bt = this.bots[k], o = 1 - k, sp = this.speed, { sx, spotW, s, gy } = v;
+      if (!bt || n.gone[k]) return;
+      const base = sx(n.rx[k]) + slide, dir = n.dir[k], acting = e && fight && e.k === "act" && e.i === k, swing = acting && SWING.includes(e.move);
+      let x = base, reach = 0, hammer, flipA, clampG, hop = 0, tilt = 0, alpha = 1, pose, gk = gy, clip = null;
+      if (swing) {
+        reach = reachAt(bt.tool, this.evT);
+        if (bt.tool === 1) hammer = hammerAt(this.evT);
+        if (bt.tool === 3) flipA = flipAt(this.evT);
+        if (bt.tool === 0) clampG = this.evT < HIT[0] ? -0.4 * (this.evT / HIT[0]) : n.held[o] ? 1 : Math.max(0, 1 - (this.evT - HIT[0] - 0.1) / 0.3);
+      } else if (acting && e.move === "push") reach = this.evT < PUSH_AT ? ease.out(this.evT / PUSH_AT) : Math.max(0, 1 - (this.evT - PUSH_AT) / 0.35);
+      else if (bt.tool === 0 && n.held[o]) clampG = 1; // still gripping
+      if (hammer === undefined && bt.tool === 1 && n.ready[k] === "charge") hammer = -2.1; // raised, ready to come down
+      x += dir * reach * spotW * 0.3;
+      if ((Math.abs(n.pos[k] - n.rx[k]) > 0.08 || (acting && reach > 0.05 && reach < 1)) && Math.random() < tdt * 18) // dust from the wheels as it drives
+        this.fx.burst(x - dir * s * 0.5, gy, 2, { colors: ["#4a4852"], kind: "dust", speed: 60, g: -10, life: 0.6, size: 6, drag: 0.9, angle: dir > 0 ? Math.PI : 0, spread: 1.2 });
+      if (n.held[k]) { x += RM ? 0 : Math.sin(t * 40) * s * 0.04; hop = s * 0.12; } // in the gripper: lifted and shaking
+      if (n.dodge[k]) hop = Math.sin(n.dodge[k] * Math.PI) * s * 0.6;
+      if (n.hurt[k]) x -= dir * n.hurt[k] * s * 0.25;
+      let ang = n.flipped[k] ? Math.PI : 0;
+      const fa = n.flipAnim[k];
+      if (fa) { // up and over: onto its back, all the way round (the Invertible), or back onto its wheels
+        fa.t += tdt * sp;
+        const f = clamp(fa.t / fa.d, 0, 1);
+        ang = fa.from + (fa.to - fa.from) * inOut(f); hop = Math.max(hop, Math.sin(f * Math.PI) * s * 1.3);
+        if (f >= 1) { n.flipAnim[k] = null; this.fx.burst(base, gy, 14, { colors: ["#4a4852"], kind: "dust", speed: 120, g: -10, life: 0.8, size: 7, drag: 0.9, angle: -Math.PI / 2, spread: 3 }); this.fx.shake = Math.max(this.fx.shake, 7); }
+      }
+      if (n.teeter && n.teeter.k === k) { const f = (n.teeter.t += tdt * sp); tilt = (RM ? 0.12 : Math.sin(f * 17) * 0.24) * Math.max(0, 1 - f / 1.1); if (f > 1.15) n.teeter = null; }
+      if (this.state === "ko") {
+        if (k !== this.winner && n.how === "ko") {
+          const kk = ease.out(clamp(this.koT / 0.6, 0, 1));
+          tilt = -kk * 1.45; hop = s * 0.87 * kk; // tipped over onto its side, resting on the floor
+          if (!RM && Math.random() < 0.3) this.fx.burst(x, gy - s * 0.8, 1, { colors: ["#55535c", "#7a7782"], kind: "smoke", speed: 30, g: -60, life: 1.6, size: 8, drag: 0.95, angle: -Math.PI / 2, spread: 1 });
+        } else if (k === this.winner) { hop = Math.abs(Math.sin(this.koT * 6)) * s * 0.35 * Math.max(0, 1 - this.koT / 4); if (this.koT > 0.5) pose = "win"; }
+      }
+      if (n.fall && n.fall.k === k) { // over the pit, then down into it
+        const f = n.fall;
+        f.t += tdt * sp;
+        if (f.t > 0.35) {
+          const d = (f.t - 0.35) / 0.85;
+          gk += d * d * this.h * 0.6; tilt += d * 1.3; alpha = Math.max(0, 1 - d);
+          if (!f.drop) { f.drop = true; Sound.play("thud"); this.fx.shake = Math.max(this.fx.shake, 9); this.fx.text(base, gy - s * 2.2, "PIT!", "#ff5d5d", 46); }
+        }
+        if (f.t > 1.25) { n.gone[k] = true; n.fall = null; return; }
+        clip = [sx(n.pos[k] - 0.5), sx(n.pos[k] + 0.5)];
+      }
+      if (!RM && tdt > 0 && this.hp[k] > 0 && this.hp[k] < 35 && (fight || this.state === "ko") && Math.random() < (this.hp[k] < 15 ? 0.45 : 0.2)) // badly hurt: smoke
+        this.fx.burst(x + (Math.random() - 0.5) * s * 0.6, gy - s * 1.8, 1, { colors: ["#4a4852", "#6d6a75"], kind: "smoke", speed: 30, g: -60, life: 1.2, size: 9, drag: 0.96, angle: -Math.PI / 2, spread: 0.7 });
+      const live = fight || this.state === "idle" || this.state === "intro", f = clamp(n.wh[k] / n.max[k], 0, 1);
+      ctx.save(); ctx.globalAlpha = alpha;
+      if (clip) { ctx.beginPath(); ctx.rect(0, 0, this.w, gy - this.h * 0.035); ctx.rect(clip[0], 0, clip[1] - clip[0], this.h); ctx.clip(); }
+      if (n.ready[k] === "charge" && live) { // charged up: a glow until it swings
+        const r = s * 1.5, g = ctx.createRadialGradient(x, gy - s * 1.1, 0, x, gy - s * 1.1, r);
+        g.addColorStop(0, `rgba(255,179,71,${RM ? 0.3 : 0.24 + 0.1 * Math.sin(t * 9)})`); g.addColorStop(1, "rgba(255,179,71,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, gy - s * 1.1, r, 0, 7); ctx.fill();
+      }
+      if (n.stance[k] === "side" && live) { // ready to sidestep: a ring on the floor, dashed when it works less well
+        ctx.save(); ctx.strokeStyle = "#5fd4f4"; ctx.lineWidth = Math.max(2, s * 0.06); ctx.globalAlpha = alpha * 0.9;
+        ctx.setLineDash(n.weak[k] ? [s * 0.12, s * 0.12] : [s * 0.35, s * 0.1]); ctx.lineDashOffset = RM ? 0 : -t * s * 0.8;
+        ctx.beginPath(); ctx.ellipse(x, gy, s * 1.25, s * 0.24, 0, 0, 7); ctx.stroke(); ctx.restore();
+      }
+      if (n.dodge[k] && !RM) { ctx.save(); ctx.globalAlpha = alpha * n.dodge[k] * 0.3; drawBot(ctx, bt, x - dir * s * 0.35, gk, s, dir, t, { damage: 1 - this.hp[k] / 100 }); ctx.restore(); } // sidestep afterimage
+      if (ang) { const py = gk - hop - s * 1.375; ctx.translate(x, py); ctx.rotate(-ang * dir); ctx.translate(-x, -py); } // upside down: on its head, wheels in the air
+      const charge = f < 0.25 && !RM && Math.floor(t * 3) % 2 ? 0 : f; // the battery pack's bars, blinking when it's nearly empty
+      const shield = n.stance[k] === "shield" && this.state !== "ko";
+      this.head[k] = drawBot(ctx, bt, x, gk - hop, s, dir, t, { reach, hammer, flipA, clamp: clampG, spinA: n.spinA[k], spinFast: swing || n.spin[k] >= 2, hurt: n.hurt[k], tilt, damage: 1 - this.hp[k] / 100, pose, shield, charge });
+      if (shield && n.weak[k]) { // a second shield in a row works less well: drawn cracked
+        ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = Math.max(1.5, s * 0.035); ctx.setLineDash([s * 0.1, s * 0.08]);
+        ctx.beginPath(); ctx.ellipse(x, gk - hop - s * 1.2, s * 1.2, s * 1.25, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(x + dir * s * 0.9, gk - hop - s * 1.9); ctx.lineTo(x + dir * s * 0.7, gk - hop - s * 1.5); ctx.lineTo(x + dir * s * 1.0, gk - hop - s * 1.2); ctx.lineTo(x + dir * s * 0.8, gk - hop - s * 0.8); ctx.stroke();
+      }
+      ctx.restore();
+      if (n.fall && n.fall.k === k) return;
+      const yn = gy + this.h * 0.07 + Math.max(13, s * 0.28); // name plate under the floor
+      ctx.font = `700 ${Math.max(13, Math.round(s * 0.28))}px "Chakra Petch", Arial, sans-serif`; ctx.textAlign = "center";
+      ctx.fillStyle = SIDE[k]; ctx.fillText(bt.name, base, yn);
+      if (bt.builder) { ctx.font = `500 ${Math.max(11, Math.round(s * 0.18))}px "JetBrains Mono", monospace`; ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.fillText("by " + bt.builder, base, yn + Math.max(14, s * 0.25)); }
+      ctx.textAlign = "left";
+    }
+    // crosshairs on the enemy while a robot is aimed, and a "?" over a robot that can't see the enemy this turn
+    nMarks(ctx, t, v) {
+      const n = this.nw, { sx, s, gy } = v;
+      if (this.state !== "fight") return;
+      for (let k = 0; k < 2; k++) {
+        const o = 1 - k;
+        if (n.gone[k] || (n.fall && n.fall.k === k)) continue;
+        if (n.ready[k] === "aim" && !n.gone[o]) {
+          const cx = sx(n.rx[o]), cy = gy - s * 1.25, r = s * 0.95;
+          ctx.save(); ctx.strokeStyle = SIDE[k]; ctx.lineWidth = Math.max(2, s * 0.05); ctx.globalAlpha = 0.9;
+          ctx.setLineDash([r * 0.5, r * 0.28]); ctx.lineDashOffset = RM ? 0 : -t * r * 1.5;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+          for (let j = 0; j < 4; j++) { const q = (j * Math.PI) / 2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(q) * r * 0.72, cy + Math.sin(q) * r * 0.72); ctx.lineTo(cx + Math.cos(q) * r * 1.2, cy + Math.sin(q) * r * 1.2); ctx.stroke(); }
+          ctx.restore();
+        }
+        if (!n.see[k]) {
+          const cx = sx(n.rx[k]) - n.dir[k] * s * 1.15, cy = gy - s * 2.45, r = Math.max(11, s * 0.24);
+          ctx.save(); ctx.fillStyle = "rgba(20,19,22,.88)"; ctx.strokeStyle = "#aaa6b0"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#e9e6ee";
+          ctx.font = `700 ${Math.round(r * 1.3)}px "Chakra Petch", Arial, sans-serif`; ctx.fillText("?", cx, cy + 1);
+          ctx.font = `700 ${Math.max(10, Math.round(r * 0.6))}px "JetBrains Mono", monospace`; ctx.fillStyle = "#aaa6b0"; ctx.fillText("CAN'T SEE", cx, cy + r + Math.max(8, r * 0.55));
+          ctx.restore();
+        }
+      }
+    }
+    // both robots' rules while they pick their moves; during the moves, the one acting stays bright
+    nCallouts(ctx, w, h, v) {
+      const n = this.nw;
+      if (!n.think || this.state !== "fight") return;
+      for (let k = 0; k < 2; k++) {
+        const th = n.think[k];
+        if (!th || n.gone[k]) continue;
+        const txt = window.Arena2.callout(n.rules[k], th, n.cadet), at = txt.lastIndexOf("→ ");
+        const l1 = at >= 0 ? txt.slice(0, at).trim() : txt, l2 = at >= 0 ? txt.slice(at) : "";
+        const xr = v.sx(n.rx[k]), left = n.gone[1 - k] ? xr < w / 2 : n.rx[k] < n.rx[1 - k] || (n.rx[k] === n.rx[1 - k] && k === 0);
+        const maxW = w * 0.46, f2 = Math.max(14, Math.round(h * 0.042)), pad = Math.max(8, h * 0.018);
+        let f1 = Math.max(12, Math.round(h * 0.03));
+        ctx.font = `600 ${f1}px "Barlow Semi Condensed", Arial, sans-serif`;
+        let w1 = ctx.measureText(l1).width;
+        if (w1 > maxW - pad * 2) { const f = Math.max(10, Math.floor((f1 * (maxW - pad * 2)) / w1)); w1 *= f / f1; f1 = f; }
+        ctx.font = `700 ${f2}px "Chakra Petch", Arial, sans-serif`;
+        const w2 = ctx.measureText(l2).width, bw = Math.min(maxW, Math.max(w1, w2) + pad * 2), bh = f1 + (l2 ? f2 : 0) + pad * 1.7;
+        const bx = clamp(xr - bw / 2, left ? w * 0.015 : w * 0.515, (left ? w * 0.485 : w * 0.985) - bw), by = h * 0.175;
+        const sc = RM ? 1 : ease.back(clamp(n.thinkT / 0.25, 0, 1));
+        ctx.save(); ctx.globalAlpha = n.acting < 0 || n.acting === k ? 1 : 0.45;
+        ctx.translate(bx + bw / 2, by + bh); ctx.scale(sc, sc); ctx.translate(-(bx + bw / 2), -(by + bh));
+        const tx = clamp(xr, bx + 16, bx + bw - 16);
+        ctx.fillStyle = "#f4f1ea"; ctx.strokeStyle = SIDE[k]; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(tx - 9, by + bh - 2); ctx.lineTo(tx, by + bh + h * 0.03); ctx.lineTo(tx + 9, by + bh - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        rr(ctx, bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tx - 7, by + bh - 1.5); ctx.lineTo(tx + 7, by + bh - 1.5); ctx.lineWidth = 4; ctx.strokeStyle = "#f4f1ea"; ctx.stroke(); // join the tail to the box
+        ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+        ctx.font = `600 ${f1}px "Barlow Semi Condensed", Arial, sans-serif`; ctx.fillStyle = "#141316"; ctx.fillText(l1, bx + pad, by + pad * 0.7 + f1 * 0.9);
+        if (l2) { ctx.font = `700 ${f2}px "Chakra Petch", Arial, sans-serif`; ctx.fillStyle = "#8e4fd6"; ctx.fillText(l2, bx + pad, by + pad * 0.7 + f1 + f2 * 0.92); }
+        ctx.restore();
+      }
+    }
+    // each robot's battery in its top corner (red and blinking under a quarter), and a spinner's speed under it
+    nGauges(ctx, w, h, t) {
+      const n = this.nw, PT = window.Arena2.PARTS.tool;
+      for (let k = 0; k < 2; k++) {
+        const gw = Math.min(w * 0.19, 260), gh = Math.max(14, h * 0.034), x0 = k ? w * 0.975 - gw : w * 0.025, y0 = h * 0.035;
+        const f = clamp(n.wh[k] / n.max[k], 0, 1), blink = f < 0.25 && !RM && Math.floor(t * 3) % 2;
+        ctx.save();
+        ctx.fillStyle = "rgba(10,9,14,.7)"; ctx.strokeStyle = SIDE[k]; ctx.lineWidth = 2;
+        rr(ctx, x0, y0, gw, gh, gh * 0.3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = SIDE[k]; ctx.fillRect(k ? x0 - 5 : x0 + gw + 1, y0 + gh * 0.3, 4, gh * 0.4); // the battery's nub
+        if (!blink && f > 0) { ctx.fillStyle = f > 0.5 ? "#4fd18b" : f >= 0.25 ? "#ffd23f" : "#ff5d5d"; rr(ctx, k ? x0 + 3 + (gw - 6) * (1 - f) : x0 + 3, y0 + 3, (gw - 6) * f, gh - 6, (gh - 6) * 0.3); ctx.fill(); }
+        ctx.font = `700 ${Math.round(gh * 0.62)}px "JetBrains Mono", monospace`; ctx.textBaseline = "middle"; ctx.textAlign = k ? "right" : "left";
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(10,9,14,.85)"; ctx.fillStyle = "#f4f1ea";
+        const label = `⚡ ${Math.round(n.wh[k] * 10) / 10} Wh`, lx = k ? x0 + gw - 8 : x0 + 8;
+        ctx.strokeText(label, lx, y0 + gh / 2 + 1); ctx.fillText(label, lx, y0 + gh / 2 + 1);
+        if (PT[this.bots[k].tool].spin) { // spin speed, 0 to 3
+          const r = gh * 0.2, y = y0 + gh + r * 2.8;
+          ctx.font = `700 ${Math.round(gh * 0.48)}px "JetBrains Mono", monospace`; ctx.textAlign = "left";
+          const lw = ctx.measureText("SPIN").width, gw2 = lw + r * 2 + r * 7.6, gx = k ? x0 + gw - gw2 : x0 + 2;
+          ctx.fillStyle = "#d9d5de"; ctx.fillText("SPIN", gx, y);
+          for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.arc(gx + lw + r * 2.2 + j * r * 2.7, y, r, 0, 7); ctx.fillStyle = j < n.spin[k] ? "#ffb347" : "rgba(255,255,255,.18)"; ctx.fill(); }
+        }
+        ctx.restore();
+      }
+    }
+    // the turn, the arena, and in the last turns the judges' card so far (the same count as the end: hits 5, pressure 3, control 3)
+    nTop(ctx, w, h) {
+      const n = this.nw, K = window.Arena2.K;
+      if (n.turn < 0 || this.state === "ko") return;
+      const late = n.turn >= K.turns - 3;
+      ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = `700 ${Math.max(12, Math.round(h * 0.03))}px "JetBrains Mono", monospace`; ctx.fillStyle = late ? "#ffd23f" : "rgba(255,255,255,.82)";
+      ctx.fillText(`TURN ${n.turn + 1} OF ${K.turns}` + (n.arena.id !== "normal" ? `  ·  ${n.arena.n.toUpperCase()}` : "") + (late ? "  ·  JUDGES' CARD" : ""), w / 2, h * 0.052);
+      if (late && n.score) {
+        const S = n.score, tot = (j) => S[0][j] + S[1][j] || 1, pts = [0, 1].map((k) => (5 * S[k][0]) / tot(0) + (3 * S[k][1]) / tot(1) + (3 * S[k][2]) / tot(2));
+        const bw = Math.min(w * 0.2, 240), bh = Math.max(8, h * 0.018), y = h * 0.095, f = pts[0] / (pts[0] + pts[1] || 1);
+        ctx.fillStyle = "rgba(255,255,255,.15)"; rr(ctx, w / 2 - bw / 2, y - bh / 2, bw, bh, bh / 2); ctx.fill();
+        ctx.fillStyle = SIDE[0]; rr(ctx, w / 2 - bw / 2, y - bh / 2, bw * f, bh, bh / 2); ctx.fill();
+        ctx.fillStyle = SIDE[1]; rr(ctx, w / 2 - bw / 2 + bw * f, y - bh / 2, bw * (1 - f), bh, bh / 2); ctx.fill();
+        ctx.font = `700 ${Math.max(12, Math.round(h * 0.03))}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = SIDE[0]; ctx.fillText(pts[0].toFixed(1), w / 2 - bw / 2 - h * 0.045, y); ctx.fillStyle = SIDE[1]; ctx.fillText(pts[1].toFixed(1), w / 2 + bw / 2 + h * 0.045, y);
+      }
+      ctx.restore();
+    }
+    nEndText(ctx, w, h) {
+      const n = this.nw, wb = this.bots[this.winner], col = SIDE[this.winner];
+      if (n.how === "judges") {
+        this.nCard(ctx, w, h);
+        if (this.koT > 1.4 && wb) { const lbl = wb.name + " WINS ON POINTS!"; bigText(ctx, lbl, w / 2, h * 0.1, fitSize(ctx, lbl, h * 0.08, w * 0.92), col, ease.back(clamp((this.koT - 1.4) / 0.4, 0, 1))); }
+        return;
+      }
+      if (this.koT < 0.6) { const k = this.koT / 0.6; bigText(ctx, n.how === "pit" ? "PIT!" : "K.O.!", w / 2, h * 0.36, h * 0.2, "#ff5d5d", 0.7 + ease.back(Math.min(1, k * 3)) * 0.4, k > 0.7 ? (1 - k) / 0.3 : 1); }
+      else if (wb) { const lbl = wb.name + " WINS!"; bigText(ctx, lbl, w / 2, h * 0.22, fitSize(ctx, lbl, h * 0.12, w * 0.92), col, ease.back(clamp((this.koT - 0.6) / 0.4, 0, 1))); }
+    }
+    // the judges' card at the end of a fight that went the distance, the rows counting in one by one
+    nCard(ctx, w, h) {
+      const n = this.nw, bots = this.bots;
+      if (!n.card || !n.pts) return;
+      const pw = Math.min(w * 0.62, h * 1.2), ph = h * 0.52, x0 = (w - pw) / 2, y0 = h * 0.18, k = RM ? 1 : ease.back(clamp(this.koT / 0.45, 0, 1));
+      ctx.save(); ctx.translate(w / 2, y0 + ph / 2); ctx.scale(k, k); ctx.translate(-w / 2, -(y0 + ph / 2));
+      ctx.fillStyle = "rgba(14,13,18,.94)"; ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 3; rr(ctx, x0, y0, pw, ph, 16); ctx.fill(); ctx.stroke();
+      const f = Math.round(ph * 0.085), row = ph / 6.3, cx = w / 2, lx = x0 + pw * 0.15, rx = x0 + pw * 0.85;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = `700 ${f}px "Chakra Petch", Arial, sans-serif`; ctx.fillStyle = "#ffd23f"; ctx.fillText("JUDGES' CARD", cx, y0 + row * 0.75);
+      [0, 1].forEach((j) => { const nm = bots[j].name; ctx.font = `700 ${fitSize(ctx, nm, f * 0.8, pw * 0.27)}px "Chakra Petch", Arial, sans-serif`; ctx.fillStyle = SIDE[j]; ctx.fillText(nm, j ? rx : lx, y0 + row * 1.7); });
+      [["HITS", "out of 5", 0], ["PRESSURE", "out of 3", 1], ["CONTROL", "out of 3", 2], ["TOTAL", "", -1]].forEach(([lbl, sub, j], r) => {
+        const y = y0 + row * (2.75 + r);
+        if (j < 0) { ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + pw * 0.06, y - row * 0.5); ctx.lineTo(x0 + pw * 0.94, y - row * 0.5); ctx.stroke(); }
+        ctx.font = `600 ${Math.round(f * 0.62)}px "Barlow Semi Condensed", Arial, sans-serif`; ctx.fillStyle = "#d9d5de"; ctx.fillText(sub ? `${lbl} (${sub})` : lbl, cx, y);
+        if (!RM && this.koT < 0.35 + r * 0.25) return;
+        ctx.font = `700 ${Math.round(f * (j < 0 ? 1 : 0.8))}px "JetBrains Mono", monospace`;
+        [0, 1].forEach((q) => { ctx.fillStyle = SIDE[q]; ctx.fillText((j < 0 ? n.pts[q] : n.card[q][j]).toFixed(1), q ? rx : lx, y); });
+      });
+      ctx.restore();
+    }
+  }
+  // the largest font size up to `size` that fits `txt` in maxW (bigText's bold display font)
+  function fitSize(ctx, txt, size, maxW) {
+    ctx.save(); ctx.font = `700 ${Math.round(size)}px "Chakra Petch", Arial, sans-serif`;
+    const tw = ctx.measureText(txt).width; ctx.restore();
+    return tw > maxW ? Math.max(10, size * (maxW / tw)) : size;
   }
   window.BattleStage = BattleStage;
 })();

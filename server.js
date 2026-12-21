@@ -1100,7 +1100,10 @@ io.on("connection", (socket) => {
     cb && cb({ ok: true, winnerId: c.winnerId, done: room.phase === "done" });
     const A = room.players.get(c.aId), B = room.players.get(c.bId);
     let why = null;
-    if (A && B && !isNew(room)) { const x = Engine.explainBattle(A.bot, B.bot, c.sim, room.settings.maxw); why = { aId: c.aId, bId: c.bId, a: x.sides[0], b: x.sides[1] }; }
+    if (A && B) { // the last game's reasons and tips; a New fight adds each robot's turn-by-turn story and why rules didn't run
+      const x = isNew(room) ? Arena2.explain(A.bot, B.bot, c.sim, { cap: room.settings.ruleCap, maxw: room.settings.maxw }) : Engine.explainBattle(A.bot, B.bot, c.sim, room.settings.maxw);
+      why = { aId: c.aId, bId: c.bId, a: x.sides[0], b: x.sides[1] };
+    }
     io.to(room.code).emit("room:result", { matchId: c.matchId, winnerId: c.winnerId, correct, why });
     broadcast(room);
   });

@@ -483,9 +483,12 @@
       return false;
     }
     function brain(i) {
+      S[i].ok = null;
       if (S[i].counter) { S[i].fired = "counter"; return "counter"; }
       const rules = P[i].rules, st = state(i);
-      for (let k = 0; k < rules.length; k++) if (ruleTrue(i, rules[k], st)) { S[i].fired = k; return MOVES[rules[k].a]; }
+      S[i].ok = []; // every rule that was true this turn, so the fight can say why a rule didn't run (no dice: it changes nothing)
+      for (let k = 0; k < rules.length; k++) if (ruleTrue(i, rules[k], st)) S[i].ok.push(k);
+      if (S[i].ok.length) { const k = S[i].ok[0]; S[i].fired = k; return MOVES[rules[k].a]; }
       S[i].fired = -1;
       return "attack"; // Otherwise: attack
     }
@@ -541,9 +544,10 @@
       }
       for (let i = 0; i < 2; i++) if (P[i].tool.spin && S[i].wh > 0) { S[i].spin = Math.min(3, S[i].spin + 1); S[i].wh -= SPIN_WH; }
       S[0].see = sees(0); S[1].see = sees(1);
-      ev.push({ t: turn, k: "turn", ...snap(), floor: [lo, hi], see: [S[0].see, S[1].see], spin: [S[0].spin, S[1].spin], charged: [charged(0), charged(1)] });
+      const score = [0, 1].map((i) => [S[i].stats.dmg, S[i].stats.attacks, S[i].stats.control]); // the judges' tally so far: hits, pressure, control
+      ev.push({ t: turn, k: "turn", ...snap(), floor: [lo, hi], see: [S[0].see, S[1].see], spin: [S[0].spin, S[1].spin], charged: [charged(0), charged(1)], score });
       const plan = [brain(0), brain(1)];
-      for (let i = 0; i < 2; i++) ev.push({ t: turn, k: "think", i, move: plan[i], rule: S[i].fired });
+      for (let i = 0; i < 2; i++) ev.push(S[i].ok ? { t: turn, k: "think", i, move: plan[i], rule: S[i].fired, ok: S[i].ok } : { t: turn, k: "think", i, move: plan[i], rule: S[i].fired });
       const ini = [speed(0) + rnd() * K.iniDice, speed(1) + rnd() * K.iniDice];
       const order = ini[0] > ini[1] || (ini[0] === ini[1] && rnd() < 0.5) ? [0, 1] : [1, 0];
       for (const i of order) {
@@ -558,9 +562,242 @@
       const card = [part(0), part(1)], pts = card.map((c) => c[0] + c[1] + c[2]);
       result = { winner: pts[0] === pts[1] ? (rnd() < 0.5 ? 0 : 1) : pts[0] > pts[1] ? 0 : 1, how: "judges", pts: pts.map(r1), card: card.map((c) => c.map(r1)) };
     }
-    ev.push({ t: played - 1, k: "end", winner: result.winner, how: result.how });
+    ev.push(result.card ? { t: played - 1, k: "end", winner: result.winner, how: result.how, pts: result.pts, card: result.card } : { t: played - 1, k: "end", winner: result.winner, how: result.how });
     return { ...result, turns: played, half, hp: [Math.max(0, S[0].hp), Math.max(0, S[1].hp)], wh: [r1(Math.max(0, S[0].wh)), r1(Math.max(0, S[1].wh))], events: ev };
   }
 
-  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, costOf, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, SET, sanitizeBot, fromClassic, codeOf, parseCode, statsOf, DO_TIPS, OTHERWISE, CADET, cadetText, ruleNotes, rng, simulate };
+  // ---------------- reading the fight (BAT-3, battle plan §10) ----------------
+  // Words for the board's log (say), each robot's own turn-by-turn story ("Why did my robot do that?": timeline), why a
+  // rule didn't run (unused), and why the winner won with a tip for the loser (explain). Every sentence is read from the
+  // fight's events; the tips' claims about the rules are checked in test/arena2-words.test.js, like the part tips.
+  const plural = (n, w, ws) => `${n} ${n === 1 ? w : ws || w + "s"}`;
+  const ATTACKS = ["attack", "power", "counter"];
+  // what a robot can't see, and why, in the sensor lessons' words
+  function blindWhy(sensor, enemyBody, d, arena) {
+    if (sensor.contact && d > 1) return "a touch sensor only feels the enemy when they touch";
+    if (sensor.near && arena.black) return "black rubber soaks up infrared light";
+    if (sensor.near && d > 1) return "infrared only sees up close";
+    if (sensor.needLight && arena.dark) return "a camera needs light";
+    if (sensor.tilt && arena.foam) return "soft foam soaks up sound";
+    if (sensor.tilt && enemyBody.slope) return "the wedge's sloped front bounces sound away";
+    return "it couldn't see the enemy";
+  }
+  // rules about the enemy read false while a robot can't see it (out of reach too, except for touch and infrared)
+  const aboutEnemy = (r, sensor) => r.c === 2 || r.c === 4 || r.c === 9 || (r.c >= 6 && r.c <= 8 && r.v === 1) || (r.c === 5 && !sensor.contact && !sensor.near);
+  // a fired rule's reason, in the first person and the past tense
+  function because(r, k) {
+    const v = IF[r.c].v ? IF[r.c].v[r.v] : null;
+    return [`My rule ${k + 1} says ALWAYS ${DO[r.a]}`, `My health was below ${v}`, `The enemy's health was below ${v}`, `My hit chance was below ${v}%`,
+      "I saw the enemy's shield was up", "The enemy was out of reach", r.v ? "The enemy's battery was below half" : "My battery was below half",
+      r.v ? "I saw the enemy was ready to strike" : "I was ready to strike", r.v ? "The enemy was near a pit" : "I was near a pit", `The enemy's last move was ${v}`][r.c];
+  }
+  const SENSOR_WORD = ["camera", "ultrasonic sensor", "touch sensor", "lidar", "infrared sensor"]; // "my camera", "my touch sensor"
+  const DID = { attack: "attacked", power: "used a power attack", aim: "aimed first", shield: "raised my shield", close: "closed in", back: "backed off", charge: "charged up", push: "pushed", side: "got ready to sidestep", counter: "hit back" };
+  const DOES = { attack: "attacks", power: "power attacks", aim: "aims first", shield: "raises its shield", close: "closes in", back: "backs off", charge: "charges up", push: "pushes", side: "gets ready to sidestep", counter: "counterattacks" };
+  // The board's callout when a robot picks its move: the rule that fired, in the student's own words
+  function callout(rules, e, cadet) {
+    if (e.rule === "counter") return "Blocked a hit → COUNTERATTACK";
+    if (e.rule === -1 || !rules[e.rule]) return "Otherwise → ATTACK";
+    const r = rules[e.rule], t = cadet ? cadetText(r) : ruleText(r), at = t.lastIndexOf("→ ");
+    return `${e.rule + 1}. ${at >= 0 ? t.slice(0, at + 2) + t.slice(at + 2).toUpperCase() : t}`;
+  }
+  // One event as a line for the board's log, after the robot's name: { kind, me, txt } (me -1: the floor itself)
+  function say(e, bots, rules) {
+    const N = (k) => (bots[k] && bots[k].name) || "BOT", op = 1 - e.i;
+    if (e.k === "think") return { kind: "think", me: e.i, txt: e.rule === "counter" ? ": it blocked a hit, so it counterattacks." : e.rule === -1 || !rules[e.i][e.rule] ? `: no rule fits, so it attacks (${OTHERWISE}).` : `: rule ${e.rule + 1}, ${ruleText(rules[e.i][e.rule])}.` };
+    if (e.k === "shrink") return { kind: "floor", me: -1, txt: "The floor closes in: the end spots drop away!" };
+    if (e.k === "pit") return { kind: "pit", me: e.i, txt: " falls into the pit!" };
+    if (e.k === "save") return { kind: "save", me: e.i, txt: " catches itself at the edge of the pit!" };
+    if (e.k === "end") return { kind: "win", me: e.winner, txt: e.how === "ko" ? ` knocks ${N(1 - e.winner)} out!` : e.how === "pit" ? ` wins: ${N(1 - e.winner)} is in the pit!` : ` wins on the judges' card, ${e.pts[e.winner]} to ${e.pts[1 - e.winner]}.` };
+    if (e.k !== "act") return null;
+    const P = PARTS.tool[bots[e.i].tool];
+    if (e.move === "held") return { kind: "act", me: e.i, txt: " is held in the gripper and loses its move." };
+    if (e.move === "right") return { kind: "act", me: e.i, txt: " is upside down and spends its move getting back up." };
+    let t = { reach: ` wants to ${DO[MOVES.indexOf(e.want)] || "counterattack"}, but ${N(op)} is out of reach, so it `, ready: " is ready already, so it ", empty: " is out of battery, so it ", held: " can't back off while it's held, so it " }[e.why] || " ";
+    const m = e.move;
+    if (m === "close") t += e.to === e.from ? "stays put: it's right next to " + N(op) : `closes in (spot ${e.from} → ${e.to})`;
+    else if (m === "back") t += e.to === e.from ? "can't back off: the edge is right behind it" : `backs off (spot ${e.from} → ${e.to})`;
+    else if (m === "shield" || m === "side") t += DOES[m] + (e.again ? " again, so it works less well (guard break)" : "");
+    else if (m === "aim") t += "aims first";
+    else if (m === "charge") t += P.spin ? `spins up its ${P.n.toLowerCase()} (speed ${e.spin} of 3)` : P.windup ? `raises its ${P.n.toLowerCase()}` : `braces its ${P.n.toLowerCase()}`;
+    else if (m === "push") t += e.lunge ? `pushes, but ${N(op)} sidesteps and it lunges past` : e.fail ? `pushes, but ${N(op)} holds its ground${e.dug ? " (it dug in after the last push)" : ""}` : `pushes ${N(op)} ${plural(e.pushed, "spot")}${e.grip ? " (six wheels grip the floor)" : ""}`;
+    else if (ATTACKS.includes(m)) {
+      t += DOES[m];
+      if (e.dodged) t += `, but ${N(op)} sidesteps it`;
+      else if (e.miss) t += ` and misses (${e.chance}% chance)`;
+      else {
+        t += ` and hits for ${e.dmg}${e.crit ? " (critical!)" : ""}${e.charged ? " (charged up)" : ""}`;
+        if (e.smash) t += `, smashing ${N(op)}'s shield`;
+        if (e.blocked) t += `; ${N(op)}'s shield blocks most of it${e.cracked ? " (its second shield in a row: cracked)" : ""}`;
+        if (e.glance) t += "; it glances off the wedge";
+        if (e.low) t += "; extra hard on a low front";
+        if (e.soak) t += `; plastic armor soaks up ${e.soak}`;
+        if (e.ram) t += `; the ram adds ${e.ram}`;
+        if (e.knock) t += "; it knocks the raised hammer down";
+        if (e.grab) t += `; ${N(op)} is grabbed`;
+        if (e.flip) t += e.lands ? `; ${N(op)} flips over and drives on upside down` : `; ${N(op)} is flipped over`;
+        if (e.sag) t += e.sag === 2 ? " (empty battery: half damage)" : " (low battery: a weaker hit)";
+      }
+      if (e.blind) t += ` (it can't see ${N(op)})`;
+    }
+    return { kind: "act", me: e.i, txt: t + "." };
+  }
+  // "Why did my robot do that?": robot k's fight, one line per turn, in the first person. opts: { cap, arena }
+  function timeline(sim, bots, k, opts = {}) {
+    const arena = arenaOf(opts.arena), cap = opts.cap || 5, rules = rulesOf(bots[k], cap), op = 1 - k, ev = sim.events;
+    const me = { sensor: PARTS.sensor[bots[k].sensor], body: PARTS.body[bots[k].body] }, enemyBody = PARTS.body[bots[op].body];
+    const seeRules = rules.some((r) => aboutEnemy(r, me.sensor));
+    const out = [];
+    let snap = null, think = null, wasBlind = false;
+    ev.forEach((e, n) => {
+      if (e.k === "turn") { snap = e; think = null; return; }
+      if (e.k === "think" && e.i === k) { think = e; return; }
+      if (e.k === "shrink") { out.push({ t: e.t, text: "The floor closed in: the end spots dropped away." }); return; }
+      if (e.k === "save" && e.i === k) { out.push({ t: e.t, text: "I caught myself at the edge of the pit!" }); return; }
+      if (e.k === "end") {
+        const won = e.winner === k;
+        out.push({ t: e.t, text: e.how === "ko" ? (won ? "I knocked the enemy out!" : "The enemy knocked me out.") : e.how === "pit" ? (won ? "The enemy fell into the pit, so I won!" : "I fell into the pit, so I lost.")
+          : `After ${plural(sim.turns, "turn")}, the judges picked ${won ? "me" : "the enemy"}: ${e.pts[k]} to ${e.pts[op]} (hits, pressure and control).` });
+        return;
+      }
+      if (e.k !== "act" || e.i !== k) return;
+      const s = [];
+      const blind = snap && !snap.see[k]; // said once when the robot loses sight of the enemy, and again when it sees it
+      if (blind && !wasBlind) s.push(`I couldn't see the enemy: ${blindWhy(me.sensor, enemyBody, Math.abs(snap.pos[0] - snap.pos[1]), arena)}${seeRules ? ", so my rules about it read false" : ""}.`);
+      else if (!blind && wasBlind && snap) s.push("Now I could see the enemy.");
+      if (snap) wasBlind = blind;
+      const want = think ? think.move : e.want;
+      const instead = { reach: "the enemy was out of reach, so I closed in instead", ready: "I was ready already, so I " + (e.move === "close" ? "closed in" : "swung") + " instead", empty: "my battery was empty, so I attacked instead", flipped: "I was upside down, so I spent the turn getting back up", held: e.move === "held" ? "I was held in the gripper, so I lost my move" : "I was held, so I attacked instead" }[e.why];
+      const r = think && think.rule >= 0 ? rules[think.rule] : null;
+      const reason = !think ? "" : think.rule === "counter" ? "I blocked a hit" : !r ? "No rule was true" : because(r, think.rule);
+      const tag = r ? (r.c === 0 ? "" : ` (rule ${think.rule + 1})`) : think && think.rule === -1 ? " (Otherwise: attack)" : "";
+      const verb = instead ? `went to ${DO[MOVES.indexOf(want)] || "hit back"}` : DID[want] || "attacked";
+      const choice = reason ? `${reason}, so I ${verb}${tag}${instead ? ", but " + instead : ""}` : instead ? instead.replace(/^./, (c) => c.toUpperCase()) : "";
+      if (choice) s.push(choice + ".");
+      const m = e.move;
+      if (ATTACKS.includes(m)) s.push(e.dodged ? "They sidestepped it." : e.miss ? `I missed (${e.chance}% chance).` : `I hit for ${e.dmg}${e.crit ? ", a critical hit" : ""}${e.charged ? ", charged up" : ""}.` + (e.smash ? " It smashed their shield!" : "") + (e.blocked ? " Their shield blocked most of it." : "") + (e.grab ? " I grabbed them!" : "") + (e.flip && !e.lands ? " I flipped them over!" : "") + (e.sag ? " My battery was low, so the hit was weaker." : ""));
+      else if (m === "push") s.push(e.lunge ? "They sidestepped, and I lunged past them!" : e.fail ? `They held their ground${e.dug ? ": they'd dug in after my last push" : ""}.` : `I pushed them ${plural(e.pushed, "spot")}.`);
+      else if (m === "close" && e.to === e.from) s.push("I was right next to them already.");
+      else if (m === "back" && e.to === e.from) s.push("The edge was right behind me, so I couldn't.");
+      else if (m === "charge") s.push(PARTS.tool[bots[k].tool].spin ? `My spinner sped up to speed ${e.spin} of 3.` : PARTS.tool[bots[k].tool].windup ? "My hammer went up for a big hit." : "I braced for a harder hit.");
+      else if (m === "shield" || m === "side") {
+        if (e.again) s.push("It was the same stance twice in a row, so it worked less well.");
+        const next = ev.slice(n + 1).find((x) => x.k === "act" && x.i === op && x.move !== "held"); // a held enemy's lost move doesn't use the stance up
+        if (next) {
+          const att = ATTACKS.includes(next.move), shield = m === "shield";
+          s.push(next.dodged && next.lunge ? "It worked: they lunged right past me!" : next.dodged ? "It worked: I slipped out of the way!" : next.blocked ? "It worked: my shield blocked their hit." : next.smash ? "But their power attack smashed right through it."
+            : next.move === "push" && next.fail ? (shield ? "My shield helped me hold my ground." : "They couldn't push me anyway.") : next.move === "push" ? "They pushed me anyway."
+            : att && next.miss ? "They missed anyway." : att ? "They hit me anyway." : next.move === "right" ? "They were busy getting back up anyway."
+            : `They ${DID[next.move] ? DID[next.move].replace(/\bmy\b/, "their") : "moved"} instead, so my ${shield ? "shield" : "sidestep"} was wasted.`);
+        }
+      }
+      out.push({ t: e.t, rule: think ? think.rule : null, text: s.join(" ") });
+    });
+    return out;
+  }
+  // Why each of robot k's rules never ran in this fight
+  function unused(sim, bot, k, opts = {}) {
+    const cap = opts.cap || 5, all = PARTS.brain[bot.brain].custom ? bot.rules || [] : rulesOf(bot, cap), rules = all.slice(0, cap);
+    const thinks = sim.events.filter((e) => e.k === "think" && e.i === k && e.ok), fired = new Set(thinks.map((e) => e.rule)), out = [];
+    const blind = sim.events.filter((e) => e.k === "turn" && !e.see[k]).length, sensor = PARTS.sensor[bot.sensor];
+    rules.forEach((r, i) => {
+      if (fired.has(i)) return;
+      const trueOn = thinks.filter((e) => e.ok.includes(i));
+      if (trueOn.length) {
+        const first = trueOn.map((e) => e.rule).sort((x, y) => trueOn.filter((e) => e.rule === y).length - trueOn.filter((e) => e.rule === x).length)[0];
+        out.push({ rule: i, text: `Rule ${i + 1} was true on ${plural(trueOn.length, "turn")}, but rule ${first + 1} was true first${trueOn.length > 1 ? " each time" : ""}.` });
+      } else out.push({ rule: i, text: `Rule ${i + 1} never came true in this fight.` + (blind && aboutEnemy(r, sensor) ? ` It's about the enemy, and my ${SENSOR_WORD[bot.sensor]} couldn't see it on ${plural(blind, "turn")}.` : "") });
+    });
+    all.slice(cap).forEach((r, j) => out.push({ rule: cap + j, text: `Rule ${cap + j + 1} didn't count: this game allows ${plural(cap, "rule")}.` }));
+    return out;
+  }
+  // Why the winner won (up to three reasons) and a tip for each side; the same shape as Classic's explainBattle, plus each
+  // robot's timeline and unused rules. opts: { cap, arena, maxw }
+  function explain(a, b, sim, opts = {}) {
+    const bots = [a, b], w = sim.winner, l = 1 - w, cap = opts.cap || 5, arena = arenaOf(opts.arena), maxw = opts.maxw || MAXW;
+    const N = (k) => bots[k].name || "BOT";
+    const st = [0, 1].map(() => ({ swings: 0, hits: 0, dmg: 0, blocks: 0, smashes: 0, dodges: 0, lunges: 0, pushes: 0, pushFails: 0, chargedDmg: 0, chargedPower: 0, chargedPlain: 0, again: 0, sag: 0, empty: 0, blind: 0, reach: 0, closes: 0, grabs: 0, flips: 0, saves: 0 }));
+    let fall = null;
+    for (const e of sim.events) {
+      if (e.k === "turn") { for (const i of [0, 1]) if (!e.see[i]) st[i].blind++; continue; }
+      if (e.k === "save") { st[e.i].saves++; continue; }
+      if (e.k === "pit") { fall = e; continue; }
+      if (e.k !== "act" || e.move === "held" || e.move === "right") continue;
+      const s = st[e.i], o = st[1 - e.i];
+      if (e.why === "empty") s.empty++;
+      if (e.move === "close") s.closes++;
+      if (e.again) s.again++;
+      if (ATTACKS.includes(e.move)) {
+        s.swings++;
+        if (e.dodged) o.dodges++;
+        if (e.hit) { s.hits++; s.dmg += e.dmg + (e.ram || 0); if (e.sag) s.sag++; if (e.charged) { s.chargedDmg += e.dmg; if (e.move === "power") s.chargedPower++; else s.chargedPlain++; } }
+        if (e.blocked) o.blocks++; if (e.smash) s.smashes++; if (e.grab) s.grabs++; if (e.flip && !e.lands) s.flips++;
+      }
+      if (e.move === "push") { if (e.lunge) o.lunges++; else if (e.fail) s.pushFails++; else s.pushes++; }
+    }
+    const W = bots[w], L = bots[l], R = []; // [score, text, key]
+    const flipped = fall && fall.by === w && sim.events.some((e) => e.k === "act" && e.i === w && e.flip && e.t === fall.t);
+    const fits = (slot, i) => weight({ ...L, [slot]: i }) <= maxw;
+    const lunged = fall && fall.by === w && sim.events.some((e) => e.k === "act" && e.i === l && e.lunge && e.t === fall.t);
+    const shrunk = fall && sim.events.some((e) => e.k === "shrink" && e.t === fall.t) && !sim.events.some((e) => e.k === "act" && e.t === fall.t && e.i === w && e.move === "push");
+    if (sim.how === "pit") R.push([5, lunged ? `${N(l)} pushed at the edge, ${N(w)} sidestepped, and ${N(l)} lunged past it into the pit.` : shrunk ? `${N(l)} was on an end spot when the floor closed in, so it fell into the pit.` : flipped ? `${N(w)} flipped ${N(l)} into the pit.` : `${N(w)} pushed ${N(l)} into the pit.`, lunged ? "pitLunge" : shrunk ? "pitShrink" : flipped ? "pitFlip" : "pitShove"]);
+    if (sim.how === "judges") { const p = sim.pts, c = sim.card; R.push([4, `Nobody was knocked out, so the judges decided after ${K.turns} turns: ${N(w)} ${p[w]} to ${p[l]} (hits ${c[w][0]}–${c[l][0]}, pressure ${c[w][1]}–${c[l][1]}, control ${c[w][2]}–${c[l][2]}).`, "judges"]); }
+    if (st[w].dmg - st[l].dmg >= 15) R.push([1 + (st[w].dmg - st[l].dmg) / 50, `${N(w)} did ${st[w].dmg} damage to ${N(l)}'s ${st[l].dmg}.`, "dmg"]);
+    if (st[w].blocks >= 2) R.push([1.4 + st[w].blocks * 0.3, `${N(w)}'s shield blocked ${plural(st[w].blocks, "hit")}.`, "blocked"]);
+    if (st[w].dodges + st[w].lunges >= 2) R.push([1.4 + (st[w].dodges + st[w].lunges) * 0.3, `${N(w)} sidestepped ${[st[w].dodges && plural(st[w].dodges, "attack"), st[w].lunges && plural(st[w].lunges, "push", "pushes")].filter(Boolean).join(" and ")}.`, "dodged"]);
+    if (st[w].chargedDmg >= 30) R.push([1.2 + st[w].chargedDmg / 40, `${N(w)}'s charged-up hits did ${st[w].chargedDmg} damage.`, "charged"]);
+    if (st[w].pushes >= 2 && sim.how !== "pit") R.push([1 + st[w].pushes * 0.3, `${N(w)} pushed ${N(l)} ${plural(st[w].pushes, "time")}.`, "pushes"]);
+    if (st[w].smashes) R.push([1.3 + st[w].smashes * 0.4, `${N(w)}'s power attack smashed ${N(l)}'s shield${st[w].smashes > 1 ? ` ${st[w].smashes} times` : ""}.`, "smash"]);
+    if (st[l].again >= 2) R.push([1.2 + st[l].again * 0.2, `${N(l)} used the same stance twice in a row ${plural(st[l].again, "time")}, so it worked less well (guard break).`, "guard"]);
+    if (st[l].sag + st[l].empty >= 2) R.push([1.2 + (st[l].sag + st[l].empty) * 0.2, `${N(l)}'s battery ran low, so its hits got weaker.`, "battery"]);
+    if (st[l].blind >= 3) R.push([1.3 + st[l].blind * 0.3, `${N(l)}'s ${SENSOR_WORD[L.sensor]} couldn't see ${N(w)} on ${plural(st[l].blind, "turn")}.`, "blind"]);
+    if (st[l].closes >= 3 && st[w].swings > st[l].swings) R.push([1 + st[l].closes * 0.15, `${N(l)} spent ${plural(st[l].closes, "turn")} closing in.`, "reach"]);
+    if (st[w].grabs) R.push([1.2 + st[w].grabs * 0.5, `${N(w)}'s gripper grabbed ${N(l)} ${plural(st[w].grabs, "time")}, and each grab cost ${N(l)} a move.`, "grab"]);
+    if (st[w].flips) R.push([1.2 + st[w].flips * 0.5, `${N(w)} flipped ${N(l)} ${plural(st[w].flips, "time")}, and each flip cost ${N(l)} a move.`, "flip"]);
+    if (st[w].saves) R.push([1.1, `${N(w)} caught itself at the edge of the pit!`, "save"]);
+    const lead = R.filter((r) => r[2].startsWith("pit") || r[2] === "judges");
+    const rest = R.filter((r) => !lead.includes(r)).sort((x, y) => y[0] - x[0]);
+    let reasons = [...lead, ...rest].slice(0, 3).map((r) => r[1]);
+    if (!rest.length && sim.how === "ko") reasons = [`It was almost even, so a few lucky hits decided it. A rematch could go the other way!`, ...reasons].slice(0, 3);
+    // the tip goes to a cause: a pit's own lesson, otherwise the strongest reason (the judges are an outcome, not a cause)
+    const top = (lead[0] && lead[0][2] !== "judges" ? lead[0] : rest[0] || lead[0] || [0, "", "luck"])[2];
+    // the loser's tip: a rule mistake the editor warns about first, then the top reason's tip; parts only if they fit
+    const has = (r) => (rulesOf(L, cap)).some((q) => q.c === r.c && q.v === r.v && q.a === r.a);
+    const lr = rulesOf(L, cap), notes = PARTS.brain[L.brain].custom ? ruleNotes(lr, cap).filter((n) => /^This robot/.test(n.text)) : [];
+    const seeHere = PARTS.sensor.map((s, i) => i).filter((i) => i !== L.sensor && canSee(PARTS.sensor[i], PARTS.body[W.body], 3, arena) && fits("sensor", i)).sort((x, y) => PARTS.sensor[y].aim - PARTS.sensor[x].aim);
+    const TIPS = {
+      pitShove: () => !has({ c: 8, v: 0, a: 8 }) ? "Near the edge, a sidestep makes a pusher lunge past you, and at the edge it falls in. Try IF I'm near a pit → sidestep."
+        : L.body !== 1 && fits("body", 1) ? "Treads are the hardest drive to push." : "Six wheels grip the floor, so a push never moves them two spots at once.",
+      pitFlip: () => "A flip also shoves you back a spot, so against a flipper, stay away from the edge.",
+      pitLunge: () => "Pushing a robot that's at the edge is risky: if it sidesteps, you lunge past it into the pit. Watch out for robots that sidestep, like the Fox.",
+      pitShrink: () => "From turn 9 the end spots drop away, so stay off them. On an end spot, closing in moves you away from the edge.",
+      judges: () => "The judges score hits (5 points), pressure (3: attacks and pushes tried) and control (3: grabs, flips, pushes and sidesteps that worked). Attacking and pushing more raises your pressure score.",
+      blocked: () => !has({ c: 4, v: 0, a: 1 }) ? "A power attack smashes a shield. Try IF the enemy's shield is up → power attack." : "A shield lasts for one move. If you charge up or aim while it's up, the shield is wasted.",
+      dodged: () => "A sidestep lasts for your next move only. Charge up or aim first, and it has nothing to dodge.",
+      charged: () => st[w].chargedPower > st[w].chargedPlain ? "Their charged-up power attacks smash shields, but a sidestep can dodge them. Try IF the enemy is ready to strike → sidestep." : "A raised shield blocks most of the next hit. Try IF the enemy is ready to strike → shield.",
+      pushes: () => L.body !== 1 && fits("body", 1) ? "Treads are the hardest drive to push." : "A raised shield also braces you against a push.",
+      smash: () => "A power attack smashes a raised shield. Against a power attacker, sidestep instead of shielding.",
+      guard: () => "The same shield or sidestep twice in a row works only about two-thirds as well. Mix in another move.",
+      battery: () => L.battery !== 2 && fits("battery", 2) ? `A Big battery holds ${PARTS.battery[2].wh} Wh, the most of any battery.` : "Power attacks use the most watt-hours. Save them for when they count.",
+      blind: () => `${blindWhy(PARTS.sensor[L.sensor], PARTS.body[W.body], 3, arena).replace(/^./, (c) => c.toUpperCase())}.` + (seeHere.length ? ` ${/^[AEIOU]/.test(PARTS.sensor[seeHere[0]].n) ? "An" : "A"} ${PARTS.sensor[seeHere[0]].n} would see the enemy here.` : ""),
+      reach: () => L.body !== 0 && fits("body", 0) ? "Wheels can close in two spots at once." : "Every turn spent closing in is a turn the enemy can get ready. Fast drives get there first.",
+      grab: () => L.body !== 1 && fits("body", 1) ? "Grippers can't grab Treads." : "A sidestep can dodge the gripper.",
+      flip: () => L.body === 5 ? "A flip also shoves you back a spot, so stay away from the edge." : L.body !== 5 && fits("body", 5) ? "The Invertible drives upside down, so a flip never costs it a move." : "Only another Wedge can flip a Wedge.",
+      dmg: () => L.armor === 0 && fits("armor", 1) ? "Armor stops part of every hit, and Steel stops the most." : !has({ c: 7, v: 1, a: 3 }) ? "A raised shield blocks most of the next hit. Try IF the enemy is ready to strike → shield." : "Their robot hit harder this time. Try a different tool, or a rematch!",
+      save: () => "That edge save was lucky: it happens about once in 22 falls.",
+      luck: () => "It was close. A rematch could go the other way!",
+    };
+    const loserTip = notes.length ? notes[0].text : PARTS.brain[L.brain].custom && !lr.length ? `Your plan has no rules, so it always attacks (${OTHERWISE}). Add a rule, like IF the enemy's shield is up → power attack.` : (TIPS[top] || TIPS.luck)();
+    const hp = sim.hp, close = hp[w] <= 25;
+    const headline = (k) => k === w
+      ? (sim.how === "pit" ? `${N(w)} won: ${N(l)} fell into the pit!` : sim.how === "judges" ? `${N(w)} won on the judges' card!` : close ? `Close one! ${N(w)} won with ${hp[w]} health left.` : hp[w] >= 70 ? `${N(w)} won easily!` : `${N(w)} won!`)
+      : `Why ${N(w)} beat ${N(l)}`;
+    return {
+      winner: w, how: sim.how,
+      sides: [0, 1].map((k) => ({ won: k === w, headline: headline(k), reasons, tip: k === w ? "Keep it up! Every plan has a counter, so keep testing new matchups." : loserTip, timeline: timeline(sim, bots, k, { cap, arena }), unused: unused(sim, bots[k], k, { cap }) })),
+      stats: st,
+    };
+  }
+
+  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, costOf, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, SET, sanitizeBot, fromClassic, codeOf, parseCode, statsOf, DO_TIPS, OTHERWISE, CADET, cadetText, ruleNotes, rng, simulate, blindWhy, callout, say, timeline, unused, explain };
 });

@@ -9,6 +9,17 @@
   const seen = new Set();
   let status = {}; // playerId -> { page, n } from the server: which page each student is on
 
+  // Bot Arena's New rules (BAT-3): a New room's fights come from Arena2 with the room's rule limit, as the server's do
+  const A2 = window.Arena2;
+  const isNew = () => !!(A2 && state && state.settings && state.settings.arena === "new");
+  const stageOpts = () => (isNew() ? { set: "new", cap: state.settings.ruleCap, cadet: state.settings.tier === "cadet" } : undefined); // the class's Cadet level reads the callouts in picture words
+  function runFight(a, b, seed) { // the seeded fight, why it went that way, and how the stage should play it
+    const maxw = state && state.settings && state.settings.maxw;
+    if (!isNew()) { const sim = E.simulate(a, b, seed); return { sim, why: E.explainBattle(a, b, sim, maxw) }; }
+    const opts = stageOpts(), sim = A2.simulate(a, b, seed, { cap: opts.cap });
+    return { sim, why: A2.explain(a, b, sim, { cap: opts.cap, maxw }), opts };
+  }
+
   const ss = {
     get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } },
     set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -71,8 +82,8 @@
     },
     onLog(e, bot) {
       M.play(e.kind === "win" ? null : "fight"); // music cuts at the KO so the win sound lands
-      const d = document.createElement("div"), labels = { sense: "SENSE", think: "THINK", act: "ACT", win: "WINNER", stall: "STUCK" };
-      d.innerHTML = `<span class="chip c-${e.kind === "stall" ? "act" : e.kind}">${labels[e.kind]}</span><span><span class="${e.me === 0 ? "a" : "b"}"></span><span></span></span>`;
+      const d = document.createElement("div"), labels = { sense: "SENSE", think: "THINK", act: "ACT", win: "WINNER", stall: "STUCK", floor: "FLOOR", pit: "PIT", save: "SAVED" };
+      d.innerHTML = `<span class="chip c-${{ stall: "act", floor: "sense", pit: "act", save: "win" }[e.kind] || e.kind}">${labels[e.kind]}</span><span><span class="${e.me === 0 ? "a" : "b"}"></span><span></span></span>`;
       const p = d.lastElementChild.children; p[0].textContent = bot.name; p[1].textContent = e.txt;
       $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight;
     },
@@ -372,7 +383,22 @@
   }
 
   // ---------- up next card + predictions ----------
-  function partsList(b) { return E.SLOTS.map((k) => (k === "brain" && b.rules ? `Custom: ${b.rules.length} rule${b.rules.length === 1 ? "" : "s"}` : E.PARTS[k][b[k]].n)); }
+  function partsList(b) {
+    if (b.set === "new" && A2) return A2.SLOTS.map((k) => {
+      if (k !== "brain") return A2.PARTS[k][b[k]].n;
+      const n = A2.rulesOf(b, state.settings.ruleCap).length;
+      return b.brain === 3 ? `Custom: ${n} rule${n === 1 ? "" : "s"}` : `${A2.PARTS.brain[b.brain].n} plan`;
+    });
+    return E.SLOTS.map((k) => (k === "brain" && b.rules ? `Custom: ${b.rules.length} rule${b.rules.length === 1 ? "" : "s"}` : E.PARTS[k][b[k]].n));
+  }
+  let newMax = null; // the New rules' best stat of each kind, for the Up Next bars
+  function newRows() {
+    if (!newMax) {
+      const P = A2.PARTS, mx = (list, f) => Math.max(...list.map(f));
+      newMax = { hit: mx(P.tool, (t) => Math.round(t.dmg * A2.K.scale)), aim: Math.round(A2.K.hitMax), armor: Math.round((mx(P.armor, (x) => x.def) + mx(P.body, (x) => x.def) + mx(P.sensor, (x) => x.def || 0)) * 100), spd: mx(P.body, (x) => x.spd), push: mx(P.body, (x) => x.push) + mx(P.tool, (x) => x.pushBonus || 0) + A2.MAXW / 20 };
+    }
+    return [["HIT", "hit", newMax.hit, "var(--orange)"], ["AIM", "aim", newMax.aim, "var(--purple)", "%"], ["ARMOR", "armor", newMax.armor, "var(--good)", "%"], ["SPD", "spd", newMax.spd, "var(--blue)"], ["PUSH", "push", newMax.push, "#ffb347"]];
+  }
   function showUpNext(m) {
     const A = m.a.bot, B = m.b.bot;
     $("un-round").textContent = m.round + (m.bestOf === 3 ? " · Best of 3" : "");
@@ -380,10 +406,11 @@
     $("un-na").textContent = A.name; $("un-nb").textContent = B.name;
     $("un-ba").textContent = "by " + A.builder; $("un-bb").textContent = "by " + B.builder;
     [["un-xa", A], ["un-xb", B]].forEach(([id, b]) => { $(id).innerHTML = ""; partsList(b).forEach((n) => { const s = document.createElement("span"); s.textContent = n; $(id).appendChild(s); }); });
-    const sa = E.statsOf(A), sb = E.statsOf(B);
-    const rows = [["ATK", "atk", 13, "var(--orange)"], ["DEF", "def", 12, "var(--good)"], ["SPD", "spd", 10, "var(--blue)"], ["AIM", "aim", 10, "var(--purple)"]];
-    $("un-stats").innerHTML = rows.map(([l, k, mx, c]) =>
-      `<span class="n">${sa[k]}</span><div class="bar ra"><i style="width:${E.clamp((sa[k] / mx) * 100, 4, 100)}%;background:${c}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${E.clamp((sb[k] / mx) * 100, 4, 100)}%;background:${c}"></i></div><span class="n">${sb[k]}</span>`).join("");
+    const nb = A2 && A.set === "new" && B.set === "new", num = (v) => (Number.isInteger(v) ? v : v.toFixed(1));
+    const sa = nb ? A2.statsOf(A) : E.statsOf(A), sb = nb ? A2.statsOf(B) : E.statsOf(B);
+    const rows = nb ? newRows() : [["ATK", "atk", 13, "var(--orange)"], ["DEF", "def", 12, "var(--good)"], ["SPD", "spd", 10, "var(--blue)"], ["AIM", "aim", 10, "var(--purple)"]];
+    $("un-stats").innerHTML = rows.map(([l, k, mx, c, u = ""]) =>
+      `<span class="n">${num(sa[k])}${u}</span><div class="bar ra"><i style="width:${E.clamp((sa[k] / mx) * 100, 4, 100)}%;background:${c}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${E.clamp((sb[k] / mx) * 100, 4, 100)}%;background:${c}"></i></div><span class="n">${num(sb[k])}${u}</span>`).join("");
     $("upnext").hidden = false;
     M.play("hype");
     renderVotes();
@@ -407,14 +434,14 @@
   }
   // one fight of the match on the board (a best of 3 plays up to three, all seeded by the server)
   function playGame() {
-    const m = series.m, sim = E.simulate(m.a.bot, m.b.bot, m.seeds[series.g]);
+    const m = series.m, f = runFight(m.a.bot, m.b.bot, m.seeds[series.g]), sim = f.sim;
     series.last = sim.winner;
-    playing.why = E.explainBattle(m.a.bot, m.b.bot, sim, state && state.settings && state.settings.maxw); playing.A = m.a.bot; playing.B = m.b.bot;
+    playing.why = f.why; playing.A = m.a.bot; playing.B = m.b.bot;
     $("log").innerHTML = ""; $("why").hidden = true;
-    stage.setBots(m.a.bot, m.b.bot, m.bestOf === 3 ? `${m.round.toUpperCase()} · GAME ${series.g + 1}` : m.round.toUpperCase());
+    stage.setBots(m.a.bot, m.b.bot, m.bestOf === 3 ? `${m.round.toUpperCase()} · GAME ${series.g + 1}` : m.round.toUpperCase(), f.opts);
     showScore();
     setTimeout(() => {
-      stage.play(sim.events); $("skip").disabled = false; $("next").textContent = "Next match";
+      stage.play(sim.events, f.opts); $("skip").disabled = false; $("next").textContent = "Next match";
       socket.emit("host:watch", { matchId: m.id, g: series.g, speed: stage.speed }); // students' devices play the same fight now
     }, 300);
   }
@@ -432,14 +459,14 @@
     $("next").disabled = true; render(); replayGame();
   }
   function replayGame() {
-    const { a, b, seeds, g, round } = replay, sim = E.simulate(a, b, seeds[g]), many = seeds.length > 1;
-    replay.why = E.explainBattle(a, b, sim, state.settings && state.settings.maxw);
+    const { a, b, seeds, g, round } = replay, f = runFight(a, b, seeds[g]), sim = f.sim, many = seeds.length > 1;
+    replay.why = f.why;
     $("log").innerHTML = ""; $("why").hidden = true; hideUpNext();
     $("na").textContent = a.name; $("nb").textContent = b.name;
     $("roundname").textContent = "Replay: " + round;
     $("matchinfo").textContent = `${a.name} (${a.builder}) vs ${b.name} (${b.builder})${many ? ` · game ${g + 1} of ${seeds.length}` : ""}`;
-    stage.setBots(a, b, `REPLAY · ${round.toUpperCase()}${many ? ` · GAME ${g + 1}` : ""}`);
-    setTimeout(() => { stage.play(sim.events); $("skip").disabled = false; }, 300);
+    stage.setBots(a, b, `REPLAY · ${round.toUpperCase()}${many ? ` · GAME ${g + 1}` : ""}`, f.opts);
+    setTimeout(() => { stage.play(sim.events, f.opts); $("skip").disabled = false; }, 300);
   }
 
   // ---------- class chat: the feed, muting, announcements, and bubbles over the battle ----------
@@ -515,7 +542,7 @@
       $("na").textContent = m.a.bot.name; $("nb").textContent = m.b.bot.name;
       $("roundname").textContent = m.round;
       showScore();
-      stage.setBots(m.a.bot, m.b.bot, m.round.toUpperCase());
+      stage.setBots(m.a.bot, m.b.bot, m.round.toUpperCase(), stageOpts());
       const secs = +$("ptime").value;
       upnext = { m, started: false, left: secs };
       showUpNext(m);

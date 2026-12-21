@@ -134,7 +134,10 @@ const main = start(3195), render = start(3194, { RENDER: "1", NEW_ARENA: "" });
     const done = await host.emit("host:matchDone", { matchId: nx.match.id });
     assert.strictEqual(done.winnerId, wins[0] > wins[1] ? a.id : b.id, "the winner is Arena2's, replayed from the seeds");
     await sleep(80);
-    assert.strictEqual(host.last("room:result").why, null, "no Classic explanation for a New fight (BAT-3 writes its own)");
+    const why = host.last("room:result").why, last = Arena2.explain(bots.get(a.id), bots.get(b.id), Arena2.simulate(bots.get(a.id), bots.get(b.id), seeds[seeds.length - 1], { cap: 5 }), { cap: 5 });
+    assert(why && why.aId === a.id && why.bId === b.id, "a New fight's explanation goes to both fighters");
+    assert.deepStrictEqual([why.a, why.b], last.sides, "the last game's reasons, tips, timelines and unused rules, worked out by Arena2");
+    assert(why.a.timeline.length && why.b.timeline.length, "each robot's turn-by-turn story");
     if (done.done) break;
   }
   await sleep(100);
