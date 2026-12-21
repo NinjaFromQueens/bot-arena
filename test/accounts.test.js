@@ -86,6 +86,11 @@ function client() { // a browser: keeps its cookie, sends this site's Origin on 
   assert(Arena2.weight(heavyNew) > 75 && r.body.ok, "a New-rules robot is saved (up to the heaviest class)");
   assert.deepStrictEqual(r.body.value, Arena2.sanitizeBot(heavyNew, 100), "cleaned by the New rules' own checks");
   assert.strictEqual((await kid2("/progress/rba-bot-new", "PUT", { value: { name: "OLD", body: 0, sensor: 0, brain: 0, tool: 0, color: 0 } })).status, 400, "a Classic robot isn't saved as a New one");
+  const styled = { name: "ZAP", body: 0, sensor: 1, brain: 0, tool: 2, color: 1, look: "21300420000000" }; // LOOK-1: the look rides along with the robot
+  r = await kid2("/progress/rba-bot", "PUT", { value: styled });
+  assert.strictEqual(r.body.value.look, styled.look, "a robot's look is saved with it");
+  r = await kid2("/progress/rba-bot", "PUT", { value: { ...styled, look: "not a look" } });
+  assert(r.body.ok && !("look" in r.body.value), "a bad look is dropped and the robot still saves");
   const su = { gear: 0, tire: 0 }, inputs = Race.autoLap(su, undefined, 1), real = Race.lap(su, inputs, 1).time;
   r = await kid2("/progress/race-bests", "PUT", { value: { 1: { time: 1.0, setup: su, inputs }, 2: { time: 2, setup: su, inputs: inputs.slice(0, 500) } } });
   assert(r.body.ok && Math.abs(r.body.value[1].time - real) < 1e-9 && !(2 in r.body.value), `race laps are driven again: a faked 1.0 s becomes ${real.toFixed(2)} s, an unfinished lap is dropped`);

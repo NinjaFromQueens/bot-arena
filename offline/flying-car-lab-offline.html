@@ -879,6 +879,8 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
   else root.Engine = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   const isBrowser = typeof window !== "undefined";
+  // the robot's style (LOOK-1): the server always has it; a page that handles robots loads paintshop.js before this file
+  const Paintshop = typeof module === "object" && module.exports ? require("./paintshop.js") : (typeof self !== "undefined" && self.Paintshop) || null;
   const RM = isBrowser && window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
 
   // ---------------- data ----------------
@@ -977,6 +979,8 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
         out.rules.push({ c, v, a });
       }
     }
+    const look = Paintshop && b.look != null ? Paintshop.clean(b.look) : null; // a bad look is dropped, never the robot
+    if (look) out.look = look;
     return out;
   }
   // NAME-bsbtc, plus -RRR for each Custom brain rule (condition, value, move). No rules is written as 000: "always attack".

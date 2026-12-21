@@ -44,6 +44,13 @@ broken.scenes[Object.keys(broken.scenes)[0]].lines[0].who = "nobody"; broken.rew
 const found = Story.check(broken, { lessons, missions, exists });
 for (const want of [/no lesson nope/, /doesn't exist: race-nope/, /no character nobody/, /kind must be/]) assert(found.some((s) => want.test(s)), "the check catches: " + want);
 
+// earned looks (LOOK-1): a look reward names a slot and option, and each one in rewards.json is on paintshop.js's EARNED list
+const Paintshop = require("../public/js/paintshop.js");
+const eye = { id: "look-sentinel-eye", kind: "look", title: "Sentinel's eye decal", text: { recruit: "A decal for your robot." }, art: null, slot: "decal", option: 13 };
+assert.deepStrictEqual(Story.check({ episodes: [], scenes: {}, characters, rewards: [eye] }, { lessons, missions, exists }), [], "a look reward passes");
+assert(Story.check({ episodes: [], scenes: {}, characters, rewards: [{ ...eye, slot: undefined }] }, { lessons, missions, exists }).some((x) => /names its slot and option/.test(x)), "a look reward without its slot is caught");
+for (const r of rewards.filter((x) => x.kind === "look")) assert(Paintshop.EARNED.some((e) => e.reward === r.id && e.slot === r.slot && e.option === r.option), `reward ${r.id} must match paintshop.js's EARNED list`);
+
 // Volt has no lines before Episode 2's first-words scene (the bible: its first sentence ends Episode 2)
 const season = json("season.json");
 const sceneEpisode = {};

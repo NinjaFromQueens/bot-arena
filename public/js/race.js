@@ -209,9 +209,11 @@
   // colors); the server checks looks with cleanLook so classmates see each other's cars in Race Day.
   const LOOK = { body: 5, c1: 12, c2: 12, liv: 7, num: 100, rim: 3, trail: 7, head: 5 };
   const LOOK0 = { body: 0, c1: 0, c2: 6, liv: 1, num: 7, rim: 0, trail: 0, head: 0 };
+  const NO_NUM = [14, 18, 69, 88]; // the same numbers the robot paint shop blocks (paintshop.js BLOCKED_NUMS)
   function cleanLook(l) {
     const out = {};
     for (const k in LOOK) { const v = l && l[k] !== "" && l[k] != null ? Number(l[k]) : NaN; out[k] = Number.isInteger(v) && v >= 0 && v < LOOK[k] ? v : LOOK0[k]; }
+    if (NO_NUM.includes(out.num)) out.num = LOOK0.num;
     return out;
   }
 
@@ -376,5 +378,5 @@
     },
   };
 
-  return { G, DT, SEG, CAR, MOTOR, GEARS, TIRES, TRACK, TRACKS, trackOf, STRIPS, stripOf, MISSION, ROAD, WALL, clampSetup, newCar, motorForce, step, encode, decode, lap, trace, autopilot, autoLap, autoTimes, setupStats, explain, MAX_STEPS, climbSpeed, medals, medalOf, LOOK, cleanLook };
+  return { G, DT, SEG, CAR, MOTOR, GEARS, TIRES, TRACK, TRACKS, trackOf, STRIPS, stripOf, MISSION, ROAD, WALL, clampSetup, newCar, motorForce, step, encode, decode, lap, trace, autopilot, autoLap, autoTimes, setupStats, explain, MAX_STEPS, climbSpeed, medals, medalOf, LOOK, NO_NUM, cleanLook };
 });

@@ -123,7 +123,7 @@
       const r = D.rewards.find((x) => x.id === rid); if (!r) continue;
       const box = el("div", "reward"), pic = el("div", "pic", r.art ? "" : "picture coming soon");
       if (r.art) pic.style.backgroundImage = `url("${r.art}")`;
-      const txt = el("div"); txt.append(el("span", "k", { echo: "New Echo", volt: "New Volt part", file: "New Lazarus file", access: "New place" }[r.kind]), el("b", "", T(r.title)), el("p", "", T(r.text)));
+      const txt = el("div"); txt.append(el("span", "k", { echo: "New Echo", volt: "New Volt part", file: "New Lazarus file", access: "New place", look: "New look" }[r.kind]), el("b", "", T(r.title)), el("p", "", T(r.text)));
       box.append(pic, txt); c.appendChild(box);
     }
     const acts = el("div", "acts"), nx = S.nextMission(D.episodes, m.id);

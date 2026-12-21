@@ -502,10 +502,11 @@
       (i) => (i ? `Your driver has a ${LK.HEADS[i].toLowerCase()} sensor head${i === mine ? ", like your battle robot" : ""}.` : "The standard racer bot driver."));
     $("p-num").value = look.num;
   }
-  $("p-num").onchange = () => saveLook({ ...look, num: clamp(Math.round(+$("p-num").value || 0), 0, 99) });
-  $("p-minus").onclick = () => saveLook({ ...look, num: (look.num + 99) % 100 });
-  $("p-plus").onclick = () => saveLook({ ...look, num: (look.num + 1) % 100 });
-  $("p-rand").onclick = () => { const r = (n) => Math.floor(Math.random() * n); saveLook({ body: r(5), c1: r(12), c2: r(12), liv: r(7), num: r(100), rim: r(3), trail: r(7), head: look.head }); };
+  const okNum = (n, step = 1) => { while (R.NO_NUM.includes(n)) n = (n + step + 100) % 100; return n; }; // a few numbers are never shown
+  $("p-num").onchange = () => saveLook({ ...look, num: okNum(clamp(Math.round(+$("p-num").value || 0), 0, 99)) });
+  $("p-minus").onclick = () => saveLook({ ...look, num: okNum((look.num + 99) % 100, -1) });
+  $("p-plus").onclick = () => saveLook({ ...look, num: okNum((look.num + 1) % 100) });
+  $("p-rand").onclick = () => { const r = (n) => Math.floor(Math.random() * n); saveLook({ body: r(5), c1: r(12), c2: r(12), liv: r(7), num: okNum(r(100)), rim: r(3), trail: r(7), head: look.head }); };
   function drawPaint(t) { // your car in the garage
     const c = $("paintview"); if (!c.offsetParent) return;
     const { ctx, w, h } = E.fit(c);

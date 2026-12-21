@@ -128,7 +128,7 @@
       if (m.debrief) stage.appendChild(btn("Play the debrief", "Play the closing scene full screen.", () => play(m.debrief, () => {})));
       for (const id of m.rewards || []) {
         const r = D.rewards.find((x) => x.id === id); if (!r) continue;
-        const box = el("div", "reward"); box.append(el("span", "kick", { echo: "NEW ECHO", volt: "NEW VOLT PART", file: "NEW LAZARUS FILE", access: "NEW PLACE" }[r.kind]), el("b", "", T(r.title)), el("p", "", T(r.text))); stage.appendChild(box);
+        const box = el("div", "reward"); box.append(el("span", "kick", { echo: "NEW ECHO", volt: "NEW VOLT PART", file: "NEW LAZARUS FILE", access: "NEW PLACE", look: "NEW LOOK" }[r.kind]), el("b", "", T(r.title)), el("p", "", T(r.text))); stage.appendChild(box);
       }
       const all = [...m.build.missions, ...(m.mission.mission ? [m.mission.mission] : [])], box = el("div", "mstats"); box.dataset.ids = all.join(","); box.dataset.titles = JSON.stringify(Object.fromEntries(all.map((x) => [x, T(mf.missions[x].title)]))); stage.appendChild(box);
       fillStats();

@@ -49,6 +49,11 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   const [ana, ben, cy, dee] = kids;
   await sleep(200);
   let st = host.last("room:state");
+  assert.strictEqual(st.players.find((p) => p.id === ana.id).bot.look, undefined, "no look sent, none made up on the server");
+  assert((await ana.emit("player:update", { bot: { ...bot("ZAPPY", 1), look: "21300420000000" } })).ok, "Ana styles her robot (LOOK-1)");
+  await sleep(100);
+  st = host.last("room:state");
+  assert.strictEqual(st.players.find((p) => p.id === ana.id).bot.look, "21300420000000", "the board gets Ana's look");
   assert.deepStrictEqual(st.live, { chat: true, slow: false, fights: true, muted: [] }, "chat on, slow off, fights on devices on, nobody muted");
 
   // quick chat

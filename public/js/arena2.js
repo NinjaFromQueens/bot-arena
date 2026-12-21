@@ -11,6 +11,7 @@
   else root.Arena2 = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
+  const Paintshop = typeof module === "object" && module.exports ? require("./paintshop.js") : (typeof self !== "undefined" && self.Paintshop) || null;
 
   // Tuned with test/tune2.js from the prototype's numbers (bestK7a), Dec 20; Treads' push set by hand so "ALWAYS push" on
   // Treads stays under 60%. The claims they must keep are in test/arena2-meta.js; check with npm run balance2.
@@ -279,6 +280,8 @@
         out.rules.push({ c: ci, v, a });
       }
     }
+    const look = Paintshop && b.look != null ? Paintshop.clean(b.look) : null; // looks never change a fight; a bad one is dropped
+    if (look) out.look = look;
     out.set = SET;
     return out;
   }

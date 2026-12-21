@@ -124,7 +124,7 @@
 
   function addToRoster(b, isSample) {
     const code = keyOf(b), i = roster.findIndex((r) => keyOf(r) === code);
-    if (i >= 0) return i;
+    if (i >= 0) { if (b.look && roster[i].look !== b.look) { roster[i] = { ...roster[i], look: b.look }; store.set("rba-roster", roster); } return i; } // a new look for the same robot
     roster.push({ ...b, sample: !!isSample, w: 0, l: 0 }); store.set("rba-roster", roster); renderRoster();
     return roster.length - 1;
   }
@@ -156,7 +156,9 @@
     $("cna").textContent = roster[pick[0]]?.name || "—"; $("cnb").textContent = roster[pick[1]]?.name || "—";
   }
   $("add").onclick = () => {
-    const nw = kitId === "new", b = nw ? A2.parseCode($("addcode").value, 100) : parseCode($("addcode").value); // New rules read Classic codes too
+    const sp = window.Paintshop ? Paintshop.split($("addcode").value) : { robot: $("addcode").value, look: null }; // ROBOTCODE.LOOKCODE works too
+    const nw = kitId === "new", b = nw ? A2.parseCode(sp.robot, 100) : parseCode(sp.robot); // New rules read Classic codes too
+    if (b && sp.look) b.look = sp.look;
     if (!b) { $("addmsg").textContent = `That code doesn't look right. It should look like ${nw ? "ZAP-21013.01" : "ZAP-21013"}.`; return; }
     if ((nw ? A2.weight(b) : statsOf(b).wt) > MAXW) { $("addmsg").textContent = "That bot is over 75 kg, so it can't fight."; return; }
     if (busy) return;

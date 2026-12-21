@@ -703,7 +703,7 @@ canvas { display: block; width: 100%; max-width: 100%; }
         <h3>Race number</h3>
         <div class="numrow">
           <button class="btn ghost" id="p-minus" type="button" aria-label="Lower number" data-tip="Lower the race number.">−</button>
-          <input id="p-num" type="number" min="0" max="99" inputmode="numeric" aria-label="Race number" data-tip="Your race number, 0 to 99. It's on the back of your car.">
+          <input id="p-num" type="number" min="0" max="99" inputmode="numeric" aria-label="Race number" data-tip="Your race number, 0 to 99 (a few are skipped). It's on the back of your car.">
           <button class="btn ghost" id="p-plus" type="button" aria-label="Higher number" data-tip="Raise the race number.">+</button>
         </div>
         <h3>Wheel trim</h3><div class="pchips" id="p-rim"></div>
@@ -737,6 +737,8 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
   else root.Engine = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   const isBrowser = typeof window !== "undefined";
+  // the robot's style (LOOK-1): the server always has it; a page that handles robots loads paintshop.js before this file
+  const Paintshop = typeof module === "object" && module.exports ? require("./paintshop.js") : (typeof self !== "undefined" && self.Paintshop) || null;
   const RM = isBrowser && window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
 
   // ---------------- data ----------------
@@ -835,6 +837,8 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
         out.rules.push({ c, v, a });
       }
     }
+    const look = Paintshop && b.look != null ? Paintshop.clean(b.look) : null; // a bad look is dropped, never the robot
+    if (look) out.look = look;
     return out;
   }
   // NAME-bsbtc, plus -RRR for each Custom brain rule (condition, value, move). No rules is written as 000: "always attack".
@@ -1846,9 +1850,11 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
   // colors); the server checks looks with cleanLook so classmates see each other's cars in Race Day.
   const LOOK = { body: 5, c1: 12, c2: 12, liv: 7, num: 100, rim: 3, trail: 7, head: 5 };
   const LOOK0 = { body: 0, c1: 0, c2: 6, liv: 1, num: 7, rim: 0, trail: 0, head: 0 };
+  const NO_NUM = [14, 18, 69, 88]; // the same numbers the robot paint shop blocks (paintshop.js BLOCKED_NUMS)
   function cleanLook(l) {
     const out = {};
     for (const k in LOOK) { const v = l && l[k] !== "" && l[k] != null ? Number(l[k]) : NaN; out[k] = Number.isInteger(v) && v >= 0 && v < LOOK[k] ? v : LOOK0[k]; }
+    if (NO_NUM.includes(out.num)) out.num = LOOK0.num;
     return out;
   }
 
@@ -2013,7 +2019,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     },
   };
 
-  return { G, DT, SEG, CAR, MOTOR, GEARS, TIRES, TRACK, TRACKS, trackOf, STRIPS, stripOf, MISSION, ROAD, WALL, clampSetup, newCar, motorForce, step, encode, decode, lap, trace, autopilot, autoLap, autoTimes, setupStats, explain, MAX_STEPS, climbSpeed, medals, medalOf, LOOK, cleanLook };
+  return { G, DT, SEG, CAR, MOTOR, GEARS, TIRES, TRACK, TRACKS, trackOf, STRIPS, stripOf, MISSION, ROAD, WALL, clampSetup, newCar, motorForce, step, encode, decode, lap, trace, autopilot, autoLap, autoTimes, setupStats, explain, MAX_STEPS, climbSpeed, medals, medalOf, LOOK, NO_NUM, cleanLook };
 });
 
 </script>
@@ -3497,10 +3503,11 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       (i) => (i ? `Your driver has a ${LK.HEADS[i].toLowerCase()} sensor head${i === mine ? ", like your battle robot" : ""}.` : "The standard racer bot driver."));
     $("p-num").value = look.num;
   }
-  $("p-num").onchange = () => saveLook({ ...look, num: clamp(Math.round(+$("p-num").value || 0), 0, 99) });
-  $("p-minus").onclick = () => saveLook({ ...look, num: (look.num + 99) % 100 });
-  $("p-plus").onclick = () => saveLook({ ...look, num: (look.num + 1) % 100 });
-  $("p-rand").onclick = () => { const r = (n) => Math.floor(Math.random() * n); saveLook({ body: r(5), c1: r(12), c2: r(12), liv: r(7), num: r(100), rim: r(3), trail: r(7), head: look.head }); };
+  const okNum = (n, step = 1) => { while (R.NO_NUM.includes(n)) n = (n + step + 100) % 100; return n; }; // a few numbers are never shown
+  $("p-num").onchange = () => saveLook({ ...look, num: okNum(clamp(Math.round(+$("p-num").value || 0), 0, 99)) });
+  $("p-minus").onclick = () => saveLook({ ...look, num: okNum((look.num + 99) % 100, -1) });
+  $("p-plus").onclick = () => saveLook({ ...look, num: okNum((look.num + 1) % 100) });
+  $("p-rand").onclick = () => { const r = (n) => Math.floor(Math.random() * n); saveLook({ body: r(5), c1: r(12), c2: r(12), liv: r(7), num: okNum(r(100)), rim: r(3), trail: r(7), head: look.head }); };
   function drawPaint(t) { // your car in the garage
     const c = $("paintview"); if (!c.offsetParent) return;
     const { ctx, w, h } = E.fit(c);
