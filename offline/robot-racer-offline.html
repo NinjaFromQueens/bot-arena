@@ -1171,7 +1171,10 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
   let art = null;
   const ART_KEY = /^((body|sensor|tool)\.\d|hull|pilot)$/, TORSO_Y = [-0.48, -0.5, -0.74, -0.48, -0.44, -0.58], tinted = new Map();
   const kitDraw = () => (isBrowser && typeof self !== "undefined" && self.RobotKit) || null; // robotkit.js, on pages that load it
-  const setArt = (pack) => { art = pack; tinted.clear(); const RK = kitDraw(); if (RK) RK.clear(); };
+  // Baked pictures are kept while art is switched off and back to the same pack (Simple graphics, the contact sheet's
+  // code look), and cleared when another pack comes in, since they're keyed by part name and color
+  let baked = null;
+  const setArt = (pack) => { art = pack; if (pack && pack !== baked) { baked = pack; tinted.clear(); const RK = kitDraw(); if (RK) RK.clear(); } };
   function artReady(key) { const p = art && art.parts && art.parts[key]; return p && p.img && p.img.complete && p.img.naturalWidth ? p : null; }
   function artPart(ctx, key, s, col) {
     const p = artReady(key); if (!p) return false;
@@ -1213,16 +1216,23 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     // With robotkit.js (KIT-1) and a look in o.look, the robot wears its style: on kit art and on the code look alike.
     // The game passes no look until STY-1 and BA-1, so it draws as it always has.
     const RK = kitDraw(), look = RK && RK.lookIn(o.look);
+    // KIT-1 session 3: o.joints (RobotKit.poseAt) moves the joints, o.wear ({seed, hp, since}) shows the damage stage;
+    // the game passes neither until MOM-1, so it moves and scars as it always has
+    const j = o.joints || null, W = RK && o.wear ? RK.wearAt(o.wear.seed, o.wear.hp) : null;
+    if (j) x += dir * j.dx * s;
     const col = look ? RK.hex(look.main) : COLORS[b.color], ink = "#141316", metal = "#8f8b98", metalHi = "#c9c5d1";
     const lw = Math.max(1.5, s * 0.05);
     ctx.save(); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath();
-    ctx.ellipse(x, gy + 2, s * 1.05 * (o.tilt ? 1.3 : 1), s * 0.14, 0, 0, 7); ctx.fill(); ctx.restore();
+    ctx.ellipse(x, gy + 2, s * 1.05 * (o.tilt ? 1.3 : 1) * (j && j.dy < 0 ? 1 + j.dy * 0.8 : 1), s * 0.14, 0, 0, 7); ctx.fill(); ctx.restore();
 
     ctx.save(); ctx.translate(x, gy);
-    if (o.tilt) ctx.rotate(o.tilt * dir);
-    ctx.scale(dir, 1);
+    const tilt = (o.tilt || 0) + (j ? j.tilt : 0), turn = j ? Math.cos(j.turn) : 1, face = turn < 0 ? -dir : dir; // halfway round a spin it shows its other side
+    if (tilt) ctx.rotate(tilt * dir);
+    ctx.scale(dir * (Math.abs(turn) < 0.04 ? 0.04 : turn), 1);
+    if (j) { ctx.translate(0, j.dy * s); if (j.squash !== 1) ctx.scale(1 + (1 - j.squash) * 0.6, j.squash); }
     ctx.imageSmoothingQuality = "high"; // art pictures shrink 5-10 times on a phone; only drawImage reads it, so coded robots don't change
-    const bob = o.bob ?? Math.sin(t * 3 + b.color) * s * 0.025;
+    const bob = o.bob ?? (j ? j.bob * s : Math.sin(t * 3 + b.color) * s * 0.025);
+    const wt = j ? j.roll * 0.6 : t; // with joints, wheels turn only as far as the robot rolls
     ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = ink;
 
     let torsoBottom;
@@ -1233,7 +1243,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
         ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(wx * s, -0.32 * s, 0.32 * s, 0, 7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = metal; ctx.beginPath(); ctx.arc(wx * s, -0.32 * s, 0.14 * s, 0, 7); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = metalHi; ctx.lineWidth = lw * 0.8;
-        for (let k = 0; k < 3; k++) { const a = t * 5 + k * 2.09; ctx.beginPath(); ctx.moveTo(wx * s + Math.cos(a) * 0.16 * s, -0.32 * s + Math.sin(a) * 0.16 * s); ctx.lineTo(wx * s + Math.cos(a) * 0.27 * s, -0.32 * s + Math.sin(a) * 0.27 * s); ctx.stroke(); }
+        for (let k = 0; k < 3; k++) { const a = wt * 5 + k * 2.09; ctx.beginPath(); ctx.moveTo(wx * s + Math.cos(a) * 0.16 * s, -0.32 * s + Math.sin(a) * 0.16 * s); ctx.lineTo(wx * s + Math.cos(a) * 0.27 * s, -0.32 * s + Math.sin(a) * 0.27 * s); ctx.stroke(); }
         ctx.strokeStyle = ink; ctx.lineWidth = lw;
       });
       ctx.fillStyle = metal; rr(ctx, -0.6 * s, -0.5 * s, 1.2 * s, 0.14 * s, 0.05 * s); ctx.fill(); ctx.stroke();
@@ -1241,13 +1251,13 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     } else if (b.body === 1) {
       ctx.fillStyle = "#222126"; rr(ctx, -0.98 * s, -0.52 * s, 1.96 * s, 0.52 * s, 0.26 * s); ctx.fill(); ctx.stroke();
       ctx.save(); rr(ctx, -0.98 * s, -0.52 * s, 1.96 * s, 0.52 * s, 0.26 * s); ctx.clip();
-      ctx.fillStyle = "#3a3940"; const off = (t * 40) % (0.2 * s);
+      ctx.fillStyle = "#3a3940"; const off = ((j ? j.roll * s : t * 40) % (0.2 * s) + 0.2 * s) % (0.2 * s);
       for (let k = -1; k < 12; k++) ctx.fillRect(-0.98 * s + k * 0.2 * s + off, -0.52 * s, 0.08 * s, 0.07 * s);
       ctx.restore();
       for (let k = 0; k < 5; k++) { ctx.fillStyle = metal; ctx.beginPath(); ctx.arc((-0.68 + k * 0.34) * s, -0.26 * s, 0.11 * s, 0, 7); ctx.fill(); ctx.stroke(); }
       torsoBottom = -0.5 * s;
     } else if (b.body === 2) {
-      const st = Math.sin(t * 5) * 0.1 * s;
+      const st = (j ? j.step * Math.sin(j.phase) : Math.sin(t * 5)) * 0.1 * s;
       [[-0.38, st], [0.38, -st]].forEach(([lx, sv]) => {
         ctx.strokeStyle = ink; ctx.lineWidth = s * 0.17;
         ctx.beginPath(); ctx.moveTo(lx * s, -0.78 * s); ctx.lineTo(lx * s + sv, -0.4 * s); ctx.lineTo(lx * s, -0.06 * s); ctx.stroke();
@@ -1275,7 +1285,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
         ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(wx * s, -0.22 * s, 0.22 * s, 0, 7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = metal; ctx.beginPath(); ctx.arc(wx * s, -0.22 * s, 0.09 * s, 0, 7); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = metalHi; ctx.lineWidth = lw * 0.7;
-        for (let k = 0; k < 3; k++) { const a = t * 6 + k * 2.09; ctx.beginPath(); ctx.moveTo(wx * s + Math.cos(a) * 0.1 * s, -0.22 * s + Math.sin(a) * 0.1 * s); ctx.lineTo(wx * s + Math.cos(a) * 0.19 * s, -0.22 * s + Math.sin(a) * 0.19 * s); ctx.stroke(); }
+        for (let k = 0; k < 3; k++) { const a = wt * 6 + k * 2.09; ctx.beginPath(); ctx.moveTo(wx * s + Math.cos(a) * 0.1 * s, -0.22 * s + Math.sin(a) * 0.1 * s); ctx.lineTo(wx * s + Math.cos(a) * 0.19 * s, -0.22 * s + Math.sin(a) * 0.19 * s); ctx.stroke(); }
         ctx.strokeStyle = ink; ctx.lineWidth = lw;
       });
       ctx.fillStyle = metal; rr(ctx, -0.86 * s, -0.48 * s, 1.72 * s, 0.13 * s, 0.05 * s); ctx.fill(); ctx.stroke();
@@ -1285,7 +1295,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       [-0.62, 0.62].forEach((wx) => {
         ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(wx * s, -0.4 * s, 0.4 * s, 0, 7); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = "#3a3940"; ctx.lineWidth = lw * 1.4;
-        for (let k = 0; k < 8; k++) { const a = t * 4 + k * 0.785; ctx.beginPath(); ctx.moveTo(wx * s + Math.cos(a) * 0.3 * s, -0.4 * s + Math.sin(a) * 0.3 * s); ctx.lineTo(wx * s + Math.cos(a) * 0.38 * s, -0.4 * s + Math.sin(a) * 0.38 * s); ctx.stroke(); }
+        for (let k = 0; k < 8; k++) { const a = wt * 4 + k * 0.785; ctx.beginPath(); ctx.moveTo(wx * s + Math.cos(a) * 0.3 * s, -0.4 * s + Math.sin(a) * 0.3 * s); ctx.lineTo(wx * s + Math.cos(a) * 0.38 * s, -0.4 * s + Math.sin(a) * 0.38 * s); ctx.stroke(); }
         ctx.strokeStyle = ink; ctx.lineWidth = lw;
       });
       ctx.fillStyle = "#3a3940"; rr(ctx, -0.84 * s, -0.6 * s, 1.68 * s, 0.4 * s, 0.1 * s); ctx.fill(); ctx.stroke();
@@ -1294,6 +1304,8 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       torsoBottom = -0.58 * s;
     }
     ctx.translate(0, bob);
+    if (j && j.lean) { const px = Math.sign(j.lean) * 0.4 * s; ctx.translate(px, torsoBottom); ctx.rotate(j.lean); ctx.translate(-px, -torsoBottom); } // the upper body tips toward its front or back edge, not into the drive
+    let plateAt = null; // where a popped plate starts its flight, in the canvas's own pixels
 
     // Volt piloting a battle chassis (BA-1), when the pack has both pictures: the hull takes the robot's color, Volt keeps
     // its own. Both boxes are measured from where the hull sits on the body. hull.pivot = [shoulder x, shoulder y, seat
@@ -1305,13 +1317,21 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       const hp = hullArt.pivot || [hb[0] + hb[2], hb[1] + hb[3] / 2, hb[1] + hb[3] / 2], ep = pilotArt.pivot || [pb[0] + pb[2] * 0.75, pb[1] + pb[3] * 0.45];
       // With robotkit.js: the hull in the look's paint, the decal and number at its plate, the sensor module on its mount
       const hs = hullArt.sockets || {};
-      const hull = () => (RK ? RK.drawPart(ctx, hullArt, s, look, () => artPart(ctx, "hull", s, col)) : artPart(ctx, "hull", s, col));
+      const hull = () => (RK ? RK.drawPart(ctx, hullArt, s, look, () => artPart(ctx, "hull", s, col), W) : artPart(ctx, "hull", s, col));
+      const ps = pilotArt.sockets || {}, md = (j && j.mood) || (W && W.wince ? "wince" : null), sway = j && j.head && ps.seat;
       let lens = null;
       ctx.save(); ctx.translate(0, torsoBottom);
       if (o.hurt) ctx.filter = `brightness(${1 + o.hurt * 1.6})`;
-      hull(); artPart(ctx, "pilot", s, col);
+      hull();
+      if (sway) { ctx.save(); ctx.translate(ps.seat[0] * s, ps.seat[1] * s); ctx.rotate(j.head); ctx.translate(-ps.seat[0] * s, -ps.seat[1] * s); } // Volt leans in its seat
+      artPart(ctx, "pilot", s, col);
+      if (RK && md && ps.eye) RK.mood(ctx, md, ps.eye[0] * s, ps.eye[1] * s, s, t);
+      if (sway) ctx.restore();
       ctx.save(); ctx.beginPath(); ctx.rect(hb[0] * s, hp[2] * s, hb[2] * s, (hb[1] + hb[3] - hp[2]) * s); ctx.clip(); hull(); ctx.restore();
-      if (RK && look && hs.plate) RK.plate(ctx, look, hs.plate[0] * s, hs.plate[1] * s, s, dir);
+      if (RK && look && hs.plate) {
+        if (W && W.plateOff) { RK.bare(ctx, hs.plate[0] * s, hs.plate[1] * s, s); plateAt = ctx.getTransform().transformPoint(new DOMPoint(hs.plate[0] * s, hs.plate[1] * s)); }
+        else RK.plate(ctx, look, hs.plate[0] * s, hs.plate[1] * s, s, face);
+      }
       if (RK && hs.sensor_mount) lens = RK.sensor(ctx, b.sensor, hs.sensor_mount[0] * s, hs.sensor_mount[1] * s, s, t, { blink: (t % 3.7) < 0.12 ? 0.15 : 1 });
       ctx.restore();
       ty = torsoBottom + Math.min(hb[1], pb[1]) * s; th = torsoBottom - ty; tw = hb[2] * s;
@@ -1334,9 +1354,12 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       }
       ctx.fillStyle = "rgba(255,255,255,.35)"; rr(ctx, -tw / 2 + 0.1 * s, ty + 0.08 * s, tw * 0.45, 0.07 * s, 0.03 * s); ctx.fill();
       ctx.fillStyle = ink; [-1, 1].forEach((sx) => { ctx.beginPath(); ctx.arc(sx * (tw / 2 - 0.1 * s), ty + 0.24 * s, 0.03 * s, 0, 7); ctx.fill(); });
-      if (look) { RK.codeMarks(ctx, look, -tw / 2, ty, tw, th, s, dir); ctx.strokeStyle = ink; ctx.lineWidth = lw; }
-      const dmg = o.damage || 0;
-      if (dmg > 0.15) {
+      const off = !!(W && W.plateOff && look);
+      if (look) { RK.codeMarks(ctx, look, -tw / 2, ty, tw, th, s, face, off); ctx.strokeStyle = ink; ctx.lineWidth = lw; }
+      if (off) plateAt = ctx.getTransform().transformPoint(new DOMPoint(-tw / 2 + tw * 0.72, ty + th * 0.24));
+      const dmg = W ? [0, 0.3, 0.55, 0.85, 1][W.stage] : o.damage || 0;
+      if (W) { ctx.save(); rr(ctx, -tw / 2, ty, tw, th, 0.16 * s); ctx.clip(); RK.scars(ctx, W.marks, -tw / 2, ty, tw, th, th * 0.8); ctx.restore(); ctx.strokeStyle = ink; ctx.lineWidth = lw; }
+      else if (dmg > 0.15) {
         // battle scars: the same spots every frame (seeded by the parts), more of them as health drops
         let seed = b.body * 7 + b.sensor * 13 + b.tool * 17 + b.color * 31 + 1;
         const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
@@ -1350,6 +1373,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
         ctx.restore(); ctx.strokeStyle = ink; ctx.lineWidth = lw;
       }
 
+      if (j && j.head) { ctx.save(); ctx.translate(0, ty); ctx.rotate(j.head * 0.6); ctx.translate(0, -ty); } // the head nods on its neck
       ctx.fillStyle = metal; rr(ctx, -0.1 * s, ty - 0.13 * s, 0.2 * s, 0.16 * s, 0.03 * s); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.translate(0, hy + hh / 2); const headArt = artPart(ctx, "sensor." + b.sensor, s, col); ctx.restore();
       if (!headArt) { const hg = ctx.createLinearGradient(0, hy, 0, hy + hh); hg.addColorStop(0, "#ece8f0"); hg.addColorStop(1, "#a9a5b2"); ctx.fillStyle = hg; rr(ctx, -hw / 2, hy, hw, hh, 0.14 * s); ctx.fill(); ctx.stroke(); }
@@ -1399,6 +1423,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
         ctx.moveTo(-hw / 2 + 0.1 * s, hy + 0.08 * s); ctx.lineTo(-hw / 2 + 0.2 * s, hy + 0.2 * s); ctx.lineTo(-hw / 2 + 0.16 * s, hy + 0.28 * s); ctx.lineTo(-hw / 2 + 0.27 * s, hy + 0.4 * s); ctx.stroke();
         ctx.strokeStyle = ink; ctx.lineWidth = lw;
       }
+      if (j && j.head) ctx.restore();
     }
 
     // New rules (BAT-2): an armor plate over the lower torso and a battery pack on its back. Classic robots have neither.
@@ -1421,8 +1446,9 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       const fill = clamp(o.charge ?? 1, 0, 1), lit = Math.ceil(fill * 3 - 1e-9), gap = bh * 0.08, barH = (bh - gap * 4) / 3;
       for (let k = 0; k < 3; k++) { ctx.fillStyle = k < lit ? (fill < 0.25 ? "#ff5d5d" : "#4fd18b") : "rgba(255,255,255,.12)"; ctx.fillRect(bx + bw * 0.22, by + bh - gap - (k + 1) * barH - k * gap, bw * 0.56, barH); }
     }
-    const l = o.lunge || 0, reach = (o.reach ?? Math.sin(l * Math.PI)) * 0.5 * s;
-    const armA = o.pose === "win" ? -1.05 + Math.sin(t * 8) * 0.2 : 0.11; // a winner pumps its tool in the air
+    const l = o.lunge || 0, reach = (o.reach ?? (j ? j.reach : Math.sin(l * Math.PI))) * 0.5 * s;
+    const armA = j ? j.arm : o.pose === "win" ? -1.05 + Math.sin(t * 8) * 0.2 : 0.11; // a winner pumps its tool in the air
+    const hm = o.hammer ?? (j ? j.hammer : undefined), cl = o.clamp ?? (j ? j.clamp : undefined), fa = o.flipA ?? (j ? j.flip : undefined);
     const [sx, sy] = shoulder || [tw / 2 - 0.06 * s, ty + 0.32 * th], len = 0.45 * s + reach, ex = sx + Math.cos(armA) * len, ey = sy + Math.sin(armA) * len;
     ctx.strokeStyle = ink; ctx.lineWidth = s * 0.16; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
     ctx.strokeStyle = metal; ctx.lineWidth = s * 0.1; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
@@ -1432,20 +1458,20 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     const toolArt = artReady("tool." + b.tool);
     if (toolArt) { // a picture moves like the drawn tool: the hammer swings, the spinner spins, the flipper snaps up, the gripper squeezes
       const pv = toolArt.pivot || [toolArt.box[0] + toolArt.box[2] / 2, toolArt.box[1] + toolArt.box[3] / 2];
-      if (b.tool === 0) ctx.scale(1, 1 - 0.25 * (o.clamp ?? Math.sin(l * Math.PI)));
-      else if (b.tool === 1) ctx.rotate(o.hammer ?? -0.5 + Math.sin(l * Math.PI) * 1.1);
+      if (b.tool === 0) ctx.scale(1, 1 - 0.25 * (cl ?? Math.sin(l * Math.PI)));
+      else if (b.tool === 1) ctx.rotate(hm ?? -0.5 + Math.sin(l * Math.PI) * 1.1);
       else if (b.tool === 2 || b.tool === 5) { ctx.translate(pv[0] * s, pv[1] * s); ctx.rotate(o.spinA ?? t * (l > 0 ? 40 : 9)); ctx.translate(-pv[0] * s, -pv[1] * s); }
-      else if (b.tool === 3) ctx.rotate(o.flipA ?? 0.3 - Math.sin(l * Math.PI) * 1.4);
+      else if (b.tool === 3) ctx.rotate(fa ?? 0.3 - Math.sin(l * Math.PI) * 1.4);
       else if (o.spinA !== undefined && !RM) ctx.translate(0, Math.sin(o.spinA * 3) * 0.01 * s); // a drill can't spin in a flat picture, so it buzzes
       artPart(ctx, "tool." + b.tool, s, col);
     } else if (b.tool === 0) {
-      const open = (0.18 - 0.14 * (o.clamp ?? Math.sin(l * Math.PI))) * s;
+      const open = (0.18 - 0.14 * (cl ?? Math.sin(l * Math.PI))) * s;
       ctx.lineWidth = s * 0.1;
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0.24 * s, -open); ctx.lineTo(0.4 * s, -0.03 * s); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0.24 * s, open); ctx.lineTo(0.4 * s, 0.03 * s); ctx.stroke();
       ctx.lineWidth = lw;
     } else if (b.tool === 1) {
-      ctx.rotate(o.hammer ?? -0.5 + Math.sin(l * Math.PI) * 1.1);
+      ctx.rotate(hm ?? -0.5 + Math.sin(l * Math.PI) * 1.1);
       ctx.fillStyle = "#6b4a2f"; rr(ctx, 0, -0.05 * s, 0.28 * s, 0.1 * s, 0.03 * s); ctx.fill(); ctx.stroke();
       const hg2 = ctx.createLinearGradient(0.24 * s, 0, 0.52 * s, 0); hg2.addColorStop(0, "#5c5a63"); hg2.addColorStop(1, "#2a292e");
       ctx.fillStyle = hg2; rr(ctx, 0.24 * s, -0.3 * s, 0.28 * s, 0.6 * s, 0.06 * s); ctx.fill(); ctx.stroke();
@@ -1461,7 +1487,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(0, 0, 0.07 * s, 0, 7); ctx.fill();
     } else if (b.tool === 3) {
       // flipper: a flat plate hinged at the hand that snaps upward
-      ctx.rotate(o.flipA ?? 0.3 - Math.sin(l * Math.PI) * 1.4);
+      ctx.rotate(fa ?? 0.3 - Math.sin(l * Math.PI) * 1.4);
       ctx.fillStyle = "#8f8b98"; ctx.beginPath(); ctx.moveTo(0, -0.06 * s); ctx.lineTo(0.56 * s, -0.03 * s); ctx.lineTo(0.64 * s, 0.05 * s); ctx.lineTo(0, 0.07 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#ffd23f"; ctx.fillRect(0.34 * s, -0.025 * s, 0.2 * s, 0.045 * s);
       ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(0, 0.005 * s, 0.065 * s, 0, 7); ctx.fill();
@@ -1494,6 +1520,8 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       ctx.strokeStyle = ink; ctx.lineWidth = lw;
     }
     ctx.restore();
+    if (W && W.spark) RK.spark(ctx, sx, sy, s, t, W.seed); // the damaged shoulder sparks
+    if (W && W.smoke) RK.smoke(ctx, pilotArt ? -0.45 * s : -0.15 * s, pilotArt ? torsoBottom + (hullArt.box[1] + 0.25) * s : ty + 0.1 * s, s, t, W.seed); // from the hull's back, behind Volt
     if (o.shield) {
       ctx.save(); ctx.globalAlpha = 0.22 + 0.1 * Math.sin(t * 8);
       ctx.fillStyle = "#4fd18b"; ctx.strokeStyle = "#4fd18b"; ctx.lineWidth = 3;
@@ -1501,6 +1529,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       ctx.globalAlpha = 0.8; ctx.stroke(); ctx.restore();
     }
     ctx.restore();
+    if (plateAt && o.wear.since != null) { const p = ctx.getTransform().invertSelf().transformPoint(plateAt); RK.flyingPlate(ctx, look, p.x, p.y, gy, s, dir, o.wear.since, !pilotArt); }
     return { headX: x + dir * eyeX, headY: gy + hy + bob + hh / 2 };
   }
 

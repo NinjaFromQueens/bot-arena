@@ -14,13 +14,15 @@
   body { margin: 0; background: #0e0d13; }
   .ks-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: #0e0d13; }
   .ks-bar h1 { font-size: 18px; margin: 0 auto 0 0; }
-  .ks-pick { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .ks-pick { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; } /* nine views wrap on a phone */
   .ks-pick button { font: 700 15px var(--display); padding: 8px 14px; background: transparent; color: var(--muted); border: 0; cursor: pointer; }
   .ks-pick button[aria-pressed="true"] { background: var(--orange); color: #fff; }
   main { padding: 6px 18px 40px; }
   main.gray canvas { filter: grayscale(1); }
   section h2 { font: 700 16px var(--display); color: var(--muted); margin: 18px 0 8px; letter-spacing: .02em; }
   section canvas { display: block; width: 100%; border-radius: 14px; background: #24222b; }
+  section canvas.light { background: #d9d4cc; }
+  .ks-note button { font: 700 13px var(--display); margin-left: 8px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
   .ks-note { color: var(--muted); font-size: 14px; margin: 4px 0 0; max-width: 70ch; }
 </style>
 </head>
@@ -34,12 +36,16 @@
     <button id="v-code" aria-pressed="false" data-tip="The code look, for Simple graphics and the offline copy: the same paint, trim, pattern, decal and number on robots drawn in code">Code look</button>
     <button id="v-pairs" aria-pressed="false" data-tip="Two robots in paints too close to tell apart: the right robot wears its trim for that fight (Y10)">Two robots</button>
     <button id="v-parts" aria-pressed="false" data-tip="Each part alone, with its named sockets where other parts attach">Parts</button>
+    <button id="v-poses" aria-pressed="false" data-tip="Every pose moving: idle, the strikes, a lunge, a recoil, the knockout, the 6 victory poses and the 4 entrances, with how long a frame takes to draw">Poses</button>
+    <button id="v-damage" aria-pressed="false" data-tip="The damage stages at the brain's health lines (below 75, 50 and 25%) and the knockout, placed from a match's seed">Damage</button>
+    <button id="v-shapes" aria-pressed="false" data-tip="Every drive and tool as a black shape: a robot must read by its outline alone">Silhouettes</button>
   </div>
   <div class="ks-pick" role="group" aria-label="Size">
     <button id="z-board" aria-pressed="true" data-tip="Robots at their size on a 1080p class board">Board</button>
     <button id="z-phone" aria-pressed="false" data-tip="Robots at their size in a fight on a 375 px phone">Phone</button>
   </div>
   <div class="ks-pick"><button id="gray" aria-pressed="false" data-tip="Show the sheet in grayscale: shapes and lightness must still read without color (K13)">Grayscale</button></div>
+  <div class="ks-pick"><button id="slow" aria-pressed="false" data-tip="Play the moving views at a quarter speed, to check each strike's timing">Slow motion</button></div>
 </div>
 <main id="sheet"></main>
 <script src="/js/paintshop.js"></script>
@@ -50,10 +56,10 @@
 (function () {
   const E = window.Engine, P = window.Paintshop, K = window.RobotKit, $ = (id) => document.getElementById(id);
   const PACK = "/assets/arena/manifest.json", KIT = "/assets/arena/kit.json", CANDIDATE = "/assets/arena/master_2.json", INK = "#191310";
-  const state = { view: "paints", size: "board", errors: [] };
+  const state = { view: "paints", size: "board", slow: false, seed: 1234, errors: [], perf: null };
   window.addEventListener("error", (e) => state.errors.push(String(e.message)));
   let man = null, kit = null, pack = null, cand = null, pics = {};
-  const VIEWS = ["paints", "styles", "patterns", "code", "pairs", "parts"];
+  const VIEWS = ["paints", "styles", "patterns", "code", "pairs", "parts", "poses", "damage", "shapes"];
 
   // the size a robot is drawn at: BattleStage's own rule, s = min(w / 8.5, h / 3.3), on a 1080p board or a phone's stage
   // (kept to the sheet's width, so a robot is never cut off on a phone; wide = how many robot sizes a cell needs)
@@ -68,21 +74,59 @@
   const art = (on) => E.setArt(on ? pack : null);
 
   // a section: a title, a note and a canvas holding a grid of cells
-  function section(title, note, cells, cw, ch, draw) {
+  function frame(title, note, n, cw, ch) {
     const sec = document.createElement("section"), h = document.createElement("h2"), c = document.createElement("canvas");
     h.textContent = title; sec.append(h);
-    if (note) { const p = document.createElement("p"); p.className = "ks-note"; p.textContent = note; sec.append(p); }
+    let p = null;
+    if (note) { p = document.createElement("p"); p.className = "ks-note"; p.textContent = note; sec.append(p); }
     sec.append(c); $("sheet").append(sec);
-    const W = $("sheet").clientWidth, cols = Math.max(1, Math.floor(W / cw)), rows = Math.ceil(cells.length / cols), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = $("sheet").clientWidth, cols = Math.max(1, Math.floor(W / cw)), rows = Math.ceil(n / cols), dpr = Math.min(2, window.devicePixelRatio || 1);
     c.style.height = rows * ch + "px"; c.width = Math.round(W * dpr); c.height = Math.round(rows * ch * dpr);
     const g = c.getContext("2d"); g.scale(dpr, dpr); g.imageSmoothingQuality = "high";
-    const gap = (W - cols * cw) / cols;
-    cells.forEach((cell, i) => {
-      const x = (i % cols) * (cw + gap) + gap / 2, y = Math.floor(i / cols) * ch;
-      g.save(); draw(g, cell, x, y, cw, ch); g.restore();
-      g.fillStyle = "#cfcbd6"; g.font = "600 13px 'Barlow Semi Condensed', Arial, sans-serif"; g.textAlign = "center";
-      g.fillText(cell.label, x + cw / 2, y + ch - 10);
+    const gap = (W - cols * cw) / cols, at = (i) => [(i % cols) * (cw + gap) + gap / 2, Math.floor(i / cols) * ch];
+    return { sec, c, g, p, W, H: rows * ch, dpr, at };
+  }
+  const label = (g, text, x, y, cw, ch, dark) => { g.fillStyle = dark ? "#2b2a30" : "#cfcbd6"; g.font = "600 13px 'Barlow Semi Condensed', Arial, sans-serif"; g.textAlign = "center"; g.fillText(text, x + cw / 2, y + ch - 10); };
+  function section(title, note, cells, cw, ch, draw) {
+    const fr = frame(title, note, cells.length, cw, ch);
+    cells.forEach((cell, i) => { const [x, y] = fr.at(i); fr.g.save(); draw(fr.g, cell, x, y, cw, ch); fr.g.restore(); label(fr.g, cell.label, x, y, cw, ch); });
+    return fr;
+  }
+  // a section that moves: every cell drawn again each frame at the sheet's clock, clipped to its cell (an entrance
+  // comes in from its left edge). measure: time the robots and count their draws, against Appendix B's budget.
+  let anims = [], raf = 0, clock = 0, lastNow = 0;
+  function animated(title, note, cells, cw, ch, draw, measure) {
+    const fr = frame(title, note, cells.length, cw, ch), g = fr.g, ms = [];
+    let n = 0, draws = 0;
+    anims.push((time) => {
+      g.clearRect(0, 0, fr.W, fr.H);
+      const go = () => cells.forEach((cell, i) => { const [x, y] = fr.at(i); g.save(); g.beginPath(); g.rect(x, y, cw, ch); g.clip(); draw(g, cell, x, y, cw, ch, time); g.restore(); });
+      const t0 = performance.now();
+      if (measure && ++n === 6) draws = countDraws(g, go); else go();
+      if (measure && n > 6) { ms.push(performance.now() - t0); if (ms.length > 60) ms.shift(); }
+      cells.forEach((cell, i) => { const [x, y] = fr.at(i); label(g, cell.label, x, y, cw, ch); });
+      if (measure && n > 6 && n % 30 === 0) {
+        const avg = ms.reduce((a, v) => a + v, 0) / ms.length, each = avg / cells.length, per = draws / cells.length;
+        state.perf = { robots: cells.length, ms: +avg.toFixed(2), each: +each.toFixed(3), draws: +per.toFixed(1), fight: { ms: +(2 * each).toFixed(2), draws: Math.round(2 * per) } };
+        measure.textContent = `${cells.length} robots in ${avg.toFixed(1)} ms a frame: ${each.toFixed(2)} ms and ${Math.round(per)} draws each. A fight's two robots take about ${(2 * each).toFixed(2)} ms and ${Math.round(2 * per)} draws of the 6 ms and 300 draws a frame (Appendix B; measured on this computer, not yet on a class Chromebook).`;
+      }
     });
+    return fr;
+  }
+  // how many fills, strokes, pictures and texts one frame makes (the context's own methods, wrapped for that frame)
+  function countDraws(g, fn) {
+    let n = 0;
+    const names = ["fill", "stroke", "drawImage", "fillRect", "strokeRect", "fillText", "strokeText"];
+    names.forEach((k) => { const f = g[k]; g[k] = function () { n++; return f.apply(this, arguments); }; });
+    try { fn(); } finally { names.forEach((k) => delete g[k]); }
+    return n;
+  }
+  function tick(now) {
+    raf = 0;
+    if (!anims.length) return;
+    clock += Math.min(0.1, (now - (lastNow || now)) / 1000) * (state.slow ? 0.25 : 1); lastNow = now;
+    for (const a of anims) a(clock);
+    raf = requestAnimationFrame(tick);
   }
   function robotCell(g, cell, x, y, cw, ch) {
     E.drawBot(g, cell.bot, x + cw * 0.36, y + ch - 34, sizeOf(), 1, 1.2, { look: cell.look });
@@ -182,14 +226,77 @@
     });
   }
 
+  // Poses (Appendix B): each loops with a short pause; Volt's eye moods show on kit art, where Volt is
+  const posed = (kind, o = {}, n) => ({ kind, o, label: n, pause: kind === "idle" ? 0 : 0.7 });
+  function poseCells() {
+    const vic = P.SLOTS.find((x) => x.k === "pose").list, ent = P.SLOTS.find((x) => x.k === "entrance").list;
+    return [
+      { ...posed("idle", {}, "Idle · legs"), bot: master({ body: 2, tool: 1 }) },
+      ...[[1, "hammer"], [2, "spinner"], [0, "gripper"], [3, "flipper"]].map(([tool, n]) => ({ ...posed("strike", { tool }, "Strike · " + n), bot: master({ tool }) })),
+      { ...posed("lunge", { tool: 1 }, "Lunge · legs"), bot: master({ body: 2, tool: 1 }) },
+      { ...posed("recoil", {}, "Recoil"), bot: master({ body: 0 }) },
+      { ...posed("ko", {}, "Knocked out · the count-out"), bot: master(), pause: 1.2 },
+      ...vic.map((v, which) => ({ ...posed("victory", { which }, "Victory · " + v.n), bot: master() })),
+      ...ent.map((v, which) => ({ ...posed("entrance", { which }, "Entrance · " + v.n), bot: master({ body: [0, 2, 1, 0][which] }) })),
+    ];
+  }
+  function poseCell(g, cell, x, y, cw, ch, time) {
+    const K2 = window.RobotKit, len = K2.poseLength(cell.kind, cell.o), loop = len + cell.pause, tt = (time + (cell.off || 0)) % loop;
+    E.drawBot(g, cell.bot, x + cw * 0.36, y + ch - 34, sizeOf(), 1, time, { look: cell.look, joints: K2.poseAt(cell.kind, Math.min(len, tt), cell.o), wear: cell.wear ? cell.wear(tt) : undefined });
+  }
+  function poses() {
+    const s = sizeOf(), cells = poseCells().map((c, i) => ({ ...c, look: look({ main: [0, 1, 2, 3, 4, 5, 10, 8, 11][i % 9] }), off: (i % 3) * 0.37 }));
+    const perfLine = document.createElement("p"); perfLine.className = "ks-note"; perfLine.id = "perf"; perfLine.textContent = "Measuring how long a frame takes…";
+    const fr = animated("On the kit", "Keyframe tracks with easing (Appendix B): legs step only in idle, walk-outs and lunges, and plant for strikes and poses; strikes land at the fight's own hit moments. Volt leans in its seat and its eye shows a mood: determined, wince, happy, dizzy. The kit's wheel and tread pictures don't turn yet (ART-3 cuts them as separate parts); on the code look they do.", cells, s * 3.6, s * 2.6 + 40, poseCell, perfLine);
+    fr.sec.append(perfLine);
+    art(false);
+    const code = animated("On the code look", "Simple graphics and the offline copy move the same way; the head nods on its neck.", cells, s * 3.6, s * 2.6 + 40, (g, cell, ...r) => { art(false); poseCell(g, cell, ...r); art(true); });
+    art(true);
+    return [fr, code];
+  }
+  // Damage (MOM-1's damage states): at the brain's health lines, placed from the match's seed, so the board and every
+  // device show the same marks. The knockout replays its plate popping off.
+  function damage() {
+    const s = sizeOf(), stages = [["Full health", 1], ["Below 75%: scorch and dents", 0.7], ["Below 50%: a sparking joint", 0.45], ["Below 25%: smoke and a wince", 0.2], ["Knocked out: the plate pops off", 0]];
+    const cells = (main) => stages.map(([n, hp]) => ({ label: n, bot: master(), look: look({ main, num: 23 }), ...(hp > 0 ? posed("idle", {}, n) : { ...posed("ko", {}, n), pause: 1.4 }), wear: (tt) => ({ seed: state.seed, hp, since: tt }) }));
+    const kitFr = animated("On the kit", `Seed ${state.seed}. Each stage keeps the marks before it; a hit drawn by the fight comes on top.`, cells(0), s * 3.6, s * 2.6 + 40, poseCell);
+    const b = document.createElement("button"); b.textContent = "New seed"; b.dataset.tip = "Place the marks from another match's seed"; b.onclick = () => { state.seed = 1 + Math.floor(Math.random() * 1e6); render(); };
+    kitFr.p.append(b);
+    art(false);
+    animated("On the code look", "", cells(1), s * 3.6, s * 2.6 + 40, (g, cell, ...r) => { art(false); poseCell(g, cell, ...r); art(true); });
+    art(true);
+  }
+  // Silhouettes: every drive and tool filled with ink on a light card, so a robot reads by its outline alone
+  function shapes() {
+    const s = sizeOf() * 0.6, bodies = ["Wheels", "Treads", "Legs", "Wedge", "Six-wheel", "Invertible"], tools = ["Gripper", "Hammer", "Spinner", "Flipper", "Drill", "Drum", "Plow"];
+    const cells = bodies.flatMap((bn, body) => tools.map((tn, tool) => ({ label: bn + " · " + tn, bot: master({ body, tool }) })));
+    const draw = (g, cell, x, y, cw, ch) => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1), off = document.createElement("canvas"); off.width = Math.round(cw * dpr); off.height = Math.round(ch * dpr);
+      const o = off.getContext("2d"); o.scale(dpr, dpr);
+      E.drawBot(o, cell.bot, cw * 0.4, ch - 34, s, 1, 0, { look: look({ main: 8 }), joints: window.RobotKit.REST, bob: 0 });
+      o.globalCompositeOperation = "source-in"; o.fillStyle = INK; o.fillRect(0, 0, cw, ch);
+      g.drawImage(off, x, y, cw, ch);
+    };
+    for (const [title, on] of [["On the kit", true], ["On the code look", false]]) {
+      art(on);
+      const fr = frame(title, on ? "The hull and Volt on every drive and tool; parts without kit art yet are drawn in code." : "", cells.length, s * 4, s * 2.6 + 40);
+      fr.c.classList.add("light");
+      cells.forEach((cell, i) => { const [x, y] = fr.at(i); draw(fr.g, cell, x, y, s * 4, s * 2.6 + 40); label(fr.g, cell.label, x, y, s * 4, s * 2.6 + 40, true); });
+    }
+    art(true);
+  }
+
   function render() {
     $("sheet").textContent = "";
+    anims = [];
     if (!man) return;
-    ({ paints, styles, patterns, code, pairs, parts })[state.view]();
+    ({ paints, styles, patterns, code, pairs, parts, poses, damage, shapes })[state.view]();
+    if (anims.length && !raf) { lastNow = 0; raf = requestAnimationFrame(tick); }
   }
   const pick = (ids, on) => ids.forEach((id) => $(id).setAttribute("aria-pressed", id === on));
   for (const v of VIEWS) $("v-" + v).onclick = () => { state.view = v; pick(VIEWS.map((x) => "v-" + x), "v-" + v); render(); };
   for (const z of ["board", "phone"]) $("z-" + z).onclick = () => { state.size = z; pick(["z-board", "z-phone"], "z-" + z); render(); };
+  $("slow").onclick = () => { state.slow = !state.slow; $("slow").setAttribute("aria-pressed", state.slow); };
   $("gray").onclick = () => { const on = $("gray").getAttribute("aria-pressed") !== "true"; $("gray").setAttribute("aria-pressed", on); $("sheet").classList.toggle("gray", on); };
   let wait; window.addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(render, 150); });
 

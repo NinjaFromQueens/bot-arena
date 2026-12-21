@@ -78,4 +78,84 @@ const src = require("fs").readFileSync(path.join(__dirname, "../public/js/robotk
 const used = (src.match(/const INK = [^;]+;/) || [""])[0].match(/#[0-9a-f]{6}/g);
 for (const c of used.filter((c) => !["#1d8fd6"].includes(c))) assert(kit.swatches.includes(c), `${c} is one of the kit's swatches`);
 
-console.log(`Robot kit tests passed (layout on ${["body.0", "body.1"].length} drives, ${Paintshop.PAINTS.length} paints, ${decals.length - 1} decals, ${patterns.length - 1} patterns)`);
+// ---- joints and poses (session 3) ----
+// the strikes connect at battle.js's own moments, so the poses and the fight's impacts stay in step
+const battleSrc = require("fs").readFileSync(path.join(__dirname, "../public/js/battle.js"), "utf8");
+assert.deepStrictEqual(RK.HIT, JSON.parse(battleSrc.match(/const HIT = (\[[^\]]+\])/)[1]), "the same hit moments as battle.js");
+const slot = (k) => Paintshop.SLOTS.find((x) => x.k === k).list;
+assert.strictEqual(RK.POSES.victory, slot("pose").length, "a track per victory pose");
+assert.strictEqual(RK.POSES.entrance, slot("entrance").length, "a track per entrance");
+const atRest = (j) => Object.keys(RK.REST).every((k) => (k === "turn" ? Math.abs(Math.cos(j.turn) - 1) < 1e-9 && Math.abs(Math.sin(j.turn)) < 1e-6 : Math.abs(j[k] - RK.REST[k]) < 1e-9));
+const kinds = [["idle"], ["recoil"], ["ko"]];
+for (let tool = 0; tool < RK.HIT.length; tool++) kinds.push(["strike", { tool }], ["lunge", { tool }]);
+for (let which = 0; which < RK.POSES.victory; which++) kinds.push(["victory", { which }]);
+for (let which = 0; which < RK.POSES.entrance; which++) kinds.push(["entrance", { which }]);
+const legs = (j) => j.step * Math.sin(j.phase), DT = 1 / 60;
+const signature = {};
+for (const [kind, o = {}] of kinds) {
+  const name = kind + (o.tool != null ? " " + o.tool : o.which != null ? " " + o.which : ""), len = RK.poseLength(kind, o);
+  let prev = null, far = 0, stepped = false;
+  for (let t = 0; t <= len + 1e-9; t += DT) {
+    const j = RK.poseAt(kind, t, o);
+    for (const k of Object.keys(RK.REST)) assert(Number.isFinite(j[k]), `${name}: ${k} is a number at ${t.toFixed(2)} s`);
+    assert(j.mood === null || RK.MOODS.includes(j.mood), `${name}: a known mood`);
+    if (prev) for (const k of Object.keys(RK.REST).filter((k) => k !== "phase")) assert(Math.abs(j[k] - prev[k]) <= 0.6, `${name}: ${k} never jumps (${prev[k].toFixed(2)} to ${j[k].toFixed(2)} at ${t.toFixed(2)} s)`);
+    if (prev) assert(Math.abs(legs(j) - legs(prev)) <= 0.6, `${name}: the legs never jump`);
+    if (j.step > 0) stepped = true;
+    far = Math.max(far, ...["arm", "lean", "head", "dy", "dx", "tilt", "reach", "hammer", "flip", "clamp"].map((k) => Math.abs(j[k] - RK.REST[k])), Math.abs(Math.sin(j.turn / 2)));
+    prev = j;
+  }
+  // legs step only in idle, walk-outs and lunges, and plant during strikes and poses (Appendix B)
+  if (["strike", "recoil", "ko", "victory"].includes(kind)) assert(!stepped, `${name}: the legs stay planted`);
+  if (kind === "idle" || kind === "lunge" || (kind === "entrance" && o.which !== 3)) assert(stepped, `${name}: the legs step`);
+  if (kind !== "idle") assert(far >= 0.2, `${name}: it really moves (${far.toFixed(2)})`);
+  const end = RK.poseAt(kind, len, o);
+  if (kind === "entrance") assert(RK.poseAt(kind, 0, o).dx <= -2 && atRest(end), `${name}: from the tunnel to rest`);
+  if (["strike", "lunge", "recoil", "victory"].includes(kind)) assert(atRest(RK.poseAt(kind, 0, o)) && atRest(end), `${name}: starts and ends at rest, so it blends with idle`);
+  if (kind === "victory") signature[name] = [0.6, 1.2, 1.8].map((t) => ["arm", "lean", "dy", "reach", "tilt"].map((k) => RK.poseAt(kind, t, o)[k].toFixed(2)).join() + Math.cos(RK.poseAt(kind, t, o).turn).toFixed(1)).join("|");
+}
+assert.strictEqual(new Set(Object.values(signature)).size, RK.POSES.victory, "six different victory poses");
+// idle loops with no seam
+const idleLen = RK.poseLength("idle");
+for (const k of Object.keys(RK.REST).filter((k) => k !== "phase")) assert(Math.abs(RK.poseAt("idle", idleLen - 1e-6)[k] - RK.poseAt("idle", 0)[k]) < 1e-3, `idle loops smoothly (${k})`);
+assert(Math.abs(legs(RK.poseAt("idle", idleLen - 1e-6)) - legs(RK.poseAt("idle", 0))) < 1e-3, "idle's legs loop smoothly");
+// every strike lands at its moment: the arm all the way out, the hammer down (battle.js's hammerAt: -2.1 wound up, 0.7 down)
+RK.HIT.forEach((h, tool) => { const j = RK.poseAt("strike", h, { tool }); assert(j.reach === 1 && j.lean > 0 && j.mood === "determined", `tool ${tool} strikes at ${h} s`); });
+assert.strictEqual(RK.poseAt("strike", 0.16, { tool: 1 }).hammer, -2.1, "the hammer is wound up over its head");
+assert.strictEqual(RK.poseAt("strike", 0.34, { tool: 1 }).hammer, 0.7, "the hammer comes down at the hit");
+assert.strictEqual(RK.poseAt("strike", RK.HIT[0], { tool: 0 }).clamp, 1, "the gripper squeezes at the hit");
+// the knockout ends slumped and dizzy, and stays there; a hit makes Volt wince
+const ko = RK.poseAt("ko", RK.poseLength("ko"));
+assert(ko.lean > 0.15 && ko.head > 0.4 && ko.arm > 1 && ko.mood === "dizzy", "slumped forward, arm hanging, dizzy");
+assert.deepStrictEqual(RK.poseAt("ko", 99), ko, "the knockout holds");
+assert.strictEqual(RK.poseAt("recoil", 0.1).mood, "wince", "a hit makes Volt wince");
+// rolling in turns the wheels forward all the way, never backward
+for (let t = DT, last = -Infinity; t <= RK.poseLength("entrance", { which: 0 }); t += DT) { const r = RK.poseAt("entrance", t, { which: 0 }).roll; assert(r >= last - 1e-9, "the wheels roll forward"); last = r; }
+
+// ---- damage stages: at the brain's own rule lines, placed from the match's seed ----
+const E = require("../public/js/engine.js"), A2 = require("../public/js/arena2.js");
+const hpRule = (IF) => IF.find((c) => c.n === "my health is below").v;
+assert.deepStrictEqual(RK.WEAR_AT, hpRule(E.RULES.IF), "Classic's health lines");
+assert.deepStrictEqual(RK.WEAR_AT, hpRule(A2.IF), "the New rules' health lines");
+RK.WEAR_AT.forEach((v, i) => { assert.strictEqual(RK.wearStage(v / 100), i, `at ${v}% still stage ${i}`); assert.strictEqual(RK.wearStage(v / 100 - 1e-6), i + 1, `below ${v}% stage ${i + 1}`); });
+assert.strictEqual(RK.wearStage(1), 0); assert.strictEqual(RK.wearStage(0.01), 3); assert.strictEqual(RK.wearStage(0), 4, "the knockout is the last stage");
+const firsts = new Set();
+for (let seed = 1; seed <= 200; seed++) {
+  const stages = [1, 0.7, 0.45, 0.2, 0].map((hp) => RK.wearAt(seed, hp));
+  assert.deepStrictEqual(stages.map((w) => w.stage), [0, 1, 2, 3, 4], "one stage per line");
+  assert.deepStrictEqual(RK.wearAt(seed, 0.45), stages[2], "the same seed places the same marks (the board and every device)");
+  stages.forEach((w, i) => {
+    if (i) assert.deepStrictEqual(w.marks.slice(0, stages[i - 1].marks.length), stages[i - 1].marks, "each stage keeps the marks before it");
+    assert.deepStrictEqual([w.spark, w.smoke, w.wince, w.plateOff], [i >= 2, i >= 3, i >= 3, i >= 4], "scorch and dents, a sparking joint, smoke and a wince, the plate");
+    for (const m of w.marks) assert(m.x >= 0.1 && m.x <= 0.9 && m.y >= 0.1 && m.y <= 0.9 && ["scorch", "dent"].includes(m.kind), "marks stay on the hull");
+  });
+  assert(stages[1].marks.length > 0 && stages[4].marks.length > stages[1].marks.length, "more marks as health drops");
+  firsts.add(stages[1].marks[0].x.toFixed(3) + "," + stages[1].marks[0].y.toFixed(3));
+}
+assert(firsts.size > 190, "different matches place them differently");
+// the popped plate flies up and back, then lies on the ground
+const fl = [0, 0.2, 0.4, 0.6, 0.8, 2].map(RK.plateFlight);
+assert(fl[0].x === 0 && fl[0].lift === 0 && fl[5].landed && fl[4].landed && !fl[3].landed, "0.8 s in the air");
+fl.slice(1).forEach((p, i) => assert(p.x <= fl[i].x, "it only moves back"));
+
+console.log(`Robot kit tests passed (layout on ${["body.0", "body.1"].length} drives, ${Paintshop.PAINTS.length} paints, ${decals.length - 1} decals, ${patterns.length - 1} patterns, ${kinds.length} poses, ${RK.WEAR_AT.length + 1} damage stages)`);
