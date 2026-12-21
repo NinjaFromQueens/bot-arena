@@ -1377,7 +1377,8 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
   // tint: the picture is a gray template colored with the robot's color. See public/art-sample/README.md.
   let art = null;
   const ART_KEY = /^((body|sensor|tool)\.\d|hull|pilot)$/, TORSO_Y = [-0.48, -0.5, -0.74, -0.48, -0.44, -0.58], tinted = new Map();
-  const setArt = (pack) => { art = pack; tinted.clear(); };
+  const kitDraw = () => (isBrowser && typeof self !== "undefined" && self.RobotKit) || null; // robotkit.js, on pages that load it
+  const setArt = (pack) => { art = pack; tinted.clear(); const RK = kitDraw(); if (RK) RK.clear(); };
   function artReady(key) { const p = art && art.parts && art.parts[key]; return p && p.img && p.img.complete && p.img.naturalWidth ? p : null; }
   function artPart(ctx, key, s, col) {
     const p = artReady(key); if (!p) return false;
@@ -1401,9 +1402,12 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       const parts = {};
       for (const [k, p] of Object.entries({ ...((m && m.parts) || {}), ...extra })) {
         if (!ART_KEY.test(k) || !p || typeof p.src !== "string" || !Array.isArray(p.box) || p.box.length !== 4 || !p.box.every(Number.isFinite)) continue;
-        const img = new Image();
-        parts[k] = { img, box: p.box, tint: !!p.tint, pivot: Array.isArray(p.pivot) ? p.pivot : null, ready: new Promise((ok) => { img.onload = img.onerror = ok; }) };
-        img.src = /^(data:|https?:|\/)/.test(p.src) ? p.src : base + p.src;
+        // a kit pack (scripts/kit-parts.js) also names each part's sockets, and a hull's paint layer with its levels
+        const img = new Image(), paintImg = typeof p.paint === "string" ? new Image() : null, at = (src) => (/^(data:|https?:|\/)/.test(src) ? src : base + src);
+        const sockets = p.sockets && typeof p.sockets === "object" ? Object.fromEntries(Object.entries(p.sockets).filter(([, v]) => Array.isArray(v) && v.length >= 2 && v.slice(0, 2).every(Number.isFinite))) : null;
+        const loaded = (im) => new Promise((ok) => { im.onload = im.onerror = ok; });
+        parts[k] = { img, box: p.box, tint: !!p.tint, pivot: Array.isArray(p.pivot) ? p.pivot : null, sockets, paintImg, levels: p.levels === 2 ? 2 : 3, ready: Promise.all([img, paintImg].filter(Boolean).map(loaded)) };
+        img.src = at(p.src); if (paintImg) paintImg.src = at(p.paint);
       }
       const pack = Object.keys(parts).length ? { name: (m && m.name) || "", parts } : null;
       setArt(pack);
@@ -1421,6 +1425,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     ctx.save(); ctx.translate(x, gy);
     if (o.tilt) ctx.rotate(o.tilt * dir);
     ctx.scale(dir, 1);
+    ctx.imageSmoothingQuality = "high"; // art pictures shrink 5-10 times on a phone; only drawImage reads it, so coded robots don't change
     const bob = o.bob ?? Math.sin(t * 3 + b.color) * s * 0.025;
     ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = ink;
 
@@ -1502,13 +1507,22 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     if (pilotArt) {
       const hb = hullArt.box, pb = pilotArt.box;
       const hp = hullArt.pivot || [hb[0] + hb[2], hb[1] + hb[3] / 2, hb[1] + hb[3] / 2], ep = pilotArt.pivot || [pb[0] + pb[2] * 0.75, pb[1] + pb[3] * 0.45];
+      // With robotkit.js (KIT-1): the hull in the look's paint, the decal and number at its plate, and the sensor module
+      // on its sensor mount. A look only comes from o.look: the game passes none until STY-1 and BA-1, so it's unchanged.
+      const RK = kitDraw(), look = RK && RK.lookIn(o.look), hs = hullArt.sockets || {};
+      const hull = () => (RK ? RK.drawPart(ctx, hullArt, s, look, () => artPart(ctx, "hull", s, col)) : artPart(ctx, "hull", s, col));
+      let lens = null;
       ctx.save(); ctx.translate(0, torsoBottom);
       if (o.hurt) ctx.filter = `brightness(${1 + o.hurt * 1.6})`;
-      artPart(ctx, "hull", s, col); artPart(ctx, "pilot", s, col);
-      ctx.beginPath(); ctx.rect(hb[0] * s, hp[2] * s, hb[2] * s, (hb[1] + hb[3] - hp[2]) * s); ctx.clip(); artPart(ctx, "hull", s, col);
+      hull(); artPart(ctx, "pilot", s, col);
+      ctx.save(); ctx.beginPath(); ctx.rect(hb[0] * s, hp[2] * s, hb[2] * s, (hb[1] + hb[3] - hp[2]) * s); ctx.clip(); hull(); ctx.restore();
+      if (RK && look && hs.plate) RK.plate(ctx, look, hs.plate[0] * s, hs.plate[1] * s, s, dir);
+      if (RK && hs.sensor_mount) lens = RK.sensor(ctx, b.sensor, hs.sensor_mount[0] * s, hs.sensor_mount[1] * s, s, t, { blink: (t % 3.7) < 0.12 ? 0.15 : 1 });
       ctx.restore();
       ty = torsoBottom + Math.min(hb[1], pb[1]) * s; th = torsoBottom - ty; tw = hb[2] * s;
-      shoulder = [hp[0] * s, torsoBottom + hp[1] * s]; eyeX = ep[0] * s; hy = torsoBottom + ep[1] * s - hh / 2;
+      shoulder = [hp[0] * s, torsoBottom + hp[1] * s];
+      if (lens) { eyeX = lens[0]; hy = torsoBottom + lens[1] - hh / 2; } // the fight's sense effects start at the sensor
+      else { eyeX = ep[0] * s; hy = torsoBottom + ep[1] * s - hh / 2; }
     } else {
       const g = ctx.createLinearGradient(0, ty, 0, ty + th);
       g.addColorStop(0, shade(col, 0.28)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -0.3));

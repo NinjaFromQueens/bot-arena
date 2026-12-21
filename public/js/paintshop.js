@@ -29,7 +29,7 @@
     { k: "decal", n: "Decal", list: names("None", "Bolt", "Gear", "Star", "Wrench", "Circuit", "Wing", "Paw", "Heart", "Crown", "Leaf", "Wave", "Atom", "Sentinel's eye") },
     { k: "num", n: "Number", count: 100, w: 2 },
     { k: "shell", n: "Hull shell", list: names("Workshop", "Bumper", "Dome", "Crate") },
-    { k: "flair", n: "Flair", list: names("None", "Little flag", "String of bulbs", "Scrap fin", "Antenna", "Pennant", "Spare gear", "Lantern", "Satellite dish") },
+    { k: "flair", n: "Flair", list: names("None", "Little flag", "String of bulbs", "Scrap fin", "Pinwheel", "Pennant", "Spare gear", "Lantern", "Little bell") },
     { k: "plate", n: "Nameplate", list: names("Plain", "Ribbon", "Ticket", "Tag", "Gear rim", "Circuit board", "Starburst", "Badge") },
     { k: "word1", n: "Title, first word", list: names("Mighty", "Rusty", "Brave", "Speedy", "Clever", "Lucky", "Steady", "Turbo", "Tiny", "Jumbo", "Quiet", "Wild", "Shiny", "Cosmic", "Electric", "Bold") },
     { k: "word2", n: "Title, second word", list: names("Wrench", "Spark", "Gear", "Bolt", "Comet", "Circuit", "Engine", "Magnet", "Piston", "Rover", "Beacon", "Dynamo", "Gadget", "Pilot", "Rebel", "Ranger") },
@@ -99,6 +99,28 @@
   // The robot code's color digit (0-5) for a look: its main paint, or the robot's own color for the Racer's six
   const colorOf = (look, color) => (look.main < 6 ? look.main : color);
 
+  /* Paint by mask (K12): each paint's three shades for a part's paint levels (shadow, base, light). The shadow's hue
+   * turns toward red on warm paints and toward blue on cool ones, so yellow doesn't go olive. TUNE holds hand-tuned
+   * shades for a paint when the formula isn't enough (the contact sheet, /kitsheet, is where to judge them). */
+  const TUNE = {};
+  function hsl(hex) {
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0, s = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    return [h, s, l];
+  }
+  function rgb(h, s, l) {
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return [r, g, b].map((v) => Math.round((v + m) * 255));
+  }
+  function shades(p) {
+    if (TUNE[p]) return TUNE[p];
+    const [h, s, l] = hsl(PAINTS[p].hex), warm = h >= 20 && h <= 100, sh = (h + (warm ? -12 : 10) + 360) % 360;
+    return { shadow: rgb(sh, Math.min(1, s * 1.08), l * 0.7), base: rgb(h, s, l), light: rgb(h, s, l + (1 - l) * 0.38) };
+  }
+
   // Two robots in one fight never look alike (Y10): if their main paints are too close, the right one wears its trim,
   // or, if that's close too, the paint farthest from the left robot's
   function fightLooks(a, b) {
@@ -123,5 +145,5 @@
     return m ? { robot: m[1], look: clean(m[2]) } : { robot: s, look: null };
   }
 
-  return { PAINTS, SLOTS, SLOT, LEN, EARNED, BLOCKED_NUMS, MIN_LIGHT, MIN_APART, isEarned, blockedPair, tooClose, dist, parse, codeOf, clean, fromName, random, lookOf, colorOf, fightLooks, plain, earnedFrom, split };
+  return { PAINTS, SLOTS, SLOT, LEN, EARNED, BLOCKED_NUMS, MIN_LIGHT, MIN_APART, TUNE, isEarned, blockedPair, tooClose, dist, parse, codeOf, clean, fromName, random, lookOf, colorOf, shades, fightLooks, plain, earnedFrom, split };
 });

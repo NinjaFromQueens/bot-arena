@@ -788,7 +788,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
     { k: "decal", n: "Decal", list: names("None", "Bolt", "Gear", "Star", "Wrench", "Circuit", "Wing", "Paw", "Heart", "Crown", "Leaf", "Wave", "Atom", "Sentinel's eye") },
     { k: "num", n: "Number", count: 100, w: 2 },
     { k: "shell", n: "Hull shell", list: names("Workshop", "Bumper", "Dome", "Crate") },
-    { k: "flair", n: "Flair", list: names("None", "Little flag", "String of bulbs", "Scrap fin", "Antenna", "Pennant", "Spare gear", "Lantern", "Satellite dish") },
+    { k: "flair", n: "Flair", list: names("None", "Little flag", "String of bulbs", "Scrap fin", "Pinwheel", "Pennant", "Spare gear", "Lantern", "Little bell") },
     { k: "plate", n: "Nameplate", list: names("Plain", "Ribbon", "Ticket", "Tag", "Gear rim", "Circuit board", "Starburst", "Badge") },
     { k: "word1", n: "Title, first word", list: names("Mighty", "Rusty", "Brave", "Speedy", "Clever", "Lucky", "Steady", "Turbo", "Tiny", "Jumbo", "Quiet", "Wild", "Shiny", "Cosmic", "Electric", "Bold") },
     { k: "word2", n: "Title, second word", list: names("Wrench", "Spark", "Gear", "Bolt", "Comet", "Circuit", "Engine", "Magnet", "Piston", "Rover", "Beacon", "Dynamo", "Gadget", "Pilot", "Rebel", "Ranger") },
@@ -858,6 +858,28 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
   // The robot code's color digit (0-5) for a look: its main paint, or the robot's own color for the Racer's six
   const colorOf = (look, color) => (look.main < 6 ? look.main : color);
 
+  /* Paint by mask (K12): each paint's three shades for a part's paint levels (shadow, base, light). The shadow's hue
+   * turns toward red on warm paints and toward blue on cool ones, so yellow doesn't go olive. TUNE holds hand-tuned
+   * shades for a paint when the formula isn't enough (the contact sheet, /kitsheet, is where to judge them). */
+  const TUNE = {};
+  function hsl(hex) {
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0, s = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    return [h, s, l];
+  }
+  function rgb(h, s, l) {
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return [r, g, b].map((v) => Math.round((v + m) * 255));
+  }
+  function shades(p) {
+    if (TUNE[p]) return TUNE[p];
+    const [h, s, l] = hsl(PAINTS[p].hex), warm = h >= 20 && h <= 100, sh = (h + (warm ? -12 : 10) + 360) % 360;
+    return { shadow: rgb(sh, Math.min(1, s * 1.08), l * 0.7), base: rgb(h, s, l), light: rgb(h, s, l + (1 - l) * 0.38) };
+  }
+
   // Two robots in one fight never look alike (Y10): if their main paints are too close, the right one wears its trim,
   // or, if that's close too, the paint farthest from the left robot's
   function fightLooks(a, b) {
@@ -882,7 +904,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
     return m ? { robot: m[1], look: clean(m[2]) } : { robot: s, look: null };
   }
 
-  return { PAINTS, SLOTS, SLOT, LEN, EARNED, BLOCKED_NUMS, MIN_LIGHT, MIN_APART, isEarned, blockedPair, tooClose, dist, parse, codeOf, clean, fromName, random, lookOf, colorOf, fightLooks, plain, earnedFrom, split };
+  return { PAINTS, SLOTS, SLOT, LEN, EARNED, BLOCKED_NUMS, MIN_LIGHT, MIN_APART, TUNE, isEarned, blockedPair, tooClose, dist, parse, codeOf, clean, fromName, random, lookOf, colorOf, shades, fightLooks, plain, earnedFrom, split };
 });
 
 </script>
@@ -1332,7 +1354,8 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
   // tint: the picture is a gray template colored with the robot's color. See public/art-sample/README.md.
   let art = null;
   const ART_KEY = /^((body|sensor|tool)\.\d|hull|pilot)$/, TORSO_Y = [-0.48, -0.5, -0.74, -0.48, -0.44, -0.58], tinted = new Map();
-  const setArt = (pack) => { art = pack; tinted.clear(); };
+  const kitDraw = () => (isBrowser && typeof self !== "undefined" && self.RobotKit) || null; // robotkit.js, on pages that load it
+  const setArt = (pack) => { art = pack; tinted.clear(); const RK = kitDraw(); if (RK) RK.clear(); };
   function artReady(key) { const p = art && art.parts && art.parts[key]; return p && p.img && p.img.complete && p.img.naturalWidth ? p : null; }
   function artPart(ctx, key, s, col) {
     const p = artReady(key); if (!p) return false;
@@ -1356,9 +1379,12 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       const parts = {};
       for (const [k, p] of Object.entries({ ...((m && m.parts) || {}), ...extra })) {
         if (!ART_KEY.test(k) || !p || typeof p.src !== "string" || !Array.isArray(p.box) || p.box.length !== 4 || !p.box.every(Number.isFinite)) continue;
-        const img = new Image();
-        parts[k] = { img, box: p.box, tint: !!p.tint, pivot: Array.isArray(p.pivot) ? p.pivot : null, ready: new Promise((ok) => { img.onload = img.onerror = ok; }) };
-        img.src = /^(data:|https?:|\/)/.test(p.src) ? p.src : base + p.src;
+        // a kit pack (scripts/kit-parts.js) also names each part's sockets, and a hull's paint layer with its levels
+        const img = new Image(), paintImg = typeof p.paint === "string" ? new Image() : null, at = (src) => (/^(data:|https?:|\/)/.test(src) ? src : base + src);
+        const sockets = p.sockets && typeof p.sockets === "object" ? Object.fromEntries(Object.entries(p.sockets).filter(([, v]) => Array.isArray(v) && v.length >= 2 && v.slice(0, 2).every(Number.isFinite))) : null;
+        const loaded = (im) => new Promise((ok) => { im.onload = im.onerror = ok; });
+        parts[k] = { img, box: p.box, tint: !!p.tint, pivot: Array.isArray(p.pivot) ? p.pivot : null, sockets, paintImg, levels: p.levels === 2 ? 2 : 3, ready: Promise.all([img, paintImg].filter(Boolean).map(loaded)) };
+        img.src = at(p.src); if (paintImg) paintImg.src = at(p.paint);
       }
       const pack = Object.keys(parts).length ? { name: (m && m.name) || "", parts } : null;
       setArt(pack);
@@ -1376,6 +1402,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
     ctx.save(); ctx.translate(x, gy);
     if (o.tilt) ctx.rotate(o.tilt * dir);
     ctx.scale(dir, 1);
+    ctx.imageSmoothingQuality = "high"; // art pictures shrink 5-10 times on a phone; only drawImage reads it, so coded robots don't change
     const bob = o.bob ?? Math.sin(t * 3 + b.color) * s * 0.025;
     ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = ink;
 
@@ -1457,13 +1484,22 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
     if (pilotArt) {
       const hb = hullArt.box, pb = pilotArt.box;
       const hp = hullArt.pivot || [hb[0] + hb[2], hb[1] + hb[3] / 2, hb[1] + hb[3] / 2], ep = pilotArt.pivot || [pb[0] + pb[2] * 0.75, pb[1] + pb[3] * 0.45];
+      // With robotkit.js (KIT-1): the hull in the look's paint, the decal and number at its plate, and the sensor module
+      // on its sensor mount. A look only comes from o.look: the game passes none until STY-1 and BA-1, so it's unchanged.
+      const RK = kitDraw(), look = RK && RK.lookIn(o.look), hs = hullArt.sockets || {};
+      const hull = () => (RK ? RK.drawPart(ctx, hullArt, s, look, () => artPart(ctx, "hull", s, col)) : artPart(ctx, "hull", s, col));
+      let lens = null;
       ctx.save(); ctx.translate(0, torsoBottom);
       if (o.hurt) ctx.filter = `brightness(${1 + o.hurt * 1.6})`;
-      artPart(ctx, "hull", s, col); artPart(ctx, "pilot", s, col);
-      ctx.beginPath(); ctx.rect(hb[0] * s, hp[2] * s, hb[2] * s, (hb[1] + hb[3] - hp[2]) * s); ctx.clip(); artPart(ctx, "hull", s, col);
+      hull(); artPart(ctx, "pilot", s, col);
+      ctx.save(); ctx.beginPath(); ctx.rect(hb[0] * s, hp[2] * s, hb[2] * s, (hb[1] + hb[3] - hp[2]) * s); ctx.clip(); hull(); ctx.restore();
+      if (RK && look && hs.plate) RK.plate(ctx, look, hs.plate[0] * s, hs.plate[1] * s, s, dir);
+      if (RK && hs.sensor_mount) lens = RK.sensor(ctx, b.sensor, hs.sensor_mount[0] * s, hs.sensor_mount[1] * s, s, t, { blink: (t % 3.7) < 0.12 ? 0.15 : 1 });
       ctx.restore();
       ty = torsoBottom + Math.min(hb[1], pb[1]) * s; th = torsoBottom - ty; tw = hb[2] * s;
-      shoulder = [hp[0] * s, torsoBottom + hp[1] * s]; eyeX = ep[0] * s; hy = torsoBottom + ep[1] * s - hh / 2;
+      shoulder = [hp[0] * s, torsoBottom + hp[1] * s];
+      if (lens) { eyeX = lens[0]; hy = torsoBottom + lens[1] - hh / 2; } // the fight's sense effects start at the sensor
+      else { eyeX = ep[0] * s; hy = torsoBottom + ep[1] * s - hh / 2; }
     } else {
       const g = ctx.createLinearGradient(0, ty, 0, ty + th);
       g.addColorStop(0, shade(col, 0.28)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -0.3));

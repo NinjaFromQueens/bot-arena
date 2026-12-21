@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bot Arena kit · contact sheet · Circuit Rebels</title>
+<link rel="icon" href="/img/logo.svg">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  /* The contact sheet (KIT-1, docs/bot-arena-design-plan.md section 5): every part and style drawn by the game's own
+   * code, to judge from 5 m on the projector. Linked from nowhere, like /looktest. */
+  body { margin: 0; background: #0e0d13; }
+  .ks-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: #0e0d13; }
+  .ks-bar h1 { font-size: 18px; margin: 0 auto 0 0; }
+  .ks-pick { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .ks-pick button { font: 700 15px var(--display); padding: 8px 14px; background: transparent; color: var(--muted); border: 0; cursor: pointer; }
+  .ks-pick button[aria-pressed="true"] { background: var(--orange); color: #fff; }
+  main { padding: 6px 18px 40px; }
+  main.gray canvas { filter: grayscale(1); }
+  section h2 { font: 700 16px var(--display); color: var(--muted); margin: 18px 0 8px; letter-spacing: .02em; }
+  section canvas { display: block; width: 100%; border-radius: 14px; background: #24222b; }
+  .ks-note { color: var(--muted); font-size: 14px; margin: 4px 0 0; max-width: 70ch; }
+</style>
+</head>
+<body data-page="kitsheet">
+<div class="ks-bar">
+  <h1>Bot Arena kit · contact sheet</h1>
+  <div class="ks-pick" role="group" aria-label="What to show">
+    <button id="v-paints" aria-pressed="true" data-tip="The master robot in all 12 paints, each with a trim that reads against it">Paints</button>
+    <button id="v-styles" aria-pressed="false" data-tip="Every finish, decal, number and sensor on the master robot">Styles</button>
+    <button id="v-parts" aria-pressed="false" data-tip="Each part alone, with its named sockets where other parts attach">Parts</button>
+  </div>
+  <div class="ks-pick" role="group" aria-label="Size">
+    <button id="z-board" aria-pressed="true" data-tip="Robots at their size on a 1080p class board">Board</button>
+    <button id="z-phone" aria-pressed="false" data-tip="Robots at their size in a fight on a 375 px phone">Phone</button>
+  </div>
+  <div class="ks-pick"><button id="gray" aria-pressed="false" data-tip="Show the sheet in grayscale: shapes and lightness must still read without color (K13)">Grayscale</button></div>
+</div>
+<main id="sheet"></main>
+<script src="/js/paintshop.js"></script>
+<script src="/js/engine.js"></script>
+<script src="/js/robotkit.js"></script>
+<script src="/js/tips.js"></script>
+<script>
+(function () {
+  const E = window.Engine, P = window.Paintshop, K = window.RobotKit, $ = (id) => document.getElementById(id);
+  const PACK = "/assets/arena/manifest.json", INK = "#191310";
+  const state = { view: "paints", size: "board", errors: [] };
+  window.addEventListener("error", (e) => state.errors.push(String(e.message)));
+  let man = null, pics = {};
+
+  // the size a robot is drawn at: BattleStage's own rule, s = min(w / 8.5, h / 3.3), on a 1080p board or a phone's stage
+  // (kept to the sheet's width, so a robot is never cut off on a phone)
+  const sizeOf = () => Math.min(state.size === "board" ? Math.min(1920 / 8.5, 1080 / 3.3) * 0.62 : Math.min(375 / 8.5, 211 / 3.3), ($("sheet").clientWidth - 8) / 3.6);
+  const master = (o = {}) => ({ name: "VOLT-7", body: 1, sensor: 0, brain: 0, tool: 1, color: 0, ...o });
+  // a trim that reads against the main paint: white or black first, then the first one the trim rule allows
+  const trimFor = (main) => [7, 6, 8, 0, 1, 2, 3, 4, 5, 9, 10, 11].find((t) => t !== main && !P.blockedPair(main, t) && Math.abs(P.shades(t).base.reduce((a, v) => a + v, 0) - P.shades(main).base.reduce((a, v) => a + v, 0)) > 200) ?? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].find((t) => t !== main && !P.blockedPair(main, t));
+  const look = (o) => ({ main: 0, trim: trimFor(o.main || 0), pattern: 0, finish: 0, decal: 1, num: 7, shell: 0, flair: 0, plate: 0, word1: 0, word2: 0, entrance: 0, pose: 0, ...o });
+
+  // a section: a title, a note and a canvas holding a grid of cells
+  function section(title, note, cells, cw, ch, draw) {
+    const sec = document.createElement("section"), h = document.createElement("h2"), c = document.createElement("canvas");
+    h.textContent = title; sec.append(h);
+    if (note) { const p = document.createElement("p"); p.className = "ks-note"; p.textContent = note; sec.append(p); }
+    sec.append(c); $("sheet").append(sec);
+    const W = $("sheet").clientWidth, cols = Math.max(1, Math.floor(W / cw)), rows = Math.ceil(cells.length / cols), dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.style.height = rows * ch + "px"; c.width = Math.round(W * dpr); c.height = Math.round(rows * ch * dpr);
+    const g = c.getContext("2d"); g.scale(dpr, dpr);
+    const gap = (W - cols * cw) / cols;
+    cells.forEach((cell, i) => {
+      const x = (i % cols) * (cw + gap) + gap / 2, y = Math.floor(i / cols) * ch;
+      g.save(); draw(g, cell, x, y, cw, ch); g.restore();
+      g.fillStyle = "#cfcbd6"; g.font = "600 13px 'Barlow Semi Condensed', Arial, sans-serif"; g.textAlign = "center";
+      g.fillText(cell.label, x + cw / 2, y + ch - 10);
+    });
+  }
+  function robotCell(g, cell, x, y, cw, ch) {
+    const s = sizeOf(), gy = y + ch - 34;
+    E.drawBot(g, cell.bot, x + cw * 0.36, gy, s, 1, 1.2, { look: cell.look });
+  }
+
+  function paints() {
+    const cells = P.PAINTS.map((p, i) => ({ label: `${p.n} · trim ${P.PAINTS[trimFor(i)].n}`, bot: master(), look: look({ main: i }) }));
+    const s = sizeOf();
+    section("All 12 paints", "Rule K12: paint fills the hull's paint levels. B's hull has no paint panels yet (ART-3 round 1 redraws it with them), so its gray picture is mapped onto each paint's three shades.", cells, s * 3.6, s * 2.6 + 40, robotCell);
+  }
+  function styles() {
+    const s = sizeOf(), cw = s * 3.6, ch = s * 2.6 + 40;
+    section("Finish", "Flat, gloss and metallic: a light pass over the paint only (Y4: color first, then detail).", P.SLOTS.find((x) => x.k === "finish").list.map((f, i) => ({ label: f.n, bot: master(), look: look({ main: 1, finish: i, decal: 0 }) })), cw, ch, robotCell);
+    section("Decals", "On the hull's plate socket in the trim paint, at least 8 KU (K9). The Sentinel's eye is earned in the story.", P.SLOTS.find((x) => x.k === "decal").list.map((d, i) => ({ label: d.n, bot: master(), look: look({ main: [0, 1, 2, 3, 4, 5, 8, 10, 11, 7, 9, 6, 0, 3][i], decal: i, num: null }) })), cw, ch, robotCell);
+    section("Numbers", "In the code font, light with an ink edge, so they read on every paint. 14, 18, 69 and 88 are never offered.", [0, 7, 23, 42, 77, 99].map((n, i) => ({ label: "No. " + n, bot: master(), look: look({ main: [7, 6, 4, 10, 1, 5][i], num: n, decal: 0 }) })), cw, ch, robotCell);
+    const sensors = ["Camera", "Ultrasonic", "Touch", "Lidar", "Infrared (New rules)"];
+    section("Sensor modules", "On the hull's sensor mount, beside Volt. Drawn in code from the kit's swatches until ART-3 draws them (K14).", sensors.map((n, i) => ({ label: n, bot: master({ sensor: i }), look: look({ main: 2 }) })), cw, ch, robotCell);
+    const drives = [["Wheels", 0], ["Treads", 1]], tools = [["Hammer", 1], ["Spinner", 2], ["Gripper (code)", 0], ["Flipper (code)", 3], ["Drill (code)", 4]];
+    section("Drives and tools", "The kit's drives and tools on one hull. Parts without art yet are drawn in code.", drives.flatMap(([dn, d]) => tools.map(([tn, tl]) => ({ label: dn + " · " + tn, bot: master({ body: d, tool: tl }), look: look({ main: 8 }) }))), cw, ch, robotCell);
+  }
+  function parts() {
+    const k = state.size === "board" ? 260 : 120, cells = Object.entries(man.parts).map(([key, p]) => ({ label: key + " · " + p.src, key, p }));
+    section("Parts and sockets", "Each part at one kit scale (7.5 px per KU in the files), with its sockets: a socket is a named point where another part attaches (K4).", cells, k * 2.2, k * 1.45 + 40, (g, cell, x, y, cw, ch) => {
+      const p = cell.p, img = pics[cell.key], sc = k, ox = x + cw / 2 - (p.box[0] + p.box[2] / 2) * sc, oy = y + ch / 2 - 14 - (p.box[1] + p.box[3] / 2) * sc;
+      g.fillStyle = "#33303b"; g.fillRect(ox + p.box[0] * sc, oy + p.box[1] * sc, p.box[2] * sc, p.box[3] * sc);
+      if (img && img.complete) g.drawImage(img, ox + p.box[0] * sc, oy + p.box[1] * sc, p.box[2] * sc, p.box[3] * sc);
+      g.font = "700 11px 'JetBrains Mono', monospace"; g.textAlign = "left";
+      for (const [n, v] of Object.entries(p.sockets || {})) {
+        const sx = ox + v[0] * sc, sy = oy + v[1] * sc;
+        g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.moveTo(sx - 8, sy); g.lineTo(sx + 8, sy); g.moveTo(sx, sy - 8); g.lineTo(sx, sy + 8); g.stroke();
+        g.strokeStyle = "#ffd23f"; g.lineWidth = 2; g.stroke();
+        g.lineWidth = 3; g.strokeStyle = INK; g.strokeText(n, sx + 7, sy - 6); g.fillStyle = "#ffd23f"; g.fillText(n, sx + 7, sy - 6);
+      }
+    });
+  }
+
+  function render() {
+    $("sheet").textContent = "";
+    if (!man) return;
+    ({ paints, styles, parts })[state.view]();
+  }
+  const pick = (ids, on) => ids.forEach((id) => $(id).setAttribute("aria-pressed", id === on));
+  for (const v of ["paints", "styles", "parts"]) $("v-" + v).onclick = () => { state.view = v; pick(["v-paints", "v-styles", "v-parts"], "v-" + v); render(); };
+  for (const z of ["board", "phone"]) $("z-" + z).onclick = () => { state.size = z; pick(["z-board", "z-phone"], "z-" + z); render(); };
+  $("gray").onclick = () => { const on = $("gray").getAttribute("aria-pressed") !== "true"; $("gray").setAttribute("aria-pressed", on); $("sheet").classList.toggle("gray", on); };
+  let wait; window.addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(render, 150); });
+
+  Promise.all([fetch(PACK).then((r) => r.json()), E.loadArt(PACK), document.fonts ? document.fonts.ready : null]).then(([m]) => {
+    man = m;
+    const base = PACK.replace(/[^/]*$/, ""), waits = [];
+    for (const [key, p] of Object.entries(m.parts)) { const im = new Image(); im.src = base + p.src; pics[key] = im; waits.push(new Promise((ok) => { im.onload = im.onerror = ok; })); }
+    return Promise.all(waits);
+  }).then(() => { render(); state.ready = true; }).catch((e) => state.errors.push(String(e)));
+  window.__kit = { state, render, get man() { return man; } }; // for the browser check
+})();
+</script>
+</body>
+</html>
