@@ -155,7 +155,7 @@
     return best.map((r) => ({ ...r }));
   }
   function rulesOf(b, cap = 5) {
-    if (PARTS.brain[b.brain] && PARTS.brain[b.brain].custom) return Array.isArray(b.rules) ? b.rules : [];
+    if (PARTS.brain[b.brain] && PARTS.brain[b.brain].custom) return Array.isArray(b.rules) ? b.rules.slice(0, cap) : []; // the room's cap counts for your own rules too
     return presetRules(b.brain, cap);
   }
   function ruleText(r) {
@@ -190,6 +190,55 @@
   const WEIGHT_CLASSES = [{ kg: 50, n: "Lightweight" }, { kg: 75, n: "Standard" }, { kg: 100, n: "Open" }];
   const weight = (b) => SLOTS.reduce((s, k) => s + PARTS[k][b[k] | 0].wt, 0);
   const legal = (b, maxw = MAXW) => weight(b) <= maxw;
+
+  // ---------------- saved robots and codes: one saved robot per rule set (battle plan §7 "Codes", §13) ----------------
+  const SET = "new"; // the rule-set field every New-rules robot carries; a Classic robot has none
+  const COLORS = 6; // the same six paints as Classic (Engine.COLORS)
+  const RULE_MAX = CAPS[CAPS.length - 1];
+  const B36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const cleanName = (n, max = 10) => String(n || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, max);
+  // A whole number, or digits in a string; never null, "", true or 1.5 (+x would read those as parts).
+  const int = (x) => (Number.isInteger(x) ? x : typeof x === "string" && /^\d{1,3}$/.test(x) ? +x : NaN);
+  // Validate a New-rules robot that arrives from a client: every part, the plan, the paint, up to 8 rules, the weight.
+  function sanitizeBot(b, maxw = MAXW) {
+    if (!b || typeof b !== "object") return null;
+    const out = { name: cleanName(b.name) || "BOT" };
+    for (const k of SLOTS) { const v = int(b[k]); if (!(v >= 0 && v < PARTS[k].length)) return null; out[k] = v; }
+    const c = int(b.color); if (!(c >= 0 && c < COLORS)) return null; out.color = c;
+    if (weight(out) > maxw) return null;
+    if (PARTS.brain[out.brain].custom) {
+      if (b.rules != null && !Array.isArray(b.rules)) return null;
+      const rules = b.rules || [];
+      if (rules.length > RULE_MAX) return null;
+      out.rules = [];
+      for (const r of rules) {
+        if (!r || typeof r !== "object") return null;
+        const ci = int(r.c), v = int(r.v), a = int(r.a), cond = IF[ci];
+        if (!cond || !(v >= 0 && v < (cond.v ? cond.v.length : 1)) || !(a >= 0 && a < DO.length)) return null;
+        out.rules.push({ c: ci, v, a });
+      }
+    }
+    out.set = SET;
+    return out;
+  }
+  // A Classic robot in a New room: its parts, plan and rules keep their positions, with No armor and a Standard battery.
+  const fromClassic = (b, maxw = MAXW) => (b && typeof b === "object" ? sanitizeBot({ ...b, armor: 0, battery: 1 }, maxw) : null);
+  // Today's code (NAME-bsbtc), a dot, armor and battery, then each Custom rule as three base-36 letters (condition, choice,
+  // move). Old copies of the game refuse the dot instead of reading the robot wrong.
+  const codeOf = (b) => `${b.name || "BOT"}-${b.body}${b.sensor}${b.brain}${b.tool}${b.color}.${b.armor}${b.battery}` + (b.rules && b.rules.length ? "-" + b.rules.map((r) => B36[r.c] + B36[r.v] + B36[r.a]).join("") : "");
+  // A New code, or an old one (read with fromClassic). Anything else: null.
+  function parseCode(code, maxw = MAXW) {
+    const s = String(code).trim().toUpperCase().replace(/\s+/g, "");
+    const m = s.match(/^([A-Z0-9]{1,10})-?([0-9])([0-9])([0-9])([0-9])([0-9])\.([0-9])([0-9])(?:-((?:[0-9A-Z]{3}){1,8}))?$/);
+    if (m) {
+      const rules = m[9] ? m[9].match(/.../g).map((t) => ({ c: B36.indexOf(t[0]), v: B36.indexOf(t[1]), a: B36.indexOf(t[2]) })) : undefined;
+      return sanitizeBot({ name: m[1], body: +m[2], sensor: +m[3], brain: +m[4], tool: +m[5], color: +m[6], armor: +m[7], battery: +m[8], rules }, maxw);
+    }
+    const o = s.match(/^([A-Z0-9]{1,10})-?([0-9])([0-9])([0-9])([0-9])([0-5])(?:-([0-9]{3}|[0-9]{6}|[0-9]{9}))?$/); // Classic's own pattern
+    if (!o) return null;
+    const rules = o[7] ? o[7].match(/.../g).map((t) => ({ c: +t[0], v: +t[1], a: +t[2] })) : undefined;
+    return fromClassic({ name: o[1], body: +o[2], sensor: +o[3], brain: +o[4], tool: +o[5], color: +o[6], rules }, maxw);
+  }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function rng(seed) {
     let a = seed >>> 0;
@@ -452,5 +501,5 @@
     return { ...result, turns: played, half, hp: [Math.max(0, S[0].hp), Math.max(0, S[1].hp)], wh: [r1(Math.max(0, S[0].wh)), r1(Math.max(0, S[1].wh))], events: ev };
   }
 
-  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, costOf, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, rng, simulate };
+  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, costOf, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, SET, sanitizeBot, fromClassic, codeOf, parseCode, rng, simulate };
 });

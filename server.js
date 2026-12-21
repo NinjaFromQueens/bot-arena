@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const express = require("express");
 const { Server } = require("socket.io");
 const Engine = require("./public/js/engine.js");
+const Arena2 = require("./public/js/arena2.js");
 const Flight = require("./public/js/flight.js");
 const Race = require("./public/js/race.js");
 const Challenges = require("./public/js/challenges.js");
@@ -115,6 +116,24 @@ function isBlocked(s) {
 }
 const HEAVIEST = Math.max(...Engine.WEIGHT_CLASSES.map((w) => w.kg));
 const className = (kg) => (Engine.WEIGHT_CLASSES.find((w) => w.kg === kg) || { n: "" }).n;
+// Bot Arena's rule sets (BAT-1): Classic (engine.js) or the New rules (arena2.js). New rooms stay off on Render until the
+// board can draw a New fight (BAT-3); NEW_ARENA=1 turns them on there.
+const NEW_ARENA = !process.env.RENDER || process.env.NEW_ARENA === "1";
+const RULE_CAPS = [3, 5, 8]; // a New room's brain class: 3 rules, 5, or Open (each reading level's most)
+const isNew = (room) => room.settings.arena === "new";
+const botWeight = (bot) => (bot.set === Arena2.SET ? Arena2.weight(bot) : Engine.statsOf(bot).wt);
+const fitsRules = (room, bot) => isNew(room) === (bot.set === Arena2.SET);
+// A robot from a client, cleaned for the room's rules: { bot, classic } or { error }. A Classic robot in a New room is read as
+// No armor and a Standard battery; the Classic robot it came from is kept, so switching back to Classic in the lobby restores it.
+function roomBot(room, raw) {
+  if (raw && raw.set === Arena2.SET) {
+    if (!isNew(room)) return { rules: true, error: "This robot was built for the New arena rules, and this game uses Classic rules. Open your Classic robot." };
+    const bot = Arena2.sanitizeBot(raw, HEAVIEST);
+    return bot ? { bot, classic: null } : { error: "That robot isn't valid." };
+  }
+  const classic = Engine.sanitizeBot(raw, HEAVIEST), bot = classic && (isNew(room) ? Arena2.fromClassic(classic, HEAVIEST) : classic);
+  return bot ? { bot, classic } : { error: "That robot isn't valid." };
+}
 const tooHeavy = (room) => `Your robot is over ${room.settings.maxw} kg, the limit for this ${className(room.settings.maxw)} game. Swap a part.`;
 function cleanBuilder(s) { return String(s || "").replace(/[^A-Za-z0-9 .'-]/g, "").trim().slice(0, 14); }
 
@@ -122,7 +141,7 @@ function publicState(room) {
   return {
     code: room.code,
     phase: room.phase,
-    players: [...room.players.values()].map((p) => ({ id: p.id, builder: p.builder, bot: p.bot, connected: p.connected, out: p.out, pts: p.pts || 0, qpts: p.qpts || 0, over: Engine.statsOf(p.bot).wt > room.settings.maxw })),
+    players: [...room.players.values()].map((p) => ({ id: p.id, builder: p.builder, bot: p.bot, connected: p.connected, out: p.out, pts: p.pts || 0, qpts: p.qpts || 0, over: botWeight(p.bot) > room.settings.maxw, wrong: !fitsRules(room, p.bot) })),
     lesson: lessonState(room),
     race: Race.TRACKS.map((tr) => raceBoard(room, tr.id).slice(0, 3).map((b) => ({ id: b.id, builder: b.builder, time: b.time, track: tr.id, n: tr.n }))).flat(),
     gp: gpState(room),
@@ -377,6 +396,7 @@ function blankStats() { return { swings: 0, hits: 0, dealt: 0, taken: 0, maxHit:
 function recordStats(room, c) {
   const ids = [c.aId, c.bId];
   ids.forEach((id) => { const p = room.players.get(id); if (p) { p.stats = p.stats || blankStats(); p.stats.matches++; } });
+  if (isNew(room)) return recordStatsNew(room, c, ids);
   for (const e of c.sim.events) {
     const me = room.players.get(ids[e.me]), op = room.players.get(ids[1 - e.me]);
     if (!me || !me.stats) continue;
@@ -389,6 +409,21 @@ function recordStats(room, c) {
       if (op && op.stats) op.stats.taken += e.dmg;
     }
     if (e.kind === "think" && (e.bubble === "SHIELD!" || e.act === "shield")) me.stats.shields++;
+  }
+}
+// The same counts from a New-rules fight (arena2.js events: k, i, move, chance, hit, dmg, ram, grab, flip)
+function recordStatsNew(room, c, ids) {
+  for (const e of c.sim.events) {
+    if (e.k !== "act") continue;
+    const me = room.players.get(ids[e.i]), op = room.players.get(ids[1 - e.i]);
+    if (!me || !me.stats) continue;
+    if (e.chance != null) me.stats.swings++;
+    if (e.hit) me.stats.hits++;
+    const dmg = (e.hit ? e.dmg : 0) + (e.ram || 0);
+    if (dmg) { me.stats.dealt += dmg; me.stats.maxHit = Math.max(me.stats.maxHit, dmg); if (op && op.stats) op.stats.taken += dmg; }
+    if (e.grab) me.stats.grabs++;
+    if (e.flip) me.stats.flips++;
+    if (e.move === "shield") me.stats.shields++;
   }
 }
 function computeAwards(room) {
@@ -439,7 +474,7 @@ io.on("connection", (socket) => {
   socket.on("host:create", (_d, cb) => {
     const code = newCode();
     const room = { code, hostKey: rid(), phase: "lobby", players: new Map(), bracket: null, current: null, championId: null, lastActive: Date.now(), hosts: new Set([socket.id]),
-      settings: { maxw: Engine.MAXW, bo3: 0, tier: "", read: false, quiet: false }, // bo3: 0 off, 1 the final, 2 semifinals and final; tier: "" = students choose; read: lessons read aloud on every device (RA-1); quiet: students' devices muted
+      settings: { maxw: Engine.MAXW, bo3: 0, tier: "", read: false, quiet: false, arena: "classic", ruleCap: 3 }, // bo3: 0 off, 1 the final, 2 semifinals and final; tier: "" = students choose; read: lessons read aloud on every device (RA-1); quiet: students' devices muted
       live: { chat: true, slow: false, fights: true }, muted: new Set(), chatLog: [], announce: null, watching: null }; // chat, and fights on students' devices
     rooms.set(code, room);
     joined = { room, role: "host" };
@@ -460,14 +495,16 @@ io.on("connection", (socket) => {
 
   socket.on("room:check", (d, cb) => {
     const room = roomFor(d && d.code);
-    cb && cb(room ? { ok: true, phase: room.phase, count: room.players.size, maxw: room.settings.maxw } : { ok: false, error: "No game with that code. Check the code on the board." });
+    cb && cb(room ? { ok: true, phase: room.phase, count: room.players.size, maxw: room.settings.maxw, arena: room.settings.arena } : { ok: false, error: "No game with that code. Check the code on the board." });
   });
 
   socket.on("player:join", (d, cb) => {
     const room = roomFor(d && d.code);
     if (!room) return cb && cb({ ok: false, error: "No game with that code. Check the code on the board." });
-    const bot = Engine.sanitizeBot(d.bot, HEAVIEST);
-    if (!bot) return cb && cb({ ok: false, error: "That robot isn't valid." });
+    const rb = roomBot(room, d.bot);
+    const back = d.playerId && d.token ? room.players.get(d.playerId) : null, rejoin = !!back && back.token === d.token;
+    if (rb.error && !(rejoin && rb.rules)) return cb && cb({ ok: false, error: rb.error });
+    const bot = rb.bot || back.bot; // a rejoin never fails over the arena rules: the robot already in the game stays
     const builder = cleanBuilder(d.builder);
     if (!builder) return cb && cb({ ok: false, error: "Type your first name." });
     if (isBlocked(builder) || isBlocked(bot.name)) return cb && cb({ ok: false, error: "Please pick a different name." });
@@ -477,7 +514,7 @@ io.on("connection", (socket) => {
       const p = room.players.get(d.playerId);
       if (p && p.token === d.token) {
         p.socketId = socket.id; p.connected = true;
-        if (room.phase === "lobby") { p.bot = bot; p.builder = builder; }
+        if (room.phase === "lobby") { if (rb.bot) { p.bot = rb.bot; p.classic = rb.classic; } p.builder = builder; }
         joined = { room, role: "player", playerId: p.id };
         socket.join(room.code);
         if (room.now && room.now.step === "reward") { storyFinish(room, room.now.mission, [p.id]); storyUpdate(room); } cb && cb({ ok: true, playerId: p.id, token: p.token, rejoined: true }); linkPresence(room, p.id);
@@ -486,9 +523,9 @@ io.on("connection", (socket) => {
       }
     }
     if (room.phase !== "lobby") return cb && cb({ ok: false, error: "This tournament already started. Ask your teacher to start a new one." });
-    if (Engine.statsOf(bot).wt > room.settings.maxw) return cb && cb({ ok: false, error: tooHeavy(room) });
+    if (botWeight(bot) > room.settings.maxw) return cb && cb({ ok: false, error: tooHeavy(room) });
     if (room.players.size >= MAX_PLAYERS) return cb && cb({ ok: false, error: "This game is full." });
-    const p = { id: rid(6), token: rid(), builder, bot, socketId: socket.id, connected: true, out: false };
+    const p = { id: rid(6), token: rid(), builder, bot, classic: rb.classic, socketId: socket.id, connected: true, out: false };
     room.players.set(p.id, p);
     joined = { room, role: "player", playerId: p.id };
     socket.join(room.code);
@@ -504,11 +541,12 @@ io.on("connection", (socket) => {
     const room = joined.room, p = room.players.get(joined.playerId);
     if (!p) return cb && cb({ ok: false, error: "You were removed from this game." });
     if (room.phase !== "lobby") return cb && cb({ ok: false, error: "The tournament already started, so your robot is locked in." });
-    const bot = Engine.sanitizeBot(d && d.bot, HEAVIEST);
-    if (!bot) return cb && cb({ ok: false, error: "That robot isn't valid." });
-    if (Engine.statsOf(bot).wt > room.settings.maxw) return cb && cb({ ok: false, error: tooHeavy(room) });
+    const rb = roomBot(room, d && d.bot);
+    if (rb.error) return cb && cb({ ok: false, error: rb.error });
+    const bot = rb.bot;
+    if (botWeight(bot) > room.settings.maxw) return cb && cb({ ok: false, error: tooHeavy(room) });
     if (isBlocked(bot.name)) return cb && cb({ ok: false, error: "Please pick a different robot name." });
-    p.bot = bot;
+    p.bot = bot; p.classic = rb.classic;
     cb && cb({ ok: true });
     broadcast(room);
   });
@@ -538,7 +576,9 @@ io.on("connection", (socket) => {
     const room = requireHost(cb); if (!room) return;
     const ids = [...room.players.values()].filter((p) => !p.out).map((p) => p.id);
     if (ids.length < 2) return cb && cb({ ok: false, error: "You need at least 2 robots to start." });
-    const over = ids.filter((id) => Engine.statsOf(room.players.get(id).bot).wt > room.settings.maxw).length;
+    const wrong = ids.filter((id) => !fitsRules(room, room.players.get(id).bot)).length;
+    if (wrong) return cb && cb({ ok: false, error: `${wrong} robot${wrong === 1 ? " was" : "s were"} built for the other arena rules. Ask ${wrong === 1 ? "that student" : "them"} to open their ${isNew(room) ? "New" : "Classic"} robot, or remove ${wrong === 1 ? "it" : "them"}.` });
+    const over = ids.filter((id) => botWeight(room.players.get(id).bot) > room.settings.maxw).length;
     if (over) return cb && cb({ ok: false, error: `${over} robot${over === 1 ? " is" : "s are"} over the ${room.settings.maxw} kg limit (marked TOO HEAVY). Ask ${over === 1 ? "that student" : "them"} to swap a part, or remove ${over === 1 ? "it" : "them"}.` });
     room.bracket = T.createBracket(ids);
     room.phase = "tournament"; room.current = null; room.championId = null; room.awards = [];
@@ -562,7 +602,7 @@ io.on("connection", (socket) => {
       const bestOf = (bo3 === 1 && nm.r === last) || (bo3 === 2 && nm.r >= last - 1) ? 3 : 1;
       const games = [], wins = [0, 0], need = (bestOf + 1) / 2;
       while (wins[0] < need && wins[1] < need) {
-        const seed = crypto.randomInt(2 ** 31), sim = Engine.simulate(A.bot, B.bot, seed);
+        const seed = crypto.randomInt(2 ** 31), sim = isNew(room) ? Arena2.simulate(A.bot, B.bot, seed, { cap: room.settings.ruleCap }) : Engine.simulate(A.bot, B.bot, seed);
         games.push({ seed, sim }); wins[sim.winner]++;
       }
       room.current = { matchId: nm.match.id, r: nm.r, m: nm.m, seed: games[0].seed, sim: games[games.length - 1].sim, games, bestOf,
@@ -630,6 +670,21 @@ io.on("connection", (socket) => {
       s.maxw = maxw;
     }
     if (bo3 !== undefined) { if (![0, 1, 2].includes(bo3)) return cb && cb({ ok: false }); s.bo3 = bo3; } // takes effect from the next match
+    const arena = d && d.arena, ruleCap = d && d.ruleCap;
+    if (arena !== undefined && arena !== s.arena) {
+      if (!(arena === "classic" || (arena === "new" && NEW_ARENA))) return cb && cb({ ok: false });
+      if (room.phase !== "lobby") return cb && cb({ ok: false, error: "Pick the arena rules before the tournament starts." });
+      s.arena = arena;
+      for (const p of room.players.values()) {
+        if (arena === "new" && !p.bot.set) { const nb = Arena2.fromClassic(p.bot, HEAVIEST); if (nb) { p.classic = p.bot; p.bot = nb; } }
+        else if (arena === "classic" && p.bot.set && p.classic) p.bot = p.classic; // a robot built for New rules stays and is marked until its builder sends a Classic one
+      }
+    }
+    if (ruleCap !== undefined && ruleCap !== s.ruleCap) {
+      if (!RULE_CAPS.includes(ruleCap)) return cb && cb({ ok: false });
+      if (room.phase !== "lobby") return cb && cb({ ok: false, error: "Pick how many rules before the tournament starts." });
+      s.ruleCap = ruleCap;
+    }
     cb && cb({ ok: true });
     broadcast(room);
     io.to("class:" + room.code).emit("class:settings", classSettings(room));
@@ -1004,7 +1059,7 @@ io.on("connection", (socket) => {
     const room = requireHost(cb); if (!room) return;
     const c = room.current, g = d && d.g;
     if (!c || c.matchId !== (d && d.matchId) || c.open || !Number.isInteger(g) || !c.games[g]) return cb && cb({ ok: false });
-    if (!room.live.fights) return cb && cb({ ok: true, off: true });
+    if (!room.live.fights || isNew(room)) return cb && cb({ ok: true, off: true }); // devices replay Classic fights only until BAT-3
     const A = room.players.get(c.aId), B = room.players.get(c.bId); if (!A || !B) return cb && cb({ ok: false });
     room.watching = { matchId: c.matchId, g, at: Date.now() };
     io.to(room.code).emit("room:watch", { matchId: c.matchId, g, seed: c.games[g].seed, bestOf: c.bestOf, round: T.roundName(room.bracket, c.r), a: botWithBuilder(A), b: botWithBuilder(B), speed: [1, 2, 3].includes(d.speed) ? d.speed : 1, maxw: room.settings.maxw });
@@ -1045,7 +1100,7 @@ io.on("connection", (socket) => {
     cb && cb({ ok: true, winnerId: c.winnerId, done: room.phase === "done" });
     const A = room.players.get(c.aId), B = room.players.get(c.bId);
     let why = null;
-    if (A && B) { const x = Engine.explainBattle(A.bot, B.bot, c.sim, room.settings.maxw); why = { aId: c.aId, bId: c.bId, a: x.sides[0], b: x.sides[1] }; }
+    if (A && B && !isNew(room)) { const x = Engine.explainBattle(A.bot, B.bot, c.sim, room.settings.maxw); why = { aId: c.aId, bId: c.bId, a: x.sides[0], b: x.sides[1] }; }
     io.to(room.code).emit("room:result", { matchId: c.matchId, winnerId: c.winnerId, correct, why });
     broadcast(room);
   });

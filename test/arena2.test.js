@@ -129,6 +129,51 @@ A.setK({ wheelsSpd: 9 });
 assert(held === A.PARTS.body && A.PARTS.body[0].spd === 9, "setK rebuilds PARTS in place");
 A.setK({ wheelsSpd: 5 });
 
+// ---- New-rules robots: the cleaner, codes, old robots (BAT-1 session 3) ----
+const zap = { name: "zap!!", body: 4, sensor: 2, brain: 3, tool: 6, armor: 1, battery: 2, color: 3, rules: [{ c: 7, v: 1, a: 3 }, { c: 8, v: 1, a: 7 }] };
+const clean = A.sanitizeBot(zap);
+assert(clean && clean.set === "new" && clean.name === "ZAP", "the cleaner keeps a legal robot, tidies the name and marks it New");
+assert.deepStrictEqual(Object.keys(clean).sort(), ["armor", "battery", "body", "brain", "color", "name", "rules", "sensor", "set", "tool"], "and keeps nothing else");
+assert.strictEqual(A.sanitizeBot({ ...zap, brain: 0 }).rules, undefined, "only a Custom plan keeps rules");
+const junk = [null, "ZAP", 7, [], { ...zap, armor: 4 }, { ...zap, battery: 3 }, { ...zap, body: -1 }, { ...zap, tool: 1.5 }, { ...zap, color: 6 }, { ...zap, sensor: null }, { ...zap, sensor: "" }, { ...zap, body: true }, { ...zap, color: [3] },
+  { ...zap, rules: "713" }, { ...zap, rules: Array(A.CAPS[A.CAPS.length - 1] + 1).fill({ c: 0, v: 0, a: 0 }) }, { ...zap, rules: [{ c: A.IF.length, v: 0, a: 0 }] },
+  { ...zap, rules: [{ c: 7, v: 1, a: A.DO.length }] }, { ...zap, rules: [{ c: 0, v: 5, a: 0 }] }, { ...zap, rules: [null] }];
+for (const b of junk) assert.strictEqual(A.sanitizeBot(b), null, "refused: " + JSON.stringify(b));
+assert.strictEqual(A.sanitizeBot({ ...zap, sensor: "2", color: "3" }).sensor, 2, "digits in a string are read as the number (as Classic does)");
+const fat = { name: "FAT", body: 1, sensor: 0, brain: 0, tool: 1, armor: 1, battery: 2, color: 0 };
+assert(A.weight(fat) > 75 && !A.sanitizeBot(fat) && A.sanitizeBot(fat, 100), "the weight limit is the class's (75 kg unless given)");
+// codes: NAME-bsbtc.AB-rules, and they come back exactly
+assert.strictEqual(A.codeOf(clean), "ZAP-42363.12-713817", "a New code");
+assert.deepStrictEqual(A.parseCode(A.codeOf(clean)), clean, "and it reads back");
+let trips = 0;
+for (let n = 0; n < 2000; n++) {
+  const b = A.sanitizeBot({ name: "R" + n, body: pick(6), sensor: pick(5), brain: pick(6), tool: pick(7), armor: pick(4), battery: pick(3), color: pick(6),
+    rules: Array.from({ length: pick(9) }, () => { const c = pick(A.IF.length); return { c, v: pick(A.IF[c].v ? A.IF[c].v.length : 1), a: pick(A.DO.length) }; }) }, 100);
+  if (!b) continue;
+  assert.deepStrictEqual(A.parseCode(A.codeOf(b), 100), b, "round trip: " + A.codeOf(b)); trips++;
+}
+assert(trips > 1000, "most random robots are legal at 100 kg");
+for (const bad of ["", "ZAP-42363.12-71", "ZAP-42363.12-713948713948713948713948713948713948713948713948713", "ZAP-92363.12", "ZAP-42363.52", "ZAP-42363.1", "ZAP-42363.12-7Z3", "ZAP-42363.12-71Z", "ZAP-42373.12-713", "ZAP-42366.12"])
+  assert.strictEqual(A.parseCode(bad), null, "a bad code reads as nothing: " + bad);
+assert.deepStrictEqual(A.parseCode(" zap-42363.12-713817 "), clean, "codes are read the way students type them (any case, spaces around)");
+assert.strictEqual(E.parseCode(A.codeOf(clean)), null, "Classic never reads a New code");
+// old robots and Classic codes: same parts and plan, No armor, a Standard battery
+let olds = 0;
+for (let b = 0; b < E.PARTS.body.length; b++) for (let s = 0; s < E.PARTS.sensor.length; s++) for (let br = 0; br < E.PARTS.brain.length; br++) for (let t = 0; t < E.PARTS.tool.length; t++) {
+  const old = E.sanitizeBot({ name: "OLD", body: b, sensor: s, brain: br, tool: t, color: 2 }, 100);
+  if (!old) continue;
+  for (const max of [50, 75, 100]) if (E.sanitizeBot(old, max)) assert(A.fromClassic(old, max), `a Classic robot that fits ${max} kg still fits in New weights: ${E.codeOf(old)}`);
+  const nb = A.fromClassic(old, 100);
+  assert(nb.body === b && nb.sensor === s && nb.brain === br && nb.tool === t && nb.armor === 0 && nb.battery === 1 && nb.set === "new", "converted part for part");
+  assert.deepStrictEqual(A.parseCode(E.codeOf(old), 100), nb, "a Classic code reads as the converted robot"); olds++;
+}
+assert(olds === E.PARTS.body.length * E.PARTS.sensor.length * E.PARTS.brain.length * E.PARTS.tool.length, "every Classic robot converts");
+const oldRules = E.sanitizeBot({ name: "RUL", body: 0, sensor: 0, brain: 3, tool: 0, color: 0, rules: [{ c: 1, v: 1, a: 2 }, { c: 0, v: 0, a: 3 }] });
+assert.deepStrictEqual(A.fromClassic(oldRules).rules, oldRules.rules, "Classic rules keep their words (Classic's IF and DO are the New lists' first entries)");
+// the room's cap counts for a student's own rules too
+const five = A.sanitizeBot({ ...zap, rules: Array.from({ length: 5 }, (_, i) => ({ c: i, v: 0, a: i })) });
+for (const cap of A.CAPS) assert.strictEqual(A.rulesOf(five, cap).length, Math.min(5, cap), "Custom rules are cut to the cap: " + cap);
+
 // ---- Classic doesn't change (plan section 13): 400 Classic fights, fingerprinted ----
 const h = crypto.createHash("sha256"), rc = E.rng(77), pc = (n) => Math.floor(rc() * n);
 for (let n = 0; n < 400;) {

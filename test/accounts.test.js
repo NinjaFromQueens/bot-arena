@@ -8,6 +8,7 @@ const path = require("path");
 const { spawn } = require("child_process");
 const Catalog = require("../public/js/catalog.js");
 const Race = require("../public/js/race.js");
+const Arena2 = require("../public/js/arena2.js");
 
 // the catalog's lessons are the lesson files, in index.json's order, with their Recruit titles
 const LDIR = path.join(__dirname, "../public/data/lessons"), found = JSON.parse(fs.readFileSync(path.join(LDIR, "index.json"), "utf8")).map((id) => {
@@ -80,6 +81,11 @@ function client() { // a browser: keeps its cookie, sends this site's Origin on 
   assert.deepStrictEqual(r.body.value, { robot: { done: true, score: 3, total: 4 } }, "lesson progress: bad entries dropped");
   assert.strictEqual((await kid2("/progress/secret", "PUT", { value: 1 })).status, 400, "only known keys are saved");
   assert.strictEqual((await kid2("/progress/ba-bot", "PUT", { value: { name: "X", body: 99 } })).status, 400, "a broken robot isn't saved");
+  const heavyNew = { name: "zap", body: 1, sensor: 0, brain: 3, tool: 1, armor: 1, battery: 2, color: 0, rules: [{ c: 7, v: 1, a: 3 }], extra: "x" };
+  r = await kid2("/progress/ba-bot-new", "PUT", { value: heavyNew });
+  assert(Arena2.weight(heavyNew) > 75 && r.body.ok, "a New-rules robot is saved (up to the heaviest class)");
+  assert.deepStrictEqual(r.body.value, Arena2.sanitizeBot(heavyNew, 100), "cleaned by the New rules' own checks");
+  assert.strictEqual((await kid2("/progress/rba-bot-new", "PUT", { value: { name: "OLD", body: 0, sensor: 0, brain: 0, tool: 0, color: 0 } })).status, 400, "a Classic robot isn't saved as a New one");
   const su = { gear: 0, tire: 0 }, inputs = Race.autoLap(su, undefined, 1), real = Race.lap(su, inputs, 1).time;
   r = await kid2("/progress/race-bests", "PUT", { value: { 1: { time: 1.0, setup: su, inputs }, 2: { time: 2, setup: su, inputs: inputs.slice(0, 500) } } });
   assert(r.body.ok && Math.abs(r.body.value[1].time - real) < 1e-9 && !(2 in r.body.value), `race laps are driven again: a faked 1.0 s becomes ${real.toFixed(2)} s, an unfinished lap is dropped`);
@@ -89,7 +95,7 @@ function client() { // a browser: keeps its cookie, sends this site's Origin on 
   assert.strictEqual(r.body.value.body, Race.cleanLook({}).body, "car looks are cleaned");
   assert.strictEqual((await fetch(BASE + "/api/account/progress/race-look", { method: "PUT", headers: { "Content-Type": "application/json", Origin: BASE }, body: JSON.stringify({ value: { c1: 1 } }) })).status, 401, "no saving without signing in");
   const got = (await kid2("/progress")).body.progress;
-  assert(got["learn-progress"].robot.done && got["race-bests"][1].inputs === inputs && got["fcl-stars"].car[1] === true, "everything saved comes back");
+  assert(got["learn-progress"].robot.done && got["race-bests"][1].inputs === inputs && got["fcl-stars"].car[1] === true && got["ba-bot-new"].armor === 1, "everything saved comes back");
 
   // the story: checked, and merged when two devices save (the earliest time for each step, a goal met on either)
   const kid3 = client(); // Ben on a second Chromebook
