@@ -174,6 +174,47 @@ assert.deepStrictEqual(A.fromClassic(oldRules).rules, oldRules.rules, "Classic r
 const five = A.sanitizeBot({ ...zap, rules: Array.from({ length: 5 }, (_, i) => ({ c: i, v: 0, a: i })) });
 for (const cap of A.CAPS) assert.strictEqual(A.rulesOf(five, cap).length, Math.min(5, cap), "Custom rules are cut to the cap: " + cap);
 
+// ---- what the builder shows (BAT-2) ----
+// the stat bars: a robot with a better number in a bar really does better at it in the fight's formulas
+const st = A.statsOf(clean);
+assert.strictEqual(st.wt, A.weight(clean), "the weight is the robot's weight");
+assert.strictEqual(st.hit, Math.round(A.PARTS.tool[clean.tool].dmg * A.K.scale), "hit is the tool's damage before armor");
+assert(A.statsOf({ ...clean, tool: 1, sensor: 0 }).aim > A.statsOf({ ...clean, tool: 1, sensor: 2 }).aim && A.statsOf({ ...clean, tool: 0 }).aim > A.statsOf({ ...clean, tool: 1 }).aim && A.statsOf({ ...clean, tool: 6, sensor: 0 }).aim === Math.round(A.K.hitMax), "the camera aims better than touch, the gripper better than the hammer, and no robot passes the cap");
+assert(A.statsOf({ ...clean, armor: 1 }).armor > A.statsOf({ ...clean, armor: 3 }).armor && A.statsOf({ ...clean, body: 2 }).dodge > A.statsOf({ ...clean, body: 1 }).dodge, "steel stops more than plastic, legs dodge more than treads");
+assert(A.statsOf({ ...clean, battery: 2 }).wh > A.statsOf({ ...clean, battery: 0 }).wh && A.statsOf({ ...clean, body: 1 }).push > A.statsOf({ ...clean, body: 0 }).push, "a big battery holds more, treads push harder");
+assert.strictEqual(A.DO_TIPS.length, A.DO.length, "a tip for every move");
+// the editor's warnings
+const Rl = (c, v, a) => ({ c, v, a });
+const notes = (rs, cap) => A.ruleNotes(rs, cap).map((n) => n.text).join(" | ");
+assert.strictEqual(notes([Rl(5, 0, 6), Rl(7, 0, 1)], 3), "", "a sensible plan gets no warnings");
+assert(/Rule 2 never runs: rule 1 is ALWAYS/.test(notes([Rl(0, 0, 0), Rl(5, 0, 6)], 3)), "a rule under ALWAYS never runs");
+assert(/Rule 2 never runs: rule 1 checks the same thing/.test(notes([Rl(8, 1, 7), Rl(8, 1, 0)], 3)) && !notes([Rl(8, 1, 7), Rl(8, 0, 0)], 3), "a repeat never runs (me and the enemy are different checks)");
+assert(/Rule 4 won't run: this game allows 3 rules/.test(notes([Rl(1, 0, 0), Rl(2, 0, 0), Rl(3, 0, 0), Rl(4, 0, 1)], 3)), "rules past the room's limit are flagged");
+const never = { hurt: [[Rl(0, 0, 4)], [Rl(0, 0, 5)], [Rl(8, 0, 5), Rl(0, 0, 4)]], swing: [[Rl(0, 0, 7)], [Rl(8, 1, 7), Rl(0, 0, 4)]], side: [[Rl(0, 0, 8)], [Rl(8, 1, 7), Rl(0, 0, 8)]], shield: [[Rl(0, 0, 3)]] };
+const said = { hurt: /can never hurt the enemy/, swing: /never swings its tool/, side: /only attacks once its battery is empty/, shield: /only hits back after blocking a hit/ };
+for (const k in never) for (const rs of never[k]) {
+  assert(said[k].test(notes(rs, 8)), `warned (${k}): ${JSON.stringify(rs)}`);
+  // and the fights agree: 300 robots with these rules against varied enemies
+  const rr2 = A.rng(rs.length * 97 + rs[rs.length - 1].a);
+  for (let n = 0; n < 300; n++) {
+    const me = A.sanitizeBot({ name: "ME", body: n % 6, sensor: n % 5, brain: 3, tool: n % 7, armor: n % 4, battery: n % 3, color: 0, rules: rs }, 200);
+    const op = A.sanitizeBot({ name: "OP", body: Math.floor(rr2() * 6), sensor: Math.floor(rr2() * 5), brain: [0, 1, 2, 4, 5][Math.floor(rr2() * 5)], tool: Math.floor(rr2() * 7), armor: Math.floor(rr2() * 4), battery: Math.floor(rr2() * 3), color: 1 }, 200);
+    for (const e of A.simulate(me, op, 5000 + n).events) if (e.k === "act" && e.i === 0) {
+      if (k === "hurt") assert(!e.hit && !e.ram, "an ALWAYS close in or back off never hurts the enemy");
+      if (k === "swing") assert(!e.hit && e.chance == null, "moving and pushing never swings the tool");
+      if (k === "side" && e.hit) assert.strictEqual(e.why, "empty", "a sidestepper attacks only with an empty battery");
+      if (k === "shield" && e.hit) assert.strictEqual(e.move, "counter", "a shielder hits only as a counterattack");
+    }
+  }
+}
+assert.strictEqual(notes([Rl(0, 0, 2)], 8), "", "ALWAYS aim first still attacks (an aimed robot strikes), so no warning");
+// Cadets' picture words cover every animal's 2-rule plan, so a Cadet can read (and change) any of them
+for (const [i, p] of A.PARTS.brain.entries()) if (!p.custom) for (const r of A.presetRules(i, 2)) {
+  assert(A.CADET.IF.some((x) => x[0] === r.c && x[1] === r.v) && A.CADET.DO.some((x) => x[0] === r.a), `the ${p.n}'s Cadet plan uses only picture words: ${A.ruleText(r)}`);
+  assert(/ WHEN .* → /.test(A.cadetText(r)), "and reads in them: " + A.cadetText(r));
+}
+assert(A.CADET.IF.every(([c, v]) => A.IF[c] && v < (A.IF[c].v ? A.IF[c].v.length : 1)) && A.CADET.DO.every(([a]) => a < A.DO.length), "the picture words are real conditions and moves");
+
 // ---- Classic doesn't change (plan section 13): 400 Classic fights, fingerprinted ----
 const h = crypto.createHash("sha256"), rc = E.rng(77), pc = (n) => Math.floor(rc() * n);
 for (let n = 0; n < 400;) {

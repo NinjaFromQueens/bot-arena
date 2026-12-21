@@ -23,12 +23,13 @@
   let artSlot = null;
   function renderArtRows(bot) {
     const box = $("artrows"); if (!box) return; box.innerHTML = "";
+    const P = bot.set === "new" && window.Arena2 ? Arena2.PARTS : PARTS; // a New-rules robot's parts (part numbers match where both have them)
     ["body", "sensor", "tool"].forEach((slot) => {
       const key = slot + "." + bot[slot], mine = !!myArt[key], row = document.createElement("div"); row.className = "artrow";
       row.innerHTML = `<div><b></b><span class="st${mine ? " on" : ""}">${mine ? "Your picture ✓" : "Drawn by the game"}</span></div><button class="btn ghost" type="button">${mine ? "Change" : "Upload"}</button><button class="btn ghost" type="button"${mine ? "" : " disabled"}>Remove</button>`;
-      row.querySelector("b").textContent = `${slot[0].toUpperCase() + slot.slice(1)}: ${PARTS[slot][bot[slot]].n}`;
+      row.querySelector("b").textContent = `${slot[0].toUpperCase() + slot.slice(1)}: ${P[slot][bot[slot]].n}`;
       const [up, rm] = row.querySelectorAll("button");
-      up.setAttribute("data-tip", `Upload a picture to use for the ${PARTS[slot][bot[slot]].n}${slot === "tool" ? ". Draw it pointing right, held at the left end." : slot === "body" ? ", facing right." : "."}`);
+      up.setAttribute("data-tip", `Upload a picture to use for the ${P[slot][bot[slot]].n}${slot === "tool" ? ". Draw it pointing right, held at the left end." : slot === "body" ? ", facing right." : "."}`);
       rm.setAttribute("data-tip", "Go back to the game's own drawing of this part.");
       up.onclick = () => { artSlot = { slot, key }; $("artfile").value = ""; $("artfile").click(); };
       rm.onclick = () => { delete myArt[key]; store.set("rba-art", myArt); E.Sound.play("click"); applyArt(); renderArtRows(builder.bot); };
@@ -57,23 +58,51 @@
   });
 
   // ---------------- BUILD ----------------
+  // Bot Arena's New rules (BAT-2): each rule set keeps its own robot (rba-bot, rba-bot-new) and its own code. Hidden on the
+  // live site until the Arena tab can draw a New fight (BAT-3): it shows on a local copy, or with ?new in the address.
+  const A2 = window.Arena2;
+  const NEW_OK = !!A2 && location.protocol !== "file:" && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || new URLSearchParams(location.search).has("new"));
+  const capOf = () => ({ cadet: 2, operative: 8 })[window.Tier ? Tier.current() : "recruit"] || 3; // how many rules: Cadet 2, Recruit 3, Operative 8
+  let kitId = NEW_OK && store.get("rba-kit", "classic") === "new" ? "new" : "classic";
+  const savedBot = (id) => (id === "new" ? A2.sanitizeBot(store.get("rba-bot-new", null), 100) : store.get("rba-bot", null)) || undefined;
   const builder = Builder.mount({
-    bot: store.get("rba-bot", null) || undefined,
+    kit: kitId, cap: capOf(), tier: window.Tier ? Tier.current() : "recruit",
+    bot: savedBot(kitId),
     onChange(bot, over) {
-      store.set("rba-bot", bot);
-      $("code").textContent = codeOf(bot);
-      $("save").disabled = over; $("copy").disabled = over;
+      const isNew = kitId === "new";
+      store.set(isNew ? "rba-bot-new" : "rba-bot", bot);
+      $("code").textContent = isNew ? A2.codeOf(bot) : codeOf(bot);
+      $("save").disabled = over || isNew; $("copy").disabled = over;
       renderArtRows(bot);
     },
   });
+  const CODE_TIP = $("code").getAttribute("data-tip"), SAVE_TIP = $("save").getAttribute("data-tip");
+  function kitUi() {
+    const isNew = kitId === "new";
+    $("kit-classic").setAttribute("aria-pressed", !isNew); $("kit-new").setAttribute("aria-pressed", isNew);
+    $("kitnote").textContent = isNew ? "New-rules robots can't fight in the Arena tab yet. Copy the code to keep it." : "";
+    $("code").setAttribute("data-tip", isNew ? "Your New-rules code: your robot's name, a number for each part and the color, then armor and battery after the dot, then your own rules. Anyone who types it gets your exact robot." : CODE_TIP);
+    $("save").setAttribute("data-tip", isNew ? "New-rules fights come to the Arena tab next." : SAVE_TIP);
+  }
+  function setKit(id) {
+    if (id === kitId) return;
+    kitId = id; store.set("rba-kit", id); E.Sound.play("click");
+    builder.useKit(id, savedBot(id)); kitUi();
+  }
+  if (NEW_OK) {
+    $("ruleset").hidden = false;
+    $("kit-classic").onclick = () => setKit("classic");
+    $("kit-new").onclick = () => setKit("new");
+    kitUi();
+  }
   let toastT;
   function toast(msg) { $("toast").textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => ($("toast").textContent = ""), 3500); }
   $("copy").onclick = async () => {
-    try { await navigator.clipboard.writeText(codeOf(builder.bot)); toast("Copied!"); }
+    try { await navigator.clipboard.writeText(kitId === "new" ? A2.codeOf(builder.bot) : codeOf(builder.bot)); toast("Copied!"); }
     catch { const r = document.createRange(); r.selectNodeContents($("code")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("Code selected. Press Ctrl+C to copy."); }
   };
   $("save").onclick = () => {
-    if (builder.overweight()) return;
+    if (builder.overweight() || kitId === "new") return;
     addToRoster(builder.bot, false); E.Sound.play("win"); builder.celebrate();
     toast(`${builder.bot.name} joined the Arena roster!`);
   };

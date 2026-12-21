@@ -8,3 +8,22 @@
 .choice.pk[aria-pressed="true"] { border-color: var(--orange); background: linear-gradient(180deg, rgba(244, 101, 36, .22), rgba(20, 18, 24, .85)); box-shadow: 0 0 0 3px rgba(244, 101, 36, .25); }
 .choice.pk[aria-pressed="true"]::after { top: -9px; right: -9px; z-index: 1; width: 26px; height: 26px; box-shadow: 0 0 0 3px #17151c; border-radius: 50%; display: grid; place-items: center; background: var(--orange); color: #15131a; font-size: 14px; }
 @media (max-width: 440px) { .choice.pk { padding: 6px 6px 8px; } .choice.pk b { font-size: 15px; } .choice.pk .pic.icon { font-size: 30px; } }
+/* Bot Arena's New rules (BAT-2): the Armor and Battery slots' chips, the wider stat numbers, an animal's plan shown
+   read-only, the "Otherwise: attack" line, and the rules editor's warnings */
+.chip.c-protect { background: #9fc1d826; color: #9fc1d8; }
+.chip.c-power { background: #4fd18b26; color: var(--good); }
+.stats.wide { grid-template-columns: 4.5em minmax(0, 1fr) 4em; }
+.rplanh { margin: 0; font-size: 15px; color: var(--muted); }
+.rplanh b { font-family: var(--display); color: var(--fg); font-size: 17px; }
+.rrow.rplan span, .rrow.rother span { font-family: inherit; letter-spacing: 0; font-size: 15px; color: var(--fg); }
+.rrow.rother b { background: var(--good); }
+.rrow.rother span { color: var(--muted); font-style: italic; }
+.rrow.dead { opacity: .5; }
+.rwarns { display: grid; gap: 6px; }
+.rwarns:empty { display: none; }
+.rwarn { margin: 0; font-size: 14px; line-height: 1.35; color: #ffd23f; padding: 6px 9px; border-radius: 8px; background: rgba(255, 210, 63, .1); border: 1px solid rgba(255, 210, 63, .35); }
+.rrow.card select { font-size: 16px; padding: 8px 10px; }
+.rrow[data-i] { flex-wrap: nowrap; }
+.rbody { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; }
+.rrow .rdel { flex: none; }
+.rpair { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }

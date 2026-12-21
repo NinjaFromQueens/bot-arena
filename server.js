@@ -495,7 +495,7 @@ io.on("connection", (socket) => {
 
   socket.on("room:check", (d, cb) => {
     const room = roomFor(d && d.code);
-    cb && cb(room ? { ok: true, phase: room.phase, count: room.players.size, maxw: room.settings.maxw, arena: room.settings.arena } : { ok: false, error: "No game with that code. Check the code on the board." });
+    cb && cb(room ? { ok: true, phase: room.phase, count: room.players.size, maxw: room.settings.maxw, arena: room.settings.arena, ruleCap: room.settings.ruleCap } : { ok: false, error: "No game with that code. Check the code on the board." });
   });
 
   socket.on("player:join", (d, cb) => {

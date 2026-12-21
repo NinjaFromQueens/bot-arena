@@ -169,6 +169,9 @@ canvas { display: block; width: 100%; max-width: 100%; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
 .seg button { background: var(--bg); border: 0; padding: 8px 12px; cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--panel-hi); color: var(--fg); }
+.rulesetrow { display: grid; gap: 6px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.rulesetrow h3 { margin: 0; }
+.rulesetrow .small:empty { display: none; }
 .log { padding: 12px 16px 16px; border-top: 1px solid var(--line); font-size: 15px; max-height: 210px; overflow-y: auto; display: grid; gap: 5px; }
 .log:empty::before { content: "The battle log will show every Sense, Think, and Act move here."; color: var(--muted); font-size: 14px; }
 .log div { display: grid; grid-template-columns: 4.8em minmax(0, 1fr); gap: 8px; align-items: baseline; animation: logIn .25s ease-out; }
@@ -356,6 +359,13 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     <div class="guideband"><img src="/img/home/crew-torque.webp" alt="" width="64" height="64"><p><b class="who">Torque:</b> Every robot needs to <b>Sense</b>, <b>Think</b>, and <b>Act</b>. Pick one part for each job, but watch the weight: heavy parts hit hard, and a bot over 75 kg is too heavy for its motors.</p></div>
     <div class="build">
       <div class="panel">
+        <div class="rulesetrow" id="ruleset" hidden>
+          <h3>Arena rules</h3>
+          <div class="seg" role="group" aria-label="Arena rules">
+            <button type="button" id="kit-classic" aria-pressed="true" data-tip="Build for Classic rules, the Bot Arena you know.">Classic</button><button type="button" id="kit-new" aria-pressed="false" data-tip="Build for the New rules: a floor with pits, nine moves, armor, a battery and animal plans. Each rule set keeps its own robot.">New</button>
+          </div>
+          <p class="small" id="kitnote"></p>
+        </div>
         <h3>Name</h3>
         <div class="namerow">
           <input type="text" id="bot-name" maxlength="10" value="BOLT" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Robot name, up to 10 letters or numbers" data-tip="Up to 10 letters or numbers. It becomes the start of your bot code.">
@@ -498,6 +508,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 </div>
 
 <script src="/js/engine.js"></script>
+<script src="/js/arena2.js"></script>
 <script src="/js/builder.js"></script>
 <script src="/js/battle.js"></script>
 <script src="/js/challenges.js"></script>

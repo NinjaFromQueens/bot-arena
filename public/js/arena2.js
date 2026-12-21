@@ -191,6 +191,67 @@
   const weight = (b) => SLOTS.reduce((s, k) => s + PARTS[k][b[k] | 0].wt, 0);
   const legal = (b, maxw = MAXW) => weight(b) <= maxw;
 
+  // ---------------- what the builder shows (BAT-2): every number comes from the fight's own formulas ----------------
+  function statsOf(b) {
+    const body = PARTS.body[b.body], sensor = PARTS.sensor[b.sensor], tool = PARTS.tool[b.tool], armor = PARTS.armor[b.armor], wt = weight(b);
+    return {
+      wt,
+      hit: Math.round(tool.dmg * K.scale), // a hit's average damage before armor (a spinner or drum at full speed, a hammer without its wind-up)
+      aim: Math.round(clamp(K.base + sensor.aim * K.aimK + (tool.acc || 0), 5, K.hitMax)), // the chance to hit a robot that doesn't dodge, while the sensor sees it
+      dodge: Math.round((body.dodge + (sensor.dodge || 0)) * K.dodgeK), // taken off the enemy's chance to hit (Ultrasonic's part only while it hears the enemy)
+      spd: body.spd,
+      push: Math.round((body.push + (tool.pushBonus || 0) + wt / 20) * 10) / 10,
+      armor: Math.round((armor.def + body.def + (sensor.def || 0)) * 100), // the share of each hit's damage that's stopped
+      wh: PARTS.battery[b.battery].wh,
+    };
+  }
+  // A short, true line for each move, in DO's order (the rules editor shows the picked move's line).
+  const DO_TIPS = [
+    "Swing your tool. The enemy has to be right next to you.",
+    "A harder hit that misses more often and smashes through a shield. It uses more battery.",
+    "Skip this attack. Your next one is much more likely to hit, and aiming uses no battery.",
+    "Block most of the enemy's next hit and make yourself harder to push, then hit back if it hits your shield.",
+    "Drive one spot toward the enemy (two for the fastest robots, if they can see it).",
+    "Drive one spot away from the enemy (two for the fastest robots). Watch for the pit behind you.",
+    "Get ready for a bigger next hit: a spinner or drum spins up, a hammer winds up, other tools brace.",
+    "Shove the enemy toward a pit. It moves only when your push beats its grip.",
+    "Slip out of the way of the enemy's next attack or push. Fast, dodgy robots do it best.",
+  ];
+  const OTHERWISE = "Otherwise: attack";
+  // Cadets (grades 1-3) build with picture words (battle plan §7): four things to notice, each with its picture, and the
+  // six moves the animals' 2-rule plans use. Each entry: [IF position, its choice, picture, the words].
+  const CADET = {
+    IF: [[4, 0, "🛡️", "the enemy's shield is up"], [5, 0, "📏", "the enemy is too far to hit"], [7, 0, "🎯", "I'm ready to strike"], [7, 1, "🎯", "the enemy is ready to strike"], [8, 0, "🕳️", "I'm near a pit"], [8, 1, "🕳️", "the enemy is near a pit"]],
+    DO: [[0, "👊"], [1, "💥"], [3, "🛡️"], [6, "⚡"], [7, "✋"], [8, "↔️"]],
+  };
+  function cadetText(r) {
+    const c = CADET.IF.find((x) => x[0] === r.c && x[1] === r.v), d = CADET.DO.find((x) => x[0] === r.a);
+    return c && d ? `${c[2]} WHEN ${c[3]} → ${d[1]} ${DO[r.a]}` : ruleText(r);
+  }
+  // The rules editor's warnings, worked out from the rules alone. The "never" lines are measured claims (test/arena2.test.js):
+  // an ALWAYS close in or back off never hurts the enemy, an ALWAYS push never swings the tool, an ALWAYS sidestep only
+  // attacks with an empty battery, and an ALWAYS shield only hits back after a blocked hit.
+  const MOVE_ONLY = [4, 5], NO_SWING = [4, 5, 7];
+  function ruleNotes(rules, cap = CAPS[CAPS.length - 1]) {
+    const out = [];
+    let always = -1;
+    rules.forEach((r, i) => {
+      if (i >= cap) return out.push({ rule: i, text: `Rule ${i + 1} won't run: this game allows ${cap} rule${cap === 1 ? "" : "s"}.` });
+      if (always >= 0) return out.push({ rule: i, text: `Rule ${i + 1} never runs: rule ${always + 1} is ALWAYS, so it fires first every turn.` });
+      const j = rules.findIndex((q, k) => k < i && q.c === r.c && q.v === r.v);
+      if (j >= 0) out.push({ rule: i, text: `Rule ${i + 1} never runs: rule ${j + 1} checks the same thing first.` });
+      if (r.c === 0) always = i;
+    });
+    if (always >= 0) {
+      const a = rules[always].a, moves = rules.slice(0, always + 1).map((q) => q.a), n = always + 1, w = `rule ${n} is ALWAYS ${DO[a]}`;
+      if (moves.every((m) => MOVE_ONLY.includes(m))) out.push({ rule: always, text: `This robot can never hurt the enemy: ${w}, so it never gets to "${OTHERWISE}".` });
+      else if (moves.every((m) => NO_SWING.includes(m))) out.push({ rule: always, text: `This robot never swings its tool: it only moves and pushes, and ${w}.` });
+      else if (a === 8 && moves.slice(0, -1).every((m) => NO_SWING.includes(m))) out.push({ rule: always, text: `This robot only attacks once its battery is empty: ${w}.` });
+      else if (a === 3 && moves.slice(0, -1).every((m) => NO_SWING.includes(m))) out.push({ rule: always, text: `This robot only hits back after blocking a hit: ${w}.` });
+    }
+    return out;
+  }
+
   // ---------------- saved robots and codes: one saved robot per rule set (battle plan §7 "Codes", §13) ----------------
   const SET = "new"; // the rule-set field every New-rules robot carries; a Classic robot has none
   const COLORS = 6; // the same six paints as Classic (Engine.COLORS)
@@ -501,5 +562,5 @@
     return { ...result, turns: played, half, hp: [Math.max(0, S[0].hp), Math.max(0, S[1].hp)], wh: [r1(Math.max(0, S[0].wh)), r1(Math.max(0, S[1].wh))], events: ev };
   }
 
-  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, costOf, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, SET, sanitizeBot, fromClassic, codeOf, parseCode, rng, simulate };
+  return { K, setK, PARTS, SLOTS, MAXW, WEIGHT_CLASSES, IF, DO, MOVES, costOf, CAPS, PLANS, ARENAS, arenaOf, SPOT, canSee, presetRules, rulesOf, ruleText, weight, legal, SET, sanitizeBot, fromClassic, codeOf, parseCode, statsOf, DO_TIPS, OTHERWISE, CADET, cadetText, ruleNotes, rng, simulate };
 });

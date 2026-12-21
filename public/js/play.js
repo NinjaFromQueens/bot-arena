@@ -25,10 +25,23 @@
   $("gamecode").textContent = code; $("code1").textContent = code; $("gamechip").hidden = false;
 
   E.loadArt("/art/manifest.json"); // an art pack, if the school installed one (public/art/)
+  // Bot Arena's New rules (BAT-2): the builder follows the room's rule set, opening this device's robot for it (ba-bot or
+  // ba-bot-new; a first New robot starts as the Classic one, read the way the server reads it), and the room's rule limit,
+  // never past the reading level's most (Cadet 2, Recruit 5, Operative 8).
+  const A2 = window.Arena2, LEVEL_MOST = { cadet: 2, recruit: 5, operative: 8 };
+  const level = () => (window.Tier ? Tier.current() : "recruit");
+  let kitNow = "classic";
+  const savedBot = (k) => (k === "new" ? A2.sanitizeBot(store.get("ba-bot-new", null), 100) || A2.fromClassic(store.get("ba-bot", null), 100) : store.get("ba-bot", null)) || undefined;
   const builder = Builder.mount({
-    bot: store.get("ba-bot", null) || undefined,
-    onChange(bot, over) { store.set("ba-bot", bot); $("joinbtn").disabled = over; },
+    bot: savedBot("classic"),
+    onChange(bot, over) { store.set(kitNow === "new" ? "ba-bot-new" : "ba-bot", bot); $("joinbtn").disabled = over; },
   });
+  function applyArena(o) {
+    const k = o && o.arena === "new" && A2 ? "new" : "classic";
+    if (k !== kitNow) { kitNow = k; builder.useKit(k, savedBot(k)); }
+    if (k === "new") builder.setLevel(level(), Math.min((o && o.ruleCap) || 3, LEVEL_MOST[level()] || 5));
+    $("arenaline").hidden = k !== "new";
+  }
 
   // --- step 1: name ---
   $("builder").value = (session && session.builder) || store.get("ba-builder", "");
@@ -78,7 +91,7 @@
   // --- live updates ---
   socket.on("connect", () => {
     $("gamechip").classList.remove("off");
-    if (session) join(true); // reconnect after refresh or dropped wifi
+    if (session) checkRoom(() => join(true)); // reconnect after refresh or dropped wifi, once the builder follows the room's rules
   });
   socket.on("disconnect", () => $("gamechip").classList.add("off"));
   socket.on("room:state", (s) => {
@@ -86,6 +99,7 @@
     if (s.sprint) spOffset = s.sprint.now - Date.now();
     if (window.Tier && session) Tier.setClass(session.code, s.settings && s.settings.tier); // lessons and missions on this device follow it
     if (window.Tier && session) Tier.setClassRead(session.code, !!(s.settings && s.settings.read)); // and lessons read aloud when the teacher says so
+    applyArena(s.settings); // after the class's reading level, which caps a student's rules
     if (session) { // and the teacher's mute for students' devices
       const q = !!(s.settings && s.settings.quiet);
       const want = q ? JSON.stringify({ code: session.code }) : null;
@@ -509,6 +523,7 @@
     const me = state.players.find((p) => p.id === session.playerId);
     const name = (id) => { const p = state.players.find((x) => x.id === id); return p ? `${p.bot.name} (${p.builder})` : "?"; };
     if (!me) return { cls: "out", text: "Not in this game", sub: "" };
+    if (state.phase === "lobby" && me.wrong) return { cls: "out", text: "Classic rules", sub: "This game switched to Classic rules. Tap Change my robot, then Save my robot to send your Classic robot." };
     if (state.phase === "lobby" && me.over) return { cls: "out", text: "Too heavy!", sub: `This game's limit is ${state.settings.maxw} kg. Tap Change my robot and swap a part.` };
     if (state.phase === "lobby") return { cls: "", text: "You're in!", sub: "Watch the board. Your teacher will start the tournament soon. You can still change your robot." };
     if (state.phase === "done") {
@@ -579,5 +594,6 @@
   })(last);
 
   show(session ? "s-wait" : "s-name");
-  socket.emit("room:check", { code }, (r) => { if (r.ok) applyLimit(r.maxw); else if (!session) fail("Can't find that game", r.error); });
+  function checkRoom(then) { socket.emit("room:check", { code }, (r) => { if (r.ok) { applyLimit(r.maxw); applyArena(r); } else if (!session) fail("Can't find that game", r.error); if (then) then(); }); }
+  if (!session) checkRoom();
 })();

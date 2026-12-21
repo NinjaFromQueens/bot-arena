@@ -83,7 +83,8 @@ const main = start(3195), render = start(3194, { RENDER: "1", NEW_ARENA: "" });
   assert.strictEqual(anaBot.set, "new", "Ana's Classic robot is now a New-rules robot");
   assert(anaBot.armor === 0 && anaBot.battery === 1 && anaBot.body === classic("ZAPPY", 1).body && anaBot.brain === classic("ZAPPY", 1).brain, "with No armor, a Standard battery and the same parts and plan");
   assert(st.players.every((p) => !p.wrong && !p.over), "nobody is marked");
-  assert.strictEqual((await dee.emit("room:check", { code })).arena, "new", "room:check tells a build screen the rules");
+  const chk = await dee.emit("room:check", { code });
+  assert(chk.arena === "new" && chk.ruleCap === 3, "room:check tells a build screen the rules and the rule limit");
 
   // New robots, cleaned field by field
   const bad = [{ ...fox, armor: 9 }, { ...fox, battery: -1 }, { ...fox, brain: 6 }, { ...fox, color: 6 }, { ...custom, rules: Array(9).fill({ c: 0, v: 0, a: 0 }) }, { ...custom, rules: [{ c: 10, v: 0, a: 0 }] }, { ...custom, rules: [{ c: 7, v: 2, a: 0 }] }, { ...custom, rules: [{ c: 0, v: 0, a: 9 }] }];

@@ -883,7 +883,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
 
   // ---------------- data ----------------
   const COLORS = ["#f46524", "#38a7f0", "#4fd18b", "#c58cff", "#ffd23f", "#ff5d8f"];
-  const BRAIN_COL = ["#ff5d5d", "#4fd18b", "#c58cff"];
+  const BRAIN_COL = ["#ff5d5d", "#4fd18b", "#c58cff", "#ffd23f", "#ff9f43", "#38a7f0"]; // Classic's brains, then New rules' Custom, Fox, Octopus
   // Battle numbers live here so balance can be tuned in one place (see test/balance.js).
   //   dodge: harder to hit   burst: chance of a speed-burst bonus attack   heavy: can't be grabbed
   //   acc: hit-chance bonus  swings: attacks per turn   mult: damage per swing   grab: chance to stall the enemy
@@ -1307,7 +1307,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
   // tool from the hand, pointing along the arm. drawBot uses a picture when one has loaded, and code otherwise.
   // tint: the picture is a gray template colored with the robot's color. See public/art-sample/README.md.
   let art = null;
-  const ART_KEY = /^((body|sensor|tool)\.\d|hull|pilot)$/, TORSO_Y = [-0.48, -0.5, -0.74, -0.48], tinted = new Map();
+  const ART_KEY = /^((body|sensor|tool)\.\d|hull|pilot)$/, TORSO_Y = [-0.48, -0.5, -0.74, -0.48, -0.44, -0.58], tinted = new Map();
   const setArt = (pack) => { art = pack; tinted.clear(); };
   function artReady(key) { const p = art && art.parts && art.parts[key]; return p && p.img && p.img.complete && p.img.naturalWidth ? p : null; }
   function artPart(ctx, key, s, col) {
@@ -1388,7 +1388,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       });
       ctx.strokeStyle = ink; ctx.lineWidth = lw;
       torsoBottom = -0.74 * s;
-    } else {
+    } else if (b.body === 3) {
       // wedge: a low slanted ramp with the wheels tucked underneath
       ctx.fillStyle = "#222126";
       [-0.62, 0.3].forEach((wx) => { ctx.beginPath(); ctx.arc(wx * s, -0.12 * s, 0.12 * s, 0, 7); ctx.fill(); ctx.stroke(); });
@@ -1399,6 +1399,29 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       ctx.beginPath(); ctx.moveTo(0.66 * s, -0.45 * s); ctx.lineTo(1.18 * s, -0.1 * s); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = ink; ctx.lineWidth = lw;
       torsoBottom = -0.48 * s;
+    } else if (b.body === 4) {
+      // six-wheel (New rules): three small wheels a side on a low frame, for grip
+      [-0.62, 0, 0.62].forEach((wx) => {
+        ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(wx * s, -0.22 * s, 0.22 * s, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = metal; ctx.beginPath(); ctx.arc(wx * s, -0.22 * s, 0.09 * s, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = metalHi; ctx.lineWidth = lw * 0.7;
+        for (let k = 0; k < 3; k++) { const a = t * 6 + k * 2.09; ctx.beginPath(); ctx.moveTo(wx * s + Math.cos(a) * 0.1 * s, -0.22 * s + Math.sin(a) * 0.1 * s); ctx.lineTo(wx * s + Math.cos(a) * 0.19 * s, -0.22 * s + Math.sin(a) * 0.19 * s); ctx.stroke(); }
+        ctx.strokeStyle = ink; ctx.lineWidth = lw;
+      });
+      ctx.fillStyle = metal; rr(ctx, -0.86 * s, -0.48 * s, 1.72 * s, 0.13 * s, 0.05 * s); ctx.fill(); ctx.stroke();
+      torsoBottom = -0.44 * s;
+    } else {
+      // invertible (New rules): big wheels stick out above and below a thin shell, so it drives either way up
+      [-0.62, 0.62].forEach((wx) => {
+        ctx.fillStyle = "#222126"; ctx.beginPath(); ctx.arc(wx * s, -0.4 * s, 0.4 * s, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#3a3940"; ctx.lineWidth = lw * 1.4;
+        for (let k = 0; k < 8; k++) { const a = t * 4 + k * 0.785; ctx.beginPath(); ctx.moveTo(wx * s + Math.cos(a) * 0.3 * s, -0.4 * s + Math.sin(a) * 0.3 * s); ctx.lineTo(wx * s + Math.cos(a) * 0.38 * s, -0.4 * s + Math.sin(a) * 0.38 * s); ctx.stroke(); }
+        ctx.strokeStyle = ink; ctx.lineWidth = lw;
+      });
+      ctx.fillStyle = "#3a3940"; rr(ctx, -0.84 * s, -0.6 * s, 1.68 * s, 0.4 * s, 0.1 * s); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffd23f";
+      [[-0.18, -1], [0.18, 1]].forEach(([ax, d]) => { const cy = -0.4 * s; ctx.beginPath(); ctx.moveTo(ax * s - 0.08 * s, cy + d * 0.05 * s); ctx.lineTo(ax * s, cy - d * 0.08 * s); ctx.lineTo(ax * s + 0.08 * s, cy + d * 0.05 * s); ctx.closePath(); ctx.fill(); });
+      torsoBottom = -0.58 * s;
     }
     ctx.translate(0, bob);
 
@@ -1474,13 +1497,19 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
           ctx.beginPath(); ctx.moveTo(hw / 2 - 0.02 * s, hy + hh * 0.66); ctx.quadraticCurveTo(hw / 2 + 0.2 * s, hy + hh * 0.66 + a * s * 0.5 + wig, hw / 2 + 0.38 * s, hy + hh * 0.66 + a * s + wig); ctx.stroke();
         });
         ctx.lineWidth = lw;
-      } else {
+      } else if (b.sensor === 3) {
         // lidar: a dark visor with a scanning laser dot, and a spinning turret on top
         ctx.fillStyle = "#222126"; rr(ctx, -hw / 2 + 0.08 * s, hy + hh * 0.3, hw - 0.16 * s, hh * 0.34, 0.08 * s); ctx.fill(); ctx.stroke();
         ctx.save(); ctx.shadowColor = "#ff5d5d"; ctx.shadowBlur = 8; ctx.fillStyle = blink < 1 ? "#7a2b2b" : "#ff5d5d";
         ctx.beginPath(); ctx.arc(Math.sin(t * 3) * (hw / 2 - 0.17 * s), hy + hh * 0.47, 0.05 * s, 0, 7); ctx.fill(); ctx.restore();
         ctx.fillStyle = "#3a3940"; rr(ctx, 0.04 * s, hy - 0.17 * s, 0.28 * s, 0.17 * s, 0.05 * s); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#c9c5d1"; ctx.fillRect(0.07 * s + ((t * 5) % 1) * 0.2 * s, hy - 0.15 * s, 0.03 * s, 0.13 * s);
+      } else {
+        // infrared (New rules): a small emitter and receiver on a dark strip; the emitter glows red
+        ctx.fillStyle = "#222126"; rr(ctx, -0.12 * s, hy + hh * 0.3, 0.48 * s, hh * 0.4, 0.08 * s); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#111014"; ctx.beginPath(); ctx.arc(0.24 * s, hy + hh / 2, 0.07 * s, 0, 7); ctx.fill();
+        ctx.save(); ctx.shadowColor = "#ff3b3b"; ctx.shadowBlur = 10 * blink; ctx.globalAlpha = 0.55 + 0.45 * blink * (0.6 + 0.4 * Math.sin(t * 6));
+        ctx.fillStyle = "#ff3b3b"; ctx.beginPath(); ctx.arc(0.02 * s, hy + hh / 2, 0.065 * s, 0, 7); ctx.fill(); ctx.restore();
       }
       if (!headArt) { ctx.fillStyle = "rgba(255,255,255,.5)"; rr(ctx, -hw / 2 + 0.08 * s, hy + 0.06 * s, hw * 0.35, 0.05 * s, 0.02 * s); ctx.fill(); }
       if (dmg > 0.6) { // cracked visor
@@ -1490,6 +1519,26 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       }
     }
 
+    // New rules (BAT-2): an armor plate over the lower torso and a battery pack on its back. Classic robots have neither.
+    // o.charge (0-1) fills the pack's bars; it's full when not given.
+    if (b.armor > 0) {
+      const A = [null, ["#6b6973", "#3a3940", true], ["#c3d6e4", "#6f8aa1"], ["#f2f0ea", "#b9b5ad"]][b.armor];
+      if (A) {
+        const ah = th * (b.armor === 3 ? 0.5 : 0.42), ay = ty + th - ah - 0.03 * s, ax = -tw / 2 - 0.05 * s, aw = tw + 0.1 * s;
+        const ag = ctx.createLinearGradient(0, ay, 0, ay + ah); ag.addColorStop(0, A[0]); ag.addColorStop(1, A[1]);
+        ctx.save(); if (b.armor === 3) ctx.globalAlpha = 0.85;
+        ctx.fillStyle = ag; rr(ctx, ax, ay, aw, ah, 0.08 * s); ctx.fill(); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = "rgba(255,255,255,.3)"; rr(ctx, ax + 0.06 * s, ay + 0.04 * s, aw * 0.5, 0.04 * s, 0.02 * s); ctx.fill();
+        if (A[2]) { ctx.fillStyle = ink; [0.08, 0.92].forEach((fx) => [0.3, 0.75].forEach((fy) => { ctx.beginPath(); ctx.arc(ax + fx * aw, ay + fy * ah, 0.03 * s, 0, 7); ctx.fill(); })); }
+      }
+    }
+    if (b.battery >= 0 && b.battery <= 2) {
+      const bh = [0.3, 0.4, 0.52][b.battery] * th, bw = [0.17, 0.21, 0.27][b.battery] * s, bx = -tw / 2 - bw + 0.03 * s, by = ty + th * 0.18;
+      ctx.fillStyle = "#2a292e"; rr(ctx, bx, by, bw, bh, 0.04 * s); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = metal; rr(ctx, bx + bw * 0.3, by - 0.05 * s, bw * 0.4, 0.06 * s, 0.02 * s); ctx.fill(); ctx.stroke();
+      const fill = clamp(o.charge ?? 1, 0, 1), lit = Math.ceil(fill * 3 - 1e-9), gap = bh * 0.08, barH = (bh - gap * 4) / 3;
+      for (let k = 0; k < 3; k++) { ctx.fillStyle = k < lit ? (fill < 0.25 ? "#ff5d5d" : "#4fd18b") : "rgba(255,255,255,.12)"; ctx.fillRect(bx + bw * 0.22, by + bh - gap - (k + 1) * barH - k * gap, bw * 0.56, barH); }
+    }
     const l = o.lunge || 0, reach = (o.reach ?? Math.sin(l * Math.PI)) * 0.5 * s;
     const armA = o.pose === "win" ? -1.05 + Math.sin(t * 8) * 0.2 : 0.11; // a winner pumps its tool in the air
     const [sx, sy] = shoulder || [tw / 2 - 0.06 * s, ty + 0.32 * th], len = 0.45 * s + reach, ex = sx + Math.cos(armA) * len, ey = sy + Math.sin(armA) * len;
@@ -1503,7 +1552,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       const pv = toolArt.pivot || [toolArt.box[0] + toolArt.box[2] / 2, toolArt.box[1] + toolArt.box[3] / 2];
       if (b.tool === 0) ctx.scale(1, 1 - 0.25 * (o.clamp ?? Math.sin(l * Math.PI)));
       else if (b.tool === 1) ctx.rotate(o.hammer ?? -0.5 + Math.sin(l * Math.PI) * 1.1);
-      else if (b.tool === 2) { ctx.translate(pv[0] * s, pv[1] * s); ctx.rotate(o.spinA ?? t * (l > 0 ? 40 : 9)); ctx.translate(-pv[0] * s, -pv[1] * s); }
+      else if (b.tool === 2 || b.tool === 5) { ctx.translate(pv[0] * s, pv[1] * s); ctx.rotate(o.spinA ?? t * (l > 0 ? 40 : 9)); ctx.translate(-pv[0] * s, -pv[1] * s); }
       else if (b.tool === 3) ctx.rotate(o.flipA ?? 0.3 - Math.sin(l * Math.PI) * 1.4);
       else if (o.spinA !== undefined && !RM) ctx.translate(0, Math.sin(o.spinA * 3) * 0.01 * s); // a drill can't spin in a flat picture, so it buzzes
       artPart(ctx, "tool." + b.tool, s, col);
@@ -1534,7 +1583,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       ctx.fillStyle = "#8f8b98"; ctx.beginPath(); ctx.moveTo(0, -0.06 * s); ctx.lineTo(0.56 * s, -0.03 * s); ctx.lineTo(0.64 * s, 0.05 * s); ctx.lineTo(0, 0.07 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#ffd23f"; ctx.fillRect(0.34 * s, -0.025 * s, 0.2 * s, 0.045 * s);
       ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(0, 0.005 * s, 0.065 * s, 0, 7); ctx.fill();
-    } else {
+    } else if (b.tool === 4) {
       // drill: a steel cone whose spiral bands slide along as it spins
       ctx.fillStyle = "#55535c"; rr(ctx, 0, -0.1 * s, 0.17 * s, 0.2 * s, 0.03 * s); ctx.fill(); ctx.stroke();
       const cone = () => { ctx.beginPath(); ctx.moveTo(0.17 * s, -0.13 * s); ctx.lineTo(0.64 * s, 0); ctx.lineTo(0.17 * s, 0.13 * s); ctx.closePath(); };
@@ -1544,6 +1593,23 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
       ctx.save(); cone(); ctx.clip(); ctx.strokeStyle = "rgba(20,19,22,.45)"; ctx.lineWidth = lw * 0.7;
       for (let k = -1; k < 5; k++) { const x = (0.19 + k * 0.12 + off) * s; ctx.beginPath(); ctx.moveTo(x, -0.15 * s); ctx.lineTo(x + 0.08 * s, 0.15 * s); ctx.stroke(); }
       ctx.restore();
+    } else if (b.tool === 5) {
+      // drum (New rules): a heavy toothed drum spinning upright, carried low on a fork
+      ctx.fillStyle = "#55535c"; rr(ctx, 0, -0.06 * s, 0.32 * s, 0.12 * s, 0.03 * s); ctx.fill(); ctx.stroke();
+      ctx.translate(0.34 * s, 0.06 * s);
+      if (o.spinA !== undefined && o.spinFast) { ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = "#e9e6ee"; ctx.beginPath(); ctx.arc(0, 0, 0.34 * s, 0, 7); ctx.fill(); ctx.restore(); }
+      ctx.rotate(o.spinA ?? t * (l > 0 ? 40 : 9));
+      ctx.fillStyle = "#3a3940"; ctx.beginPath(); ctx.arc(0, 0, 0.25 * s, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#5c5a63"; ctx.beginPath(); ctx.arc(0, 0, 0.17 * s, 0, 7); ctx.fill();
+      ctx.fillStyle = "#e9e6ee";
+      for (let k = 0; k < 2; k++) { ctx.rotate(Math.PI); ctx.beginPath(); ctx.moveTo(0.2 * s, -0.08 * s); ctx.lineTo(0.35 * s, -0.03 * s); ctx.lineTo(0.28 * s, 0.06 * s); ctx.lineTo(0.2 * s, 0.05 * s); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(0, 0, 0.06 * s, 0, 7); ctx.fill();
+    } else {
+      // plow (New rules): a wide curved blade angled down to scoop under the enemy, with a yellow edge
+      ctx.rotate(0.3);
+      ctx.fillStyle = "#8f8b98"; ctx.beginPath(); ctx.moveTo(0, -0.1 * s); ctx.quadraticCurveTo(0.34 * s, -0.4 * s, 0.5 * s, -0.36 * s); ctx.lineTo(0.62 * s, 0.3 * s); ctx.quadraticCurveTo(0.3 * s, 0.12 * s, 0, 0.1 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = lw * 1.6; ctx.beginPath(); ctx.moveTo(0.5 * s, -0.3 * s); ctx.lineTo(0.6 * s, 0.26 * s); ctx.stroke();
+      ctx.strokeStyle = ink; ctx.lineWidth = lw;
     }
     ctx.restore();
     if (o.shield) {
