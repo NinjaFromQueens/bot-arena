@@ -1,0 +1,93 @@
+{
+ "name": "Bot Arena kit: the numbers every part is made and checked against (K1–K14, KIT-2)",
+ "about": "Made by scripts/kit-parts.js, which reads this file. The master robot is look B (Dec 20, 2026): Volt in the hull on treads with the hammer. One KU is 1/100 of its height, from the ground to the top of Volt's head (the orange, not the antenna). Never change ku or pxPerKU without re-cutting every part; new parts are checked against the swatches and lines measured from the master (--freeze), never the other way round. swatchCount is a base, a shadow and a highlight for each of the master's eight materials: steel, dark steel, rubber, brass, Volt's orange and teal, the blue glass, and ink.",
+ "master": {
+  "drive": "body.1",
+  "tool": "tool.1"
+ },
+ "ku": 0.019137,
+ "pxPerKU": 7.5,
+ "near": 0.08,
+ "share": 0.97,
+ "swatchCount": 24,
+ "swatches": ["#040101", "#0e0a08", "#191310", "#25201d", "#322c29", "#3f3835", "#483f3c", "#4f4644", "#5c4c47", "#605652", "#2a6876", "#735d53", "#746863", "#81726a", "#8a7e78", "#438f95", "#a58372", "#bb7b44", "#989391", "#fa7826", "#aea29a", "#b3afac", "#dacaba", "#a7f1f4"],
+ "lines": {
+  "inkL": 0.3,
+  "outer": [0.2, 0.7],
+  "inner": [0.2, 1]
+ },
+ "families": {
+  "drive": {
+   "keys": "^body\\.\\d+$",
+   "sockets": ["mount"]
+  },
+  "hull": {
+   "keys": "^hull$",
+   "sockets": ["drive_mount", "seat", "shoulder", "sensor_mount", "plate", "flair"]
+  },
+  "pilot": {
+   "keys": "^pilot$",
+   "sockets": ["seat", "eye"],
+   "exempt": "Volt is the master's own pilot and is never redrawn"
+  },
+  "tool": {
+   "keys": "^tool\\.\\d+$",
+   "sockets": ["grip", "tip"]
+  },
+  "sensor": {
+   "keys": "^sensor\\.\\d+$",
+   "sockets": ["base"]
+  },
+  "flair": {
+   "keys": "^flair\\.\\d+$",
+   "sockets": ["base"]
+  }
+ },
+ "joins": [["body.mount", "hull.drive_mount"], ["hull.seat", "pilot.seat"], ["hull.shoulder", "arm"], ["arm", "tool.grip"], ["hull.sensor_mount", "sensor.base"], ["hull.flair", "flair.base"]],
+ "parts": {
+  "body.0": {
+   "src": "lt-1a/arena_body_wheels_v1.png",
+   "out": "body_wheels.webp",
+   "ruler": 10.29,
+   "origin": [512, 629.52],
+   "sockets": { "mount": [0, -50.64, 0] }
+  },
+  "body.1": {
+   "src": "lt-1a/arena_body_treads_v1.png",
+   "out": "body_treads.webp",
+   "ruler": 10.08,
+   "origin": [511.5, 614.04],
+   "sockets": { "mount": [0, -45.51, 0] }
+  },
+  "hull": {
+   "src": "lt-1a/arena_hull_v1.png",
+   "out": "hull.webp",
+   "ruler": 10.05,
+   "origin": [518.59, 592.44],
+   "sockets": { "drive_mount": [0, 0, 0], "seat": [-3.34, -23.04, 0], "shoulder": [37.28, -26.39, 0], "sensor_mount": [24.43, -35.72, 0], "plate": [-9.86, -11, 0], "flair": [-41.3, -30.01, 0] },
+   "tint": true
+  },
+  "pilot": {
+   "src": "lt-1a/arena_pilot_volt_v1.png",
+   "out": "pilot_volt.webp",
+   "ruler": 15.22,
+   "origin": [572.15, 1122.51],
+   "sockets": { "seat": [-3.34, -23.04, 0], "eye": [8.41, -41.33, 0] }
+  },
+  "tool.1": {
+   "src": "lt-1a/arena_tool_hammer_v1.png",
+   "out": "tool_hammer.webp",
+   "ruler": 21.75,
+   "origin": [86.76, 359.62],
+   "sockets": { "grip": [0, 0, 0], "tip": [35.44, -0.17, 0] }
+  },
+  "tool.2": {
+   "src": "lt-1a/arena_tool_spinner_v1.png",
+   "out": "tool_spinner.webp",
+   "ruler": 23.91,
+   "origin": [141.53, 513.8],
+   "sockets": { "grip": [0, 0, 0], "tip": [33.7, 0, 0] },
+   "pivot": [15.68, 0]
+  }
+ }
+}

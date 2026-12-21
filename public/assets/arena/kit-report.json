@@ -1,0 +1,74 @@
+{
+ "parts": {
+  "body.0": {
+   "file": "body_wheels.webp",
+   "sha": "ef761129b97171d7",
+   "w": 684,
+   "h": 402,
+   "share": 0.9731,
+   "outer": 0.53,
+   "inner": 0.8,
+   "cleaned": { "specks": 5, "hairline": 0, "keyed": 0 },
+   "problems": []
+  },
+  "body.1": {
+   "file": "body_treads.webp",
+   "sha": "7e3ced21754a7d11",
+   "w": 724,
+   "h": 384,
+   "share": 0.9876,
+   "outer": 0.53,
+   "inner": 0.8,
+   "cleaned": { "specks": 0, "hairline": 0, "keyed": 0 },
+   "problems": []
+  },
+  "hull": {
+   "file": "hull.webp",
+   "sha": "2d69525c2d55fef8",
+   "w": 685,
+   "h": 356,
+   "share": 0.9901,
+   "outer": 0.53,
+   "inner": 0.4,
+   "cleaned": { "specks": 0, "hairline": 0, "keyed": 0 },
+   "problems": []
+  },
+  "pilot": {
+   "file": "pilot_volt.webp",
+   "sha": "6f7ec403b64fde53",
+   "w": 320,
+   "h": 492,
+   "share": 0.9055,
+   "outer": 0.53,
+   "inner": 0.4,
+   "cleaned": { "specks": 0, "hairline": 0, "keyed": 0 },
+   "problems": []
+  },
+  "tool.1": {
+   "file": "tool_hammer.webp",
+   "sha": "467832d65c38b124",
+   "w": 331,
+   "h": 189,
+   "share": 0.9975,
+   "outer": 0.27,
+   "inner": 0.27,
+   "cleaned": { "specks": 0, "hairline": 0, "keyed": 0 },
+   "problems": []
+  },
+  "tool.2": {
+   "file": "tool_spinner.webp",
+   "sha": "451d40cb9860e810",
+   "w": 309,
+   "h": 288,
+   "share": 0.9948,
+   "outer": 0.4,
+   "inner": 0.4,
+   "cleaned": { "specks": 0, "hairline": 0, "keyed": 0 },
+   "problems": []
+  }
+ },
+ "kit": {
+  "ku": 0.019137,
+  "pxPerKU": 7.5
+ }
+}
