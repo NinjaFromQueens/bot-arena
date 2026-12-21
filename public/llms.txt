@@ -51,6 +51,7 @@
 ## Blog
 
 - [The Circuit Rebels Blog](https://circuitrebels.org/blog/): Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.
+- [How to run a robot battle tournament in class (no kits needed)](https://circuitrebels.org/blog/robot-battle-tournament-in-class): Run a robot battle tournament on your projector: students build robots on Chromebooks, predict every match and see why each robot won. Free, no kits.
 - [What is a watt? Watts, volts, amps and watt-hours explained](https://circuitrebels.org/blog/what-is-a-watt): A watt measures how fast energy is used or made. What watts mean, how volts × amps gives watts, and how watts become watt-hours in a battery.
 - [How much power does a solar panel produce? Real numbers by month](https://circuitrebels.org/blog/how-much-power-does-a-solar-panel-produce): A panel's watts are a best case from a test lab. What a 100 W panel really makes in New York City, month by month, and a rule of thumb for anywhere.
 - [Free physics games for students: gears, flight and circuits](https://circuitrebels.org/blog/free-physics-games-for-students): Free browser physics games for grades 5 to 8: race robot karts up hills, fly cars off a ramp, wire circuits and aim solar panels. No download needed.

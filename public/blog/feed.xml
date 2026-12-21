@@ -6,7 +6,15 @@
   <atom:link href="https://circuitrebels.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 21 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>How to run a robot battle tournament in class (no kits needed)</title>
+    <link>https://circuitrebels.org/blog/robot-battle-tournament-in-class</link>
+    <guid isPermaLink="true">https://circuitrebels.org/blog/robot-battle-tournament-in-class</guid>
+    <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Classroom Games</category>
+    <description>Open the Circuit Rebels board on the projector and pick Robot tournament. Students join on their own devices with a 4-letter code, build a robot from parts that sense, think and act, and press Join the tournament. The board runs the bracket, students predict each winner, and every fight ends by explaining why the winner won.</description>
+  </item>
   <item>
     <title>What is a watt? Watts, volts, amps and watt-hours explained</title>
     <link>https://circuitrebels.org/blog/what-is-a-watt</link>
