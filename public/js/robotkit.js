@@ -44,7 +44,8 @@
   // ---- browser only ------------------------------------------------------------------------------------------------
   const isBrowser = typeof document !== "undefined";
   const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-  const ready = (img) => img && img.complete && img.naturalWidth > 0;
+  const ready = (img) => !!img && (img.getContext ? img.width > 0 : img.complete && img.naturalWidth > 0);
+  const sizeOf = (img) => [img.naturalWidth || img.width, img.naturalHeight || img.height];
   // Baked parts, by part and look: a capped cache, so a long tournament doesn't keep every robot's pictures
   const CAP = 48, baked = new Map(), ids = new WeakMap();
   let nextId = 1;
@@ -57,6 +58,39 @@
     return v;
   }
   const clear = () => baked.clear();
+
+  /* The 8 patterns (Paintshop's order: the Racer's liveries, then chevron) as shapes in a box, facing right (the front
+   * is x0 + w). Filled in the current fillStyle. They sit mostly in the top half, where the code look's panel doesn't
+   * cover them; on kit art the box is the paint panels' own. */
+  function pattern(ctx, kind, x0, y0, w, h) {
+    const x1 = x0 + w, y1 = y0 + h, X = (u) => x0 + u * w, Y = (v) => y0 + v * h;
+    ctx.beginPath();
+    if (kind === 1) ctx.rect(x0, Y(0.18), w, h * 0.17); // stripe
+    else if (kind === 2) { ctx.rect(x0, Y(0.12), w, h * 0.09); ctx.rect(x0, Y(0.29), w, h * 0.09); } // twin stripes
+    else if (kind === 3) { // flames from the front, licking back
+      const L = [0.78, 0.56, 0.9, 0.6];
+      ctx.moveTo(x1, y0);
+      L.forEach((l, k) => { const ya = Y(k / 4), yb = Y((k + 1) / 4), ym = (ya + yb) / 2; ctx.quadraticCurveTo(x1 - w * l * 0.45, ya - h * 0.02, x1 - w * l, ym - h * 0.05); ctx.quadraticCurveTo(x1 - w * l * 0.4, ym + h * 0.03, x1 - w * 0.16, yb); });
+      ctx.lineTo(x1, y1); ctx.closePath();
+    } else if (kind === 4) { const c = h * 0.15; for (let i = 0; x0 + i * c < x1; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) ctx.rect(x0 + i * c, Y(0.07) + j * c, c, c); } // checkers
+    else if (kind === 5) { const m = 0.3; [[0, m - 0.12], [0.42, m - 0.22], [0.52, m + 0.04], [1, m - 0.06], [1, m + 0.12], [0.56, m + 0.26], [0.46, m], [0, m + 0.08]].forEach(([u, v], i) => (i ? ctx.lineTo(X(u), Y(v)) : ctx.moveTo(X(u), Y(v)))); ctx.closePath(); } // lightning
+    else if (kind === 6) { const r = h * 0.06, n = Math.max(3, Math.round(w / (h * 0.22))); for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const cx = X((i + 0.25 + (j % 2) * 0.5) / n), cy = Y((j + 0.5) / 4); ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, Math.PI * 2); } } // dots
+    else if (kind === 7) { const t = w * 0.07, d = w * 0.09, hh = h * 0.2, yc = Y(0.3); [0.3, 0.55, 0.8].forEach((u) => { const cx = X(u); ctx.moveTo(cx - d, yc - hh); ctx.lineTo(cx - d + t, yc - hh); ctx.lineTo(cx + t, yc); ctx.lineTo(cx - d + t, yc + hh); ctx.lineTo(cx - d, yc + hh); ctx.lineTo(cx, yc); ctx.closePath(); }); } // chevron
+    else return false;
+    ctx.fill();
+    return true;
+  }
+  // The box a part's paint panels fill, from its paint layer (once per part)
+  const boxes = new WeakMap();
+  function paintBox(entry, data, w, h) {
+    let b = boxes.get(entry);
+    if (b) return b;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    b = x1 < 0 ? { x: 0, y: 0, w, h } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    boxes.set(entry, b);
+    return b;
+  }
 
   // The finish, as a light pass over the painted pixels only (mask), drawn the way the style draws shine: gloss is
   // light along the top with two hard-edged streaks, metallic is light and dark bands on a slant. Flat has none.
@@ -79,19 +113,33 @@
   }
 
   /* A part painted for a look. With a paint layer (a hull with magenta panels, cut by scripts/kit-parts.js): each level
-   * filled with the paint's shade, under the picture. Without one (a gray template with `tint`, like B's hull today):
-   * the picture's lightness mapped onto the shades, so white, black and silver read as paints too. Null until loaded. */
+   * filled with the paint's shade under the picture, and the pattern in the trim's shade at the same level, so it keeps
+   * the panel's shading. Without one (a gray template with `tint`, like B's hull today): the picture's lightness mapped
+   * onto the shades, so white, black and silver read as paints too, and no pattern until the hull has panels (ART-3).
+   * Null until loaded. */
   function painted(entry, look) {
     if (!ready(entry.img) || (entry.paintImg && !ready(entry.paintImg))) return null;
-    const levels = entry.levels === 2 ? 2 : 3;
-    return remember(idOf(entry) + "|" + look.main + "|" + look.finish, () => {
-      const img = entry.img, w = img.naturalWidth, h = img.naturalHeight, c = canvas(w, h), g = c.getContext("2d", { willReadFrequently: true }), sh = levelShades(look.main, levels);
+    const levels = entry.levels === 2 ? 2 : 3, pat = entry.paintImg ? look.pattern || 0 : 0;
+    const spot = pat && look.decal > 0 && entry.sockets && entry.sockets.plate ? (look.num != null ? 2 : 1) : 0;
+    return remember([idOf(entry), look.main, look.finish, pat, pat ? look.trim : "", spot].join("|"), () => {
+      const img = entry.img, [w, h] = sizeOf(img), c = canvas(w, h), g = c.getContext("2d", { willReadFrequently: true }), sh = levelShades(look.main, levels);
       let mask = img;
       if (entry.paintImg) {
         const p = canvas(w, h), pg = p.getContext("2d", { willReadFrequently: true });
         pg.drawImage(entry.paintImg, 0, 0, w, h);
         const d = pg.getImageData(0, 0, w, h), px = d.data;
-        for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; const q = sh[levelOf(px[i], levels)]; px[i] = q[0]; px[i + 1] = q[1]; px[i + 2] = q[2]; }
+        let pm = null;
+        if (pat) {
+          const b = paintBox(entry, px, w, h), m = canvas(w, h), mg = m.getContext("2d", { willReadFrequently: true });
+          mg.fillStyle = "#fff"; pattern(mg, pat, b.x, b.y, b.w, b.h);
+          if (spot) { // a plain patch under the decal, which is in the trim paint too (plate() puts it 0.1 to the left of a number)
+            const bx = entry.box, k = w / bx[2], pl = entry.sockets.plate, cx = (pl[0] - (spot === 2 ? 0.1 : 0) - bx[0]) * k, cy = (pl[1] - bx[1]) * (h / bx[3]);
+            mg.globalCompositeOperation = "destination-out"; mg.beginPath(); mg.arc(cx, cy, 0.085 * 1.45 * k, 0, Math.PI * 2); mg.fill();
+          }
+          pm = mg.getImageData(0, 0, w, h).data;
+        }
+        const tsh = pat ? levelShades(look.trim, levels) : null;
+        for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; const q = (pm && pm[i + 3] > 127 ? tsh : sh)[levelOf(px[i], levels)]; px[i] = q[0]; px[i + 1] = q[1]; px[i + 2] = q[2]; }
         pg.putImageData(d, 0, 0);
         g.drawImage(p, 0, 0); finishPass(c, p, look.finish); g.drawImage(img, 0, 0); mask = null;
       } else if (entry.tint) {
@@ -161,17 +209,57 @@
     ctx.restore();
     return true;
   }
-  // The decal and number on the hull's plate (x, y in the current frame). dir undoes the robot's mirror for the number.
-  function plate(ctx, look, x, y, s, dir) {
-    const trim = Paintshop.PAINTS[look.trim].hex, has = look.decal > 0, r = 0.085 * s;
-    if (has) decal(ctx, look.decal, x - (look.num != null ? 0.1 * s : 0), y, r, trim);
-    if (look.num == null) return;
-    ctx.save(); ctx.translate(x + (has ? 0.09 * s : 0), y); ctx.scale(dir, 1);
-    ctx.font = `700 ${Math.round(0.19 * s)}px "Chakra Petch", Arial, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.lineJoin = "round"; ctx.lineWidth = Math.max(1.5, 0.045 * s); ctx.strokeStyle = INK; ctx.strokeText(String(look.num), 0, 0.01 * s);
-    ctx.fillStyle = "#f4f1ea"; ctx.fillText(String(look.num), 0, 0.01 * s);
+  // The robot's number in the code font, light with an ink edge so it reads on every paint (size = its height in px).
+  // dir undoes the robot's mirror, so it never reads backwards.
+  function number(ctx, n, x, y, size, dir) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
+    ctx.font = `700 ${Math.round(size)}px "Chakra Petch", Arial, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineJoin = "round"; ctx.lineWidth = Math.max(1.5, size * 0.24); ctx.strokeStyle = INK; ctx.strokeText(String(n), 0, size * 0.05);
+    ctx.fillStyle = "#f4f1ea"; ctx.fillText(String(n), 0, size * 0.05);
     ctx.restore();
   }
+  // The decal and number on the hull's plate (x, y in the current frame)
+  function plate(ctx, look, x, y, s, dir) {
+    const has = look.decal > 0;
+    if (has) decal(ctx, look.decal, x - (look.num != null ? 0.1 * s : 0), y, 0.085 * s, hex(look.trim));
+    if (look.num != null) number(ctx, look.num, x + (has ? 0.09 * s : 0), y, 0.19 * s, dir);
+  }
+
+  /* The code look (Y11: Simple graphics, the offline copy, a robot without kit art) wears the style too: the torso in
+   * the paint's shades with the pattern and finish inside it and a trim band along the bottom, so the trim always shows.
+   * (x, y, w, h, r) is the torso's rounded box; the caller strokes the outline after. */
+  function codeTorso(ctx, look, x, y, w, h, r, s) {
+    const sh = Paintshop.shades(look.main), tr = Paintshop.shades(look.trim), css = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
+    const grad = (p) => { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, css(p.light)); g.addColorStop(0.55, css(p.base)); g.addColorStop(1, css(p.shadow)); return g; };
+    ctx.save();
+    rr(ctx, x, y, w, h, r); ctx.fillStyle = grad(sh); ctx.fill(); ctx.clip();
+    ctx.fillStyle = grad(tr);
+    if (look.pattern) {
+      ctx.save();
+      if (look.decal > 0) { const [cx, cy] = DECAL_AT; ctx.beginPath(); ctx.rect(x, y, w, h); ctx.moveTo(x + w * cx + 0.16 * s, y + h * cy); ctx.arc(x + w * cx, y + h * cy, 0.16 * s, 0, Math.PI * 2); ctx.clip("evenodd"); } // a plain patch under the decal
+      pattern(ctx, look.pattern, x, y, w, h);
+      ctx.restore();
+    }
+    ctx.fillRect(x, y + h * 0.86, w, h * 0.14);
+    if (look.finish === 1) { // gloss: light along the top and two hard streaks
+      const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "rgba(255,255,255,.38)"); g.addColorStop(0.4, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+      ctx.translate(x + w * 0.3, y); ctx.transform(1, 0, -0.45, 1, 0, 0); ctx.fillStyle = "rgba(255,255,255,.42)"; ctx.fillRect(0, 0, w * 0.075, h); ctx.fillRect(w * 0.105, 0, w * 0.025, h);
+    } else if (look.finish === 2) { // metallic: light and dark bands on a slant
+      const g = ctx.createLinearGradient(x, y, x + w, y + h * 0.5);
+      [[0, "rgba(255,255,255,.08)"], [0.12, "rgba(255,255,255,.45)"], [0.2, "rgba(255,255,255,0)"], [0.36, "rgba(0,0,0,.26)"], [0.48, "rgba(0,0,0,0)"], [0.6, "rgba(255,255,255,.38)"], [0.68, "rgba(255,255,255,0)"], [0.84, "rgba(0,0,0,.22)"], [1, "rgba(255,255,255,.1)"]].forEach(([o, col]) => g.addColorStop(o, col));
+      ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    }
+    ctx.restore();
+  }
+  // The code look's decal (upper front, DECAL_AT in the torso's box) and number (on its dark panel, in front of the
+  // brain lights)
+  const DECAL_AT = [0.72, 0.24];
+  function codeMarks(ctx, look, x, y, w, h, s, dir) {
+    if (look.decal > 0) decal(ctx, look.decal, x + w * DECAL_AT[0], y + h * DECAL_AT[1], 0.11 * s, hex(look.trim));
+    if (look.num != null) number(ctx, look.num, x + w * 0.76, y + h * 0.62, 0.24 * s, dir);
+  }
+
+  const hex = (p) => Paintshop.PAINTS[p].hex;
 
   // ---- sensor modules on the sensor mount, in code until ART-3 (glass is the kit's one accent, K6) -----------------
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -225,5 +313,5 @@
     return lens;
   }
 
-  return { layout, lookIn, levelShades, levelOf, rampColor, DECALS, isBrowser, painted, drawPart, decal, plate, sensor, clear };
+  return { layout, lookIn, levelShades, levelOf, rampColor, DECALS, PATTERNS: 8, hex, isBrowser, pattern, painted, drawPart, decal, number, plate, codeTorso, codeMarks, sensor, clear };
 });

@@ -30,6 +30,9 @@
   <div class="ks-pick" role="group" aria-label="What to show">
     <button id="v-paints" aria-pressed="true" data-tip="The master robot in all 12 paints, each with a trim that reads against it">Paints</button>
     <button id="v-styles" aria-pressed="false" data-tip="Every finish, decal, number and sensor on the master robot">Styles</button>
+    <button id="v-patterns" aria-pressed="false" data-tip="The 8 patterns, in the trim paint inside the paint panels, on KIT-0's candidate and on the code look">Patterns</button>
+    <button id="v-code" aria-pressed="false" data-tip="The code look, for Simple graphics and the offline copy: the same paint, trim, pattern, decal and number on robots drawn in code">Code look</button>
+    <button id="v-pairs" aria-pressed="false" data-tip="Two robots in paints too close to tell apart: the right robot wears its trim for that fight (Y10)">Two robots</button>
     <button id="v-parts" aria-pressed="false" data-tip="Each part alone, with its named sockets where other parts attach">Parts</button>
   </div>
   <div class="ks-pick" role="group" aria-label="Size">
@@ -46,18 +49,23 @@
 <script>
 (function () {
   const E = window.Engine, P = window.Paintshop, K = window.RobotKit, $ = (id) => document.getElementById(id);
-  const PACK = "/assets/arena/manifest.json", INK = "#191310";
+  const PACK = "/assets/arena/manifest.json", KIT = "/assets/arena/kit.json", CANDIDATE = "/assets/arena/master_2.json", INK = "#191310";
   const state = { view: "paints", size: "board", errors: [] };
   window.addEventListener("error", (e) => state.errors.push(String(e.message)));
-  let man = null, pics = {};
+  let man = null, kit = null, pack = null, cand = null, pics = {};
+  const VIEWS = ["paints", "styles", "patterns", "code", "pairs", "parts"];
 
   // the size a robot is drawn at: BattleStage's own rule, s = min(w / 8.5, h / 3.3), on a 1080p board or a phone's stage
-  // (kept to the sheet's width, so a robot is never cut off on a phone)
-  const sizeOf = () => Math.min(state.size === "board" ? Math.min(1920 / 8.5, 1080 / 3.3) * 0.62 : Math.min(375 / 8.5, 211 / 3.3), ($("sheet").clientWidth - 8) / 3.6);
+  // (kept to the sheet's width, so a robot is never cut off on a phone; wide = how many robot sizes a cell needs)
+  const sizeOf = (wide = 3.6) => Math.min(state.size === "board" ? Math.min(1920 / 8.5, 1080 / 3.3) * 0.62 : Math.min(375 / 8.5, 211 / 3.3), ($("sheet").clientWidth - 8) / wide);
   const master = (o = {}) => ({ name: "VOLT-7", body: 1, sensor: 0, brain: 0, tool: 1, color: 0, ...o });
-  // a trim that reads against the main paint: white or black first, then the first one the trim rule allows
-  const trimFor = (main) => [7, 6, 8, 0, 1, 2, 3, 4, 5, 9, 10, 11].find((t) => t !== main && !P.blockedPair(main, t) && Math.abs(P.shades(t).base.reduce((a, v) => a + v, 0) - P.shades(main).base.reduce((a, v) => a + v, 0)) > 200) ?? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].find((t) => t !== main && !P.blockedPair(main, t));
+  // a trim that reads against the main paint: black or white first, then the first one the trim rule allows
+  const sum = (p) => P.shades(p).base.reduce((a, v) => a + v, 0);
+  const trimFor = (main) => [7, 6, 8, 0, 1, 2, 3, 4, 5, 9, 10, 11].find((t) => t !== main && !P.blockedPair(main, t) && Math.abs(sum(t) - sum(main)) > 200) ?? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].find((t) => t !== main && !P.blockedPair(main, t));
   const look = (o) => ({ main: 0, trim: trimFor(o.main || 0), pattern: 0, finish: 0, decal: 1, num: 7, shell: 0, flair: 0, plate: 0, word1: 0, word2: 0, entrance: 0, pose: 0, ...o });
+  const name = (k, i) => P.SLOTS.find((x) => x.k === k).list[i].n;
+  // kit art on or off: the code look is what drawBot draws with no art pack (Simple graphics, the offline copy)
+  const art = (on) => E.setArt(on ? pack : null);
 
   // a section: a title, a note and a canvas holding a grid of cells
   function section(title, note, cells, cw, ch, draw) {
@@ -67,7 +75,7 @@
     sec.append(c); $("sheet").append(sec);
     const W = $("sheet").clientWidth, cols = Math.max(1, Math.floor(W / cw)), rows = Math.ceil(cells.length / cols), dpr = Math.min(2, window.devicePixelRatio || 1);
     c.style.height = rows * ch + "px"; c.width = Math.round(W * dpr); c.height = Math.round(rows * ch * dpr);
-    const g = c.getContext("2d"); g.scale(dpr, dpr);
+    const g = c.getContext("2d"); g.scale(dpr, dpr); g.imageSmoothingQuality = "high";
     const gap = (W - cols * cw) / cols;
     cells.forEach((cell, i) => {
       const x = (i % cols) * (cw + gap) + gap / 2, y = Math.floor(i / cols) * ch;
@@ -77,24 +85,86 @@
     });
   }
   function robotCell(g, cell, x, y, cw, ch) {
-    const s = sizeOf(), gy = y + ch - 34;
-    E.drawBot(g, cell.bot, x + cw * 0.36, gy, s, 1, 1.2, { look: cell.look });
+    E.drawBot(g, cell.bot, x + cw * 0.36, y + ch - 34, sizeOf(), 1, 1.2, { look: cell.look });
+  }
+  const robots = (title, note, cells) => { const s = sizeOf(); section(title, note, cells, s * 3.6, s * 2.6 + 40, robotCell); };
+
+  // KIT-0's candidate (Workshop): its flat magenta panels split into a paint layer here, the way scripts/kit-parts.js
+  // does for real art, so patterns can be judged on panels before ART-3 draws B's hull with them
+  function candidate(m, im) {
+    const w = im.naturalWidth, h = im.naturalHeight, mk = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+    const main = mk(), paint = mk(), g = main.getContext("2d", { willReadFrequently: true }), pg = paint.getContext("2d");
+    g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, w, h), px = d.data, out = pg.createImageData(w, h), q = out.data;
+    for (let i = 0; i < px.length; i += 4) {
+      const r = px[i], gr = px[i + 1], b = px[i + 2], mx = Math.max(r, b), mn = Math.min(r, b);
+      if (px[i + 3] < 8 || mn - gr < 60 || Math.abs(r - b) > 0.35 * mx) continue; // /looktest's magenta test
+      const lv = gr / 255 > 0.22 ? 255 : mx / 255 > 0.82 ? 170 : 85;
+      q[i] = q[i + 1] = q[i + 2] = lv; q[i + 3] = 255; px[i + 3] = 0;
+    }
+    g.putImageData(d, 0, 0); pg.putImageData(out, 0, 0);
+    return { img: main, paintImg: paint, levels: 3, ground: m.ground, ku: m.ku, w, h };
+  }
+  function candidateCell(g, cell, x, y, cw, ch) {
+    const s = sizeOf(), sc = (s * kit.ku) / cand.ku, c = K.painted(cand, cell.look); // the kit's own scale: px per KU on both
+    if (!c) return;
+    const gy = y + ch - 34, dw = cand.w * sc, dh = cand.h * sc;
+    g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(x + cw / 2, gy + 2, dw * 0.42, s * 0.14, 0, 0, 7); g.fill();
+    g.drawImage(c, x + cw / 2 - dw / 2, gy - cand.ground * sc, dw, dh);
   }
 
   function paints() {
-    const cells = P.PAINTS.map((p, i) => ({ label: `${p.n} · trim ${P.PAINTS[trimFor(i)].n}`, bot: master(), look: look({ main: i }) }));
-    const s = sizeOf();
-    section("All 12 paints", "Rule K12: paint fills the hull's paint levels. B's hull has no paint panels yet (ART-3 round 1 redraws it with them), so its gray picture is mapped onto each paint's three shades.", cells, s * 3.6, s * 2.6 + 40, robotCell);
+    robots("All 12 paints", "Rule K12: paint fills the hull's paint levels. B's hull has no paint panels yet (ART-3 round 1 redraws it with them), so its gray picture is mapped onto each paint's three shades.", P.PAINTS.map((p, i) => ({ label: `${p.n} · trim ${P.PAINTS[trimFor(i)].n}`, bot: master(), look: look({ main: i }) })));
   }
   function styles() {
-    const s = sizeOf(), cw = s * 3.6, ch = s * 2.6 + 40;
-    section("Finish", "Flat, gloss and metallic: a light pass over the paint only (Y4: color first, then detail).", P.SLOTS.find((x) => x.k === "finish").list.map((f, i) => ({ label: f.n, bot: master(), look: look({ main: 1, finish: i, decal: 0 }) })), cw, ch, robotCell);
-    section("Decals", "On the hull's plate socket in the trim paint, at least 8 KU (K9). The Sentinel's eye is earned in the story.", P.SLOTS.find((x) => x.k === "decal").list.map((d, i) => ({ label: d.n, bot: master(), look: look({ main: [0, 1, 2, 3, 4, 5, 8, 10, 11, 7, 9, 6, 0, 3][i], decal: i, num: null }) })), cw, ch, robotCell);
-    section("Numbers", "In the code font, light with an ink edge, so they read on every paint. 14, 18, 69 and 88 are never offered.", [0, 7, 23, 42, 77, 99].map((n, i) => ({ label: "No. " + n, bot: master(), look: look({ main: [7, 6, 4, 10, 1, 5][i], num: n, decal: 0 }) })), cw, ch, robotCell);
-    const sensors = ["Camera", "Ultrasonic", "Touch", "Lidar", "Infrared (New rules)"];
-    section("Sensor modules", "On the hull's sensor mount, beside Volt. Drawn in code from the kit's swatches until ART-3 draws them (K14).", sensors.map((n, i) => ({ label: n, bot: master({ sensor: i }), look: look({ main: 2 }) })), cw, ch, robotCell);
-    const drives = [["Wheels", 0], ["Treads", 1]], tools = [["Hammer", 1], ["Spinner", 2], ["Gripper (code)", 0], ["Flipper (code)", 3], ["Drill (code)", 4]];
-    section("Drives and tools", "The kit's drives and tools on one hull. Parts without art yet are drawn in code.", drives.flatMap(([dn, d]) => tools.map(([tn, tl]) => ({ label: dn + " · " + tn, bot: master({ body: d, tool: tl }), look: look({ main: 8 }) }))), cw, ch, robotCell);
+    robots("Finish", "Flat, gloss and metallic: a light pass over the paint only (Y4: color first, then detail).", [0, 1, 2].map((i) => ({ label: name("finish", i), bot: master(), look: look({ main: 1, finish: i, decal: 0 }) })));
+    robots("Decals", "On the hull's plate socket in the trim paint, at least 8 KU (K9). The Sentinel's eye is earned in the story.", P.SLOTS.find((x) => x.k === "decal").list.map((d, i) => ({ label: d.n, bot: master(), look: look({ main: [0, 1, 2, 3, 4, 5, 8, 10, 11, 7, 9, 6, 0, 3][i], decal: i, num: null }) })));
+    robots("Numbers", "In the code font, light with an ink edge, so they read on every paint. 14, 18, 69 and 88 are never offered.", [0, 7, 23, 42, 77, 99].map((n, i) => ({ label: "No. " + n, bot: master(), look: look({ main: [7, 6, 4, 10, 1, 5][i], num: n, decal: 0 }) })));
+    robots("Sensor modules", "On the hull's sensor mount, beside Volt. Drawn in code from the kit's swatches until ART-3 draws them (K14).", ["Camera", "Ultrasonic", "Touch", "Lidar", "Infrared (New rules)"].map((n, i) => ({ label: n, bot: master({ sensor: i }), look: look({ main: 2 }) })));
+    const tools = [["Hammer", 1], ["Spinner", 2], ["Gripper (code)", 0], ["Flipper (code)", 3], ["Drill (code)", 4]];
+    robots("Drives and tools", "The kit's drives and tools on one hull. Parts without art yet are drawn in code.", [["Wheels", 0], ["Treads", 1]].flatMap(([dn, d]) => tools.map(([tn, tl]) => ({ label: dn + " · " + tn, bot: master({ body: d, tool: tl }), look: look({ main: 8 }) }))));
+  }
+  function patterns() {
+    // a different paint and trim for each pattern, the trim picked to show it (falling back if the pair is blocked)
+    const s = sizeOf(), list = P.SLOTS.find((x) => x.k === "pattern").list, mains = [0, 1, 2, 3, 4, 5, 10, 8], want = [7, 4, 7, 4, 7, 6, 6, 7];
+    const trims = mains.map((m, i) => (P.blockedPair(m, want[i]) ? trimFor(m) : want[i]));
+    if (cand) section("On paint panels", "In the trim paint, at the shading level of the panel underneath. Shown on KIT-0's candidate (Workshop), whose magenta panels are split into paint levels on this page; B's hull gets its panels, and its patterns, in ART-3.", list.map((p, i) => ({ label: `${p.n} · ${P.PAINTS[mains[i]].n} and ${P.PAINTS[trims[i]].n}`, look: look({ main: mains[i], trim: trims[i], pattern: i, decal: 0, num: null }) })), s * 3.6, s * 2.6 + 40, candidateCell);
+    art(false);
+    robots("On the code look", "Simple graphics and the offline copy: the same pattern, inside the torso, with the trim along the bottom.", list.map((p, i) => ({ label: `${p.n} · ${P.PAINTS[mains[i]].n} and ${P.PAINTS[trims[i]].n}`, bot: master({ color: i % 6 }), look: look({ main: mains[i], trim: trims[i], pattern: i }) })));
+    art(true);
+  }
+  function code() {
+    art(false);
+    robots("All 12 paints", "The code look wears the same style as kit art (Y11), so Simple graphics and the offline copy keep every robot's look.", P.PAINTS.map((p, i) => ({ label: `${p.n} · trim ${P.PAINTS[trimFor(i)].n}`, bot: master(), look: look({ main: i, pattern: [0, 1, 3, 4, 2, 5, 6, 7, 0, 1, 3, 6][i] }) })));
+    robots("Finish", "", [0, 1, 2].map((i) => ({ label: name("finish", i), bot: master(), look: look({ main: 5, finish: i, decal: 3, pattern: 0 }) })));
+    robots("Decals and numbers", "The decal on the torso's upper front, the number on its panel, in front of the brain lights.", P.SLOTS.find((x) => x.k === "decal").list.map((d, i) => ({ label: d.n + (i ? "" : " · No. 42"), bot: master({ brain: i % 4 }), look: look({ main: [10, 0, 1, 2, 3, 4, 5, 8, 11, 7, 9, 6, 0, 3][i], decal: i, num: [42, 1, 2, 3, 5, 8, 13, 21, 34, 55, 9, 10, 11, 12][i] }) })));
+    const bodies = ["Wheels", "Treads", "Legs", "Wedge", "Six-wheel (New)", "Invertible (New)"], tools = ["Gripper", "Hammer", "Spinner", "Flipper", "Drill", "Drum (New)", "Plow (New)"];
+    robots("Every drive", "", bodies.map((n, i) => ({ label: n, bot: master({ body: i, tool: 1 }), look: look({ main: [1, 0, 2, 3, 4, 5][i], pattern: [1, 2, 3, 4, 5, 6][i] }) })));
+    robots("Every tool and sensor", "", tools.map((n, i) => ({ label: n + " · " + ["Camera", "Ultrasonic", "Touch", "Lidar", "Infrared", "Camera", "Lidar"][i], bot: master({ body: 0, tool: i, sensor: [0, 1, 2, 3, 4, 0, 3][i] }), look: look({ main: [8, 10, 11, 9, 6, 7, 0][i], pattern: [7, 0, 1, 2, 3, 4, 5][i] }) })));
+    art(true);
+  }
+  // Two robots whose paints are too close (Paintshop.tooClose): the right one wears its trim, or the paint farthest from
+  // the left robot's when its trim is close too (Paintshop.fightLooks, rule Y10)
+  function pairs() {
+    // every pair of paints too close to tell apart, the same paint twice, and two where the trim is too close as well
+    const list = [[0, 0, null], [4, 11, 9], [2, 2, 9]];
+    for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) if (P.tooClose(i, j)) list.push([i, j, null]);
+    const pref = [1, 6, 4, 0, 3, 7, 10, 5, 2, 8, 9, 11]; // trims to try, turned one place per pair so the sheet shows many
+    const cells = list.map(([i, j, t], k) => {
+      const tj = t != null ? t : pref.map((_, n) => pref[(n + k) % pref.length]).find((x) => x !== j && !P.blockedPair(j, x) && !P.tooClose(i, x)) ?? trimFor(j);
+      const [a, b] = P.fightLooks(look({ main: i }), look({ main: j, trim: tj, decal: 3, num: 23 }));
+      const why = b.main === j ? "" : b.main === tj ? ", its trim" : ", the farthest paint";
+      return { label: `${P.PAINTS[i].n} vs ${P.PAINTS[j].n} (trim ${P.PAINTS[tj].n}) → ${P.PAINTS[b.main].n}${why}`, a, b };
+    });
+    const s = sizeOf(7.6), draw = (g, cell, x, y, cw, ch) => {
+      const gy = y + ch - 34;
+      E.drawBot(g, master(), x + s * 1.5, gy, s, 1, 1.2, { look: cell.a });
+      E.drawBot(g, master({ name: "RIVAL", body: 0, tool: 2 }), x + cw - s * 1.5, gy, s, -1, 1.7, { look: cell.b });
+    };
+    section("On the kit", "Rule Y10: two robots never look alike in a fight. The left robot keeps its look; the right one changes only for that fight.", cells, s * 7.6, s * 2.6 + 40, draw);
+    art(false);
+    section("On the code look", "", cells, s * 7.6, s * 2.6 + 40, draw);
+    art(true);
   }
   function parts() {
     const k = state.size === "board" ? 260 : 120, cells = Object.entries(man.parts).map(([key, p]) => ({ label: key + " · " + p.src, key, p }));
@@ -115,19 +185,22 @@
   function render() {
     $("sheet").textContent = "";
     if (!man) return;
-    ({ paints, styles, parts })[state.view]();
+    ({ paints, styles, patterns, code, pairs, parts })[state.view]();
   }
   const pick = (ids, on) => ids.forEach((id) => $(id).setAttribute("aria-pressed", id === on));
-  for (const v of ["paints", "styles", "parts"]) $("v-" + v).onclick = () => { state.view = v; pick(["v-paints", "v-styles", "v-parts"], "v-" + v); render(); };
+  for (const v of VIEWS) $("v-" + v).onclick = () => { state.view = v; pick(VIEWS.map((x) => "v-" + x), "v-" + v); render(); };
   for (const z of ["board", "phone"]) $("z-" + z).onclick = () => { state.size = z; pick(["z-board", "z-phone"], "z-" + z); render(); };
   $("gray").onclick = () => { const on = $("gray").getAttribute("aria-pressed") !== "true"; $("gray").setAttribute("aria-pressed", on); $("sheet").classList.toggle("gray", on); };
   let wait; window.addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(render, 150); });
 
-  Promise.all([fetch(PACK).then((r) => r.json()), E.loadArt(PACK), document.fonts ? document.fonts.ready : null]).then(([m]) => {
-    man = m;
-    const base = PACK.replace(/[^/]*$/, ""), waits = [];
-    for (const [key, p] of Object.entries(m.parts)) { const im = new Image(); im.src = base + p.src; pics[key] = im; waits.push(new Promise((ok) => { im.onload = im.onerror = ok; })); }
-    return Promise.all(waits);
+  const img = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+  const json = (u) => fetch(u).then((r) => r.json());
+  Promise.all([json(PACK), E.loadArt(PACK), json(KIT), json(CANDIDATE), document.fonts ? document.fonts.ready : null]).then(async ([m, p, k, cm]) => {
+    man = m; pack = p; kit = k;
+    const base = PACK.replace(/[^/]*$/, "");
+    await Promise.all(Object.entries(m.parts).map(async ([key, part]) => { pics[key] = await img(base + part.src); }));
+    const ci = await img(cm.file);
+    if (ci) cand = candidate(cm, ci);
   }).then(() => { render(); state.ready = true; }).catch((e) => state.errors.push(String(e)));
   window.__kit = { state, render, get man() { return man; } }; // for the browser check
 })();

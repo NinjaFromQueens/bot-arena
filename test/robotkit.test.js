@@ -59,9 +59,23 @@ const decals = Paintshop.SLOTS.find((s) => s.k === "decal").list;
 assert.strictEqual(RK.DECALS.length, decals.length, "a shape per decal");
 assert.strictEqual(RK.DECALS[0], null, "None draws nothing");
 RK.DECALS.slice(1).forEach((d, i) => assert(Array.isArray(d) && d.length && d.every(([k, f]) => ["fill", "line", "ink"].includes(k) && typeof f === "function"), `${decals[i + 1].n} has shapes`));
+// the patterns: one per paint shop option, Plain draws nothing, the rest stay in their box (a stand-in canvas records
+// every point; a checker cell or a dot may reach one cell past the edge, which the torso or the panel mask clips)
+const patterns = Paintshop.SLOTS.find((x) => x.k === "pattern").list;
+assert.strictEqual(RK.PATTERNS, patterns.length, "a shape per pattern");
+for (let k = 0; k < patterns.length; k++) {
+  const pts = [], rec = (x, y) => pts.push([x, y]);
+  const ctx = { beginPath() {}, closePath() {}, fill() { ctx.filled = (ctx.filled || 0) + 1; }, moveTo: rec, lineTo: rec, rect: (x, y, w, h) => { rec(x, y); rec(x + w, y + h); }, arc: (x, y) => rec(x, y), quadraticCurveTo: (cx, cy, x, y) => rec(x, y) };
+  const box = [100, 50, 200, 120], drew = RK.pattern(ctx, k, ...box);
+  if (k === 0) { assert(!drew && !ctx.filled, "Plain draws nothing"); continue; }
+  assert(drew && ctx.filled === 1 && pts.length, `${patterns[k].n} draws a shape`);
+  const slack = box[3] * 0.16;
+  for (const [x, y] of pts) assert(x >= box[0] - 1e-9 && x <= box[0] + box[2] + slack && y >= box[1] - box[3] * 0.06 && y <= box[1] + box[3] + 1e-9, `${patterns[k].n} stays in its box (${x}, ${y})`);
+}
+
 // the sensor modules use the kit's own swatches (K14)
 const src = require("fs").readFileSync(path.join(__dirname, "../public/js/robotkit.js"), "utf8");
 const used = (src.match(/const INK = [^;]+;/) || [""])[0].match(/#[0-9a-f]{6}/g);
 for (const c of used.filter((c) => !["#1d8fd6"].includes(c))) assert(kit.swatches.includes(c), `${c} is one of the kit's swatches`);
 
-console.log(`Robot kit tests passed (layout on ${["body.0", "body.1"].length} drives, ${Paintshop.PAINTS.length} paints, ${decals.length - 1} decals)`);
+console.log(`Robot kit tests passed (layout on ${["body.0", "body.1"].length} drives, ${Paintshop.PAINTS.length} paints, ${decals.length - 1} decals, ${patterns.length - 1} patterns)`);
