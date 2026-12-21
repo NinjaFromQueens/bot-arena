@@ -255,6 +255,16 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .why li { font-size: 16px; }
 .why .tip { margin: 0; font-size: 15px; padding: 8px 10px; border-radius: 9px; border: 1.5px dashed var(--orange); background: var(--orange-soft); }
 .why .tip b { font-family: var(--display); color: var(--orange-hi); }
+.whytl summary { cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--orange-hi); padding: 4px 0; }
+.whytl #why-tls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin-top: 6px; }
+.whytl h5 { margin: 0 0 4px; font-family: var(--display); font-size: 16px; }
+.whytl ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15px; max-height: 320px; overflow-y: auto; }
+.whytl ol li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 8px; }
+.whytl .tn { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+.whytl li.end span:last-child { color: #ffd23f; font-weight: 700; }
+.whytl .un { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+.rulestag { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .08em; padding: 4px 8px; border-radius: 6px; background: var(--orange-soft); color: var(--orange-hi); border: 1px solid #f4652466; }
+#parena { font: inherit; font-size: 15px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
 .pdesc { margin-top: 8px; font-size: 14px; line-height: 1.35; color: var(--muted); }
 .pdesc b { color: var(--fg); font-family: var(--display); font-weight: 700; }
 /* Custom brain rules editor (builder.js renderRules) */
@@ -426,13 +436,16 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
         <div class="stage-ctrl">
           <button class="btn big" id="fight" type="button" data-tip="Start the battle between the two corners.">Fight!</button>
           <button class="btn ghost" id="skip" type="button" disabled data-tip="Jump to the end of this fight.">Skip to end</button>
+          <span class="rulestag" id="arenarules" hidden data-tip="These fights use the rules picked on the Build tab. Switch there.">New rules</span>
+          <label class="toggle" id="parena-w" hidden data-tip="The arena for New-rules fights. Each one blinds one kind of sensor, as the sensor lessons teach: Lights out (cameras), Foam bumpers (ultrasonic), Black rubber (infrared).">Arena <select id="parena" aria-label="Arena"></select></label>
           <span class="spacer"></span>
           <div class="seg" role="group" aria-label="Battle speed" data-tip="Battle speed. The winner is the same at any speed.">
             <button type="button" id="sp1" aria-pressed="true">1x</button><button type="button" id="sp2" aria-pressed="false">2x</button>
           </div>
           <label class="toggle" data-tip="Skips the painted arena, for slower computers. Fights and winners are exactly the same."><input type="checkbox" id="simplegfx"> Simple graphics</label>
         </div>
-        <div class="why" id="why" hidden><h4 id="why-h"></h4><ul id="why-r"></ul><p class="tip" id="why-t"></p></div>
+        <div class="why" id="why" hidden><h4 id="why-h"></h4><ul id="why-r"></ul><p class="tip" id="why-t"></p>
+          <details class="whytl" id="why-tl" hidden><summary data-tip="Every move each robot made, turn by turn: which rule fired, and what happened.">Why did they do that?</summary><div id="why-tls"></div></details></div>
         <div class="log" id="log" aria-live="polite"></div>
       </div>
       <div class="panel">

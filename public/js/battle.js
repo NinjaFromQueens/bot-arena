@@ -822,7 +822,8 @@
       const yn = gy + this.h * 0.07 + Math.max(13, s * 0.28); // name plate under the floor
       ctx.font = `700 ${Math.max(13, Math.round(s * 0.28))}px "Chakra Petch", Arial, sans-serif`; ctx.textAlign = "center";
       ctx.fillStyle = SIDE[k]; ctx.fillText(bt.name, base, yn);
-      if (bt.builder) { ctx.font = `500 ${Math.max(11, Math.round(s * 0.18))}px "JetBrains Mono", monospace`; ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.fillText("by " + bt.builder, base, yn + Math.max(14, s * 0.25)); }
+      const yb = yn + Math.max(14, s * 0.25); // the builder's name, when the stage is tall enough (a phone's isn't)
+      if (bt.builder && yb + 3 < this.h) { ctx.font = `500 ${Math.max(11, Math.round(s * 0.18))}px "JetBrains Mono", monospace`; ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.fillText("by " + bt.builder, base, yb); }
       ctx.textAlign = "left";
     }
     // crosshairs on the enemy while a robot is aimed, and a "?" over a robot that can't see the enemy this turn
@@ -914,8 +915,14 @@
       if (n.turn < 0 || this.state === "ko") return;
       const late = n.turn >= K.turns - 3;
       ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = `700 ${Math.max(12, Math.round(h * 0.03))}px "JetBrains Mono", monospace`; ctx.fillStyle = late ? "#ffd23f" : "rgba(255,255,255,.82)";
-      ctx.fillText(`TURN ${n.turn + 1} OF ${K.turns}` + (n.arena.id !== "normal" ? `  ·  ${n.arena.n.toUpperCase()}` : "") + (late ? "  ·  JUDGES' CARD" : ""), w / 2, h * 0.052);
+      const line = `TURN ${n.turn + 1} OF ${K.turns}` + (n.arena.id !== "normal" ? `  ·  ${n.arena.n.toUpperCase()}` : "") + (late ? "  ·  JUDGES' CARD" : "");
+      const room = w * 0.95 - 2 * Math.min(w * 0.19, 260) - 16; // between the two battery gauges
+      let size = Math.max(12, Math.round(h * 0.03));
+      ctx.font = `700 ${size}px "JetBrains Mono", monospace`;
+      const tw = ctx.measureText(line).width;
+      if (tw > room) { size = Math.max(8, size * (room / tw)); ctx.font = `700 ${size}px "JetBrains Mono", monospace`; }
+      ctx.fillStyle = late ? "#ffd23f" : "rgba(255,255,255,.82)";
+      ctx.fillText(line, w / 2, h * 0.052);
       if (late && n.score) {
         const S = n.score, tot = (j) => S[0][j] + S[1][j] || 1, pts = [0, 1].map((k) => (5 * S[k][0]) / tot(0) + (3 * S[k][1]) / tot(1) + (3 * S[k][2]) / tot(2));
         const bw = Math.min(w * 0.2, 240), bh = Math.max(8, h * 0.018), y = h * 0.095, f = pts[0] / (pts[0] + pts[1] || 1);

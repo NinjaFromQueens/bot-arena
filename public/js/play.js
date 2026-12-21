@@ -41,6 +41,12 @@
     if (k !== kitNow) { kitNow = k; builder.useKit(k, savedBot(k)); }
     if (k === "new") builder.setLevel(level(), Math.min((o && o.ruleCap) || 3, LEVEL_MOST[level()] || 5));
     $("arenaline").hidden = k !== "new";
+    if (k === "new") { // the arena of the day is said before building (BAT-3), so a student can pick a sensor that sees there
+      const ar = A2.ARENAS.find((x) => x.id === (o.field || "normal"));
+      $("arenaline").textContent = "This game uses Bot Arena's New rules: give your robot armor, a battery and a plan. "
+        + (!ar ? "Each match picks a surprise arena: Lights out, Foam bumpers or Black rubber. Each one blinds a different sensor."
+          : ar.id === "normal" ? "" : `Today's arena: ${ar.n}. ${ar.d}`);
+    }
   }
 
   // --- step 1: name ---
@@ -129,6 +135,22 @@
     $("mywhy-r").innerHTML = "";
     s.reasons.forEach((r) => { const li = document.createElement("li"); li.textContent = r; $("mywhy-r").appendChild(li); });
     $("mywhy-t").innerHTML = "<b></b> <span></span>"; $("mywhy-t").firstChild.textContent = s.won ? "Next time:" : "Try this:"; $("mywhy-t").lastChild.textContent = s.tip;
+    // a New fight's story (BAT-3): every move in the robot's own words, and why a rule never ran
+    const tl = s.timeline || [], un = s.unused || [];
+    $("mywhy-tl").hidden = !tl.length;
+    if ($("mywhy-tl").dataset.m !== String(myWhy.matchId)) {
+      $("mywhy-tl").dataset.m = String(myWhy.matchId); $("mywhy-tl").open = false;
+      $("mywhy-steps").innerHTML = "";
+      tl.forEach((x) => {
+        const li = document.createElement("li"), end = !("rule" in x);
+        li.className = end ? "end" : ""; li.innerHTML = '<span class="tn"></span><span></span>';
+        li.firstChild.textContent = end ? "End" : `Turn ${x.t + 1}`; li.lastChild.textContent = x.text;
+        $("mywhy-steps").appendChild(li);
+      });
+      $("mywhy-un").innerHTML = "";
+      un.forEach((x) => { const li = document.createElement("li"); li.textContent = x.text; $("mywhy-un").appendChild(li); });
+      $("mywhy-unb").hidden = !un.length;
+    }
     box.hidden = false;
   }
   socket.on("room:result", ({ winnerId, matchId, correct, why }) => {
@@ -419,8 +441,12 @@
     watch.cur = w; render(); // the stage only moves while it's on screen, so show it first
     $("w-title").textContent = `${w.round}${w.bestOf === 3 ? ` · game ${w.g + 1}` : ""}: ${w.a.name} vs ${w.b.name}`;
     $("w-na").textContent = w.a.name; $("w-nb").textContent = w.b.name; $("w-log").textContent = "";
-    wStage.speed = w.speed; wStage.setBots(w.a, w.b, w.round.toUpperCase());
-    wStage.play(E.simulate(w.a, w.b, w.seed).events);
+    wStage.speed = w.speed;
+    if (w.set === "new" && A2) { // a New fight, with the rule limit and arena the server used; Cadets read the callouts in picture words
+      const o = { set: "new", cap: w.cap, arena: w.field, cadet: level() === "cadet" };
+      wStage.setBots(w.a, w.b, w.round.toUpperCase(), o);
+      wStage.play(A2.simulate(w.a, w.b, w.seed, { cap: w.cap, arena: w.field }).events, o);
+    } else { wStage.setBots(w.a, w.b, w.round.toUpperCase()); wStage.play(E.simulate(w.a, w.b, w.seed).events); }
   });
   socket.on("room:watchCtl", (c) => { if (!watch.cur) return; if (c.speed) wStage.speed = c.speed; if (c.skip) wStage.skip(); });
   function renderWatch(me) {

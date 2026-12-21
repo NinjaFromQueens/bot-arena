@@ -58,10 +58,10 @@
   });
 
   // ---------------- BUILD ----------------
-  // Bot Arena's New rules (BAT-2): each rule set keeps its own robot (rba-bot, rba-bot-new) and its own code. Hidden on the
-  // live site until the Arena tab can draw a New fight (BAT-3): it shows on a local copy, or with ?new in the address.
+  // Bot Arena's New rules (BAT-2, BAT-3): each rule set keeps its own robot (rba-bot, rba-bot-new) and its own code, and the
+  // Arena tab fights by the rules picked here. Not in the offline copy.
   const A2 = window.Arena2;
-  const NEW_OK = !!A2 && location.protocol !== "file:" && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || new URLSearchParams(location.search).has("new"));
+  const NEW_OK = !!A2 && location.protocol !== "file:";
   const capOf = () => ({ cadet: 2, operative: 8 })[window.Tier ? Tier.current() : "recruit"] || 3; // how many rules: Cadet 2, Recruit 3, Operative 8
   let kitId = NEW_OK && store.get("rba-kit", "classic") === "new" ? "new" : "classic";
   const savedBot = (id) => (id === "new" ? A2.sanitizeBot(store.get("rba-bot-new", null), 100) : store.get("rba-bot", null)) || undefined;
@@ -72,22 +72,22 @@
       const isNew = kitId === "new";
       store.set(isNew ? "rba-bot-new" : "rba-bot", bot);
       $("code").textContent = isNew ? A2.codeOf(bot) : codeOf(bot);
-      $("save").disabled = over || isNew; $("copy").disabled = over;
+      $("save").disabled = over; $("copy").disabled = over;
       renderArtRows(bot);
     },
   });
-  const CODE_TIP = $("code").getAttribute("data-tip"), SAVE_TIP = $("save").getAttribute("data-tip");
+  const CODE_TIP = $("code").getAttribute("data-tip");
   function kitUi() {
     const isNew = kitId === "new";
     $("kit-classic").setAttribute("aria-pressed", !isNew); $("kit-new").setAttribute("aria-pressed", isNew);
-    $("kitnote").textContent = isNew ? "New-rules robots can't fight in the Arena tab yet. Copy the code to keep it." : "";
+    $("kitnote").textContent = isNew ? "The Arena tab fights by New rules now. Your Classic robots join in with the same parts, no armor and a Standard battery." : "";
     $("code").setAttribute("data-tip", isNew ? "Your New-rules code: your robot's name, a number for each part and the color, then armor and battery after the dot, then your own rules. Anyone who types it gets your exact robot." : CODE_TIP);
-    $("save").setAttribute("data-tip", isNew ? "New-rules fights come to the Arena tab next." : SAVE_TIP);
+    $("arenarules").hidden = $("parena-w").hidden = !isNew;
   }
   function setKit(id) {
-    if (id === kitId) return;
+    if (id === kitId) return; // a fight left playing in the Arena tab is reset with the roster
     kitId = id; store.set("rba-kit", id); E.Sound.play("click");
-    builder.useKit(id, savedBot(id)); kitUi();
+    builder.useKit(id, savedBot(id)); kitUi(); renderRoster(); resetFight();
   }
   if (NEW_OK) {
     $("ruleset").hidden = false;
@@ -102,21 +102,28 @@
     catch { const r = document.createRange(); r.selectNodeContents($("code")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("Code selected. Press Ctrl+C to copy."); }
   };
   $("save").onclick = () => {
-    if (builder.overweight() || kitId === "new") return;
-    addToRoster(builder.bot, false); E.Sound.play("win"); builder.celebrate();
+    if (builder.overweight()) return;
+    addToRoster(kitId === "new" ? A2.sanitizeBot(builder.bot, A2.MAXW) : builder.bot, false); E.Sound.play("win"); builder.celebrate();
     toast(`${builder.bot.name} joined the Arena roster!`);
   };
 
   // ---------------- ROSTER ----------------
+  // One roster for both rule sets: New-rules robots (set "new") only show under New rules, where Classic robots fight too,
+  // read the way a New class game reads them (Arena2.fromClassic).
   const SAMPLES = ["CRUSHER-12011", "ZIPZAP-00222", "SPIDEY-22113", "FLIPZ-31232", "BRAINY-20304-401322001"];
+  const SAMPLES_NEW = ["FOXY-44461.21", "BULWARK-21113.31", "DRUMMER-02554.10"];
+  const keyOf = (b) => (b.set === "new" ? A2.codeOf(b) : codeOf(b));
+  const shows = (r) => kitId === "new" || r.set !== "new";
+  const fighter = (r) => (r && kitId === "new" && r.set !== "new" ? A2.fromClassic(r, A2.MAXW) : r);
   let roster = store.get("rba-roster", null);
   if (!Array.isArray(roster) || !roster.length) roster = SAMPLES.map((c) => ({ ...parseCode(c), sample: true, w: 0, l: 0 }));
-  roster = roster.filter((r) => E.sanitizeBot(r)); // drop bots made under old rules that are now invalid
-  if (roster.length < 2) roster = SAMPLES.map((c) => ({ ...parseCode(c), sample: true, w: 0, l: 0 }));
-  let pick = [0, Math.min(1, roster.length - 1)], activeCorner = 0, busy = false;
+  roster = roster.filter((r) => (r.set === "new" ? A2 && A2.sanitizeBot(r, A2.MAXW) : E.sanitizeBot(r))); // drop bots made under old rules that are now invalid
+  if (roster.filter((r) => r.set !== "new").length < 2) roster = [...SAMPLES.map((c) => ({ ...parseCode(c), sample: true, w: 0, l: 0 })), ...roster.filter((r) => r.set === "new")];
+  if (A2) SAMPLES_NEW.forEach((c) => { const b = A2.parseCode(c); if (b && !roster.some((r) => keyOf(r) === keyOf(b))) roster.push({ ...b, sample: true, w: 0, l: 0 }); });
+  let pick = [0, 1], activeCorner = 0, busy = false;
 
   function addToRoster(b, isSample) {
-    const code = codeOf(b), i = roster.findIndex((r) => codeOf(r) === code);
+    const code = keyOf(b), i = roster.findIndex((r) => keyOf(r) === code);
     if (i >= 0) return i;
     roster.push({ ...b, sample: !!isSample, w: 0, l: 0 }); store.set("rba-roster", roster); renderRoster();
     return roster.length - 1;
@@ -125,15 +132,20 @@
   $("cornerA").onclick = () => { E.Sound.play("click"); setCorner(0); };
   $("cornerB").onclick = () => { E.Sound.play("click"); setCorner(1); };
   function renderRoster() {
+    const vis = roster.map((r, i) => (shows(r) ? i : -1)).filter((i) => i >= 0);
     pick = pick.map((p) => clamp(p, 0, roster.length - 1));
+    pick.forEach((p, k) => { if (!shows(roster[p])) pick[k] = vis.find((i) => i !== pick[1 - k]) ?? vis[0]; }); // a corner holding a New robot after switching to Classic
     const el = $("roster"); el.innerHTML = "";
     roster.forEach((r, i) => {
+      if (!shows(r)) return;
       const row = document.createElement("button"); row.type = "button";
       row.className = "rbot" + (pick[0] === i ? " in-a" : "") + (pick[1] === i ? " in-b" : "");
       row.innerHTML = `<canvas width="80" height="80" aria-hidden="true"></canvas><div style="min-width:0"><div class="nm"></div><div class="meta"></div></div><div class="rec"></div>`;
       const nm = row.querySelector(".nm"); nm.textContent = r.name;
       if (r.sample) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "sample"; nm.appendChild(t); }
-      row.querySelector(".meta").textContent = `${PARTS.body[r.body].n} · ${PARTS.sensor[r.sensor].n} · ${PARTS.tool[r.tool].n}`;
+      if (kitId === "new" && r.set !== "new") { const t = document.createElement("span"); t.className = "tag"; t.textContent = "classic"; nm.appendChild(t); }
+      const P = r.set === "new" ? A2.PARTS : PARTS;
+      row.querySelector(".meta").textContent = `${P.body[r.body].n} · ${P.sensor[r.sensor].n} · ${P.tool[r.tool].n}`;
       row.querySelector(".rec").innerHTML = `${r.w}W<br>${r.l}L`;
       row.setAttribute("aria-label", `${r.name}: put in the active corner`);
       row.setAttribute("data-tip", `Put ${r.name} in the selected corner. W and L are its wins and losses on this device.`);
@@ -144,18 +156,19 @@
     $("cna").textContent = roster[pick[0]]?.name || "—"; $("cnb").textContent = roster[pick[1]]?.name || "—";
   }
   $("add").onclick = () => {
-    const b = parseCode($("addcode").value);
-    if (!b) { $("addmsg").textContent = "That code doesn't look right. It should look like ZAP-21013."; return; }
-    if (statsOf(b).wt > MAXW) { $("addmsg").textContent = "That bot is over 75 kg, so it can't fight."; return; }
+    const nw = kitId === "new", b = nw ? A2.parseCode($("addcode").value, 100) : parseCode($("addcode").value); // New rules read Classic codes too
+    if (!b) { $("addmsg").textContent = `That code doesn't look right. It should look like ${nw ? "ZAP-21013.01" : "ZAP-21013"}.`; return; }
+    if ((nw ? A2.weight(b) : statsOf(b).wt) > MAXW) { $("addmsg").textContent = "That bot is over 75 kg, so it can't fight."; return; }
     if (busy) return;
     $("addmsg").textContent = ""; $("addcode").value = "";
     const i = addToRoster(b, false); pick[activeCorner] = i; setCorner(1 - activeCorner); renderRoster(); resetFight(); E.Sound.play("go");
   };
   $("addcode").addEventListener("keydown", (e) => { if (e.key === "Enter") $("add").click(); });
   $("randmatch").onclick = () => {
-    if (busy || roster.length < 2) return;
-    const a = (Math.random() * roster.length) | 0; let b; do { b = (Math.random() * roster.length) | 0; } while (b === a);
-    pick = [a, b]; renderRoster(); resetFight(); E.Sound.play("go");
+    const vis = roster.map((r, i) => (shows(r) ? i : -1)).filter((i) => i >= 0);
+    if (busy || vis.length < 2) return;
+    const a = (Math.random() * vis.length) | 0; let b; do { b = (Math.random() * vis.length) | 0; } while (b === a);
+    pick = [vis[a], vis[b]]; renderRoster(); resetFight(); E.Sound.play("go");
   };
 
 
@@ -165,6 +178,21 @@
     $(pre + "why-r").innerHTML = "";
     x.sides[0].reasons.forEach((r) => { const li = document.createElement("li"); li.textContent = r; $(pre + "why-r").appendChild(li); });
     $(pre + "why-t").innerHTML = "<b></b> <span></span>"; $(pre + "why-t").firstChild.textContent = `Tip for ${loser.name}:`; $(pre + "why-t").lastChild.textContent = x.sides[L].tip;
+    const tl = $(pre + "why-tl"); // a New fight's turn-by-turn story for both robots, and why a rule never ran
+    if (tl) {
+      tl.hidden = !x.sides[0].timeline; tl.open = false; $(pre + "why-tls").innerHTML = "";
+      if (!tl.hidden) [A, B].forEach((bot, k) => {
+        const col = document.createElement("div"), h = document.createElement("h5"), ol = document.createElement("ol");
+        h.textContent = bot.name; h.style.color = k ? "var(--blue)" : "var(--orange-hi)"; col.append(h, ol);
+        x.sides[k].timeline.forEach((t) => {
+          const li = document.createElement("li"), end = !("rule" in t);
+          li.className = end ? "end" : ""; li.innerHTML = '<span class="tn"></span><span></span>';
+          li.firstChild.textContent = end ? "End" : `Turn ${t.t + 1}`; li.lastChild.textContent = t.text; ol.appendChild(li);
+        });
+        if (x.sides[k].unused.length) { const ul = document.createElement("ul"); ul.className = "un"; x.sides[k].unused.forEach((u) => { const li = document.createElement("li"); li.textContent = u.text; ul.appendChild(li); }); col.appendChild(ul); }
+        $(pre + "why-tls").appendChild(col);
+      });
+    }
     $(pre + "why").hidden = false;
   }
 
@@ -181,8 +209,8 @@
       $(pre + "ha").textContent = Math.round(hp[0]); $(pre + "hb").textContent = Math.round(hp[1]);
     },
     onLog(e, bot) {
-      const d = document.createElement("div"), labels = { sense: "SENSE", think: "THINK", act: "ACT", win: "WINNER", stall: "STUCK" };
-      d.innerHTML = `<span class="chip c-${e.kind === "stall" ? "act" : e.kind}">${labels[e.kind]}</span><span><span class="${e.me === 0 ? "a" : "b"}"></span><span></span></span>`;
+      const d = document.createElement("div"), labels = { sense: "SENSE", think: "THINK", act: "ACT", win: "WINNER", stall: "STUCK", floor: "FLOOR", pit: "PIT", save: "SAVED" };
+      d.innerHTML = `<span class="chip c-${{ stall: "act", floor: "sense", pit: "act", save: "win" }[e.kind] || e.kind}">${labels[e.kind]}</span><span><span class="${e.me === 0 ? "a" : "b"}"></span><span></span></span>`;
       const p = d.lastElementChild.children; p[0].textContent = bot.name; p[1].textContent = e.txt;
       $(pre + "log").appendChild(d); $(pre + "log").scrollTop = $(pre + "log").scrollHeight;
     },
@@ -190,21 +218,34 @@
   const stage = new BattleStage($("arena"), {
     ...hud(""),
     onDone(w) {
+      if (!busy) return; // the fight was reset (a new matchup or the other rules) before it finished
       if (lastFight) showWhy(lastFight.why, lastFight.A, lastFight.B);
       busy = false; $("skip").disabled = true; $("fight").disabled = false; $("fight").textContent = "Rematch";
       if (pick[0] !== pick[1]) { roster[pick[w]].w++; roster[pick[1 - w]].l++; store.set("rba-roster", roster); renderRoster(); }
     },
   });
   let lastFight = null;
+  // New-rules fights: this device's rule limit (as the builder's) and the arena picked beside Fight!; Cadets read picture words
+  if (A2) A2.ARENAS.forEach((x) => { const o = document.createElement("option"); o.value = x.id; o.textContent = x.n; $("parena").appendChild(o); });
+  $("parena").value = A2 && A2.ARENAS.some((x) => x.id === store.get("rba-arena", "normal")) ? store.get("rba-arena", "normal") : "normal";
+  $("parena").onchange = () => { store.set("rba-arena", $("parena").value); if (!busy) resetFight(); };
+  const newOpts = () => (kitId === "new" ? { set: "new", cap: capOf(), arena: $("parena").value || "normal", cadet: (window.Tier ? Tier.current() : "recruit") === "cadet" } : undefined);
   function resetFight() {
     busy = false; $("log").innerHTML = ""; $("why").hidden = true; $("skip").disabled = true; $("fight").disabled = false; $("fight").textContent = "Fight!";
-    const a = roster[pick[0]], b = roster[pick[1]];
+    const a = fighter(roster[pick[0]]), b = fighter(roster[pick[1]]);
     $("na").textContent = a?.name || "—"; $("nb").textContent = b?.name || "—";
-    stage.setBots(a, b);
+    stage.setBots(a, b, "", newOpts());
   }
   $("fight").onclick = () => {
-    const a = roster[pick[0]], b = roster[pick[1]]; if (!a || !b) return;
+    const a = fighter(roster[pick[0]]), b = fighter(roster[pick[1]]); if (!a || !b) return;
     resetFight(); busy = true; $("fight").disabled = true; $("skip").disabled = false;
+    const o = newOpts();
+    if (o) {
+      const sim = A2.simulate(a, b, (Math.random() * 2 ** 31) >>> 0, { cap: o.cap, arena: o.arena });
+      lastFight = { why: A2.explain(a, b, sim, { cap: o.cap, arena: o.arena, maxw: MAXW }), A: a, B: b };
+      stage.play(sim.events, o);
+      return;
+    }
     const sim = E.simulate(a, b);
     lastFight = { why: E.explainBattle(a, b, sim), A: a, B: b };
     stage.play(sim.events);

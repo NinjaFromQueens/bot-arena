@@ -12,12 +12,13 @@
   // Bot Arena's New rules (BAT-3): a New room's fights come from Arena2 with the room's rule limit, as the server's do
   const A2 = window.Arena2;
   const isNew = () => !!(A2 && state && state.settings && state.settings.arena === "new");
-  const stageOpts = () => (isNew() ? { set: "new", cap: state.settings.ruleCap, cadet: state.settings.tier === "cadet" } : undefined); // the class's Cadet level reads the callouts in picture words
-  function runFight(a, b, seed) { // the seeded fight, why it went that way, and how the stage should play it
+  // field: the match's arena, picked by the server (the room's arena of the day, or a surprise for this match)
+  const stageOpts = (field) => (isNew() ? { set: "new", cap: state.settings.ruleCap, cadet: state.settings.tier === "cadet", arena: field || "normal" } : undefined); // the class's Cadet level reads the callouts in picture words
+  function runFight(a, b, seed, field) { // the seeded fight, why it went that way, and how the stage should play it
     const maxw = state && state.settings && state.settings.maxw;
     if (!isNew()) { const sim = E.simulate(a, b, seed); return { sim, why: E.explainBattle(a, b, sim, maxw) }; }
-    const opts = stageOpts(), sim = A2.simulate(a, b, seed, { cap: opts.cap });
-    return { sim, why: A2.explain(a, b, sim, { cap: opts.cap, maxw }), opts };
+    const opts = stageOpts(field), sim = A2.simulate(a, b, seed, { cap: opts.cap, arena: opts.arena });
+    return { sim, why: A2.explain(a, b, sim, { cap: opts.cap, arena: opts.arena, maxw }), opts };
   }
 
   const ss = {
@@ -37,6 +38,12 @@
   E.WEIGHT_CLASSES.forEach((w) => { const o = document.createElement("option"); o.value = w.kg; o.textContent = `${w.n} (${w.kg} kg)`; $("wclass").appendChild(o); });
   $("wclass").onchange = () => socket.emit("host:settings", { maxw: +$("wclass").value }, (r) => { if (r && !r.ok && r.error) $("hostmsg").textContent = r.error; });
   $("bo3").onchange = () => socket.emit("host:settings", { bo3: +$("bo3").value });
+  // Bot Arena's New rules (BAT-3): the rule set, the rule limit and the arena of the day, all picked in the lobby
+  if (A2) [...A2.ARENAS.map((x) => [x.id, x.n]), ["surprise", "Surprise (one per match)"]].forEach(([v, n]) => { const o = document.createElement("option"); o.value = v; o.textContent = n; $("field").appendChild(o); });
+  const setRule = (o) => socket.emit("host:settings", o, (r) => { if (r && !r.ok && r.error) $("hostmsg").textContent = r.error; });
+  $("arules").onchange = () => setRule({ arena: $("arules").value });
+  $("rcap").onchange = () => setRule({ ruleCap: +$("rcap").value });
+  $("field").onchange = () => setRule({ field: $("field").value });
   $("tier").onchange = () => socket.emit("host:settings", { tier: $("tier").value });
   // the teacher's mute for students' devices (any time); the server passes it on to every page they have open
   $("classmute").onclick = () => socket.emit("host:settings", { quiet: $("classmute").getAttribute("aria-pressed") !== "true" });
@@ -137,7 +144,12 @@
   socket.on("room:state", (s) => {
     muteLabel(s);
     $("hostmsg").textContent = ""; state = s; $("rxon").checked = s.reactions;
-    if (s.settings) { $("wclass").value = String(s.settings.maxw); $("bo3").value = String(s.settings.bo3); $("tier").value = s.settings.tier || ""; $("readalong").value = s.settings.read ? "1" : "0"; }
+    if (s.settings) {
+      $("wclass").value = String(s.settings.maxw); $("bo3").value = String(s.settings.bo3); $("tier").value = s.settings.tier || ""; $("readalong").value = s.settings.read ? "1" : "0";
+      const nw = s.settings.arena === "new";
+      $("arules-w").hidden = !(A2 && (s.newArena || nw)); $("rcap-w").hidden = $("field-w").hidden = !(A2 && nw);
+      $("arules").value = s.settings.arena; $("rcap").value = String(s.settings.ruleCap); $("field").value = s.settings.field || "normal";
+    }
     render();
   });
   socket.on("room:status", (s) => { status = s || {}; if (state) render(); });
@@ -174,11 +186,12 @@
 
   function renderLobby() {
     M.play("garage");
-    const n = state.players.length, over = state.players.filter((p) => p.over).length, picked = !$("tourset").hidden;
+    const n = state.players.length, over = state.players.filter((p) => p.over).length, wrong = state.players.filter((p) => p.wrong).length, picked = !$("tourset").hidden;
     $("pcount").textContent = n; $("pword").textContent = n === 1 ? "student" : "students"; $("emptymsg").hidden = n > 0;
-    $("start").disabled = n < 2 || over > 0;
+    $("start").disabled = n < 2 || over > 0 || wrong > 0;
     $("starthint").textContent = n < 2 ? `Waiting for robots: ${n} of 2 needed.`
       : over ? `${over} ${over === 1 ? "robot is" : "robots are"} over the weight limit. ${over === 1 ? "It needs" : "They need"} to swap a part first.`
+      : wrong ? `${wrong} ${wrong === 1 ? "robot was" : "robots were"} built for the New rules. ${wrong === 1 ? "That student taps" : "Those students tap"} Change my robot, then Save, to send a Classic one.`
       : `${n} robots ready. Students can't join after it starts.`;
     $("rivetsay").textContent = !n ? "Get everyone in with the code. Then pick what we're doing today."
       : picked ? `${n} ${n === 1 ? "recruit is" : "recruits are"} in. When everyone's robot is here, press Start tournament.`
@@ -205,12 +218,16 @@
         el.querySelector(".bl").textContent = "by " + p.builder;
       }
       el.classList.toggle("off", !p.connected);
-      el.classList.toggle("heavy", !!p.over); el.querySelector(".otag").hidden = !p.over;
-      el.querySelector(".otag").setAttribute("data-tip", `Over the ${state.settings.maxw} kg limit. The student needs to swap a part before you can start.`);
+      const ot = el.querySelector(".otag"); el.classList.toggle("heavy", !!(p.over || p.wrong)); ot.hidden = !(p.over || p.wrong);
+      ot.textContent = p.over ? "TOO HEAVY" : "NEW RULES";
+      ot.setAttribute("data-tip", p.over ? `Over the ${state.settings.maxw} kg limit. The student needs to swap a part before you can start.` : "Built for the New rules, and this game is Classic. The student taps Change my robot, then Save, before you can start.");
       const tag = statusTag(p), st = el.querySelector(".stag"); st.textContent = tag.text; st.className = "stag " + tag.cls; st.setAttribute("data-tip", tag.tip);
       have.delete(p.id);
     });
     have.forEach((el) => el.remove());
+    const nw = state.settings.arena === "new", ar = nw && A2 && A2.ARENAS.find((x) => x.id === state.settings.field);
+    $("arenanote").hidden = !nw;
+    if (nw) $("arenanote").innerHTML = `<b>New rules</b> · ${ar ? `<b>${ar.n}</b>: ${ar.d}` : "<b>Surprise</b>: each match gets Lights out, Foam bumpers or Black rubber."} Students see it before they build.`;
   }
 
   // Class missions (R-19): totals per mission always; each student's row only behind "Show names", which starts off
@@ -402,6 +419,9 @@
   function showUpNext(m) {
     const A = m.a.bot, B = m.b.bot;
     $("un-round").textContent = m.round + (m.bestOf === 3 ? " · Best of 3" : "");
+    const ar = m.field && A2 && A2.ARENAS.find((x) => x.id === m.field); // a New match's arena (Normal isn't worth a line)
+    $("un-arena").hidden = !ar || ar.id === "normal";
+    if (ar) $("un-arena").innerHTML = `Arena: <b>${ar.n}</b> · ${ar.d}`;
     E.portrait($("un-pa"), A, "rgba(0,0,0,0)", 1, 1.12); E.portrait($("un-pb"), B, "rgba(0,0,0,0)", -1, 1.12);
     $("un-na").textContent = A.name; $("un-nb").textContent = B.name;
     $("un-ba").textContent = "by " + A.builder; $("un-bb").textContent = "by " + B.builder;
@@ -434,7 +454,7 @@
   }
   // one fight of the match on the board (a best of 3 plays up to three, all seeded by the server)
   function playGame() {
-    const m = series.m, f = runFight(m.a.bot, m.b.bot, m.seeds[series.g]), sim = f.sim;
+    const m = series.m, f = runFight(m.a.bot, m.b.bot, m.seeds[series.g], m.field), sim = f.sim;
     series.last = sim.winner;
     playing.why = f.why; playing.A = m.a.bot; playing.B = m.b.bot;
     $("log").innerHTML = ""; $("why").hidden = true;
@@ -455,11 +475,11 @@
     if (playing || upnext || series || replay) return;
     const A = byId(m.a), B = byId(m.b); if (!A || !B) return;
     clearTimeout(autoTimer);
-    replay = { a: { ...A.bot, builder: A.builder }, b: { ...B.bot, builder: B.builder }, seeds: m.seeds, g: 0, round: state.bracket.rounds[r].name };
+    replay = { a: { ...A.bot, builder: A.builder }, b: { ...B.bot, builder: B.builder }, seeds: m.seeds, field: m.field, g: 0, round: state.bracket.rounds[r].name };
     $("next").disabled = true; render(); replayGame();
   }
   function replayGame() {
-    const { a, b, seeds, g, round } = replay, f = runFight(a, b, seeds[g]), sim = f.sim, many = seeds.length > 1;
+    const { a, b, seeds, field, g, round } = replay, f = runFight(a, b, seeds[g], field), sim = f.sim, many = seeds.length > 1;
     replay.why = f.why;
     $("log").innerHTML = ""; $("why").hidden = true; hideUpNext();
     $("na").textContent = a.name; $("nb").textContent = b.name;
@@ -542,7 +562,7 @@
       $("na").textContent = m.a.bot.name; $("nb").textContent = m.b.bot.name;
       $("roundname").textContent = m.round;
       showScore();
-      stage.setBots(m.a.bot, m.b.bot, m.round.toUpperCase(), stageOpts());
+      stage.setBots(m.a.bot, m.b.bot, m.round.toUpperCase(), stageOpts(m.field));
       const secs = +$("ptime").value;
       upnext = { m, started: false, left: secs };
       showUpNext(m);

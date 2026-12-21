@@ -76,6 +76,8 @@
   .startrow { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
   .starthint { margin: 0; font-size: 18px; color: var(--muted); }
   .starthint b { color: var(--fg); }
+  .arenanote { margin: -4px 0 14px; font-size: 16px; color: var(--muted); max-width: 80ch; }
+  .arenanote b { color: var(--fg); }
   #start:disabled { background: var(--panel-hi); color: var(--muted); box-shadow: none; border: 1px solid var(--line); opacity: 1; }
   /* who's here */
   .whohead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
@@ -145,6 +147,8 @@
   .un-head { display: flex; justify-content: center; align-items: baseline; gap: 1.4cqw; font-family: var(--display); font-weight: 700; }
   .un-head span { font-family: var(--mono); font-size: 1.8cqw; letter-spacing: .3em; color: var(--muted); }
   .un-head b { font-size: 3.4cqw; color: var(--gold); }
+  .un-arena { margin: .3cqw 0 0; text-align: center; font-size: 1.7cqw; color: var(--fg); }
+  .un-arena b { color: var(--gold); font-family: var(--display); }
   .un-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2cqw; min-height: 0; }
   .un-side { display: grid; justify-items: center; gap: .4cqw; text-align: center; min-width: 0; }
   .un-side canvas { width: 20cqw; height: 20cqw; margin-bottom: -1cqw; }
@@ -309,7 +313,14 @@
                 <select id="bo3" aria-label="Best of 3"><option value="0">Off</option><option value="1">Final</option><option value="2">Semifinals + final</option></select></label>
               <label class="switch" data-tip="How long students get to predict the winner before each fight."><span>Predict time</span>
                 <select id="ptime2" aria-label="Prediction time"><option value="0">Off</option><option value="8">8 s</option><option value="12">12 s</option><option value="20">20 s</option></select></label>
+              <label class="switch" id="arules-w" hidden data-tip="Which Bot Arena rules this game uses. Classic is the one students know. New rules fight on a floor with a pit past each end, with armor, a battery and longer plans. Robots already in switch over with the same parts, and switch back if you change your mind. Pick before you start."><span>Arena rules</span>
+                <select id="arules" aria-label="Arena rules"><option value="classic">Classic</option><option value="new">New</option></select></label>
+              <label class="switch" id="rcap-w" hidden data-tip="How many if-then rules a robot's plan can use in this game. The animal plans have a version for each. A student's device also stops at their reading level's most: Cadet 2, Recruit 5, Operative 8."><span>Rules per robot</span>
+                <select id="rcap" aria-label="Rules per robot"><option value="3">3</option><option value="5">5</option><option value="8">Open (8)</option></select></label>
+              <label class="switch" id="field-w" hidden data-tip="The arena of the day. Each one blinds one kind of sensor, as the sensor lessons teach: Lights out (cameras), Foam bumpers (ultrasonic), Black rubber (infrared). Students see it before they build. Surprise picks one of those three for each match."><span>Arena</span>
+                <select id="field" aria-label="Arena of the day"></select></label>
             </div>
+            <p class="arenanote" id="arenanote" hidden></p>
             <div class="startrow">
               <button class="btn huge" id="start" type="button" disabled data-tip="Build the bracket and begin. Needs at least 2 robots. New students can't join after this.">Start tournament</button>
               <p class="starthint" id="starthint" role="status">Waiting for robots: 0 of 2 needed.</p>
@@ -342,6 +353,7 @@
           <canvas id="arena" class="arena-stage" aria-label="Battle arena"></canvas>
           <div class="upnext" id="upnext" hidden>
             <div class="un-head"><span>UP NEXT</span><b id="un-round">Quarterfinal</b></div>
+            <p class="un-arena" id="un-arena" hidden></p>
             <div class="un-row">
               <div class="un-side a"><canvas id="un-pa" width="260" height="260"></canvas><div class="un-name" id="un-na"></div><div class="un-by" id="un-ba"></div><div class="un-parts" id="un-xa"></div></div>
               <div class="un-mid"><div class="un-vs">VS</div><div class="un-stats" id="un-stats"></div></div>
