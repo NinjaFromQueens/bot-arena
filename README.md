@@ -12,7 +12,7 @@ Free robotics lessons and class games, live at [circuitrebels.org](https://circu
    - **Predict time:** the same setting as in the tournament view.
 3. Teacher clicks **Start tournament**. A bracket is built automatically (byes are handled for any class size).
 4. Teacher clicks **Next match** (or turns on **Auto-play**). An **Up Next** card shows both robots, their parts and stats, and a countdown (set with **Predict time**: off, 8, 12 or 20 seconds).
-5. While the card is up, every student who isn't fighting **predicts the winner** on their device. The board shows the class split live. Correct picks earn a point, and the **Top Predictors** leaderboard updates, so knocked-out students stay in the game.
+5. While the card is up, every student who isn't fighting **predicts the winner** on their device. The board shows how many have picked, then the class split when time's up, so nobody can copy the crowd. Correct picks earn a point, and the **Top Predictors** leaderboard updates, so knocked-out students stay in the game.
 6. The battle plays on the board with a Sense/Think/Act log. Each sensor senses its own way on the stage (Camera: focus brackets lock on; Ultrasonic: sound waves fly out and echo back; Touch: whiskers reach out; Lidar: a laser sweeps the enemy and maps it in dots), with its real chance to hit. Badly hurt robots smoke, and the final gets gold spotlights. The two fighters' devices show "YOUR MATCH IS ON THE BOARD!", then "YOU WON!" or "KNOCKED OUT". Predictors see "CORRECT! +1" or "NOT THIS TIME".
 6b. After each battle a **"Why ___ won"** card appears on the board: 2–3 reasons taken from what actually happened (hit rates, damage per hit, number of attacks, grabs, dodges, shields, bonus speed attacks) and one tip for the loser that suggests a part they don't already have. The two fighters see it on their own devices ("Why you won" / "Try this"). Auto-play waits 7 seconds so the class can read it. When a fight was nearly even, the card says so: a rematch could go the other way.
 6c. **Replays:** every finished match in the bracket gets a ▶ button. It replays the exact same fight (fights are seeded), with its "Why ___ won" card, without changing anything. It works between matches and on the champion screen.
@@ -73,7 +73,7 @@ The battle log and the robot's thought bubble show which rule fired ("RULE 2: PO
 
 Rules matter but don't decide everything: against the other brains, no rules wins about 44%, the starting rules about 48%, and good rules about 54%. Power attacks beat shields, and shields beat the starting rules. `npm test` checks these claims.
 
-**Brain Challenges** (Practice Mode → Challenges): five boss robots, each beaten by a different idea. The student's robot is already built, so only its rules change, and each challenge is the same 10 fights every time (fixed seeds), so the same rules always get the same result. Win 6 of 10 to unlock the next one.
+**Brain Challenges** (Bot Arena → Challenges): five boss robots, each beaten by a different idea. The student's robot is already built, so only its rules change, and each challenge is the same 10 fights every time (fixed seeds), so the same rules always get the same result. Win 6 of 10 to unlock the next one.
 
 | # | Boss | The idea |
 |---|---|---|
@@ -89,7 +89,7 @@ Each has two or three hints (the last one gives the answer), tappable W/L result
 
 Every robot part is drawn in code, but any part can be swapped for a picture: a body, a sensor head or a tool. The torso, colors, damage, shield and all the animation stay the same, so a pictured hammer still swings and a pictured spinner still spins. Put the pictures and a `manifest.json` in `public/art/` and every page uses them (the board, students' devices, practice). `public/art-sample/` has a working example and a README with the format; copy it into `public/art/` to try it. This is where art from Higgsfield or Canva goes later.
 
-Students can also use their own drawings: in practice mode, **Your own part pictures** uploads a photo for their robot's body, sensor or tool. A white paper background can be made see-through. Those pictures stay on that device and only show in practice mode.
+Students can also use their own drawings: on the Bot Arena page, **Your own part pictures** uploads a photo for their robot's body, sensor or tool. A white paper background can be made see-through. Those pictures stay on that device and only show in practice mode.
 
 ## Robot Racer (`/race`)
 
@@ -226,7 +226,7 @@ public/js/battle.js    BattleStage: animated arena used on the host board
 public/js/builder.js   Robot builder UI used on the student page
 public/js/host.js      Teacher board logic
 public/js/play.js      Student device logic
-public/js/practice.js  Single-device practice mode, including the Brain Challenges page
+public/js/practice.js  The Bot Arena page (one device), including the Brain Challenges page
 public/js/challenges.js The five Brain Challenges: robots, bosses, fixed seeds, hints (shared with tests)
 public/js/rulebot.js   The robot vacuum in the if-then rules lesson (shared with tests)
 public/js/race.js      Robot Racer physics, the three tracks, lap checking and lap report (shared with the server and tests)

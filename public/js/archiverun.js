@@ -512,13 +512,11 @@
     drawPicks(); newPrediction(); draw();
   }
 
-  Promise.all([get("/data/missions/index.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
-    .then(([mi, assets, gl]) => {
+  Promise.all([get("/data/missions/game/archive.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
+    .then(([pack, assets, gl]) => {
       A = assets.assets || {}; glossary = Object.fromEntries(gl.map((g) => [g.id, g]));
-      return Promise.all(mi.map((id) => get(`/data/missions/${id}.json`))).then((ms) => {
-        Missions.register("archive", AR.MISSION);
-        for (const m of ms.filter((x) => x.game === "archive")) { M[m.id] = m; ORDER.push(m.id); }
-      });
+      Missions.register("archive", AR.MISSION);
+      for (const m of pack.missions) { M[m.id] = m; ORDER.push(m.id); }
     })
     .then(() => {
       let simple = false; try { const v = localStorage.getItem("cr-simple"); simple = v === "1" || (v == null && !!(navigator.connection && navigator.connection.saveData)); } catch {}

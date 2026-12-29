@@ -38,6 +38,7 @@ require("./lib/privacy").mount({ app, stamp: site.stamp, keep: !!process.env.REN
 require("./lib/tools").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
 // the game pages (/games/): a page per game with how to play, its controls, what it teaches and its missions (SEO-6)
 require("./lib/gamepages").mount({ app, stamp: site.stamp, keep: !!process.env.RENDER });
+require("./lib/missionpack").mount({ app, keep: !!process.env.RENDER }); // each game's missions in one file
 // the offline copies (pages opened from a file) load the fonts from here, and a font from another origin needs this header
 app.use("/fonts", (_req, res, next) => { res.set("Access-Control-Allow-Origin", "*"); next(); });
 app.use(express.static(pub, { extensions: ["html"] }));
@@ -168,7 +169,7 @@ function publicState(room) {
       })),
     },
     currentMatchId: room.current ? room.current.matchId : null,
-    predict: room.current ? { open: room.current.open, a: room.current.votes.a, b: room.current.votes.b, bestOf: room.current.bestOf, field: room.current.field || null } : null,
+    predict: room.current ? predictState(room.current) : null,
     championId: room.championId || null,
     awards: room.phase === "done" ? room.awards || [] : [],
     reactions: !room.reactionsOff,
@@ -278,6 +279,8 @@ function labUpdate(room) {
   const entries = [...room.lab.entries].map(([id, e]) => ({ id, builder: (room.players.get(id) || {}).builder || "?", design: e.design, score: e.score })).sort(labOrder);
   toHosts(room, "room:lab", { m: room.lab.m, open: room.lab.open, entries });
 }
+// how the class predicted: only how many have picked until predictions close, then the split, so nobody can copy the crowd
+function predictState(c) { return { open: c.open, n: c.picks.size, ...(c.open ? {} : { a: c.votes.a, b: c.votes.b }), bestOf: c.bestOf, field: c.field || null }; }
 function broadcast(room) { room.lastActive = Date.now(); io.to(room.code).emit("room:state", publicState(room)); }
 // the class settings every page a student has open follows (the Lab, the Racer, lessons, story pages), sent to the
 // pages presence linked with a real game pass: muted, read-along, the reading level
@@ -662,7 +665,8 @@ io.on("connection", (socket) => {
     if (prev) c.votes[prev]--;
     c.picks.set(pid, side); c.votes[side]++;
     cb && cb({ ok: true, side });
-    broadcast(room);
+    if (!prev) toHosts(room, "room:votes", { matchId: c.matchId, n: c.picks.size }); // the board only: the whole game to every device for each vote was most of a match's traffic (FAST-1)
+    room.lastActive = Date.now();
   });
 
   // Anonymous emoji from students, shown floating over the battle on the board. One per student every 1.2 s.

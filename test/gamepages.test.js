@@ -96,6 +96,18 @@ for (const g of out.list) assert(hub.includes(`href="/games/${g.slug}"`), `the h
 assert(lds(hub)[0]["@graph"][0].mainEntity.itemListElement.length === data.games.length, "the hub's list has every game");
 
 // 5. pictures and spoilers
+{ // the home page's four cards: the same picture and words for it as the game's page, one Play link that covers the card
+  const front = fs.readFileSync(path.join(PUB, "index.html"), "utf8"), cards = front.split('<article class="hp-game">').slice(1).map((c) => c.split("</article>")[0]);
+  assert.strictEqual(cards.length, 4, "four games on the home page");
+  for (const c of cards) {
+    const g = data.games.find((x) => c.includes(`<h3>${x.name}</h3>`)); assert(g, "a home page card names a game");
+    assert(c.includes(`src="${g.pic.src}" width="${g.pic.w}" height="${g.pic.h}"`) && c.includes(`alt="${g.pic.alt}"`), `${g.name}'s card shows the same picture as its page`);
+    assert.deepStrictEqual(c.match(/<a [^>]*href="[^"]*"/g).map((a) => a.match(/href="([^"]*)"/)[1]), [g.href], `${g.name}'s card has one link, to the game`);
+    assert(c.includes(`aria-label="Play ${g.name}"`), `${g.name}'s Play button says which game`);
+  }
+}
+for (const g of out.list) { const html = out.pages[g.slug]; assert(html.indexOf('class="ls-play"') < html.indexOf('class="gm-pic"'), `${g.name}: Play comes before the picture, so nobody has to scroll for it`); }
+for (const html of Object.values(out.pages)) assert(!/every game asks/i.test(html), "only missions ask for a prediction first");
 for (const g of data.games) assert(fs.statSync(path.join(PUB, g.pic.src)).size < 150 * 1024, `${g.name}'s picture is under 150 KB`);
 const spoilerFile = path.join(ROOT, "docs/blog-spoilers.txt");
 if (fs.existsSync(spoilerFile)) {

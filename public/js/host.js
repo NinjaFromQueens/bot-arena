@@ -358,7 +358,7 @@
     if (!s) return p.connected ? { text: "GAME", cls: "play", tip: "On the game page." } : { text: "OFFLINE", cls: "", tip: "Not connected right now." };
     if (s.page === "learn") return s.n ? { text: "LESSON " + s.n, cls: "learn", tip: "Working on Lesson " + s.n + " in Robot Lessons." } : { text: "LESSONS", cls: "learn", tip: "Looking at the list of Robot Lessons." };
     if (s.page === "lab") return { text: s.n ? "LAB " + s.n : "LAB", cls: "lab", tip: s.n ? "Flying Car Lab, mission " + s.n + "." : "In the Flying Car Lab." };
-    if (s.page === "practice") return { text: "PRACTICE", cls: "practice", tip: "In practice mode." };
+    if (s.page === "practice") return { text: "BOT ARENA", cls: "practice", tip: "Building or battling robots on the Bot Arena page." };
     if (s.page === "race") return { text: "RACER", cls: "practice", tip: "Driving in Robot Racer." };
     if (s.page === "mission") return { text: "STORY", cls: "learn", tip: "On a story mission." };
     if (s.page === "map") return { text: "MAP", cls: "learn", tip: "Looking at the Neo Harbor story map." };
@@ -463,10 +463,19 @@
   function hideUpNext() { $("upnext").hidden = true; clearInterval(upnext && upnext.iv); upnext = null; }
   function renderVotes() {
     if (!state || !state.predict || $("upnext").hidden) return;
-    const { a, b } = state.predict, n = a + b;
+    const P = state.predict, box = $("un-va").closest(".un-vote"); box.classList.toggle("open", P.open);
+    if (P.open) { // how many have picked, never which way: the split comes when time's up, so nobody copies the crowd
+      const cur = state.bracket.rounds.flatMap((r) => r.matches).find((x) => x.id === state.currentMatchId) || {};
+      const can = Math.max(P.n, state.players.filter((p) => p.connected && p.id !== cur.a && p.id !== cur.b).length);
+      $("un-va").style.width = (can ? (P.n / can) * 100 : 0) + "%"; $("un-vb").style.width = "0";
+      $("un-ca").textContent = can ? `${P.n} of ${can} picked` : ""; $("un-cb").textContent = can ? "Picks stay secret" : "";
+      return;
+    }
+    const { a, b } = P, n = a + b;
     $("un-va").style.width = (n ? (a / n) * 100 : 50) + "%"; $("un-vb").style.width = (n ? (b / n) * 100 : 50) + "%";
     $("un-ca").textContent = `${a} pick${a === 1 ? "" : "s"}`; $("un-cb").textContent = `${b} pick${b === 1 ? "" : "s"}`;
   }
+  socket.on("room:votes", (v) => { if (state && state.predict && state.predict.open && state.currentMatchId === v.matchId) { state.predict.n = v.n; renderVotes(); } });
   function startFight(m) {
     if (!upnext || upnext.started) return;
     upnext.started = true;
@@ -475,7 +484,7 @@
     $("un-msg").textContent = "Predictions locked!";
     E.Sound.play("go");
     M.play(null); // quiet for the 3-2-1 countdown; the fight track starts with the first move
-    setTimeout(() => { hideUpNext(); playGame(); }, 900);
+    setTimeout(() => { hideUpNext(); playGame(); }, state.predict && state.predict.n ? 1900 : 900); // time to see how the class picked
   }
   // one fight of the match on the board (a best of 3 plays up to three, all seeded by the server)
   function playGame() {

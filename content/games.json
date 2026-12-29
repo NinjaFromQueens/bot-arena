@@ -2,7 +2,7 @@
   "index": {
     "title": "Free robotics, physics and electricity games for students",
     "summary": "Free browser games for grades 5 to 8: build robots, tune race cars, fly a flying car and wire circuits. Every game explains the science behind it.",
-    "answer": "Circuit Rebels has free browser games where students learn robotics, physics and electricity by playing: build and battle robots, tune a robot car's gears, design a flying car, wire circuits, aim solar panels and check whether photos are real. Every game asks for a prediction first, then explains the result. No sign-up or downloads."
+    "answer": "Circuit Rebels has free browser games where students learn robotics, physics and electricity by playing: build and battle robots, tune a robot car's gears, design a flying car, wire circuits, aim solar panels and check whether photos are real. Missions ask for a prediction first, then explain the result. No sign-up or downloads."
   },
   "groups": [
     { "id": "physics", "name": "Physics and engineering" },
@@ -16,7 +16,7 @@
       "title": "Robot Racer: a free gear ratio racing game for students",
       "summary": "Free browser racing game for grades 5 to 8: pick a gear ratio and tires for a robot car, race three tracks, and see where you lost time.",
       "answer": "Robot Racer is a free browser game where students tune a robot car's gear ratio and tires, then race the clock on three tracks. More gearing climbs steep hills but tops out slower; less gearing is fast on straights and stalls on climbs. A lap report shows where you lost time and what to change.",
-      "pic": { "src": "/img/home/game-robot-racer.webp", "w": 800, "h": 450, "alt": "A robot kart climbs a neon track in Robot Racer, with a speed dial and a hill profile on screen." },
+      "pic": { "src": "/img/home/game-robot-racer.webp", "w": 800, "h": 450, "alt": "A robot kart starts Neon Peaks' first climb beside the gray ghost of its best lap." },
       "skills": ["Gear ratios", "Torque and speed", "Friction and grip", "Reading a speed graph"],
       "how": [
         "In the garage, pick a gear ratio (4:1, 6:1, 8:1 or 12:1) and tires (slick, sport or grippy). The garage shows how your choice changes top speed, climbing and grip.",
@@ -41,7 +41,7 @@
       "title": "Flying Car Lab: a free thrust and weight physics game for students",
       "summary": "Free browser physics game: design a flying car from materials, air tanks and thrusters, fly its missions, and read why each flight worked or crashed.",
       "answer": "Flying Car Lab is a free browser game where students design a flying car, then fly missions like hopping a parked car or clearing a semi truck. They choose the body material, air tanks and thrusters, and every flight ends with a report explaining the thrust, weight and landing behind the result.",
-      "pic": { "src": "/img/home/game-flying-car-lab.webp", "w": 800, "h": 450, "alt": "A flying car follows a dotted arc to its landing zone in the Flying Car Lab." },
+      "pic": { "src": "/img/home/game-flying-car-lab.webp", "w": 800, "h": 450, "alt": "A flying car sails over two Warden trucks on the bridge at sunset, with an arrow showing its weight." },
       "skills": ["Thrust and weight", "Forces", "Energy", "The engineering design process"],
       "how": [
         "Pick a mission, then design the car: its body (plastic, aluminum, steel or carbon fiber), how many air tanks, how many thrusters lift and push, the takeoff speed and a flight computer.",
@@ -65,7 +65,7 @@
       "title": "Power Lab: a free circuit and solar power simulator for students",
       "summary": "Free browser circuit simulator for grades 5 to 8: build circuits, pick an LED's resistor, aim solar panels and keep a workshop's lights on overnight.",
       "answer": "Power Lab is a free browser game where students wire circuits, choose a resistor so an LED doesn't burn out, aim solar panels at the sun and plan a battery to last the night. Each mission starts with a prediction, runs on a tested electricity model, and explains the result with one change to try.",
-      "pic": { "src": "/img/home/game-power-lab.webp", "w": 800, "h": 450, "alt": "Two solar panels on a hidden rooftop tilt toward the morning sun in the Power Lab, while a battery bar fills toward its target." },
+      "pic": { "src": "/img/home/game-power-lab.webp", "w": 800, "h": 450, "alt": "A glowing circuit lights Volt's eye through a 330 ohm resistor. The meter reads 9.1 milliamps, stamped Safe and bright." },
       "skills": ["Circuits", "Ohm's law", "Solar energy", "Batteries and energy"],
       "how": [
         "Pick a mission: a Build bench, where you test one idea, or a Workshop mission from the story.",
@@ -89,7 +89,7 @@
       "title": "Bot Arena: a free build-a-robot battle game for students",
       "summary": "Free browser robot game: build a robot from a body, sensor, brain and tool, battle it, and program its brain with if-then rules. Class tournaments too.",
       "answer": "Bot Arena is a free browser game where students build a robot from four parts (a body, a sensor, a brain and a tool), then battle it. Every part is a trade-off, so no build wins every fight. After each battle the game explains why it was won, and Brain Challenges have students program if-then rules.",
-      "pic": { "src": "/img/home/game-bot-arena.webp", "w": 800, "h": 371, "alt": "Two student-built robots face off in the Bot Arena while a touch sensor takes aim." },
+      "pic": { "src": "/img/home/game-bot-arena.webp", "w": 800, "h": 450, "alt": "Two student-built robots in the painted arena: the blue one's hammer lands a hit for 46 while its rule, Otherwise attack, shows above it." },
       "skills": ["Sensors", "If-then rules", "Trade-offs", "Chance and probability"],
       "how": [
         "Build: pick a body (wheels, treads, legs or wedge), a sensor (camera, ultrasonic, touch or lidar), a brain (aggressive, defensive, smart or custom) and a tool (gripper, hammer, spinner, flipper or drill).",

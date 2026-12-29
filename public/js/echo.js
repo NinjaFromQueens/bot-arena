@@ -412,13 +412,11 @@
     showCase();
   }
 
-  Promise.all([get("/data/missions/index.json"), get("/data/echoes/index.json"), get("/data/echoes/sets.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
-    .then(([mi, ei, sets, assets, gl]) => {
+  Promise.all([get("/data/missions/game/echo.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
+    .then(([pack, assets, gl]) => {
       A = assets.assets || {}; glossary = Object.fromEntries(gl.map((g) => [g.id, g]));
-      return Promise.all([Promise.all(mi.map((id) => get(`/data/missions/${id}.json`))), Promise.all(ei.map((id) => get(`/data/echoes/${id}.json`)))]).then(([ms, cs]) => {
-        Echoes.use(cs, sets); Missions.register("echo", Echoes.MISSION);
-        for (const m of ms.filter((x) => x.game === "echo")) { M[m.id] = m; ORDER.push(m.id); }
-      });
+      Echoes.use(pack.cases, pack.sets); Missions.register("echo", Echoes.MISSION);
+      for (const m of pack.missions) { M[m.id] = m; ORDER.push(m.id); }
     })
     .then(() => {
       if (!simple()) { const im = new Image(); im.onload = () => document.body.classList.add("painted"); im.src = "/assets/scenes/archive.webp"; } // the Archive behind the desk, once its picture is on the site

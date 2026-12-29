@@ -1092,14 +1092,12 @@
     return s;
   }
 
-  Promise.all([get("/data/missions/index.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
-    .then(([mi, assets, gl]) => {
+  Promise.all([get("/data/missions/game/power.json"), get("/assets/story-assets.json"), get("/data/glossary.json")])
+    .then(([pack, assets, gl]) => {
       S.init(assets.assets || {}); glossary = Object.fromEntries(gl.map((g) => [g.id, g]));
-      return Promise.all(mi.map((id) => get(`/data/missions/${id}.json`))).then((ms) => {
-        Missions.register("power", P.MISSION);
-        for (const m of ms.filter((x) => x.game === "power")) { M[m.id] = m; ORDER.push(m.id); }
-        return Promise.all([...new Set(ORDER.map((id) => M[id].lesson))].map((lid) => get(`/data/lessons/${lid}.json`).then((L) => (LESSON[lid] = T(L.title))).catch(() => {})));
-      });
+      Missions.register("power", P.MISSION);
+      for (const m of pack.missions) { M[m.id] = m; ORDER.push(m.id); }
+      for (const [lid, title] of Object.entries(pack.lessons)) LESSON[lid] = T(title);
     })
     .then(() => {
       let simple = false; try { const v = localStorage.getItem("cr-simple"); simple = v === "1" || (v == null && !!(navigator.connection && navigator.connection.saveData)); } catch {}

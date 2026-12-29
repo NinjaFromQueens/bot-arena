@@ -131,8 +131,14 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   assert(st.players.filter((p) => p.late).length === 2 && !st.bracket.rounds.flatMap((x) => x.matches).some((m) => late.some((k) => k.id === m.a || k.id === m.b)), "late robots aren't in this bracket");
   assert(!(await ana2.emit("player:update", { bot: bot("ZAPPY", 2) })).ok && (await late[0].emit("player:update", { bot: bot("EVEBOT", 2) })).ok, "a robot in the bracket is locked in; a late one can still change");
   const nx3 = await host.emit("host:next", {});
+  await sleep(100); const states = late[1].got("room:state").length;
   assert(nx3.ok && (await late[0].emit("player:predict", { matchId: nx3.match.id, side: "a" })).ok && (await late[1].emit("player:predict", { matchId: nx3.match.id, side: "b" })).ok, "late students vote");
-  await host.emit("host:lock", {});
+  await late[0].emit("player:predict", { matchId: nx3.match.id, side: "b" }); await late[0].emit("player:predict", { matchId: nx3.match.id, side: "a" }); await sleep(100);
+  assert.deepStrictEqual(host.got("room:votes").filter((v) => v.matchId === nx3.match.id).map((v) => v.n), [1, 2], "the board hears how many have picked (a changed pick isn't one more)");
+  assert(late[1].got("room:state").length === states && !late[1].got("room:votes").length, "a vote sends nothing to the other students' devices");
+  assert(!("a" in host.last("room:state").predict) && !("b" in late[1].last("room:state").predict), "the split stays hidden while predictions are open");
+  await host.emit("host:lock", {}); await sleep(100);
+  assert.deepStrictEqual([host.last("room:state").predict.n, host.last("room:state").predict.a, host.last("room:state").predict.b], [2, 1, 1], "and shows once they close");
   const end = await host.emit("host:matchDone", { matchId: nx3.match.id }); await sleep(100); st = host.last("room:state");
   assert(end.done && late.filter((k) => st.players.find((p) => p.id === k.id).pts === 1).length === 1, "the final ends with late students there, and the right pick scores");
   await host.emit("host:reset", {}); await host.emit("host:start", {}); await sleep(100); st = host.last("room:state");

@@ -2,6 +2,7 @@
    post, two featured cards, then a row of three per topic. Posts are a readable column with the quick answer first. */
 .bl { display: block; }
 .bl a { color: inherit; }
+.bl a.btn { color: var(--ink); } .bl a.btn.ghost { color: var(--fg); } /* a button keeps its own dark text on orange */
 
 /* the featured post: a wide picture with the text over its darker left side */
 .bl-hero { position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 560px; border-bottom: 1px solid var(--line); background: var(--ink); }

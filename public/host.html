@@ -173,6 +173,7 @@
   .un-bar { height: 2.4cqw; border-radius: 1.2cqw; overflow: hidden; display: flex; background: var(--bg); border: 1px solid var(--line); }
   .un-bar i { display: block; height: 100%; transition: width .4s cubic-bezier(.3,1.3,.5,1); }
   .un-bar .va { background: linear-gradient(90deg, #c84a12, var(--orange)); width: 50%; } .un-bar .vb { background: linear-gradient(270deg, #1d7fc4, var(--blue)); width: 50%; }
+  .un-vote.open .va { background: linear-gradient(90deg, #b8860b, var(--gold)); } .un-vote.open .un-votes span:first-child { color: var(--gold); } .un-vote.open .un-votes span:last-child { color: var(--muted); }
   .un-votes { display: flex; justify-content: space-between; align-items: center; gap: 1cqw; font-size: 1.9cqw; }
   .un-votes span:first-child { color: var(--orange-hi); font-weight: 700; } .un-votes span:last-child { color: var(--blue); font-weight: 700; }
   #un-msg { font-family: var(--display); font-weight: 700; color: var(--fg); text-align: center; }
@@ -370,7 +371,7 @@
             </div>
             <div class="un-vote">
               <div class="un-bar"><i class="va" id="un-va"></i><i class="vb" id="un-vb"></i></div>
-              <div class="un-votes"><span id="un-ca">0 picks</span><span id="un-msg">Predict the winner on your device!</span><span id="un-cb">0 picks</span></div>
+              <div class="un-votes"><span id="un-ca"></span><span id="un-msg">Predict the winner on your device!</span><span id="un-cb"></span></div>
             </div>
           </div>
           <div class="rxlayer" id="rxlayer" aria-hidden="true"></div>
@@ -419,7 +420,7 @@ Shortcut: Space or → (works with a presentation clicker).">Next match</button>
         </div>
         <div class="slot" id="chatslot-tour"></div>
         <div class="panel" id="classp">
-          <h2 style="margin-bottom:10px"><span class="hastip" tabindex="0" data-tip="What each student's device is showing right now: the game page, a lesson, the Flying Car Lab or practice mode. Only you can see this.">Class status</span></h2>
+          <h2 style="margin-bottom:10px"><span class="hastip" tabindex="0" data-tip="What each student's device is showing right now: the game page, a lesson, the Flying Car Lab or Bot Arena. Only you can see this.">Class status</span></h2>
           <ul class="cls" id="clslist"></ul>
         </div>
         <div class="panel tourctl" id="donectl" hidden>
