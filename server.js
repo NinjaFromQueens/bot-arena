@@ -290,11 +290,12 @@ function toHosts(room, ev, data) { for (const id of room.hosts) io.to(id).emit(e
 // { first, tries, one, several, goal, last }. Rows for students no longer in the game are left out.
 function missionData(room) {
   const rows = [], sums = new Map(), order = [...MISSION_FILES.keys()];
+  const title = (mid) => { const t = MISSION_FILES.get(mid).title; return typeof t === "string" ? t : t[room.settings.tier] || t.recruit; }; // the board shows the class's own words
   for (const [pid, per] of room.missions || []) {
     if (!room.players.has(pid)) continue;
     for (const [mid, r] of per) {
       rows.push([pid, mid, r.first, r.tries, r.one, r.several, r.goal]);
-      if (!sums.has(mid)) sums.set(mid, [mid, MISSION_FILES.get(mid).title, 0, 0, 0, 0]);
+      if (!sums.has(mid)) sums.set(mid, [mid, title(mid), 0, 0, 0, 0]);
       const s = sums.get(mid); s[2]++; s[3] += r.first; s[4] += r.goal; if (r.one && !r.several) s[5]++;
     }
   }

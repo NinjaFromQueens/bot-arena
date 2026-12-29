@@ -149,8 +149,9 @@
       clue = el("div", "cluebox"); clue.hidden = true; clue.setAttribute("aria-live", "polite");
       back = btn(T({ cadet: "Back", recruit: "Whole Echo", operative: "Whole Echo" }), "Zoom back out to the whole Echo.", () => zoomOut(), "btn ghost backbtn"); back.hidden = true;
       lensEl = el("div", "lens");
-      photo.append(cam, overlay, lensEl, label, clue, back);
-      stagecol.appendChild(photo);
+      photo.append(cam, overlay, lensEl, back);
+      // on a small screen the date goes above the picture and a clue's words below it: on it, they cover the other clues
+      if (matchMedia("(max-width: 920px)").matches) stagecol.append(label, photo, clue); else { photo.append(label, clue); stagecol.appendChild(photo); }
 
       const spots = {};
       for (const it of c.items) {
@@ -161,7 +162,8 @@
         s.onclick = (e) => { e.stopPropagation(); inspect(it); };
         spots[it.id] = s; cam.appendChild(s);
       }
-      photo.addEventListener("click", () => { if (photo.classList.contains("zoomed")) zoomOut(); });
+      // a tap on the picture zooms back out, then puts a clue's words away when they lie over it
+      photo.addEventListener("click", () => { if (photo.classList.contains("zoomed")) zoomOut(); else if (photo.contains(clue)) clue.hidden = true; });
 
       // ---- the lens: hover with a mouse, press and hold on a touch screen ----
       let lensSrc = null, holdT = null, held = false, eat = false, lensOn = !simple();

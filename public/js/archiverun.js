@@ -318,13 +318,13 @@
     $("intro").hidden = true; $("tolesson").href = "/learn#lesson-" + m.lesson;
     const t0 = tier(), B = AR.BENCHES[m.setting], bench = !!B, ph = phaseOf(m.setting), guard = !!AR.GUARDS[m.setting];
     const main = $("main"); main.innerHTML = "";
-    // the Sentinel's phases open in order on this device: a later phase waits for the one before it
+    // the Sentinel's phases open in order on this device: a later phase sends you to the first one not beaten yet
     if (ph) {
       main.appendChild(bossHead(ph, T(m.title)));
-      const prog = ls.get("cr-missions", {}), prev = ph > 1 ? ORDER.find((x) => phaseOf(M[x].setting) === ph - 1) : null;
-      if (prev && !(prog[prev] && prog[prev].goal)) {
-        const gate = el("div", "gate");
-        gate.append(el("h2", "", T({ cadet: `First, beat part ${ph - 1}!`, recruit: `Phase ${ph - 1} first`, operative: `Phase ${ph - 1} required` })), el("p", "", T({ cadet: "The Sentinel's tricks come in order. Beat the one before this.", recruit: "The Sentinel's phases come in order. Get Volt past the one before this, then come back.", operative: "Phases unlock in sequence. Clear the previous phase first." })));
+      const prog = ls.get("cr-missions", {}), prev = ORDER.filter((x) => { const p = phaseOf(M[x].setting); return p && p < ph && !(prog[x] && prog[x].goal); }).sort((a, b) => phaseOf(M[a].setting) - phaseOf(M[b].setting))[0];
+      if (prev) {
+        const gate = el("div", "gate"), p = phaseOf(M[prev].setting);
+        gate.append(el("h2", "", T({ cadet: `First, beat part ${p}!`, recruit: `Phase ${p} first`, operative: `Phase ${p} required` })), el("p", "", T({ cadet: "The Sentinel's tricks come in order. Start here!", recruit: "The Sentinel's phases come in order. Get Volt past this one, and the next one opens.", operative: "Phases unlock in sequence. Clear this one to open the next." })));
         const a = el("a", "btn", `${T({ cadet: "Go to", recruit: "Go to", operative: "Open" })} ${T(M[prev].title)}`); a.href = link(prev); a.setAttribute("data-tip", `Open ${T(M[prev].title)}.`);
         gate.appendChild(a); main.appendChild(gate);
         return;

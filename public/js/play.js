@@ -359,6 +359,7 @@
     if (out.changed) try { localStorage.setItem("cr-record", JSON.stringify(out.record)); } catch {}
   }
   const NOW_PAGE = { lab: (mid, run) => `/lab?mission=${mid}&run=${run}`, racer: (mid, run) => `/race?mission=${mid}&run=${run}`, challenge: (mid, run) => `/practice?mission=${mid}&run=${run}#challenges`, echo: (mid, run) => `/echo?mission=${mid}&run=${run}`, repair: (mid, run) => `/repair?mission=${mid}&run=${run}`, archive: (mid, run) => `/archive?mission=${mid}&run=${run}`, power: (mid, run) => `/power?mission=${mid}&run=${run}` };
+  let nowSig = "";
   function renderNow(me) {
     const now = state && state.now, box = $("nowbox");
     const T = (v) => (window.Tier ? Tier.text(v, Tier.current()) : v && typeof v === "object" ? v.recruit : v);
@@ -370,7 +371,7 @@
     const k = NOW_STEPS.indexOf(now.step), m = d.m;
     $("now-head").textContent = `Story mission · Step ${k + 1} of 5`;
     $("now-title").textContent = T(m.title);
-    const links = $("now-links"); links.innerHTML = ""; let big = false; // the first one not done yet is the big button
+    const links = document.createElement("div"); let big = false; // the first one not done yet is the big button
     const goal = (mid) => { try { return !!((JSON.parse(localStorage.getItem("cr-missions")) || {})[mid] || {}).goal; } catch { return false; } };
     const link = (mid) => {
       const f = d.files[mid], a = document.createElement("a"), done = goal(mid), sp = document.createElement("span");
@@ -393,6 +394,8 @@
       const got = (m.rewards || []).map((id) => d.rewards.find((r) => r.id === id)).filter(Boolean).map((r) => ({ echo: "New Echo", volt: "New Volt part", file: "New Lazarus file", access: "New place", rank: "New rank", look: "New look" }[r.kind] + ": " + T(r.title)));
       $("now-msg").textContent = "Mission complete! " + (got.length ? got.join(" · ") + "." : "");
     }
+    // only when they changed: this runs whenever anyone comes or goes, and new buttons would drop a tap in progress
+    const sig = links.innerHTML; if (nowSig !== sig) { nowSig = sig; $("now-links").replaceChildren(...links.childNodes); }
   }
 
   // the teacher started a Flying Car Lab challenge

@@ -240,6 +240,7 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   await sleep(150);
   d = host.last("room:missions");
   assert.deepStrictEqual(row(ben.id, "sen-lever").slice(2, 4), [0, 2], "Ben's phase 3: wrong first, 2 tries");
+  for (const [mid, title] of host.last("room:missions").summary) assert(typeof title === "string" && title.length > 3, `${mid}: the board gets a mission's name as words, also when the name changes with the reading level`);
 
   // the class's reading level
   assert(!(await ana.emit("host:settings", { tier: "cadet" })).ok, "students can't set it");
