@@ -78,6 +78,9 @@
   const REACTIONS = ["👏", "🔥", "😮", "😂", "💪", "🤖"]; // the only reactions students can send to the board
   // quick chat: the only chat messages students can send (no typing, so nothing to filter and no way to share personal
   // details). {a} and {b} become the robots fighting right now. Add new ones at the END: messages are sent by position.
+  // Names for ready-made robots (CLASS-1): a student can join without building first. The server deals one nobody in the game has.
+  const READY_NAMES = ["COMET", "PIXEL", "BISCUIT", "TURBO", "WAFFLE", "ZIGZAG", "PEBBLE", "BUMPER", "COPPER", "MAGNET", "PICKLE", "SPROCKET", "WIDGET", "TOASTER", "BEACON", "CLOVER", "MANGO", "DOMINO", "KAZOO", "NIMBUS", "NOODLE", "RADAR", "SATURN", "TANGO",
+    "ACORN", "BANJO", "COCOA", "DYNAMO", "FALCON", "GADGET", "HARBOR", "JIGSAW", "KETTLE", "LANTERN", "MARBLE", "NICKEL", "ORBIT", "PEPPER", "QUARTZ", "RIBBON", "SUBWAY", "THUNDER", "VIOLET", "WALRUS", "YONDER", "ZEPHYR", "BUTTON", "CACTUS"];
   const QUICK = ["Good luck!", "Good game!", "Nice hit!", "So close!", "Wow!", "Let's go!", "Well played!", "I'm ready!", "What part should I try?", "Go {a}!", "Go {b}!"];
   const MAXW = 75;
   // the host picks one per game; balance is tuned at 75 kg, and Open adds only a few heavy builds
@@ -955,6 +958,6 @@
   }
   function setSimpleGfx(on) { SIMPLE = !!on; try { localStorage.setItem("cr-simple", on ? "1" : "0"); } catch {} }
 
-  return { setArt, loadArt, paint, simpleGfx, setSimpleGfx, TUNE, RULES, REACTIONS, QUICK, COLORS, BRAIN_COL, PARTS, MAXW, WEIGHT_CLASSES, partsTooHeavy, SLOTS, clamp, statsOf, cleanName, sanitizeBot, codeOf, parseCode, rng, simulate, explainBattle,
+  return { setArt, loadArt, paint, simpleGfx, setSimpleGfx, TUNE, RULES, REACTIONS, QUICK, READY_NAMES, COLORS, BRAIN_COL, PARTS, MAXW, WEIGHT_CLASSES, partsTooHeavy, SLOTS, clamp, statsOf, cleanName, sanitizeBot, codeOf, parseCode, rng, simulate, explainBattle,
     fit, rr, shade, ease, gearPair, bigText, FX, drawBot, portrait, Sound, RM };
 });

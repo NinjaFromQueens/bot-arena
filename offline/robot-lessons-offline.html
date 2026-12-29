@@ -882,6 +882,7 @@ canvas { display: block; width: 100%; max-width: 100%; }
   body.present .card .big { font-size: clamp(28px, 4vw, 40px); }
   body.present .qopt { font-size: 22px; }
   .qopt.poll { cursor: default; display: grid; gap: 6px; }
+  .lesson .qopt.poll.right::before { position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; }
   .qopt .pbar2 { height: 10px; border-radius: 5px; background: var(--panel-hi); overflow: hidden; }
   .qopt .pbar2 i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .3s; }
   .qopt .pn { font-family: var(--mono); font-size: 14px; color: var(--muted); }
@@ -1012,6 +1013,9 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
   const REACTIONS = ["👏", "🔥", "😮", "😂", "💪", "🤖"]; // the only reactions students can send to the board
   // quick chat: the only chat messages students can send (no typing, so nothing to filter and no way to share personal
   // details). {a} and {b} become the robots fighting right now. Add new ones at the END: messages are sent by position.
+  // Names for ready-made robots (CLASS-1): a student can join without building first. The server deals one nobody in the game has.
+  const READY_NAMES = ["COMET", "PIXEL", "BISCUIT", "TURBO", "WAFFLE", "ZIGZAG", "PEBBLE", "BUMPER", "COPPER", "MAGNET", "PICKLE", "SPROCKET", "WIDGET", "TOASTER", "BEACON", "CLOVER", "MANGO", "DOMINO", "KAZOO", "NIMBUS", "NOODLE", "RADAR", "SATURN", "TANGO",
+    "ACORN", "BANJO", "COCOA", "DYNAMO", "FALCON", "GADGET", "HARBOR", "JIGSAW", "KETTLE", "LANTERN", "MARBLE", "NICKEL", "ORBIT", "PEPPER", "QUARTZ", "RIBBON", "SUBWAY", "THUNDER", "VIOLET", "WALRUS", "YONDER", "ZEPHYR", "BUTTON", "CACTUS"];
   const QUICK = ["Good luck!", "Good game!", "Nice hit!", "So close!", "Wow!", "Let's go!", "Well played!", "I'm ready!", "What part should I try?", "Go {a}!", "Go {b}!"];
   const MAXW = 75;
   // the host picks one per game; balance is tuned at 75 kg, and Open adds only a few heavy builds
@@ -1889,7 +1893,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
   }
   function setSimpleGfx(on) { SIMPLE = !!on; try { localStorage.setItem("cr-simple", on ? "1" : "0"); } catch {} }
 
-  return { setArt, loadArt, paint, simpleGfx, setSimpleGfx, TUNE, RULES, REACTIONS, QUICK, COLORS, BRAIN_COL, PARTS, MAXW, WEIGHT_CLASSES, partsTooHeavy, SLOTS, clamp, statsOf, cleanName, sanitizeBot, codeOf, parseCode, rng, simulate, explainBattle,
+  return { setArt, loadArt, paint, simpleGfx, setSimpleGfx, TUNE, RULES, REACTIONS, QUICK, READY_NAMES, COLORS, BRAIN_COL, PARTS, MAXW, WEIGHT_CLASSES, partsTooHeavy, SLOTS, clamp, statsOf, cleanName, sanitizeBot, codeOf, parseCode, rng, simulate, explainBattle,
     fit, rr, shade, ease, gearPair, bigText, FX, drawBot, portrait, Sound, RM };
 });
 
@@ -3942,7 +3946,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
         const out = S.applyClass(ls("cr-record", null), { now: state.now, finished }, episodes, Date.now());
         if (out.changed) try { localStorage.setItem("cr-record", JSON.stringify(out.record)); } catch {}
         if (finished.includes(run) && !rewardNames) get("/data/rewards.json").then((rw) => {
-          rewardNames = (m.rewards || []).map((id) => rw.find((r) => r.id === id)).filter(Boolean).map((r) => ({ echo: "New Echo", volt: "New Volt part", file: "New Lazarus file", access: "New place" }[r.kind] + ": " + T(r.title))).join(" · ");
+          rewardNames = (m.rewards || []).map((id) => rw.find((r) => r.id === id)).filter(Boolean).map((r) => ({ echo: "New Echo", volt: "New Volt part", file: "New Lazarus file", access: "New place", rank: "New rank", look: "New look" }[r.kind] + ": " + T(r.title))).join(" · ");
           check();
         }).catch(() => {});
         check();
@@ -6631,7 +6635,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
     const socket = window.baSocket;
     const onConnect = (fn) => { socket.on("connect", fn); if (socket.connected) fn(); }; // the connection may already be up (made by the page's inline script)
     const back = /[?&]back=control\b/.test(location.search) ? { to: "/control", label: "Back to Mission Control", tip: "Stop presenting and go back to Mission Control, at the same step." } : { to: "/host", label: "Back to the game board", tip: "Stop presenting and go back to the game board. Students\' devices go back to normal." };
-    let saved = null, ready = false, poll = null, onPoll = null;
+    let saved = null, ready = false, poll = null, onPoll = null, revealBtn = null;
     try { saved = JSON.parse(sessionStorage.getItem("ba-host")); } catch {}
     document.body.classList.add("present");
     const bar = document.createElement("div"); bar.className = "presentbar";
@@ -6645,6 +6649,20 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       ready = true; $("pr-msg").innerHTML = `Presenting to game <b>${esc(r.code)}</b>. Students follow along on their devices.`; api.send();
     }));
     socket.on("room:poll", (p) => { poll = p; onPoll && onPoll(p); });
+    // A presentation clicker (or Space and the arrows) runs the lesson (CLASS-1): forward shows a quiz's answer first, then goes
+    // on. It stops at the last card, so one press too many never opens another lesson. Clickers send PageDown and PageUp, so
+    // those work wherever the last click was; Space and the arrows are left to a button, slider or picture that's being used.
+    $("next").setAttribute("data-tip", "The next card. Space, the right arrow or a presentation clicker works too, and shows a poll's answer first.");
+    addEventListener("keydown", (e) => {
+      const page = e.key === "PageDown" || e.key === "PageUp", fwd = [" ", "ArrowRight", "PageDown"].includes(e.key), bck = ["ArrowLeft", "PageUp"].includes(e.key);
+      if (!cur || !(fwd || bck) || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      const t = e.target.closest ? e.target : document.body;
+      if (t.closest("input:not([type=range]), select, textarea") || (!page && t.closest("input, canvas, svg, [tabindex]")) || (e.key === " " && t.closest("button, a, summary"))) return;
+      e.preventDefault();
+      if (bck) $("prev").click();
+      else if (revealBtn && revealBtn.isConnected && !revealBtn.disabled) revealBtn.click();
+      else if (cur.step < LESSONS[cur.i].steps.length) $("next").click();
+    });
     api.send = () => {
       if (!ready) return;
       if (!cur) { socket.emit("host:lessonEnd", {}); return; }
@@ -6656,7 +6674,7 @@ window.OFFLINE_PAGES = {"learn":"robot-lessons-offline.html","race":"robot-racer
       const key = cur.step, id = `${cur.i + 1}-${key}`;
       card.innerHTML = `<h3>Class poll</h3><p class="big"></p><div class="choices2"></div><p class="pollmeta" aria-live="polite">Students: answer on your device!</p><div class="btnrow"><button class="btn" type="button" data-tip="Show the right answer on the board and on every device. Students who got it right earn a quiz point.">Reveal the answer</button></div><div class="fb"></div>`;
       card.querySelector(".big").textContent = s.q;
-      const box = card.querySelector(".choices2"), meta = card.querySelector(".pollmeta"), reveal = card.querySelector(".btnrow .btn");
+      const box = card.querySelector(".choices2"), meta = card.querySelector(".pollmeta"), reveal = revealBtn = card.querySelector(".btnrow .btn");
       s.options.forEach((o) => { const d = document.createElement("div"); d.className = "qopt poll"; d.innerHTML = '<span></span><div class="pbar2"><i></i></div><span class="pn">0</span>'; d.firstChild.textContent = o; box.appendChild(d); });
       const shown = (revealed, right, answered) => {
         [...box.children].forEach((d, i) => d.classList.toggle("right", revealed && i === s.answer));

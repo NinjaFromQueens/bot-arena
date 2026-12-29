@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Join · Bot Arena · Circuit Rebels</title>
+<title>Join a class game · Circuit Rebels</title>
 <link rel="icon" href="/img/logo.svg">
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/style.css">
@@ -22,6 +22,15 @@
   .joinbox { display: grid; gap: 10px; margin-top: 16px; }
   .status-card { text-align: center; display: grid; gap: 14px; justify-items: center; }
   .status-card canvas { aspect-ratio: 4 / 3; max-width: 420px; border-radius: 12px; }
+  .who { width: 100%; display: grid; gap: 14px; justify-items: center; }
+  .whotext { display: grid; gap: 6px; justify-items: center; min-width: 0; }
+  /* the class is doing something (a story mission, Race Day, a poll...): that comes first, and the robot is a small badge */
+  .status-card.busy .who { grid-template-columns: 76px minmax(0, 1fr); align-items: center; justify-items: start; text-align: left; }
+  .status-card.busy .whotext { justify-items: start; gap: 2px; }
+  .status-card.busy #mybot { max-width: 76px; border-radius: 10px; }
+  .status-card.busy .status { font-size: 20px; }
+  .status-card.busy .substatus { font-size: 15px; margin: 0; }
+  .status-card > * { order: 3; } .status-card > .who { order: 0; } .status-card > .announce { order: 1; } .status-card > .first { order: 2; }
   .status { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 6vw, 32px); line-height: 1.15; text-wrap: balance; }
   .status.live { color: var(--orange-hi); animation: pulse 1s ease-in-out infinite; }
   .status.win { color: var(--good); }
@@ -36,6 +45,8 @@
   .nowbox { border-color: var(--teal, #36c2b0) !important; }
   .nowbox .nowlinks { display: grid; gap: 8px; }
   .nowbox .nowlinks a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); color: var(--fg); text-decoration: none; font-size: 17px; font-weight: 600; }
+  .nowbox .nowlinks a.btn { justify-content: center; border: 0; background: var(--orange); color: var(--ink); font-family: var(--display); font-size: 21px; padding: 15px 18px; text-align: center; }
+  .labbox .btn { width: 100%; font-size: 21px; padding: 15px 18px; text-align: center; }
   .nowbox .nowlinks a.done { border-color: var(--good); } .nowbox .nowlinks a span { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
   .nowbox .nowlinks a.done span { color: var(--good); }
   .sprintbox { border-color: var(--orange) !important; }
@@ -75,7 +86,7 @@
   .watchbox { width: 100%; display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--orange); }
   .whead { display: flex; gap: 8px; align-items: center; justify-content: center; font-family: var(--display); font-size: 17px; flex-wrap: wrap; }
   .whead .live { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .12em; padding: 2px 7px; border-radius: 5px; background: var(--bad); color: var(--ink); }
-  #w-arena { aspect-ratio: 16 / 9; border-radius: 10px; }
+  #w-arena { aspect-ratio: 16 / 9; border-radius: 10px; justify-self: center; }
   .whp { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: end; font-size: 14px; }
   .whp .side { display: grid; gap: 3px; min-width: 0; } .whp .side.b { text-align: right; }
   .whp .side b { font-family: var(--display); } .whp .a b { color: var(--orange-hi); } .whp .b b { color: var(--blue); }
@@ -137,7 +148,7 @@
   <header class="top">
     <a class="brand" href="/" data-tip="Go to the Circuit Rebels home page.">
       <img class="logo" src="/img/logo.svg" alt="">
-      <div><small>Circuit Rebels</small><h1 style="font-size:28px">Bot Arena</h1></div>
+      <div><small>Circuit Rebels</small><h1 style="font-size:28px" id="ptitle">Class game</h1></div>
     </a>
     <span class="gamechip" id="gamechip" hidden tabindex="0" data-tip="Green dot: connected to your teacher's game.
 Red dot: reconnecting. Keep this page open."><span class="dot"></span>Game <b id="gamecode"></b></span>
@@ -151,7 +162,9 @@ Red dot: reconnecting. Keep this page open."><span class="dot"></span>Game <b id
       <label class="small" for="builder">Your first name (shows on the board)</label>
       <input type="text" id="builder" maxlength="14" placeholder="Maya" autocapitalize="words" spellcheck="false" enterkeyhint="next">
       <p class="warn" id="namemsg" role="status"></p>
-      <button class="btn big" type="submit">Next: build my robot</button>
+      <button class="btn big" type="submit" id="joinnow" data-tip="Go straight into the class game. You can change your robot any time before a tournament starts.">Join now</button>
+      <button class="btn ghost" type="button" id="buildfirst" data-tip="Pick your robot's parts first, then join.">Build my robot first</button>
+      <p class="small" id="readyline" style="margin:0;text-align:center"></p>
     </form>
   </section>
 
@@ -185,7 +198,7 @@ Red dot: reconnecting. Keep this page open."><span class="dot"></span>Game <b id
         <div class="panel">
           <div class="stats" id="stats"></div>
           <div class="joinbox">
-            <button class="btn huge" id="joinbtn" type="button" data-tip="Send your robot to the board. You can still change it until the tournament starts.">Join the tournament</button>
+            <button class="btn huge" id="joinbtn" type="button" data-tip="Send your robot to the board. You can still change it until a tournament starts.">Join the game</button>
             <button class="btn ghost" id="cancelEdit" type="button" hidden>Cancel</button>
             <p class="warn" id="joinmsg" role="status"></p>
           </div>
@@ -197,9 +210,11 @@ Red dot: reconnecting. Keep this page open."><span class="dot"></span>Game <b id
   <!-- 3. in the game -->
   <section id="s-wait" hidden>
     <div class="panel narrow status-card">
-      <canvas id="mybot" aria-label="Your robot"></canvas>
-      <div class="status" id="status" role="status">You're in!</div>
-      <p class="substatus" id="substatus"></p>
+      <div class="who">
+        <canvas id="mybot" aria-label="Your robot"></canvas>
+        <div class="whotext"><div class="status" id="status" role="status">You're in!</div>
+        <p class="substatus" id="substatus"></p></div>
+      </div>
       <div class="announce" id="announce" hidden role="status"><b>📣 From your teacher</b><span id="announce-t"></span></div>
       <label class="switch watchpref" id="watchpref" hidden data-tip="Play each fight on this screen too, at the same time as the board."><input type="checkbox" id="watchon" checked> Show fights on my screen</label>
       <div class="watchbox" id="watchbox" hidden>

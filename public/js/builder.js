@@ -250,12 +250,13 @@
     }
     const copy = (b) => ({ ...b, ...(b.rules ? { rules: b.rules.map((r) => ({ ...r })) } : {}) });
     $("bot-name").addEventListener("input", update);
-    $("random").onclick = () => {
+    function shuffle() { // random parts that fit the limit, in a random color
       const plans = kit.PARTS.brain.map((p, i) => i).filter((i) => kit.id === "classic" || !kit.PARTS.brain[i].custom); // a random New robot gets an animal, not empty rules
       let b; do { b = { ...bot }; kit.SLOTS.forEach((k) => (b[k] = k === "brain" ? plans[(Math.random() * plans.length) | 0] : pick(k))); b.color = (Math.random() * COLORS.length) | 0; } while (kit.weight(b) > limit);
       if (kit.PARTS.brain[bot.brain].custom && bot.rules) kept = bot.rules;
-      bot = b; pv.pop = 1; Sound.play("go"); update();
-    };
+      bot = b; pv.pop = 1; update();
+    }
+    $("random").onclick = () => { shuffle(); Sound.play("go"); };
 
     let last = performance.now();
     function loop(now) {
@@ -297,6 +298,9 @@
       setLevel(t, n) { if ((t && t !== tier) || (n && n !== cap)) { tier = t || tier; cap = n || cap; if ($("rules")) $("rules").dataset.sig = ""; update(); } },
       celebrate() { pv.fx.burst(pv.w / 2, pv.h * 0.35, 50, { colors: COLORS, kind: "confetti", speed: 280, g: 380, life: 1.5, size: 5, drag: 0.92 }); },
       overweight() { return kit.weight(bot) > limit; },
+      // nobody has built here yet: still the robot every device starts with (a class game then deals a ready-made one)
+      get untouched() { return bot.name === kit.start.name && !bot.look && (bot.color | 0) === 0 && kit.SLOTS.every((k) => bot[k] === kit.start[k]); },
+      shuffle,
       setLimit(kg) { if (kg && kg !== limit) { limit = kg; update(); } },
     };
   }

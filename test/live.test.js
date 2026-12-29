@@ -123,6 +123,33 @@ const bot = (name, color) => ({ name, body: 0, sensor: color % 4, brain: 0, tool
   assert(off.ok && off.off && dee.got("room:watch").length === before, "Fights on devices off: nothing is sent");
   await host.emit("host:matchDone", { matchId: nx2.match.id });
 
+  // late students (CLASS-1): in after Start, with a ready-made robot whose name nobody else has, and out of the bracket
+  const late = [];
+  for (const name of ["Eve", "Fay"]) { const k = await connect(), j = await k.emit("player:join", { code, builder: name, bot: bot("BOLT", 0), ready: true }); assert(j.ok, name + " joins after Start: " + j.error); late.push(Object.assign(k, { id: j.playerId, token: j.token, bot: j.bot })); }
+  assert(late.every((k) => Engine.READY_NAMES.includes(k.bot.name)) && late[0].bot.name !== late[1].bot.name, "ready-made robots get different names: " + late.map((k) => k.bot.name));
+  await sleep(100); st = host.last("room:state");
+  assert(st.players.filter((p) => p.late).length === 2 && !st.bracket.rounds.flatMap((x) => x.matches).some((m) => late.some((k) => k.id === m.a || k.id === m.b)), "late robots aren't in this bracket");
+  assert(!(await ana2.emit("player:update", { bot: bot("ZAPPY", 2) })).ok && (await late[0].emit("player:update", { bot: bot("EVEBOT", 2) })).ok, "a robot in the bracket is locked in; a late one can still change");
+  const nx3 = await host.emit("host:next", {});
+  assert(nx3.ok && (await late[0].emit("player:predict", { matchId: nx3.match.id, side: "a" })).ok && (await late[1].emit("player:predict", { matchId: nx3.match.id, side: "b" })).ok, "late students vote");
+  await host.emit("host:lock", {});
+  const end = await host.emit("host:matchDone", { matchId: nx3.match.id }); await sleep(100); st = host.last("room:state");
+  assert(end.done && late.filter((k) => st.players.find((p) => p.id === k.id).pts === 1).length === 1, "the final ends with late students there, and the right pick scores");
+  await host.emit("host:reset", {}); await host.emit("host:start", {}); await sleep(100); st = host.last("room:state");
+  assert(!st.players.some((p) => p.late) && late.every((k) => st.bracket.rounds.flatMap((x) => x.matches).some((m) => k.id === m.a || k.id === m.b)), "and they fight in the next tournament");
+
+  // a board closed by mistake (CLASS-1): the computer that has the game's key can ask about it and go back to it
+  const other = await connect(), hostKey = (await other.emit("host:create", {})).hostKey;
+  assert(hostKey && !(await other.emit("host:peek", { code, hostKey })).ok && !(await other.emit("host:peek", { code })).ok && !(await other.emit("host:peek", null)).ok, "someone else's key says nothing about the game");
+  const lost = await connect(), g = await lost.emit("host:create", {}), kid = await connect();
+  assert((await kid.emit("player:join", { code: g.code, builder: "Gia", bot: bot("GIABOT", 1) })).ok, "Gia joins");
+  assert.deepStrictEqual(await other.emit("host:peek", g), { ok: true, code: g.code, players: 1, open: true }, "the game is running, on a board");
+  lost.close(); await sleep(150);
+  assert.deepStrictEqual(await other.emit("host:peek", g), { ok: true, code: g.code, players: 1, open: false }, "the tab closed: the game and its student are still there");
+  const again = await connect(); assert((await again.emit("host:resume", g)).ok, "go back to it"); await sleep(100);
+  assert(again.last("room:state").players[0].builder === "Gia", "with the class in it");
+  [other, again, kid, ...late].forEach((k) => k.close());
+
   // Race Day: positions reach students' game pages
   await host.emit("host:gp", { tracks: [0] });
   await host.emit("host:gpGo", {});

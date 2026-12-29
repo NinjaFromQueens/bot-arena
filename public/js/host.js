@@ -29,6 +29,7 @@
   const ls = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
   };
   // prediction time is set in the lobby or during the tournament; both selects stay in sync
   ["ptime", "ptime2"].forEach((id, _, ids) => {
@@ -129,16 +130,40 @@
   E.loadArt("/art/manifest.json").then((p) => { if (!p) return; document.querySelectorAll(".pcard").forEach((el) => (el.dataset.sig = "")); if (state) render(); });
 
   // ---------- connection ----------
+  // This tab keeps its game's key. The computer keeps the last one too (cr-board), so a tab closed by mistake doesn't lose
+  // the class: opening the board again offers the game that's still running (CLASS-1).
+  const keep = (g) => { ss.set("ba-host", g); ls.set("cr-board", g); };
   function create() {
     socket.emit("host:create", {}, (r) => {
       if (!r.ok) { $("hostmsg").textContent = r.error; return; }
-      code = r.code; ss.set("ba-host", { code: r.code, hostKey: r.hostKey }); setupJoin();
+      code = r.code; keep({ code: r.code, hostKey: r.hostKey }); setupJoin();
+    });
+  }
+  function resume(g) {
+    socket.emit("host:resume", g, (r) => {
+      if (r.ok) { code = r.code; keep({ code: g.code, hostKey: g.hostKey }); setupJoin(); } else { ss.del("ba-host"); create(); }
+    });
+  }
+  let asking = false;
+  function lookBack() {
+    const g = ls.get("cr-board", null);
+    if (!g || !g.code || !g.hostKey) return create();
+    socket.emit("host:peek", g, (r) => {
+      if (code || asking) return;
+      if (!r || !r.ok) { ls.del("cr-board"); return create(); }
+      if (!r.players) return r.open ? create() : resume(g); // nobody in it: the same code again, unless another tab is showing it
+      asking = true;
+      $("gb-code").textContent = $("gb-code2").textContent = r.code; $("gb-n").textContent = r.players === 1 ? "1 student is" : `${r.players} students are`;
+      $("goback").showModal();
+      const pick = (fn) => { if (!asking) return; asking = false; $("goback").close(); fn(); };
+      $("gb-yes").onclick = $("goback").onclose = () => pick(() => resume(g)); // Escape goes back too: a board always has a game
+      $("gb-no").onclick = () => pick(create);
     });
   }
   socket.on("connect", () => {
     const saved = ss.get("ba-host");
-    if (saved) socket.emit("host:resume", saved, (r) => { if (r.ok) { code = r.code; setupJoin(); } else { ss.del("ba-host"); create(); } });
-    else if (!code) create();
+    if (saved) resume(saved);
+    else if (!code) lookBack();
   });
   socket.on("disconnect", () => { $("hostmsg").textContent = "Reconnecting to the server..."; });
   socket.on("room:state", (s) => {
@@ -164,7 +189,7 @@
   function setupJoin() {
     const url = location.origin;
     $("joinurl").textContent = url.replace(/^https?:\/\//, "");
-    $("bigcode").textContent = code;
+    $("bigcode").textContent = $("latecode").textContent = code; $("lateurl").textContent = url.replace(/^https?:\/\//, "");
     try {
       const qr = qrcode(0, "M"); qr.addData(`${url}/play?code=${code}`); qr.make();
       $("qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
@@ -192,7 +217,7 @@
     $("starthint").textContent = n < 2 ? `Waiting for robots: ${n} of 2 needed.`
       : over ? `${over} ${over === 1 ? "robot is" : "robots are"} over the weight limit. ${over === 1 ? "It needs" : "They need"} to swap a part first.`
       : wrong ? `${wrong} ${wrong === 1 ? "robot was" : "robots were"} built for the New rules. ${wrong === 1 ? "That student taps" : "Those students tap"} Change my robot, then Save, to send a Classic one.`
-      : `${n} robots ready. Students can't join after it starts.`;
+      : `${n} robots ready. A student who comes in later can vote and cheer, and fights in the next one.`;
     $("rivetsay").textContent = !n ? "Get everyone in with the code. Then pick what we're doing today."
       : picked ? `${n} ${n === 1 ? "recruit is" : "recruits are"} in. When everyone's robot is here, press Start tournament.`
       : `${n} ${n === 1 ? "recruit is" : "recruits are"} in. Pick what we're doing today, or wait for the rest.`;
@@ -594,7 +619,7 @@
     if (playing) socket.emit("host:watchCtl", { speed: v });
   }));
   $("again").onclick = () => socket.emit("host:reset", {}, () => { series = null; stage.setBots(null, null); $("log").innerHTML = ""; $("why").hidden = true; awardsShown = ""; });
-  $("newgame").onclick = () => { ss.del("ba-host"); location.reload(); };
+  $("newgame").onclick = () => { ss.del("ba-host"); ls.del("cr-board"); location.reload(); };
   E.Sound.button($("sound"));
   M.button($("music"));
   $("fullscreen").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };

@@ -80,12 +80,11 @@
   },
   {
     "id": "rank-scout",
-    "kind": "access",
-    "title": "Rank: Scout",
+    "kind": "rank",
+    "title": "Scout",
     "text": {
       "recruit": "Rivet made you a Scout. Episode 2 is on your map."
     },
-    "art": null,
-    "todo": "rewards.json has no rank kind yet; access for now"
+    "art": null
   }
 ]

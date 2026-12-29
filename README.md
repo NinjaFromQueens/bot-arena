@@ -5,7 +5,7 @@ Free robotics lessons and class games, live at [circuitrebels.org](https://circu
 ## How a class session works
 
 1. **Teacher** opens `/host` on the projector. A join code and QR code appear.
-2. **Students** go to the site (or scan the QR), type the code and their first name, and build a robot. Their robot pops into the lobby on the board.
+2. **Students** go to the site (or scan the QR), type the code and their first name, and press **Join now** with a ready-made robot, or build their own first. Their robot pops into the lobby on the board. A student who comes in after the tournament starts can still join, vote and cheer; their robot fights in the next one.
 2b. In the lobby the teacher can pick three settings:
    - **Weight class:** Standard (75 kg, the balanced one), Lightweight (50 kg: no Treads or Hammer, so students need new plans) or Open (100 kg: a few extra heavy builds). Students see the limit on their device, and any robot over it is marked **TOO HEAVY** until the student swaps a part. In a Lightweight game the "Why ___ won" tips never suggest a part that can't fit.
    - **Best of 3:** off, the final, or the semifinals and final. The first robot to win 2 fights moves on, so luck matters less. The board plays each fight and shows the score ("Best of 3: 1–0"), and **Play game 2** starts the next one.

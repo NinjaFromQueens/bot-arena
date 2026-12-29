@@ -138,13 +138,18 @@ function roomBot(room, raw) {
   return bot ? { bot, classic } : { error: "That robot isn't valid." };
 }
 const tooHeavy = (room) => `Your robot is over ${room.settings.maxw} kg, the limit for this ${className(room.settings.maxw)} game. Swap a part.`;
+// a ready-made robot gets a name nobody else in the game has (there are as many names as MAX_PLAYERS)
+function readyName(room) {
+  const taken = new Set([...room.players.values()].map((p) => p.bot.name)), free = Engine.READY_NAMES.filter((n) => !taken.has(n));
+  return free.length ? free[crypto.randomInt(free.length)] : Engine.READY_NAMES[crypto.randomInt(Engine.READY_NAMES.length)];
+}
 function cleanBuilder(s) { return String(s || "").replace(/[^A-Za-z0-9 .'-]/g, "").trim().slice(0, 14); }
 
 function publicState(room) {
   return {
     code: room.code,
     phase: room.phase,
-    players: [...room.players.values()].map((p) => ({ id: p.id, builder: p.builder, bot: p.bot, connected: p.connected, out: p.out, pts: p.pts || 0, qpts: p.qpts || 0, over: botWeight(p.bot) > room.settings.maxw, wrong: !fitsRules(room, p.bot) })),
+    players: [...room.players.values()].map((p) => ({ id: p.id, builder: p.builder, bot: p.bot, connected: p.connected, out: p.out, late: !!p.late, pts: p.pts || 0, qpts: p.qpts || 0, over: botWeight(p.bot) > room.settings.maxw, wrong: !fitsRules(room, p.bot) })),
     lesson: lessonState(room),
     race: Race.TRACKS.map((tr) => raceBoard(room, tr.id).slice(0, 3).map((b) => ({ id: b.id, builder: b.builder, time: b.time, track: tr.id, n: tr.n }))).flat(),
     gp: gpState(room),
@@ -487,6 +492,13 @@ io.on("connection", (socket) => {
     broadcast(room); statusChanged(room);
   });
 
+  // is a game this computer hosted still running? (the board asks before it starts a new one, so a tab closed by mistake
+  // doesn't lose the class) open: another board is showing it right now
+  socket.on("host:peek", (d, cb) => {
+    const room = roomFor(d && d.code), mine = !!room && room.hostKey === (d && d.hostKey);
+    cb && cb(mine ? { ok: true, code: room.code, players: room.players.size, open: room.hosts.size > 0 } : { ok: false });
+  });
+
   socket.on("host:resume", (d, cb) => {
     const room = roomFor(d && d.code);
     if (!room || room.hostKey !== (d && d.hostKey)) return cb && cb({ ok: false, error: "That game has ended." });
@@ -526,14 +538,15 @@ io.on("connection", (socket) => {
         return broadcast(room);
       }
     }
-    if (room.phase !== "lobby") return cb && cb({ ok: false, error: "This tournament already started. Ask your teacher to start a new one." });
     if (botWeight(bot) > room.settings.maxw) return cb && cb({ ok: false, error: tooHeavy(room) });
     if (room.players.size >= MAX_PLAYERS) return cb && cb({ ok: false, error: "This game is full." });
-    const p = { id: rid(6), token: rid(), builder, bot, classic: rb.classic, socketId: socket.id, connected: true, out: false };
+    if (d.ready) { bot.name = readyName(room); if (rb.classic) rb.classic.name = bot.name; }
+    // late: came in after the bracket was made, so this robot isn't in it. The student votes, cheers and joins every activity.
+    const p = { id: rid(6), token: rid(), builder, bot, classic: rb.classic, socketId: socket.id, connected: true, out: false, late: room.phase !== "lobby" };
     room.players.set(p.id, p);
     joined = { room, role: "player", playerId: p.id };
     socket.join(room.code);
-    if (room.now && room.now.step === "reward") { storyFinish(room, room.now.mission, [p.id]); storyUpdate(room); } cb && cb({ ok: true, playerId: p.id, token: p.token });
+    if (room.now && room.now.step === "reward") { storyFinish(room, room.now.mission, [p.id]); storyUpdate(room); } cb && cb({ ok: true, playerId: p.id, token: p.token, bot: p.bot });
     socket.emit("room:chatlog", room.chatLog);
     linkPresence(room, p.id);
     io.to(room.code).emit("room:joined", { id: p.id });
@@ -544,7 +557,7 @@ io.on("connection", (socket) => {
     if (!joined || joined.role !== "player") return cb && cb({ ok: false });
     const room = joined.room, p = room.players.get(joined.playerId);
     if (!p) return cb && cb({ ok: false, error: "You were removed from this game." });
-    if (room.phase !== "lobby") return cb && cb({ ok: false, error: "The tournament already started, so your robot is locked in." });
+    if (room.phase !== "lobby" && !p.late) return cb && cb({ ok: false, error: "The tournament already started, so your robot is locked in." });
     const rb = roomBot(room, d && d.bot);
     if (rb.error) return cb && cb({ ok: false, error: rb.error });
     const bot = rb.bot;
@@ -586,7 +599,7 @@ io.on("connection", (socket) => {
     if (over) return cb && cb({ ok: false, error: `${over} robot${over === 1 ? " is" : "s are"} over the ${room.settings.maxw} kg limit (marked TOO HEAVY). Ask ${over === 1 ? "that student" : "them"} to swap a part, or remove ${over === 1 ? "it" : "them"}.` });
     room.bracket = T.createBracket(ids);
     room.phase = "tournament"; room.current = null; room.championId = null; room.awards = [];
-    for (const p of room.players.values()) { p.pts = 0; p.stats = null; }
+    for (const p of room.players.values()) { p.pts = 0; p.stats = null; p.late = false; }
     cb && cb({ ok: true });
     broadcast(room); countsChanged();
   });
@@ -1122,7 +1135,7 @@ io.on("connection", (socket) => {
   socket.on("host:reset", (_d, cb) => {
     const room = requireHost(cb); if (!room) return;
     room.phase = "lobby"; room.bracket = null; room.current = null; room.championId = null; room.awards = []; room.watching = null;
-    for (const [id, p] of room.players) { if (p.out) room.players.delete(id); else { p.pts = 0; p.stats = null; } }
+    for (const [id, p] of room.players) { if (p.out) room.players.delete(id); else { p.pts = 0; p.stats = null; p.late = false; } }
     room.missions = null; // a new game starts with no mission data
     cb && cb({ ok: true });
     broadcast(room); missionUpdate(room);

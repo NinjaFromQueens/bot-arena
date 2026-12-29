@@ -2300,7 +2300,7 @@
     const socket = window.baSocket;
     const onConnect = (fn) => { socket.on("connect", fn); if (socket.connected) fn(); }; // the connection may already be up (made by the page's inline script)
     const back = /[?&]back=control\b/.test(location.search) ? { to: "/control", label: "Back to Mission Control", tip: "Stop presenting and go back to Mission Control, at the same step." } : { to: "/host", label: "Back to the game board", tip: "Stop presenting and go back to the game board. Students\' devices go back to normal." };
-    let saved = null, ready = false, poll = null, onPoll = null;
+    let saved = null, ready = false, poll = null, onPoll = null, revealBtn = null;
     try { saved = JSON.parse(sessionStorage.getItem("ba-host")); } catch {}
     document.body.classList.add("present");
     const bar = document.createElement("div"); bar.className = "presentbar";
@@ -2314,6 +2314,20 @@
       ready = true; $("pr-msg").innerHTML = `Presenting to game <b>${esc(r.code)}</b>. Students follow along on their devices.`; api.send();
     }));
     socket.on("room:poll", (p) => { poll = p; onPoll && onPoll(p); });
+    // A presentation clicker (or Space and the arrows) runs the lesson (CLASS-1): forward shows a quiz's answer first, then goes
+    // on. It stops at the last card, so one press too many never opens another lesson. Clickers send PageDown and PageUp, so
+    // those work wherever the last click was; Space and the arrows are left to a button, slider or picture that's being used.
+    $("next").setAttribute("data-tip", "The next card. Space, the right arrow or a presentation clicker works too, and shows a poll's answer first.");
+    addEventListener("keydown", (e) => {
+      const page = e.key === "PageDown" || e.key === "PageUp", fwd = [" ", "ArrowRight", "PageDown"].includes(e.key), bck = ["ArrowLeft", "PageUp"].includes(e.key);
+      if (!cur || !(fwd || bck) || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      const t = e.target.closest ? e.target : document.body;
+      if (t.closest("input:not([type=range]), select, textarea") || (!page && t.closest("input, canvas, svg, [tabindex]")) || (e.key === " " && t.closest("button, a, summary"))) return;
+      e.preventDefault();
+      if (bck) $("prev").click();
+      else if (revealBtn && revealBtn.isConnected && !revealBtn.disabled) revealBtn.click();
+      else if (cur.step < LESSONS[cur.i].steps.length) $("next").click();
+    });
     api.send = () => {
       if (!ready) return;
       if (!cur) { socket.emit("host:lessonEnd", {}); return; }
@@ -2325,7 +2339,7 @@
       const key = cur.step, id = `${cur.i + 1}-${key}`;
       card.innerHTML = `<h3>Class poll</h3><p class="big"></p><div class="choices2"></div><p class="pollmeta" aria-live="polite">Students: answer on your device!</p><div class="btnrow"><button class="btn" type="button" data-tip="Show the right answer on the board and on every device. Students who got it right earn a quiz point.">Reveal the answer</button></div><div class="fb"></div>`;
       card.querySelector(".big").textContent = s.q;
-      const box = card.querySelector(".choices2"), meta = card.querySelector(".pollmeta"), reveal = card.querySelector(".btnrow .btn");
+      const box = card.querySelector(".choices2"), meta = card.querySelector(".pollmeta"), reveal = revealBtn = card.querySelector(".btnrow .btn");
       s.options.forEach((o) => { const d = document.createElement("div"); d.className = "qopt poll"; d.innerHTML = '<span></span><div class="pbar2"><i></i></div><span class="pn">0</span>'; d.firstChild.textContent = o; box.appendChild(d); });
       const shown = (revealed, right, answered) => {
         [...box.children].forEach((d, i) => d.classList.toggle("right", revealed && i === s.answer));

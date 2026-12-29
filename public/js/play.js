@@ -49,14 +49,25 @@
     }
   }
 
-  // --- step 1: name ---
+  // --- step 1: name, then straight in (CLASS-1). A device where nobody has built a robot yet gets a ready-made one: random
+  // parts that fit, and a name from the server that nobody else in the game has.
+  let ready = false;
   $("builder").value = (session && session.builder) || store.get("ba-builder", "");
+  function readyLine() { $("readyline").textContent = builder.untouched ? "Join now gives you a ready-made robot. You can change it later." : `Join now brings ${builder.bot.name}, your robot on this device.`; }
+  function nameOk() {
+    const n = $("builder").value.replace(/[^A-Za-z0-9 .'-]/g, "").trim();
+    $("namemsg").textContent = n ? "" : "Type your first name.";
+    if (n) store.set("ba-builder", n);
+    return !!n;
+  }
   $("nameform").addEventListener("submit", (e) => {
     e.preventDefault();
-    const n = $("builder").value.replace(/[^A-Za-z0-9 .'-]/g, "").trim();
-    if (!n) { $("namemsg").textContent = "Type your first name."; return; }
-    store.set("ba-builder", n); show("s-build");
+    if (!nameOk()) return;
+    if (builder.untouched) { builder.shuffle(); ready = true; }
+    if (builder.overweight()) { show("s-build"); $("joinmsg").textContent = "Your robot is too heavy for this game. Swap a part, then join."; return; }
+    join();
   });
+  $("buildfirst").onclick = () => { if (nameOk()) { ready = false; show("s-build"); } };
 
   // --- step 2: join / save changes ---
   $("joinbtn").onclick = () => {
@@ -77,18 +88,20 @@
   };
 
   function join(silent) {
-    const payload = { code, builder: store.get("ba-builder", ""), bot: builder.bot };
+    const payload = { code, builder: store.get("ba-builder", ""), bot: builder.bot, ready };
     if (session) { payload.playerId = session.playerId; payload.token = session.token; }
-    $("joinbtn").disabled = true;
+    $("joinbtn").disabled = $("joinnow").disabled = true;
     socket.emit("player:join", payload, (r) => {
-      $("joinbtn").disabled = false;
+      $("joinbtn").disabled = $("joinnow").disabled = false;
       if (!r || !r.ok) {
         if (silent) { session = null; store.del("ba-session"); show(store.get("ba-builder", "") ? "s-build" : "s-name"); return; }
-        $("joinmsg").textContent = (r && r.error) || "Couldn't join. Try again.";
+        $("joinmsg").textContent = $("namemsg").textContent = (r && r.error) || "Couldn't join. Try again.";
         return;
       }
       session = { code, playerId: r.playerId, token: r.token, builder: payload.builder };
       store.set("ba-session", session);
+      if (ready && r.bot) { const dealt = { ...builder.bot, name: r.bot.name }; builder.set(dealt); } // the name the server dealt
+      ready = false;
       if (!r.rejoined) { builder.celebrate(); E.Sound.play("join"); }
       show("s-wait"); render();
     });
@@ -331,7 +344,7 @@
       const mids = [...m.build.missions, ...(m.mission.mission ? [m.mission.mission] : [])];
       return Promise.all([Promise.all(mids.map((x) => getJSON(`/data/missions/${x}.json`))), getJSON("/data/rewards.json")])
         .then(([ms, rewards]) => { nowFiles[id] = { m, files: Object.fromEntries(ms.map((x) => [x.id, x])), rewards }; render(); });
-    }).catch(() => { nowFiles[id] = { failed: true }; });
+    }).catch(() => { nowFiles[id] = { failed: true }; setTimeout(() => { delete nowFiles[id]; render(); }, 4000); }); // school Wi-Fi drops: ask again
     return nowFiles[id];
   }
   // the class's progress, applied to this student's record with story.js's shared rule (the mission bar uses it too)
@@ -357,21 +370,27 @@
     const k = NOW_STEPS.indexOf(now.step), m = d.m;
     $("now-head").textContent = `Story mission · Step ${k + 1} of 5`;
     $("now-title").textContent = T(m.title);
-    const links = $("now-links"); links.innerHTML = "";
+    const links = $("now-links"); links.innerHTML = ""; let big = false; // the first one not done yet is the big button
     const goal = (mid) => { try { return !!((JSON.parse(localStorage.getItem("cr-missions")) || {})[mid] || {}).goal; } catch { return false; } };
     const link = (mid) => {
       const f = d.files[mid], a = document.createElement("a"), done = goal(mid), sp = document.createElement("span");
       a.href = NOW_PAGE[f.game](mid, now.mission); a.className = done ? "done" : ""; a.setAttribute("data-tip", `Open ${T(f.title)}. Predict first, then test your design.`);
-      a.textContent = T(f.title); sp.textContent = done ? "✓ goal reached" : "open"; a.appendChild(sp); links.appendChild(a);
+      if (!done && !big) { big = true; a.className = "btn"; a.textContent = "Open: " + T(f.title); }
+      else { a.textContent = T(f.title); sp.textContent = done ? "✓ goal reached" : "open"; a.appendChild(sp); }
+      links.appendChild(a);
     };
     if (now.step === "briefing") $("now-msg").textContent = "Watch the board: the briefing.";
     else if (now.step === "discover") $("now-msg").textContent = "Your teacher is presenting the lesson. Its questions pop up here.";
-    else if (now.step === "build") { $("now-msg").textContent = `Practice in the Lab. Reach the goal in ${m.build.need || 1} of these:`; m.build.missions.forEach(link); }
+    else if (now.step === "build") {
+      const need = m.build.need || 1, all = m.build.missions, got = all.filter(goal).length;
+      $("now-msg").textContent = got >= need ? "You did it! Watch the board, or play again." : all.length === 1 ? "Your turn. Reach the goal in this one:" : `Your turn. Reach the goal in ${need} of these:`;
+      all.forEach(link);
+    }
     else if (now.step === "mission") {
       if (m.mission.event) $("now-msg").textContent = "Class challenge! Follow your teacher on the board.";
       else { const f = d.files[m.mission.mission]; $("now-msg").textContent = T((f.tiers[window.Tier ? Tier.current() : "recruit"] || {}).brief || f.tiers.recruit.brief); link(m.mission.mission); }
     } else {
-      const got = (m.rewards || []).map((id) => d.rewards.find((r) => r.id === id)).filter(Boolean).map((r) => ({ echo: "New Echo", volt: "New Volt part", file: "New Lazarus file", access: "New place" }[r.kind] + ": " + T(r.title)));
+      const got = (m.rewards || []).map((id) => d.rewards.find((r) => r.id === id)).filter(Boolean).map((r) => ({ echo: "New Echo", volt: "New Volt part", file: "New Lazarus file", access: "New place", rank: "New rank", look: "New look" }[r.kind] + ": " + T(r.title)));
       $("now-msg").textContent = "Mission complete! " + (got.length ? got.join(" · ") + "." : "");
     }
   }
@@ -551,11 +570,12 @@
     if (!me) return { cls: "out", text: "Not in this game", sub: "" };
     if (state.phase === "lobby" && me.wrong) return { cls: "out", text: "Classic rules", sub: "This game switched to Classic rules. Tap Change my robot, then Save my robot to send your Classic robot." };
     if (state.phase === "lobby" && me.over) return { cls: "out", text: "Too heavy!", sub: `This game's limit is ${state.settings.maxw} kg. Tap Change my robot and swap a part.` };
-    if (state.phase === "lobby") return { cls: "", text: "You're in!", sub: "Watch the board. Your teacher will start the tournament soon. You can still change your robot." };
+    if (state.phase === "lobby") return { cls: "", text: "You're in!", sub: "Watch the board. Your teacher picks what the class does first. You can still change your robot." };
     if (state.phase === "done") {
       if (state.championId === me.id) return { cls: "champ", text: "CHAMPION!", sub: "Your robot won the whole tournament!" };
       return { cls: "out", text: "Tournament over", sub: "Champion: " + name(state.championId) };
     }
+    if (me.late) return { cls: "", text: "You're in!", sub: "This tournament started before you got here, so your robot fights in the next one. Pick winners and cheer now." };
     const rounds = state.bracket.rounds;
     for (let r = 0; r < rounds.length; r++) for (const m of rounds[r].matches) {
       const mine = m.a === me.id || m.b === me.id;
@@ -571,12 +591,29 @@
     }
     return { cls: "win", text: "Still in!", sub: "Watch the board." };
   }
+  // What the class is doing comes first on the screen (CLASS-1): the card for it moves to the top and the robot shrinks to a
+  // badge. A fight or a vote goes first; then things happening right now beat things that are over (a finished race or run, a
+  // closed Lab challenge).
+  function classAct() {
+    const s = state || {}, on = (id) => !$(id).hidden, L = s.lesson, live = (x) => x && x.phase !== "done";
+    return [["lessonbox", L && L.quiz], ["sprintbox", live(s.sprint)], ["gpbox", live(s.gp)], ["labbox", s.lab && s.lab.open], ["nowbox", 1], ["lessonbox", 1], ["sprintbox", 1], ["gpbox", 1], ["labbox", 1]]
+      .filter(([id, yes]) => yes && on(id)).map(([id]) => id)[0] || null;
+  }
+  function placeAct(me, st) {
+    const act = !$("watchbox").hidden ? "watchbox" : !$("predict").hidden ? "predict" : st.cls === "live" ? null : classAct();
+    ["watchbox", "predict", "nowbox", "sprintbox", "labbox", "gpbox", "lessonbox"].forEach((id) => $(id).classList.toggle("first", id === act));
+    document.querySelector(".status-card").classList.toggle("busy", !!act);
+    if (act && me && state.phase === "lobby") { // a robot that's too heavy, or built for the other rules, only matters for a tournament
+      $("status").className = "status"; $("status").textContent = `You're in, ${me.builder}!`; $("substatus").textContent = "";
+    }
+  }
   function render() {
     if ($("s-wait").hidden) return;
     const st = statusFor();
     $("status").className = "status " + st.cls; $("status").textContent = st.text; $("substatus").textContent = st.sub;
-    $("editbtn").hidden = !state || state.phase !== "lobby";
     const me = state && session ? state.players.find((p) => p.id === session.playerId) : null;
+    $("editbtn").hidden = !state || (state.phase !== "lobby" && !(me && me.late));
+    $("ptitle").textContent = state && state.phase !== "lobby" ? "Bot Arena" : "Class game";
     renderPredict(me);
     renderNow(me);
     renderSprint(me);
@@ -586,6 +623,7 @@
     renderWatch(me);
     renderChat(me);
     renderAnnounce(me);
+    placeAct(me, st);
     if (state && state.phase === "lobby") myWhy = null;
     renderWhy();
     $("ptsline").hidden = !me || !state || state.phase === "lobby";
@@ -620,6 +658,6 @@
   })(last);
 
   show(session ? "s-wait" : "s-name");
-  function checkRoom(then) { socket.emit("room:check", { code }, (r) => { if (r.ok) { applyLimit(r.maxw); applyArena(r); } else if (!session) fail("Can't find that game", r.error); if (then) then(); }); }
+  function checkRoom(then) { socket.emit("room:check", { code }, (r) => { if (r.ok) { applyLimit(r.maxw); applyArena(r); readyLine(); } else if (!session) fail("Can't find that game", r.error); if (then) then(); }); }
   if (!session) checkRoom();
 })();

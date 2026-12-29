@@ -115,6 +115,8 @@
   /* tournament */
   .tour { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr); gap: 16px; align-items: start; }
   .matchhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 12px 16px 0; flex-wrap: wrap; }
+  .latejoin { margin-left: auto; font-size: 15px; color: var(--muted); white-space: nowrap; } .latejoin b { font-family: var(--mono); color: var(--orange-hi); letter-spacing: .12em; font-size: 18px; }
+  .goback { width: min(520px, calc(100vw - 32px)); padding: 24px; text-align: center; } .goback[open] { display: grid; gap: 14px; } .goback h2, .goback p { margin: 0; text-wrap: balance; } .goback h2 span { font-family: var(--mono); color: var(--orange-hi); letter-spacing: .1em; }
   .matchhead .rn { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--orange-hi); }
   .bracket { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; }
   .round { display: grid; gap: 8px; align-content: space-around; min-width: 108px; flex: 1; }
@@ -231,6 +233,13 @@
   <p class="warn" id="hostmsg" role="status"></p>
 
   <!-- CLASS SETTINGS: for the whole class, in every activity -->
+  <dialog class="cset goback" id="goback" aria-labelledby="gb-title">
+    <h2 id="gb-title">Your class is still in game <span id="gb-code"></span></h2>
+    <p><span id="gb-n"></span> in it, and everything is saved. If this page was closed by mistake, go back to it.</p>
+    <button class="btn big" id="gb-yes" type="button" data-tip="Open the board for the game that's still running. Students don't have to do anything.">Go back to my class</button>
+    <button class="btn ghost" id="gb-no" type="button" data-tip="Make a new game with a new code.">Start a new game</button>
+    <p class="small">A new game has a new code. Students in <span id="gb-code2"></span> would have to join again.</p>
+  </dialog>
   <dialog class="cset" id="classset" aria-labelledby="csettitle">
     <div class="csethead"><h2 id="csettitle">Class settings</h2><button class="btn" type="button" id="classclose" data-tip="Close class settings (Esc).">Done</button></div>
     <p class="cseti">These apply to the whole class, in every activity. Change them any time.</p>
@@ -303,7 +312,7 @@
               <div>
                 <span class="kicker main">Robot tournament</span>
                 <h2>Battle Bot Tournament</h2>
-                <p class="lead">Students build a robot on their device and press <b>Join the tournament</b>. When everyone's robot is in, press <b>Start tournament</b>.</p>
+                <p class="lead">Students join with the code, with a ready-made robot or one they build. When everyone's robot is in, press <b>Start tournament</b>.</p>
               </div>
             </div>
             <div class="settings">
@@ -322,7 +331,7 @@
             </div>
             <p class="arenanote" id="arenanote" hidden></p>
             <div class="startrow">
-              <button class="btn huge" id="start" type="button" disabled data-tip="Build the bracket and begin. Needs at least 2 robots. New students can't join after this.">Start tournament</button>
+              <button class="btn huge" id="start" type="button" disabled data-tip="Build the bracket and begin. Needs at least 2 robots. A student who joins later votes and cheers, and fights in the next tournament.">Start tournament</button>
               <p class="starthint" id="starthint" role="status">Waiting for robots: 0 of 2 needed.</p>
             </div>
           </div>
@@ -348,7 +357,7 @@
   <section id="v-tour" hidden>
     <div class="tour">
       <div class="panel stage-card">
-        <div class="matchhead"><span class="rn" id="roundname">Tournament</span><span class="small" id="matchinfo"></span></div>
+        <div class="matchhead"><span class="rn" id="roundname">Tournament</span><span class="small" id="matchinfo"></span><span class="latejoin hastip" tabindex="0" data-tip="Students who come in late can still join. They vote and cheer now, and their robot fights in the next tournament.">Came in late? <span id="lateurl"></span> <b id="latecode"></b></span></div>
         <div class="stagebox">
           <canvas id="arena" class="arena-stage" aria-label="Battle arena"></canvas>
           <div class="upnext" id="upnext" hidden>

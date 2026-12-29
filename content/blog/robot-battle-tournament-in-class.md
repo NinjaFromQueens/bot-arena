@@ -2,11 +2,11 @@
 {
   "slug": "robot-battle-tournament-in-class",
   "title": "How to run a robot battle tournament in class (no kits needed)",
-  "answer": "Open the Circuit Rebels board on the projector and pick Robot tournament. Students join on their own devices with a 4-letter code, build a robot from parts that sense, think and act, and press Join the tournament. The board runs the bracket, students predict each winner, and every fight ends by explaining why the winner won.",
+  "answer": "Open the Circuit Rebels board on the projector and pick Robot tournament. Students join on their own devices with a 4-letter code, and build a robot from parts that sense, think and act. The board runs the bracket, students predict each winner, and every fight ends by explaining why the winner won.",
   "summary": "Run a robot battle tournament on your projector: students build robots on Chromebooks, predict every match and see why each robot won. Free, no kits.",
   "topic": "classroom-games",
   "date": "2026-12-21",
-  "updated": "2026-12-21",
+  "updated": "2026-12-28",
   "image": "/img/blog/robot-tournament-up-next.webp",
   "alt": "The board's Up Next card for a quarterfinal in the Lights out arena: FLIPZ (Wedge, Camera, Owl plan, Flipper) against DRUMROLL (Legs, Ultrasonic, Turtle plan, Drum), their stat bars side by side, and the prediction bar at 4 picks for FLIPZ and 2 for DRUMROLL.",
   "try": { "game": ["host", "practice"], "lesson": ["robot", "rules"] },
@@ -66,14 +66,14 @@ Under the New rules you also pick how many if-then rules each robot gets (3, 5 o
 
 ## Students build and join
 
-Students go to circuitrebels.org, type the code, and enter a first name or nickname. Then they build a robot from four slots:
+Students go to circuitrebels.org, type the code, and enter a first name or nickname. **Join now** gives them a ready-made robot they can change. **Build my robot first** starts them in the builder, with four slots:
 
 - **Body:** Wheels, Treads, Legs or Wedge
 - **Sensor:** Camera, Ultrasonic, Touch or Lidar
 - **Brain:** Aggressive, Defensive, Smart, or Custom, where students write their own if-then rules
 - **Tool:** Gripper, Hammer, Spinner, Flipper or Drill
 
-Under the New rules they also pick armor and a battery, and the brain becomes a plan. Every part has a weight, and the robot has to fit the weight class. That limit is the first engineering lesson: a heavy hammer means a lighter body. Students press **Join the tournament** and can still change their robot until it starts. Their robots appear under Who's here on the board, and **Start** waits until at least 2 robots are in and none are over the limit.
+Under the New rules they also pick armor and a battery, and the brain becomes a plan. Every part has a weight, and the robot has to fit the weight class. That limit is the first engineering lesson: a heavy hammer means a lighter body. Students can change their robot until the tournament starts. Their robots appear under Who's here on the board, and **Start** waits until at least 2 robots are in and none are over the limit.
 
 ## Each match: predict, watch, explain
 

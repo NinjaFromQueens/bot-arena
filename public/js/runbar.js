@@ -73,7 +73,7 @@
         const out = S.applyClass(ls("cr-record", null), { now: state.now, finished }, episodes, Date.now());
         if (out.changed) try { localStorage.setItem("cr-record", JSON.stringify(out.record)); } catch {}
         if (finished.includes(run) && !rewardNames) get("/data/rewards.json").then((rw) => {
-          rewardNames = (m.rewards || []).map((id) => rw.find((r) => r.id === id)).filter(Boolean).map((r) => ({ echo: "New Echo", volt: "New Volt part", file: "New Lazarus file", access: "New place" }[r.kind] + ": " + T(r.title))).join(" · ");
+          rewardNames = (m.rewards || []).map((id) => rw.find((r) => r.id === id)).filter(Boolean).map((r) => ({ echo: "New Echo", volt: "New Volt part", file: "New Lazarus file", access: "New place", rank: "New rank", look: "New look" }[r.kind] + ": " + T(r.title))).join(" · ");
           check();
         }).catch(() => {});
         check();
