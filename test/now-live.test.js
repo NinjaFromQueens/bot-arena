@@ -7,6 +7,7 @@ const { spawn } = require("child_process");
 const PORT = 3196, BASE = `http://localhost:${PORT}`;
 const server = spawn(process.execPath, [path.join(__dirname, "../server.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; server.stdout.on("data", (d) => (log += d)); server.stderr.on("data", (d) => (log += d));
+server.on("exit", (n) => { if (n !== null) { console.error("the server stopped:", log.slice(-1500)); process.exitCode = 1; } }); // or the test would end quietly, waiting for answers that never come
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function connect() { // a tiny Socket.IO client (Engine.IO v4 over WebSocket)
   return new Promise((resolve, reject) => {

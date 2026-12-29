@@ -154,6 +154,7 @@ function publicState(room) {
     lesson: lessonState(room),
     race: Race.TRACKS.map((tr) => raceBoard(room, tr.id).slice(0, 3).map((b) => ({ id: b.id, builder: b.builder, time: b.time, track: tr.id, n: tr.n }))).flat(),
     gp: gpState(room),
+    rounds: rounds.state(room), // Rounds (BAT-4): the beat and the clock; a student's own round comes as round:me
     sprint: sprintState(room),
     now: room.now || null, // the class's story mission and step (PF-3), set by the board
     storyDone: storyDone(room), // missions the class finished: { missionId: [player ids in the class then] }
@@ -352,6 +353,19 @@ const sprintUpdate = (room) => toHosts(room, "room:sprintStats", sprintStats(roo
 const sprintTries = (p) => (p.input.kind === "choice" ? Math.max(1, p.input.options.length - 1) : SPRINT.tries);
 function botWithBuilder(p) { return { ...p.bot, builder: p.builder }; }
 
+// why a game can't start with these robots yet, or null (the tournament and Rounds)
+function notReady(room) {
+  const ids = [...room.players.values()].filter((p) => !p.out).map((p) => p.id);
+  if (ids.length < 2) return "You need at least 2 robots to start.";
+  const wrong = ids.filter((id) => !fitsRules(room, room.players.get(id).bot)).length;
+  if (wrong) return `${wrong} robot${wrong === 1 ? " was" : "s were"} built for the other arena rules. Ask ${wrong === 1 ? "that student" : "them"} to open their ${isNew(room) ? "New" : "Classic"} robot, or remove ${wrong === 1 ? "it" : "them"}.`;
+  const over = ids.filter((id) => botWeight(room.players.get(id).bot) > room.settings.maxw).length;
+  if (over) return `${over} robot${over === 1 ? " is" : "s are"} over the ${room.settings.maxw} kg limit (marked TOO HEAVY). Ask ${over === 1 ? "that student" : "them"} to swap a part, or remove ${over === 1 ? "it" : "them"}.`;
+  return null;
+}
+// Rounds (BAT-4): everyone fights every round. The engine is lib/rounds.js, Bot Arena's side lib/roundsarena.js
+const rounds = require("./lib/roundslive.js")({ io, toHosts, broadcast, fieldOf: matchField, ready: notReady });
+
 // Settle matches that can't be played: a removed player forfeits.
 function settleForfeits(room) {
   const br = room.bracket; if (!br) return;
@@ -511,6 +525,7 @@ io.on("connection", (socket) => {
     cb && cb({ ok: true, code: room.code });
     socket.emit("room:chatlog", room.chatLog);
     broadcast(room); statusChanged(room); pollUpdate(room); labUpdate(room); missionUpdate(room); if (room.sprint) sprintUpdate(room);
+    if (room.rounds) socket.emit("round:board", rounds.board(room));
   });
 
   socket.on("room:check", (d, cb) => {
@@ -539,6 +554,7 @@ io.on("connection", (socket) => {
         socket.join(room.code);
         if (room.now && room.now.step === "reward") { storyFinish(room, room.now.mission, [p.id]); storyUpdate(room); } cb && cb({ ok: true, playerId: p.id, token: p.token, rejoined: true }); linkPresence(room, p.id);
         socket.emit("room:chatlog", room.chatLog);
+        if (room.rounds) socket.emit("round:me", rounds.me(room, p.id)); // back in the same beat, with what they had locked in
         return broadcast(room);
       }
     }
@@ -561,7 +577,7 @@ io.on("connection", (socket) => {
     if (!joined || joined.role !== "player") return cb && cb({ ok: false });
     const room = joined.room, p = room.players.get(joined.playerId);
     if (!p) return cb && cb({ ok: false, error: "You were removed from this game." });
-    if (room.phase !== "lobby" && !p.late) return cb && cb({ ok: false, error: "The tournament already started, so your robot is locked in." });
+    if (room.phase !== "lobby" && !p.late) return cb && cb({ ok: false, error: room.rounds ? "Rounds are on. Change your robot when the board says Fix." : "The tournament already started, so your robot is locked in." });
     const rb = roomBot(room, d && d.bot);
     if (rb.error) return cb && cb({ ok: false, error: rb.error });
     const bot = rb.bot;
@@ -586,7 +602,7 @@ io.on("connection", (socket) => {
     const p = room.players.get(d && d.playerId); if (!p) return cb && cb({ ok: false });
     io.to(p.socketId).emit("player:kicked");
     if (room.phase === "lobby") room.players.delete(p.id);
-    else { p.out = true; if (!room.current) settleForfeits(room); }
+    else { p.out = true; if (!room.current) settleForfeits(room); rounds.kick(room, p.id); }
     if (room.missions) room.missions.delete(p.id);
     if (room.sprint) { room.sprint.pts.delete(p.id); room.sprint.right.delete(p.id); room.sprint.answers.delete(p.id); }
     cb && cb({ ok: true });
@@ -595,13 +611,10 @@ io.on("connection", (socket) => {
 
   socket.on("host:start", (_d, cb) => {
     const room = requireHost(cb); if (!room) return;
-    const ids = [...room.players.values()].filter((p) => !p.out).map((p) => p.id);
-    if (ids.length < 2) return cb && cb({ ok: false, error: "You need at least 2 robots to start." });
-    const wrong = ids.filter((id) => !fitsRules(room, room.players.get(id).bot)).length;
-    if (wrong) return cb && cb({ ok: false, error: `${wrong} robot${wrong === 1 ? " was" : "s were"} built for the other arena rules. Ask ${wrong === 1 ? "that student" : "them"} to open their ${isNew(room) ? "New" : "Classic"} robot, or remove ${wrong === 1 ? "it" : "them"}.` });
-    const over = ids.filter((id) => botWeight(room.players.get(id).bot) > room.settings.maxw).length;
-    if (over) return cb && cb({ ok: false, error: `${over} robot${over === 1 ? " is" : "s are"} over the ${room.settings.maxw} kg limit (marked TOO HEAVY). Ask ${over === 1 ? "that student" : "them"} to swap a part, or remove ${over === 1 ? "it" : "them"}.` });
-    room.bracket = T.createBracket(ids);
+    if (room.rounds) return cb && cb({ ok: false, error: "Rounds are still running. End them first." });
+    const why = notReady(room);
+    if (why) return cb && cb({ ok: false, error: why });
+    room.bracket = T.createBracket([...room.players.values()].filter((p) => !p.out).map((p) => p.id));
     room.phase = "tournament"; room.current = null; room.championId = null; room.awards = [];
     for (const p of room.players.values()) { p.pts = 0; p.stats = null; p.late = false; }
     cb && cb({ ok: true });
@@ -633,6 +646,15 @@ io.on("connection", (socket) => {
     const A = room.players.get(mt.a), B = room.players.get(mt.b);
     cb && cb({ ok: true, match: { id: mt.id, round: T.roundName(room.bracket, c.r), seed: c.seed, seeds: c.games.map((g) => g.seed), bestOf: c.bestOf, field: c.field, a: { id: A.id, bot: botWithBuilder(A) }, b: { id: B.id, bot: botWithBuilder(B) } } });
     broadcast(room);
+  });
+
+  // Rounds: the board starts and moves them; a student's change, call and reason come from the game page, or from any page
+  // that has the game pass
+  socket.on("host:round", (d, cb) => { const room = requireHost(cb); if (!room) return; const r = rounds.host(room, d); cb && cb(r); });
+  socket.on("player:round", (d, cb) => {
+    const me = d && d.who ? labPlayer(d.who) : joined && joined.role === "player" ? { room: joined.room, p: joined.room.players.get(joined.playerId) } : null;
+    const r = me && me.p && !me.p.out ? rounds.player(me.room, me.p, d) : { ok: false };
+    cb && cb(r);
   });
 
   // Students predict the winner of the match shown on the board.
@@ -1139,7 +1161,7 @@ io.on("connection", (socket) => {
 
   socket.on("host:reset", (_d, cb) => {
     const room = requireHost(cb); if (!room) return;
-    room.phase = "lobby"; room.bracket = null; room.current = null; room.championId = null; room.awards = []; room.watching = null;
+    room.phase = "lobby"; room.bracket = null; room.current = null; room.championId = null; room.awards = []; room.watching = null; rounds.clear(room);
     for (const [id, p] of room.players) { if (p.out) room.players.delete(id); else { p.pts = 0; p.stats = null; p.late = false; } }
     room.missions = null; // a new game starts with no mission data
     cb && cb({ ok: true });
@@ -1153,14 +1175,14 @@ io.on("connection", (socket) => {
     if (joined.role === "host") joined.room.hosts.delete(socket.id);
     if (joined.role === "player") {
       const p = joined.room.players.get(joined.playerId);
-      if (p && p.socketId === socket.id) { p.connected = false; broadcast(joined.room); }
+      if (p && p.socketId === socket.id) { p.connected = false; broadcast(joined.room); rounds.check(joined.room); }
     }
   });
 });
 
 setInterval(() => {
   const now = Date.now();
-  for (const [code, room] of rooms) if (now - room.lastActive > ROOM_TTL_MS) { if (room.gp) { clearTimeout(room.gp.timer); clearInterval(room.gp.ticker); } rooms.delete(code); }
+  for (const [code, room] of rooms) if (now - room.lastActive > ROOM_TTL_MS) { if (room.gp) { clearTimeout(room.gp.timer); clearInterval(room.gp.ticker); } rounds.clear(room); rooms.delete(code); }
 }, 10 * 60 * 1000).unref();
 
 server.listen(PORT, () => console.log(`Circuit Rebels running at http://localhost:${PORT}`));

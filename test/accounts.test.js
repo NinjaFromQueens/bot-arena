@@ -22,6 +22,7 @@ const env = { ...process.env, PORT: String(PORT), DEV_LOGIN: "1" };
 delete env.DATABASE_URL; delete env.RENDER; delete env.GOOGLE_CLIENT_ID;
 const server = spawn(process.execPath, [path.join(__dirname, "../server.js")], { env, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; server.stdout.on("data", (d) => (log += d)); server.stderr.on("data", (d) => (log += d));
+server.on("exit", (n) => { if (n !== null) { console.error("the server stopped:", log.slice(-1500)); process.exitCode = 1; } }); // or the test would end quietly, waiting for answers that never come
 
 function client() { // a browser: keeps its cookie, sends this site's Origin on changes
   let cookie = "";

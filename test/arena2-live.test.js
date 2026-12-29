@@ -15,6 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function start(port, env = {}) {
   const proc = spawn(process.execPath, [path.join(__dirname, "../server.js")], { env: { ...process.env, PORT: String(port), ...env }, stdio: ["ignore", "pipe", "pipe"] });
   proc.log = ""; proc.stdout.on("data", (d) => (proc.log += d)); proc.stderr.on("data", (d) => (proc.log += d));
+  proc.on("exit", (n) => { if (n !== null) { console.error("the server stopped:", proc.log.slice(-1500)); process.exitCode = 1; } }); // or the test would end quietly, waiting for answers that never come
   proc.base = `http://localhost:${port}`;
   return proc;
 }
