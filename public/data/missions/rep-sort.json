@@ -91,11 +91,11 @@
   },
   "tiers": {
     "recruit": {
-      "brief": "Torque tipped the scrap pile onto the bench. Sort every part: does it help a robot sense, think or act? Then we can fix the little robot.",
+      "brief": "Here's everything from the scrap pile. Sort every part: does it help a robot sense, think or act? Then we can fix the little robot.",
       "question": "First, Glitch's battery. What kind of part is it?"
     },
     "cadet": {
-      "brief": "Torque found lots of old parts. Put each one in the right box: Sense, Think or Act.",
+      "brief": "Here are lots of old parts. Put each one in the right box: Sense, Think or Act.",
       "question": "Glitch's battery: which box does it go in?"
     },
     "operative": {
