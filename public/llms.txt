@@ -51,6 +51,7 @@
 ## Blog
 
 - [The Circuit Rebels Blog](https://circuitrebels.org/blog/): Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.
+- [How to share robotics kits between class periods](https://circuitrebels.org/blog/share-robotics-kits-between-classes): Too many classes, not enough robot kits? Four ways to share them, a 45-minute half-and-half schedule, and a five-minute reset checklist to print.
 - [Robotics sub plan for one class period (no robots needed)](https://circuitrebels.org/blog/robotics-sub-plan): A robotics sub plan any substitute can run: a 45-minute schedule, what to say, fixes for stuck students, a full answer key and a paper backup.
 - [How to start teaching robotics with no experience: a 5-week plan](https://circuitrebels.org/blog/how-to-start-teaching-robotics): New to robotics? A 5-week plan for grades 5 to 8: one idea a week, a routine for every class, simple grading, and what to do with or without robot kits.
 - [How to run a robot battle tournament in class (no kits needed)](https://circuitrebels.org/blog/robot-battle-tournament-in-class): Run a robot battle tournament on your projector: students build robots on Chromebooks, predict every match and see why each robot won. Free, no kits.
