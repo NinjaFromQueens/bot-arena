@@ -6,7 +6,23 @@
   <atom:link href="https://circuitrebels.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 28 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 29 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>Robotics sub plan for one class period (no robots needed)</title>
+    <link>https://circuitrebels.org/blog/robotics-sub-plan</link>
+    <guid isPermaLink="true">https://circuitrebels.org/blog/robotics-sub-plan</guid>
+    <pubDate>Tue, 29 Dec 2026 12:00:00 GMT</pubDate>
+    <category>For Teachers</category>
+    <description>Have students open circuitrebels.org/learn and start the 5-minute lesson What makes a robot? Its last button opens two missions: sort ten robot parts into Sense, Think and Act, then pick three working parts to wake up a robot named Volt. Finish with a three-question exit ticket. No robots, logins or robotics knowledge needed.</description>
+  </item>
+  <item>
+    <title>How to start teaching robotics with no experience: a 5-week plan</title>
+    <link>https://circuitrebels.org/blog/how-to-start-teaching-robotics</link>
+    <guid isPermaLink="true">https://circuitrebels.org/blog/how-to-start-teaching-robotics</guid>
+    <pubDate>Tue, 29 Dec 2026 12:00:00 GMT</pubDate>
+    <category>For Teachers</category>
+    <description>Teach one idea a week, and learn each one just ahead of your students. Start with what makes a robot, then sensors, motors and gears, and if-then rules, and finish with a class robot tournament. Every week can run in a web browser, so you don't need robot kits or a robotics background to begin.</description>
+  </item>
   <item>
     <title>How to run a robot battle tournament in class (no kits needed)</title>
     <link>https://circuitrebels.org/blog/robot-battle-tournament-in-class</link>

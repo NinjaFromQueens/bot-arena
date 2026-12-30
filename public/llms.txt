@@ -51,6 +51,8 @@
 ## Blog
 
 - [The Circuit Rebels Blog](https://circuitrebels.org/blog/): Clear explanations of how robots sense, think and act, and how to teach it with free lessons and class games.
+- [Robotics sub plan for one class period (no robots needed)](https://circuitrebels.org/blog/robotics-sub-plan): A robotics sub plan any substitute can run: a 45-minute schedule, what to say, fixes for stuck students, a full answer key and a paper backup.
+- [How to start teaching robotics with no experience: a 5-week plan](https://circuitrebels.org/blog/how-to-start-teaching-robotics): New to robotics? A 5-week plan for grades 5 to 8: one idea a week, a routine for every class, simple grading, and what to do with or without robot kits.
 - [How to run a robot battle tournament in class (no kits needed)](https://circuitrebels.org/blog/robot-battle-tournament-in-class): Run a robot battle tournament on your projector: students build robots on Chromebooks, predict every match and see why each robot won. Free, no kits.
 - [7 critical thinking activities for middle school students (free)](https://circuitrebels.org/blog/critical-thinking-activities-for-middle-school): Seven free critical thinking activities for grades 5 to 8: spot an altered photo, predict and test, find blind spots, debug rules. Each runs in a browser.
 - [What is a watt? Watts, volts, amps and watt-hours explained](https://circuitrebels.org/blog/what-is-a-watt): A watt measures how fast energy is used or made. What watts mean, how volts × amps gives watts, and how watts become watt-hours in a battery.

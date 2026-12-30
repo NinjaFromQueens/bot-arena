@@ -107,3 +107,16 @@
   .bl-body { font-size: 18px; }
   .bl-answer p:last-child { font-size: 18px; }
 }
+/* Printing (a sub plan or an answer key goes on paper): dark ink on white, without the menu, the footer and the cards */
+@media print {
+  :root { color-scheme: light; --bg: #fff; --panel: #fff; --fg: #111; --muted: #444; --line: #bbb; --orange-hi: #a33600; }
+  body.hp { --soft: #333; background: #fff; }
+  .hp-nav, .hp-foot, .hp-skip, .bl-cta, .bl-crumb, .bl-try, .bl-sec, .bl-hero-img { display: none; }
+  .bl-post { padding-block: 0; }
+  .bl-post h1 { font-size: 28px; }
+  .bl-body, .bl-faq p, .bl-author p, .bl-answer p:last-child { font-size: 15px; line-height: 1.45; color: #111; }
+  .bl-body table { display: table; font-size: 14px; }
+  .bl-body th, .bl-body td { padding: 5px 8px; }
+  .bl-body h2, .bl-body h3, .bl-faq h2, .bl-faq h3 { break-after: avoid; margin-top: 18px; }
+  .bl-body tr, .bl-body li, .bl-answer, .bl-author { break-inside: avoid; }
+}
