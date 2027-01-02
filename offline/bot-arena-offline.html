@@ -3089,7 +3089,7 @@ window.MISSION_DATA = {"index":["gear-hill","gear-straight","hill-straight","lab
     confetti(n) { this.fx.burst(this.w / 2, this.h * 0.12, n, { colors: COLORS, kind: "confetti", speed: 420, g: 320, life: 2.6, size: 6, drag: 0.93 }); }
     log(e) { this.cb.onLog && this.cb.onLog(e, this.bots[e.me]); }
     pos(k) {
-      const w = this.w, h = this.h, s = Math.min(w / 8.5, h / 3.3), gy = h * 0.82;
+      const w = this.w, h = this.h, s = Math.min(w / 8.5, h / 4.6), gy = h * 0.82; // the height only counts on a stage wider than 16:9 (the rounds' board), so a bubble fits over a robot
       return { x: k === 0 ? w * 0.28 : w * 0.72, gy, s, mid: gy - s * 1.2, top: gy - s * 2.75 };
     }
     next() {

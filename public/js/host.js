@@ -70,6 +70,22 @@
   $("picktour").onclick = (e) => { pickTour(true); if (!e.detail) $("pickback").focus({ preventScroll: true }); };
   $("pickback").onclick = (e) => { pickTour(false); if (!e.detail) $("picktour").focus({ preventScroll: true }); };
   if (ss.get("ba-host-pick") === "tour") pickTour(true);
+  // the two ways to play (BAT-4): a bracket, or rounds where everyone fights. This computer keeps the last settings
+  const way = { way: "bracket", n: 4, fix: 60, names: "top5", manual: false, ...ls.get("ba-rounds", {}) }, wayIn = [...document.querySelectorAll("input[name=way]")];
+  function showWay() {
+    const rounds = way.way === "rounds", mins = (n) => window.RoundBoard.minutes(n, way.fix);
+    wayIn.forEach((r) => (r.checked = r.value === way.way));
+    document.querySelectorAll("[data-way]").forEach((el) => (el.hidden = el.dataset.way !== way.way));
+    $("rn").replaceChildren(...window.RoundBoard.SIZES.map((n) => new Option(`${n} (about ${mins(n)} min)`, n))); $("rn").value = String(way.n);
+    $("rfix").value = String(way.fix); $("rnames").value = way.names; $("rmanual").checked = way.manual; $("rfix").disabled = way.manual;
+    $("start").textContent = $("leadstart").textContent = rounds ? "Start rounds" : "Start tournament";
+    const s = $("field").querySelector('[value="surprise"]'); if (s) s.textContent = `Surprise (one per ${rounds ? "round" : "match"})`;
+  }
+  const setWay = (o) => { Object.assign(way, o); ls.set("ba-rounds", way); showWay(); if (state && state.phase === "lobby") renderLobby(); };
+  wayIn.forEach((r) => (r.onchange = () => setWay({ way: r.value })));
+  $("rn").onchange = () => setWay({ n: +$("rn").value }); $("rfix").onchange = () => setWay({ fix: +$("rfix").value });
+  $("rnames").onchange = () => setWay({ names: $("rnames").value }); $("rmanual").onchange = () => setWay({ manual: $("rmanual").checked });
+  showWay();
   // the story card names the class's next mission: the first one this device hasn't marked done in Mission Control
   fetch("/data/episodes/index.json").then((r) => r.json())
     .then((ids) => Promise.all(ids.map((id) => fetch(`/data/episodes/${id}.json`).then((r) => r.json()))))
@@ -198,14 +214,19 @@
 
   // ---------- render ----------
   const byId = (id) => state && state.players.find((p) => p.id === id);
+  const tools = $("boardtools"), head = tools.parentNode; // the header's buttons move into the rounds' own bar and back
+  const roundBoard = window.RoundBoard.mount({ root: $("v-rounds"), socket, music: M, tools, byId, settings: () => state.settings, where: () => ({ url: location.host, code }) });
   function render() {
     if (!state) return;
     $("v-lobby").hidden = state.phase !== "lobby";
-    $("v-tour").hidden = state.phase === "lobby";
+    const inRounds = state.phase === "rounds";
+    $("v-tour").hidden = state.phase === "lobby" || inRounds; $("v-rounds").hidden = !inRounds; document.body.classList.toggle("inrounds", inRounds);
+    if (!inRounds && tools.parentNode !== head) head.appendChild(tools);
     $("boardtitle").textContent = state.phase === "lobby" ? "Class game" : "Bot Arena";
     renderRace(); renderMissions(); renderStoryAct();
     renderChat();
-    if (state.phase === "lobby") renderLobby();
+    if (inRounds) roundBoard.render();
+    else if (state.phase === "lobby") renderLobby();
     else { renderTour(); renderLeaders(); renderVotes(); renderAwards(); renderClass(); }
   }
 
@@ -217,9 +238,10 @@
     $("starthint").textContent = n < 2 ? `Waiting for robots: ${n} of 2 needed.`
       : over ? `${over} ${over === 1 ? "robot is" : "robots are"} over the weight limit. ${over === 1 ? "It needs" : "They need"} to swap a part first.`
       : wrong ? `${wrong} ${wrong === 1 ? "robot was" : "robots were"} built for the New rules. ${wrong === 1 ? "That student taps" : "Those students tap"} Change my robot, then Save, to send a Classic one.`
+      : way.way === "rounds" ? `${n} robots ready. A student who comes in later plays from the next round.`
       : `${n} robots ready. A student who comes in later can vote and cheer, and fights in the next one.`;
     $("rivetsay").textContent = !n ? "Get everyone in with the code. Then pick what we're doing today."
-      : picked ? `${n} ${n === 1 ? "recruit is" : "recruits are"} in. When everyone's robot is here, press Start tournament.`
+      : picked ? `${n} ${n === 1 ? "recruit is" : "recruits are"} in. When everyone's robot is here, press ${$("start").textContent}.`
       : `${n} ${n === 1 ? "recruit is" : "recruits are"} in. Pick what we're doing today, or wait for the rest.`;
     const grid = $("players"), have = new Map([...grid.children].map((el) => [el.dataset.id, el]));
     state.players.forEach((p) => {
@@ -540,7 +562,7 @@
   }
   function renderChat() {
     if (!state || !state.live) return;
-    const slot = state.phase === "lobby" ? $("chatslot-lobby") : $("chatslot-tour");
+    const slot = state.phase === "lobby" || state.phase === "rounds" ? $("chatslot-lobby") : $("chatslot-tour");
     if ($("chatp").parentNode !== slot) slot.appendChild($("chatp")); // the panel follows the board from the lobby to the tournament
     const L = state.live, muted = new Set(L.muted), name = (id) => { const p = state.players.find((x) => x.id === id); return p ? p.builder : "?"; };
     $("chaton").checked = L.chat; $("chatslow").checked = L.slow; $("fightson").checked = L.fights;
@@ -578,6 +600,7 @@
   // ---------- controls ----------
   $("start").onclick = () => {
     E.Sound.play("go");
+    if (way.way === "rounds") { socket.emit("host:round", { do: "start", n: way.n, fix: way.fix, names: way.names, manual: way.manual }, (r) => { if (!r || !r.ok) $("hostmsg").textContent = (r && r.error) || "Couldn't start. Try again."; }); return; }
     socket.emit("host:start", {}, (r) => { if (!r.ok) $("hostmsg").textContent = r.error; else { $("log").innerHTML = ""; setTimeout(nextMatch, 600); } });
   };
   function nextMatch() {

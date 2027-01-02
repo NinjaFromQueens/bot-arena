@@ -72,7 +72,8 @@ const beat = (io, b, i) => until(`${b} ${i}`, () => { const s = io.last("round:s
   assert.notDeepEqual((await foe.emit("player:round", {})).me.rival.setup, anaBot, "the rival doesn't see it yet");
   assert(!JSON.stringify(host.last("room:state").players.find((p) => p.id === ana.id).bot).includes('"body":2'), "nor does the class");
   await until("the board's count", () => (host.last("round:state") || {}).in === 1);
-  assert(ana.last("round:state").in === 0, "the count goes to the board only");
+  assert(ana.last("round:state").in === 0 && !kids.some((k) => JSON.stringify(k.got("round:state")).includes('"who"')), "the count, and who is in, go to the board only");
+  assert.deepEqual(host.last("round:state").who, [ana.id]); { const p = host.last("round:board").pairs.find((x) => x.a === ana.id || x.b === ana.id); assert.notDeepEqual(p.a === ana.id ? p.aBot : p.bBot, anaBot, "the board doesn't give a change away"); }
   // two come late: in the room, in from the next round
   const late = [await join(code, "Late 1", bot(5)), await join(code, "Late 2", bot(6))];
   assert((await late[0].emit("player:round", {})).me.in === false); assert(/next round/.test((await late[0].emit("player:round", { fix: null })).error));
@@ -113,7 +114,7 @@ const beat = (io, b, i) => until(`${b} ${i}`, () => { const s = io.last("round:s
     assert.equal(now.result.won, sim.winner === m.side); wins += now.result.won;
     const e = RB.edge(sim), a = (await k.emit("player:round", { why: 0 })).me; assert.equal(a.why.yes, !e.right.length || e.right.includes(0)); assert(a.pts >= now.pts && a.pts <= 10);
   }
-  const b1 = await until("the board's results", () => { const x = host.last("round:board"); return x.state.beat === "why" && x; }); assert(b1.calls.of >= 18 && b1.top.length <= 5 && b1.pairs.every((p) => p.won === 0 || p.won === 1));
+  const b1 = await until("the board's results", () => { const x = host.last("round:board"); return x.state.beat === "why" && x; }); assert(b1.pairs.every((p) => p.aBot.name && p.bBot.name) && b1.calls.of >= 18 && b1.top.length <= 5 && b1.pairs.every((p) => p.won === 0 || p.won === 1));
   assert(kids.every((k) => !k.got("round:board").length), "students never get the board's data");
 
   // round 2: the late two are in, one student is removed, and one change means one

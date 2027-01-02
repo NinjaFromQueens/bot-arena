@@ -31,6 +31,9 @@
   }
   const left = (s, now) => (!s || s.paused ? (s && s.left ? Math.ceil(s.left / 1000) : null) : s.endAt ? Math.max(0, Math.ceil((s.endAt - now) / 1000)) : null);
 
+  // how fast a fight plays when the clock is short, so it ends with the class (0: straight to the end)
+  const pace = (ms) => (ms < 2500 ? 0 : ms < 9000 ? 3 : ms < 22000 ? 2 : 1);
+
   // what each answer means, and what the two robots really did
   const EDGE_SAY = ["It got more tries.", "More of its tries landed.", "Each hit did more damage.", "The other robot fell in."];
   const EDGE_IS = ["it attacked more", "it hit more often", "it hit harder", "the other robot fell in the pit"], EDGE_PIC = ["🔁", "🎯", "💥", "🕳️"];
@@ -54,7 +57,7 @@
   }
   const POINTS = [["call", "Right call", 3], ["why", "Right reason", 3], ["fix", "Change helped", 2], ["win", "Won the fight", 2]];
 
-  const pure = { BEATS, HELPED, POINTS, EDGE_SAY, EDGE_IS, pick, problem, left, edgeRows, whyText, changeText };
+  const pure = { BEATS, HELPED, POINTS, EDGE_SAY, EDGE_IS, pick, problem, left, pace, edgeRows, whyText, changeText };
   if (!win) return pure;
 
   // ---------------- the screen ----------------
@@ -140,7 +143,7 @@
       if (!fresh() && o.me() && Date.now() - asked > 1500) { asked = Date.now(); send({}); } // a message got lost on the Wi-Fi: ask
       if (S.beat === "fix" && S.endAt && !S.paused && now >= S.endAt - 200 && fresh() && M.in && !M.sitting) timeUp();
       if (S.beat === "run" && over && !over.done && S.endAt && !S.paused) { // a long fight speeds up, so it ends with the class
-        const ms = S.endAt - now; if (ms < 2500) stage.skip(); else stage.speed = ms < 9000 ? 3 : ms < 22000 ? 2 : 1;
+        const x = pace(S.endAt - now); if (x) stage.speed = x; else stage.skip();
       }
     }
     win.setInterval(tick, 250);

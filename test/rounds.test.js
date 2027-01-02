@@ -126,6 +126,9 @@ for (const kit of KITS) for (const n of [6, 29]) {
       if (r > 0) { const q = { ...m.setup }; for (const x of SL[kit].filter((x) => x !== "brain").slice(0, 2)) q[x] = (q[x] + 1) % P[kit][x].length; const no = Rounds.fix(rd, k.id, q); assert(!no.ok, "a second change is refused"); }
       before.set(k.id, m.setup);
     }
+    const lit = new Set(Rounds.who(rd)), bd0 = Rounds.board(rd); // the board lights up who's in, and still shows every robot as it was
+    for (const k of kids) { const m = Rounds.me(rd, k.id); assert.equal(lit.has(k.id), !!(m.locked && !m.locked.open)); const p = bd0.pairs.find((x) => x.a === k.id || x.b === k.id); assert.deepEqual(p.a === k.id ? p.aBot : p.bBot, m.setup); }
+    assert.equal(lit.size, Rounds.state(rd, c.at()).in); assert(bd0.pairs.every((p) => p.aBot && p.bBot));
     assert(!Rounds.call(rd, "s0", 1).ok, "no calls before Call"); assert(!JSON.stringify(Rounds.board(rd)).includes('"won"'), "no results before Run");
     assert.equal(Rounds.due(rd, c.at()), 60000); c.go(60000); assert.equal(Rounds.due(rd, c.at()), 0); assert.equal(c.next(), "call");
     assert(!Rounds.fix(rd, "s0", null).ok, "the changes are locked in");
