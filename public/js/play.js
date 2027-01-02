@@ -18,7 +18,7 @@
   let myPick = null; // { matchId, side }
   let myAnswer = null; // { id, choice } for the class poll on screen
 
-  function show(id) { ["s-name", "s-build", "s-wait", "s-error"].forEach((s) => ($(s).hidden = s !== id)); window.scrollTo(0, 0); }
+  function show(id) { ["s-name", "s-build", "s-wait", "s-round", "s-error"].forEach((s) => ($(s).hidden = s !== id)); window.scrollTo(0, 0); }
   function fail(title, text) { $("errtitle").textContent = title; $("errtext").textContent = text; show("s-error"); }
 
   if (!code) { location.href = "/"; return; }
@@ -76,13 +76,13 @@
     if (editing) {
       socket.emit("player:update", { bot: builder.bot }, (r) => {
         if (!r || !r.ok) { $("joinmsg").textContent = (r && r.error) || "Couldn't save. Try again."; return; }
-        editing = false; show("s-wait"); render();
+        editing = false; home();
       });
       return;
     }
     join();
   };
-  $("cancelEdit").onclick = () => { editing = false; show("s-wait"); };
+  $("cancelEdit").onclick = () => { editing = false; home(); };
   $("editbtn").onclick = () => {
     editing = true; $("joinbtn").textContent = "Save my robot"; $("cancelEdit").hidden = false; show("s-build");
   };
@@ -103,8 +103,29 @@
       if (ready && r.bot) { const dealt = { ...builder.bot, name: r.bot.name }; builder.set(dealt); } // the name the server dealt
       ready = false;
       if (!r.rejoined) { builder.celebrate(); E.Sound.play("join"); }
-      show("s-wait"); render();
+      home();
     });
+  }
+
+  // Rounds (BAT-4): while they're on, the whole page follows the class's beat (roundplay.js). The robot a student ends with
+  // is this device's robot, so a refresh or the next game starts from it.
+  const inGame = () => !!(state && session && state.players.some((p) => p.id === session.playerId));
+  const rounds = RoundPlay.mount({
+    root: $("rounds"), socket, level, most: (l) => LEVEL_MOST[l] || 5,
+    me: () => (inGame() ? session.playerId : null),
+    robot(bot) {
+      const k = RoundBot.isNew(bot) ? "new" : "classic";
+      if (k !== kitNow) store.set(k === "new" ? "ba-bot-new" : "ba-bot", bot);
+      else if (JSON.stringify(bot) !== JSON.stringify(builder.bot)) builder.set(bot);
+    },
+    changed() { if (rounds.plays() || !$("s-round").hidden) { editing = false; home(); } },
+  });
+  function home() { // the screen for a student who's in the game: the round, or the waiting screen
+    const on = rounds.plays(), id = on ? "s-round" : "s-wait";
+    if (on) rounds.ann.append($("announce")); else $("watchpref").before($("announce")); // the teacher's message shows on both
+    document.body.classList.toggle("inround", on);
+    if ($(id).hidden) show(id);
+    if (on) { $("ptitle").textContent = "Bot Arena"; rounds.render(); } else render();
   }
 
   // --- live updates ---
@@ -124,6 +145,8 @@
       const want = q ? JSON.stringify({ code: session.code }) : null;
       try { if (localStorage.getItem("cr-class-quiet") !== want) { if (want) localStorage.setItem("cr-class-quiet", want); else localStorage.removeItem("cr-class-quiet"); dispatchEvent(new Event("cr-class")); } } catch {}
     }
+    rounds.state(s.rounds, s.settings);
+    if (!$("s-round").hidden) renderAnnounce(s.players.find((p) => session && p.id === session.playerId));
     render();
   });
   // this game's weight class: the builder's limit and every "75 kg" on the page follow it
@@ -579,6 +602,7 @@
       return { cls: "out", text: "Tournament over", sub: "Champion: " + name(state.championId) };
     }
     if (me.late) return { cls: "", text: "You're in!", sub: "This tournament started before you got here, so your robot fights in the next one. Pick winners and cheer now." };
+    if (!state.bracket) return { cls: "", text: "You're in!", sub: "" }; // Rounds have their own screen
     const rounds = state.bracket.rounds;
     for (let r = 0; r < rounds.length; r++) for (const m of rounds[r].matches) {
       const mine = m.a === me.id || m.b === me.id;

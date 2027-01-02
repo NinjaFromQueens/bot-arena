@@ -304,5 +304,5 @@
       setLimit(kg) { if (kg && kg !== limit) { limit = kg; update(); } },
     };
   }
-  window.Builder = { mount, rulesEditor, kits: Object.keys(KITS) };
+  window.Builder = { mount, rulesEditor, thumb, SLOT_COLOR, kits: Object.keys(KITS) };
 })();

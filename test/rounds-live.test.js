@@ -78,7 +78,12 @@ const beat = (io, b, i) => until(`${b} ${i}`, () => { const s = io.last("round:s
   assert((await late[0].emit("player:round", {})).me.in === false); assert(/next round/.test((await late[0].emit("player:round", { fix: null })).error));
   // one closes the laptop: nobody waits for it
   const gone = kids[9]; gone.close(); await sleep(150);
+  // "Change my mind": everyone else is in, but the class waits for the one who's still changing something, and a refresh shows it unlocked
+  assert((await ana.emit("player:round", { open: true })).ok && !(await late[0].emit("player:round", { open: true })).ok);
   await Promise.all(kids.filter((k) => k !== gone && k !== ana).map(async (k) => assert((await k.emit("player:round", { fix: null })).ok)));
+  await sleep(1600); assert.equal(ana.last("round:state").beat, "fix", "nobody is hurried while they change their mind"); assert.equal(host.last("round:state").in, 26);
+  const mind = (await ana.emit("player:round", {})).me; assert(mind.locked.open && mind.locked.setup.body === 2, "what they had locked in is kept");
+  assert(!("open" in (await ana.emit("player:round", { fix: anaBot })).me.locked));
   const t0 = Date.now(); await beat(ana, "call", 0); assert(Date.now() - t0 < 3000, "everyone who's here is in, so it moves on without the clock");
   assert.deepEqual((await foe.emit("player:round", {})).me.rival.setup, anaBot, "now the rival sees the real robot");
 
@@ -126,7 +131,8 @@ const beat = (io, b, i) => until(`${b} ${i}`, () => { const s = io.last("round:s
   const p1 = ana2.last("round:me").pts; assert((await host.emit("host:round", { do: "back" })).ok); await until("again", () => ana2.last("round:state").again); await host.emit("host:round", { do: "next" }); await until("why again", () => ana2.last("round:state").beat === "why"); assert.equal((await ana2.emit("player:round", {})).me.pts, p1);
   // the bell rings in round 3
   await host.emit("host:round", { do: "next" }); await beat(ana2, "fix", 2); assert((await host.emit("host:round", { do: "end" })).ok); await until("done", () => ana2.last("round:state").beat === "done");
-  const end = await until("the awards", () => { const x = host.last("round:board"); return x.awards && x; }); assert(end.awards.length && end.rounds.length === 2); const me = ana2.last("round:me"); assert(me.place >= 1 && me.log.length === 2);
+  const end = await until("the awards", () => { const x = host.last("round:board"); return x.awards && x; }); assert(end.awards.length && end.rounds.length === 2); const me = ana2.last("round:me"); assert(me.log.length === 2);
+  for (const k of kids.filter((x) => x !== gone)) { const m = k.last("round:me"); if (!m || m.beat !== "done") continue; assert(m.place <= 5 && (!end.top.some((t) => t.id === k.id) || m.place >= 1), "a place only for the top five the board shows"); assert(m.awards.every((a) => a.title && a.detail && !a.playerId)); }
   const quiet = kids[15], perRound = quiet.bytes / 3; assert(perRound < 25000, `a round costs a device ${Math.round(perRound / 1000)} KB, joins and refreshes included`);
   const own = quiet.events.filter((e) => e[0].startsWith("round:")).reduce((n, e) => n + JSON.stringify(e).length, 0); assert(own / 3 < 6000, `rounds' own messages: ${Math.round(own / 3)} bytes a round`);
 

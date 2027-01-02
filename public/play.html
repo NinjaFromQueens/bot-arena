@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/builder.css">
+<link rel="stylesheet" href="/css/rounds.css">
 <style>
   .gamechip { margin-left: auto; font-family: var(--mono); font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
   .gamechip b { color: var(--orange-hi); letter-spacing: .12em; }
@@ -291,6 +292,9 @@ Red dot: reconnecting. Keep this page open."><span class="dot"></span>Game <b id
     </div>
   </section>
 
+  <!-- 4. Rounds: everyone fights every round (BAT-4, roundplay.js) -->
+  <section id="s-round" hidden><div class="rounds" id="rounds"></div></section>
+
   <!-- errors -->
   <section id="s-error" hidden>
     <div class="panel narrow" style="text-align:center;display:grid;gap:14px">
@@ -306,6 +310,7 @@ Red dot: reconnecting. Keep this page open."><span class="dot"></span>Game <b id
 <script src="/js/paintshop.js"></script>
 <script src="/js/engine.js"></script>
 <script src="/js/arena2.js"></script>
+<script src="/js/roundbot.js"></script>
 <script src="/js/builder.js"></script>
 <script src="/js/battle.js"></script>
 <script src="/js/race.js"></script>
@@ -315,6 +320,7 @@ Red dot: reconnecting. Keep this page open."><span class="dot"></span>Game <b id
 <script src="/js/story.js"></script>
 <script src="/js/sprintcard.js"></script>
 <script src="/js/account.js"></script>
+<script src="/js/roundplay.js"></script>
 <script src="/js/play.js"></script>
 <script src="/js/presence.js"></script>
 </body>

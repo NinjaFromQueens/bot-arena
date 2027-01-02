@@ -123,5 +123,5 @@
     throw new Error("no ready-made robot fits the weight limit");
   }
 
-  return { isNew, weight, changes, changeText, settle, fight, outcome, CLOSE, CALLS, CALL_TIP, wins, EDGES, tally, edge, fact, house };
+  return { isNew, weight, slotsOf, partsOf, slotName, custom, baseRules, changes, changeText, settle, fight, outcome, CLOSE, CALLS, CALL_TIP, wins, EDGES, tally, edge, fact, house };
 });

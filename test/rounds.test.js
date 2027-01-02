@@ -215,7 +215,7 @@ for (const kit of KITS) for (const n of [6, 29]) {
       else if (x === 8) come(); else if (x === 9 && p) { p.connected = !p.connected; live.check(room); }
       else if (x === 10 && p && !rnd(3)) { if (room.phase === "lobby") room.players.delete(p.id); else p.out = true; live.kick(room, p.id); }
       else if (x === 11 && !rnd(6)) { live.clear(room); room.phase = "lobby"; }
-      else if (p && !p.out) live.player(room, p, [{ fix: null }, { fix: swap(kit, p.bot) }, { fix: robot(kit) }, { fix: "x" }, { call: rnd(4) }, { call: "1" }, { why: rnd(5) }, { why: {} }, {}, null][rnd(10)]);
+      else if (p && !p.out) live.player(room, p, [{ fix: null }, { fix: swap(kit, p.bot) }, { fix: robot(kit) }, { fix: "x" }, { call: rnd(4) }, { call: "1" }, { why: rnd(5) }, { why: {} }, {}, null, { open: true }, { open: 1 }][rnd(12)]);
       const rd = room.rounds; if (rd) { seen.add(rd.beat); live.board(room); live.state(room); for (const q of room.players.values()) live.me(room, q.id); if (was) for (const [id, r] of rd.rows) assert(r.pts >= (was.get(id) || 0) || rd.i <= 0, "points never go down"); assert(room.phase === "rounds"); } else assert.equal(room.phase, "lobby");
       most = Math.max(most, jobs.length);
     }
